@@ -147,6 +147,12 @@ export const envSchema = z.object({
   NUMES_BASE_URL: z.url().default('https://api.numes.ai/api/v1'),
   NUMES_MODEL: z.string().default('deepseek/deepseek-v4.1-flash:free'),
 
+  // Run the full crawl every day at 02:00 Vietnam time; off unless set to "true"
+  SCHEDULED_CRAWL_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+
   LLM_TIMEOUT_MS: z
     .string()
     .default('250000')
