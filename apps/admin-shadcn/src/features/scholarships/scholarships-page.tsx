@@ -19,6 +19,7 @@ import {
   FUNDING_LABELS,
 } from '@/features/scholarships/format'
 import { useStudentProfile } from '@/features/scholarships/hooks/use-student-profile'
+import { HubSwitcher } from '@/features/study-abroad-hub/hub-switcher'
 import { $api } from '@/lib/api'
 
 import type { DegreeLevel, FundingType } from '@/features/scholarships/format'
@@ -109,6 +110,7 @@ export function ScholarshipsPage({ initialView = 'scholarships' }: { initialView
 
   return (
     <div className="flex flex-col gap-4 p-4 pt-0 text-slate-900">
+      <HubSwitcher active="scholarships" />
       <TablePageHeader
         title="Scholarship intelligence"
         description="Compare scholarships and programs by what they really cost, not by what is advertised."

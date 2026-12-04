@@ -81,6 +81,16 @@ export function NetCostWidget({ programId, scholarshipId }: NetCostWidgetProps) 
     },
   })
 
+  // VND is always shown beside the original currency; this reuses the cached
+  // default request unless another display currency is selected
+  const { data: vndData } = $api.useQuery('get', '/api/programs/{id}/net-cost', {
+    params: {
+      path: { id: programId },
+      query: { currency: DEFAULT_CURRENCY, ...(scholarshipId && { scholarshipId }) },
+    },
+  })
+  const vnd = vndData?.selected
+
   if (isError) {
     return <p className="text-sm text-rose-700">Net cost could not be calculated.</p>
   }
@@ -156,11 +166,20 @@ export function NetCostWidget({ programId, scholarshipId }: NetCostWidgetProps) 
           <p className="text-2xl font-semibold text-slate-900 tabular-nums">
             {formatMoney(selected.annualOutOfPocket, selected.currency)}
           </p>
-          {local.currency !== selected.currency && (
-            <p className="text-sm text-slate-600 tabular-nums">
-              {formatMoney(local.annualOutOfPocket, local.currency)} locally
-            </p>
-          )}
+          {/* Always pair the original currency with VND, whatever is selected */}
+          {[local, vnd]
+            .filter(
+              (breakdown, index, all) =>
+                breakdown !== undefined &&
+                breakdown.currency !== selected.currency &&
+                all.findIndex((other) => other?.currency === breakdown.currency) === index,
+            )
+            .map((breakdown) => (
+              <p key={breakdown!.currency} className="text-sm text-slate-600 tabular-nums">
+                {breakdown!.currency === local.currency ? 'Original currency: ' : 'In VND: '}
+                {formatMoney(breakdown!.annualOutOfPocket, breakdown!.currency)}
+              </p>
+            ))}
           {selected.annualSurplus > 0 && (
             <p className="text-sm text-emerald-700 tabular-nums">
               Aid exceeds costs by {formatMoney(selected.annualSurplus, selected.currency)}

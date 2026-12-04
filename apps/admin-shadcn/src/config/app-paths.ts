@@ -4,6 +4,7 @@ import {
   BarChart2Icon,
   FileTextIcon,
   GraduationCapIcon,
+  PlaneTakeoffIcon,
   UsersIcon,
   ShieldCheckIcon,
   ListChecksIcon,
@@ -40,6 +41,11 @@ export const appPaths = {
     href: '/scholarships?view=programs',
     label: 'Programs',
     detail: { getHref: (id: string) => `/programs/${id}` },
+  },
+  visaPathways: {
+    href: '/visa-pathways',
+    label: 'Visa Pathways',
+    detail: { getHref: (id: string) => `/visa-pathways/${id}` },
   },
   auth: {
     register: {
@@ -102,6 +108,12 @@ export const managementNavItems: NavItem[] = [
     title: 'Scholarships',
     url: appPaths.scholarships.href,
     icon: GraduationCapIcon,
+    requiredRole: ROLES.ADMIN,
+  },
+  {
+    title: 'Visa Pathways',
+    url: appPaths.visaPathways.href,
+    icon: PlaneTakeoffIcon,
     requiredRole: ROLES.ADMIN,
   },
   {

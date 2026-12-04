@@ -1,0 +1,69 @@
+import Link from 'next/link'
+
+import { appPaths } from '@/config/app-paths'
+import { countryName } from '@/features/scholarships/format'
+import { FinancialProof } from '@/features/visa-pathways/components/financial-proof'
+import {
+  CategoryBadge,
+  QuotaStatusBadge,
+  VerdictBadge,
+} from '@/features/visa-pathways/components/visa-badges'
+import { formatAgeRange, formatVnd } from '@/features/visa-pathways/format'
+
+import type { VisaPathway } from '@/features/visa-pathways/format'
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex justify-between gap-4 text-sm">
+      <dt className="shrink-0 text-slate-500">{label}</dt>
+      <dd className="text-right text-slate-900">{children}</dd>
+    </div>
+  )
+}
+
+export function VisaCard({ pathway }: { pathway: VisaPathway }) {
+  const { assessment } = pathway
+
+  return (
+    <article className="flex flex-col gap-4 rounded-xl border border-stone-200 bg-white p-5">
+      <header className="space-y-2">
+        <p className="text-xs tracking-wide text-slate-500 uppercase">
+          {countryName(pathway.country)}
+        </p>
+        <h2 className="text-lg leading-snug font-semibold text-slate-900">
+          <Link
+            href={appPaths.visaPathways.detail.getHref(pathway.id)}
+            className="hover:underline hover:underline-offset-4"
+          >
+            {pathway.visaSubclass}
+          </Link>
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          <QuotaStatusBadge pathway={pathway} />
+          <CategoryBadge category={pathway.category} />
+          {assessment && <VerdictBadge verdict={assessment.verdict} />}
+        </div>
+      </header>
+
+      <dl className="space-y-1.5">
+        <Row label="Age">{formatAgeRange(pathway.minAge, pathway.maxAge)}</Row>
+        <Row label="Education">{pathway.educationMin ?? 'Not stated'}</Row>
+        <Row label="English">{pathway.englishRequirement ?? 'Not stated'}</Row>
+        <Row label="Proof of funds">
+          <FinancialProof pathway={pathway} />
+        </Row>
+      </dl>
+
+      {assessment && (assessment.notes.length > 0 || assessment.fundsShortfallVnd > 0) && (
+        <ul className="space-y-1 rounded-lg bg-[#FAF9F6] p-3 text-sm text-slate-700">
+          {assessment.fundsShortfallVnd > 0 && (
+            <li>You are {formatVnd(assessment.fundsShortfallVnd)} short of the proof of funds.</li>
+          )}
+          {assessment.notes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
+      )}
+    </article>
+  )
+}
