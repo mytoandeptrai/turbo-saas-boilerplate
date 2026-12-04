@@ -1,0 +1,211 @@
+'use client'
+
+import { Button } from '@workspace/ui/components/button'
+import { Checkbox } from '@workspace/ui/components/checkbox'
+import { Input } from '@workspace/ui/components/input'
+import { Label } from '@workspace/ui/components/label'
+import { useState } from 'react'
+
+import { TablePageHeader } from '@/components/table-page-header'
+import { TablePagination } from '@/components/table-pagination'
+import { FacetFilter } from '@/features/scholarships/components/facet-filter'
+import { ProfileMatcherSheet } from '@/features/scholarships/components/profile-matcher-sheet'
+import { ProgramsTable } from '@/features/scholarships/components/programs-table'
+import { ScholarshipsTable } from '@/features/scholarships/components/scholarships-table'
+import {
+  countryName,
+  DEGREE_LABELS,
+  DESTINATION_CODES,
+  FUNDING_LABELS,
+} from '@/features/scholarships/format'
+import { useStudentProfile } from '@/features/scholarships/hooks/use-student-profile'
+import { $api } from '@/lib/api'
+
+import type { DegreeLevel, FundingType } from '@/features/scholarships/format'
+import type { SortingState } from '@tanstack/react-table'
+
+const PAGE_SIZE = 10
+
+type View = 'scholarships' | 'programs'
+type ScholarshipSort = 'deadline' | 'title' | 'monthlyStipendAmount'
+type ProgramSort = 'universityName' | 'programName' | 'annualTuition'
+
+const VIEWS: { value: View; label: string }[] = [
+  { value: 'scholarships', label: 'Scholarships' },
+  { value: 'programs', label: 'Programs' },
+]
+
+const DEFAULT_SORTING: Record<View, SortingState> = {
+  scholarships: [{ id: 'deadline', desc: false }],
+  programs: [{ id: 'universityName', desc: false }],
+}
+
+const COUNTRY_OPTIONS = DESTINATION_CODES.map((code) => ({ value: code, label: countryName(code) }))
+const DEGREE_OPTIONS = (Object.keys(DEGREE_LABELS) as DegreeLevel[]).map((value) => ({
+  value,
+  label: DEGREE_LABELS[value],
+}))
+const FUNDING_OPTIONS = (Object.keys(FUNDING_LABELS) as FundingType[]).map((value) => ({
+  value,
+  label: FUNDING_LABELS[value],
+}))
+
+export function ScholarshipsPage({ initialView = 'scholarships' }: { initialView?: View }) {
+  const [view, setView] = useState<View>(initialView)
+  const [page, setPage] = useState(1)
+  const [search, setSearch] = useState('')
+  const [countryCodes, setCountryCodes] = useState<string[]>([])
+  const [degreeLevels, setDegreeLevels] = useState<DegreeLevel[]>([])
+  const [fundingTypes, setFundingTypes] = useState<FundingType[]>([])
+  const [eligibleOnly, setEligibleOnly] = useState(false)
+  const [sorting, setSorting] = useState(DEFAULT_SORTING)
+  const { query: profileQuery, hasProfile } = useStudentProfile()
+
+  const sort = sorting[view][0]
+  const sharedQuery = {
+    page,
+    pageSize: PAGE_SIZE,
+    ...(search.trim() && { q: search.trim() }),
+    ...(countryCodes.length > 0 && { countryCodes }),
+    ...(degreeLevels.length > 0 && { degreeLevels }),
+    ...(hasProfile && eligibleOnly && { eligibleOnly: true }),
+    ...profileQuery,
+    sortOrder: sort?.desc ? ('desc' as const) : ('asc' as const),
+  }
+
+  const scholarships = $api.useQuery(
+    'get',
+    '/api/scholarships',
+    {
+      params: {
+        query: {
+          ...sharedQuery,
+          ...(fundingTypes.length > 0 && { fundingTypes }),
+          sortBy: sort?.id as ScholarshipSort,
+        },
+      },
+    },
+    { enabled: view === 'scholarships' },
+  )
+  const programs = $api.useQuery(
+    'get',
+    '/api/programs',
+    { params: { query: { ...sharedQuery, sortBy: sort?.id as ProgramSort } } },
+    { enabled: view === 'programs' },
+  )
+
+  const total = (view === 'scholarships' ? scholarships.data?.total : programs.data?.total) ?? 0
+
+  /** Any change to what is listed starts again from the first page. */
+  function resetPage<TArgs extends unknown[]>(update: (...args: TArgs) => void) {
+    return (...args: TArgs) => {
+      update(...args)
+      setPage(1)
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-4 p-4 pt-0 text-slate-900">
+      <TablePageHeader
+        title="Scholarship intelligence"
+        description="Compare scholarships and programs by what they really cost, not by what is advertised."
+        actions={<ProfileMatcherSheet />}
+      />
+
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-stone-200 bg-[#FAF9F6] p-3">
+        <div className="flex rounded-md border border-stone-200 bg-white p-0.5" role="tablist">
+          {VIEWS.map((item) => (
+            <Button
+              key={item.value}
+              role="tab"
+              size="sm"
+              variant={view === item.value ? 'default' : 'ghost'}
+              aria-selected={view === item.value}
+              onClick={resetPage(() => setView(item.value))}
+            >
+              {item.label}
+            </Button>
+          ))}
+        </div>
+        <Input
+          type="search"
+          placeholder={view === 'scholarships' ? 'Search scholarships…' : 'Search programs…'}
+          aria-label="Search"
+          value={search}
+          onChange={resetPage((event: React.ChangeEvent<HTMLInputElement>) =>
+            setSearch(event.target.value),
+          )}
+          className="h-8 w-56 bg-white"
+        />
+        <FacetFilter
+          label="Country"
+          options={COUNTRY_OPTIONS}
+          selected={countryCodes}
+          onChange={resetPage(setCountryCodes)}
+        />
+        <FacetFilter
+          label="Degree"
+          options={DEGREE_OPTIONS}
+          selected={degreeLevels}
+          onChange={resetPage(setDegreeLevels)}
+        />
+        {view === 'scholarships' && (
+          <FacetFilter
+            label="Funding"
+            options={FUNDING_OPTIONS}
+            selected={fundingTypes}
+            onChange={resetPage(setFundingTypes)}
+          />
+        )}
+        <div className="ml-auto flex items-center gap-2">
+          <Checkbox
+            id="eligible-only"
+            checked={hasProfile && eligibleOnly}
+            disabled={!hasProfile}
+            onCheckedChange={resetPage((checked: boolean) => setEligibleOnly(checked))}
+          />
+          <Label htmlFor="eligible-only" className="text-sm font-normal text-slate-700">
+            Only what my GPA / IELTS qualifies for
+          </Label>
+        </div>
+      </div>
+
+      {view === 'scholarships' ? (
+        <ScholarshipsTable
+          data={scholarships.data?.data ?? []}
+          isLoading={scholarships.isLoading}
+          sorting={sorting.scholarships}
+          onSortingChange={resetPage((updater) =>
+            setSorting((current) => ({
+              ...current,
+              scholarships: typeof updater === 'function' ? updater(current.scholarships) : updater,
+            })),
+          )}
+        />
+      ) : (
+        <ProgramsTable
+          data={programs.data?.data ?? []}
+          isLoading={programs.isLoading}
+          sorting={sorting.programs}
+          onSortingChange={resetPage((updater) =>
+            setSorting((current) => ({
+              ...current,
+              programs: typeof updater === 'function' ? updater(current.programs) : updater,
+            })),
+          )}
+        />
+      )}
+
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-slate-500">
+          {total} result{total === 1 ? '' : 's'}
+        </p>
+        <TablePagination
+          page={page}
+          totalPages={Math.ceil(total / PAGE_SIZE)}
+          onPageChange={setPage}
+        />
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,97 @@
+'use client'
+
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@workspace/ui/components/select'
+import { Skeleton } from '@workspace/ui/components/skeleton'
+import { useState } from 'react'
+
+import { appPaths } from '@/config/app-paths'
+import {
+  DetailLayout,
+  DetailNotFound,
+  Fact,
+} from '@/features/scholarships/components/detail-layout'
+import { NetCostWidget } from '@/features/scholarships/components/net-cost-widget'
+import { MatchCategoryBadge } from '@/features/scholarships/components/scholarship-badges'
+import {
+  countryName,
+  DEGREE_LABELS,
+  formatMoney,
+  formatRequirements,
+} from '@/features/scholarships/format'
+import { useStudentProfile } from '@/features/scholarships/hooks/use-student-profile'
+import { $api } from '@/lib/api'
+
+const SELF_FUNDED = 'self-funded'
+
+export function ProgramDetailPage({ id }: { id: string }) {
+  const { query } = useStudentProfile()
+  const [selected, setSelected] = useState<string | null>(null)
+
+  const { data, isLoading } = $api.useQuery('get', '/api/programs/{id}', {
+    params: { path: { id }, query },
+  })
+
+  if (isLoading) return <Skeleton className="m-4 h-96" />
+  if (!data) return <DetailNotFound what="program" />
+
+  const scholarshipItems = [
+    { value: SELF_FUNDED, label: 'No scholarship (self-funded)' },
+    ...data.scholarships.map((scholarship) => ({
+      value: scholarship.id,
+      label: scholarship.title,
+    })),
+  ]
+  const scholarshipChoice = selected ?? data.scholarships[0]?.id ?? SELF_FUNDED
+
+  return (
+    <DetailLayout
+      backHref={appPaths.programs.href}
+      backLabel="All programs"
+      title={data.programName}
+      subtitle={`${data.universityName} · ${data.city}, ${countryName(data.countryCode)}`}
+      badges={data.matchCategory && <MatchCategoryBadge category={data.matchCategory} />}
+    >
+      <dl className="grid gap-4 rounded-xl border border-stone-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-5">
+        <Fact label="Degree">{DEGREE_LABELS[data.degreeLevel]}</Fact>
+        <Fact label="Duration">{data.durationMonths} months</Fact>
+        <Fact label="Tuition / year">{formatMoney(data.annualTuition, data.tuitionCurrency)}</Fact>
+        <Fact label="Living cost / year">
+          {formatMoney(data.estimatedAnnualLivingCost, data.livingCostCurrency)}
+        </Fact>
+        <Fact label="Requirements">{formatRequirements(data.eligibility) || 'Not stated'}</Fact>
+      </dl>
+
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="font-semibold">Net cost with</h2>
+          <Select
+            items={scholarshipItems}
+            value={scholarshipChoice}
+            onValueChange={(value) => setSelected(value)}
+          >
+            <SelectTrigger aria-label="Scholarship" className="w-full max-w-md bg-white">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {scholarshipItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <NetCostWidget
+          programId={data.id}
+          scholarshipId={scholarshipChoice === SELF_FUNDED ? undefined : scholarshipChoice}
+        />
+      </div>
+    </DetailLayout>
+  )
+}

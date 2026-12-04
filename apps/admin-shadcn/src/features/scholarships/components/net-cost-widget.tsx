@@ -1,0 +1,181 @@
+'use client'
+
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@workspace/ui/components/select'
+import { Skeleton } from '@workspace/ui/components/skeleton'
+import { useState } from 'react'
+
+import { formatMoney } from '@/features/scholarships/format'
+import { $api } from '@/lib/api'
+
+const DEFAULT_CURRENCY = 'VND'
+
+interface Segment {
+  label: string
+  amount: number
+  className: string
+}
+
+function StackedBar({
+  title,
+  segments,
+  scale,
+  currency,
+}: {
+  title: string
+  segments: Segment[]
+  scale: number
+  currency: string
+}) {
+  const total = segments.reduce((sum, segment) => sum + segment.amount, 0)
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-baseline justify-between text-sm">
+        <span className="font-medium text-slate-700">{title}</span>
+        <span className="text-slate-900 tabular-nums">{formatMoney(total, currency)}</span>
+      </div>
+      <div className="flex h-7 overflow-hidden rounded-md bg-stone-100">
+        {segments
+          .filter((segment) => segment.amount > 0)
+          .map((segment) => (
+            <div
+              key={segment.label}
+              className={segment.className}
+              style={{ width: `${(segment.amount / scale) * 100}%` }}
+              title={`${segment.label}: ${formatMoney(segment.amount, currency)}`}
+            />
+          ))}
+      </div>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+        {segments.map((segment) => (
+          <li key={segment.label} className="flex items-center gap-1.5">
+            <span className={`size-2 rounded-sm ${segment.className}`} />
+            {segment.label}{' '}
+            <span className="tabular-nums">{formatMoney(segment.amount, currency)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+interface NetCostWidgetProps {
+  programId: string
+  scholarshipId?: string
+}
+
+/** Yearly tuition and living cost against total aid, with the resulting out-of-pocket amount. */
+export function NetCostWidget({ programId, scholarshipId }: NetCostWidgetProps) {
+  const [currency, setCurrency] = useState(DEFAULT_CURRENCY)
+
+  const { data, isLoading, isError } = $api.useQuery('get', '/api/programs/{id}/net-cost', {
+    params: {
+      path: { id: programId },
+      query: { currency, ...(scholarshipId && { scholarshipId }) },
+    },
+  })
+
+  if (isError) {
+    return <p className="text-sm text-rose-700">Net cost could not be calculated.</p>
+  }
+  if (isLoading || !data) {
+    return <Skeleton className="h-56 w-full" />
+  }
+
+  const { selected, local, program, supportedCurrencies } = data
+  const scale = Math.max(
+    selected.annualTuition + selected.annualLivingCost,
+    selected.annualTotalAid,
+    1,
+  )
+  const years = program.durationMonths / 12
+
+  return (
+    <section
+      aria-label="Net cost breakdown"
+      className="space-y-5 rounded-xl border border-stone-200 bg-[#FAF9F6] p-5"
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h3 className="font-semibold text-slate-900">True net cost per year</h3>
+          <p className="text-sm text-slate-600">
+            Tuition + living cost − scholarship value
+            {data.scholarship ? ` (${data.scholarship.title})` : ' (self-funded)'}
+          </p>
+        </div>
+        <Select
+          items={supportedCurrencies.map((code) => ({ value: code, label: code }))}
+          value={currency}
+          onValueChange={(value) => setCurrency(value ?? DEFAULT_CURRENCY)}
+        >
+          <SelectTrigger aria-label="Display currency" className="w-24 bg-white">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {supportedCurrencies.map((code) => (
+              <SelectItem key={code} value={code}>
+                {code}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <StackedBar
+        title="Cost of attendance"
+        currency={selected.currency}
+        scale={scale}
+        segments={[
+          { label: 'Tuition', amount: selected.annualTuition, className: 'bg-slate-700' },
+          { label: 'Living cost', amount: selected.annualLivingCost, className: 'bg-slate-400' },
+        ]}
+      />
+      <StackedBar
+        title="Total aid"
+        currency={selected.currency}
+        scale={scale}
+        segments={[
+          {
+            label: 'Tuition waiver',
+            amount: selected.annualTuitionWaiver,
+            className: 'bg-emerald-600',
+          },
+          { label: 'Stipend', amount: selected.annualStipend, className: 'bg-emerald-400' },
+        ]}
+      />
+
+      <div className="grid gap-4 border-t border-stone-200 pt-4 sm:grid-cols-2">
+        <div>
+          <p className="text-xs tracking-wide text-slate-500 uppercase">Net out-of-pocket / year</p>
+          <p className="text-2xl font-semibold text-slate-900 tabular-nums">
+            {formatMoney(selected.annualOutOfPocket, selected.currency)}
+          </p>
+          {local.currency !== selected.currency && (
+            <p className="text-sm text-slate-600 tabular-nums">
+              {formatMoney(local.annualOutOfPocket, local.currency)} locally
+            </p>
+          )}
+          {selected.annualSurplus > 0 && (
+            <p className="text-sm text-emerald-700 tabular-nums">
+              Aid exceeds costs by {formatMoney(selected.annualSurplus, selected.currency)}
+            </p>
+          )}
+        </div>
+        <div>
+          <p className="text-xs tracking-wide text-slate-500 uppercase">
+            Whole program ({years % 1 === 0 ? years : years.toFixed(1)} years)
+          </p>
+          <p className="text-2xl font-semibold text-slate-900 tabular-nums">
+            {formatMoney(Math.max(selected.totalNetCost, 0), selected.currency)}
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}

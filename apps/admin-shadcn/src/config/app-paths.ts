@@ -3,6 +3,7 @@
 import {
   BarChart2Icon,
   FileTextIcon,
+  GraduationCapIcon,
   UsersIcon,
   ShieldCheckIcon,
   ListChecksIcon,
@@ -10,8 +11,8 @@ import {
   SettingsIcon,
 } from 'lucide-react'
 
-import type { LucideIcon } from 'lucide-react'
 import type { RoleType } from '@/lib/rbac'
+import type { LucideIcon } from 'lucide-react'
 
 export const appPaths = {
   home: {
@@ -27,6 +28,16 @@ export const appPaths = {
   articles: {
     href: '/articles',
     label: 'Articles',
+  },
+  scholarships: {
+    href: '/scholarships',
+    label: 'Scholarships',
+    detail: { getHref: (slug: string) => `/scholarships/${encodeURIComponent(slug)}` },
+  },
+  programs: {
+    href: '/scholarships?view=programs',
+    label: 'Programs',
+    detail: { getHref: (id: string) => `/programs/${id}` },
   },
   auth: {
     register: {
@@ -83,6 +94,12 @@ export const managementNavItems: NavItem[] = [
     title: 'Articles',
     url: appPaths.articles.href,
     icon: FileTextIcon,
+    requiredRole: 'ADMIN',
+  },
+  {
+    title: 'Scholarships',
+    url: appPaths.scholarships.href,
+    icon: GraduationCapIcon,
     requiredRole: 'ADMIN',
   },
   {
