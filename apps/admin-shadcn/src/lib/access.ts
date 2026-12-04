@@ -3,7 +3,13 @@ import { hasRequiredRole, ROLES } from '@/lib/rbac'
 import type { RoleType } from '@/lib/rbac'
 
 /** Portal sections open to visitors */
-const PUBLIC_SECTIONS = ['/scholarships', '/programs', '/visa-pathways']
+const PUBLIC_SECTIONS = [
+  '/scholarships',
+  '/programs',
+  '/visa-pathways',
+  '/chinh-sach-bao-mat',
+  '/dieu-khoan-su-dung',
+]
 
 /** Sections open to any signed-in account; everything else is the admin console */
 const ACCOUNT_SECTIONS = ['/settings']

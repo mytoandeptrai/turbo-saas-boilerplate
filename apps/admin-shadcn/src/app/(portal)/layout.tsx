@@ -1,3 +1,4 @@
+import { PortalFooter } from '@/components/portal-footer'
 import { PortalHeader } from '@/components/portal-header'
 import { hasRequiredRole, ROLES } from '@/lib/rbac'
 import { getServerUser } from '@/lib/server-user'
@@ -15,6 +16,7 @@ export default async function PortalLayout({ children }: { children: React.React
       >
         {children}
       </main>
+      <PortalFooter />
     </div>
   )
 }
