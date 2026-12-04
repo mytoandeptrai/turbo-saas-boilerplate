@@ -15,6 +15,7 @@ export interface ExtractedVisaPathway {
   financialProofAmount: number | null
   /** ISO 4217, upper case */
   financialProofCurrency: string | null
+  financialProofAlternative: string | null
   quotaPerYear: number | null
   status: VisaPathwayStatus | null
   summaryMd: string | null

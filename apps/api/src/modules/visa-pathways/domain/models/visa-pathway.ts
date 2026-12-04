@@ -20,6 +20,8 @@ export interface VisaPathway {
   englishRequirement: string | null
   financialProofMinVnd: number
   financialProof: FinancialProof | null
+  /** What the authority accepts instead of own funds, e.g. a sponsor's declaration */
+  financialProofAlternative: string | null
   quotaPerYear: number | null
   status: VisaPathwayStatus
   officialUrl: string
@@ -42,6 +44,7 @@ export interface VisaPathwayDraft {
   englishRequirement: string | null
   financialProofMinVnd: number | null
   financialProof: FinancialProof | null
+  financialProofAlternative: string | null
   quotaPerYear: number | null
   status: VisaPathwayStatus | null
   officialUrl: string

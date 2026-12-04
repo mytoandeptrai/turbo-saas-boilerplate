@@ -97,6 +97,14 @@ export class VisaPathwayDto {
   })
   financialProof: FinancialProofDto | null
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'Declaration of commitment from a sponsor in Germany',
+    description: 'What the authority accepts instead of own funds',
+  })
+  financialProofAlternative: string | null
+
   @ApiProperty({ type: Number, nullable: true, example: 1500 })
   quotaPerYear: number | null
 

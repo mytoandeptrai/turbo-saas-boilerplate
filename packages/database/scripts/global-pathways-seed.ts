@@ -159,7 +159,12 @@ const VISA_PATHWAYS: VisaPathwaySeed[] = [
       '',
       'It is a job-search permit, not a job: budget for a full year without guaranteed income.',
     ].join('\n'),
-    rawMetadata: { pointsRequired: 6, blockedAccountMonthlyEur: 1091 },
+    rawMetadata: {
+      pointsRequired: 6,
+      blockedAccountMonthlyEur: 1091,
+      financialProofAlternative:
+        'a declaration of commitment (Verpflichtungserklärung) from a sponsor living in Germany',
+    },
   },
 ]
 

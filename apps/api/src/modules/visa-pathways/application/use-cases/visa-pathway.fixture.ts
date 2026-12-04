@@ -13,6 +13,7 @@ export function visaPathway(overrides: Partial<VisaPathway> = {}): VisaPathway {
     englishRequirement: 'IELTS 4.5+ or PTE 30+',
     financialProofMinVnd: 87_500_000,
     financialProof: { amount: 5000, currency: 'AUD' },
+    financialProofAlternative: null,
     quotaPerYear: 1500,
     status: 'BALLOT_SYSTEM',
     officialUrl: 'https://immi.homeaffairs.gov.au/',

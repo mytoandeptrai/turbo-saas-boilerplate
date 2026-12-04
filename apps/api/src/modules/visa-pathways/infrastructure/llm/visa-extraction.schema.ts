@@ -33,6 +33,7 @@ export const visaExtractionSchema = z.object({
       .length(3)
       .transform((value) => value.toUpperCase()),
   ),
+  financialProofAlternative: text,
   quotaPerYear: nullable(z.number().int().positive()),
   status: nullable(
     z.enum(Object.values(VisaPathwayStatus) as [VisaPathwayStatus, ...VisaPathwayStatus[]]),
@@ -54,6 +55,7 @@ Return ONE JSON object with exactly these keys:
 - educationMin: minimum education requirement, in the page's own words (short)
 - englishRequirement: English test requirement, naming IELTS and/or PTE scores when the page gives them (e.g. "IELTS 4.5+ or PTE 30+")
 - financialProofAmount, financialProofCurrency: minimum proof of funds and its ISO 4217 currency
+- financialProofAlternative: what the page accepts instead of the applicant's own funds (e.g. a sponsor's declaration of commitment), in a few words
 - quotaPerYear: yearly cap on places for Vietnamese citizens
 - status: one of OPEN, CLOSED, UPCOMING, BALLOT_SYSTEM (BALLOT_SYSTEM when places are allocated by a ballot or random draw)
 - summaryMd: 2-4 plain sentences in Markdown on what the visa allows and its main conditions

@@ -16,6 +16,7 @@ import type { Prisma, VisaPathway as VisaPathwayRow } from '@workspace/database'
 
 interface Metadata {
   financialProof?: FinancialProof
+  financialProofAlternative?: string
   processingSteps?: string[]
   [key: string]: unknown
 }
@@ -41,6 +42,10 @@ function toDomain(row: VisaPathwayRow): VisaPathway {
     financialProofMinVnd: row.financialProofMinVnd.toNumber(),
     financialProof:
       typeof proof?.amount === 'number' && typeof proof.currency === 'string' ? proof : null,
+    financialProofAlternative:
+      typeof metadata.financialProofAlternative === 'string'
+        ? metadata.financialProofAlternative
+        : null,
     quotaPerYear: row.quotaPerYear,
     status: row.status,
     officialUrl: row.officialUrl,
@@ -85,6 +90,9 @@ export class VisaPathwayRepositoryImpl implements VisaPathwayRepository {
     const rawMetadata: Prisma.InputJsonObject = {
       ...(stored as Prisma.InputJsonObject),
       ...(draft.financialProof && { financialProof: { ...draft.financialProof } }),
+      ...(draft.financialProofAlternative !== null && {
+        financialProofAlternative: draft.financialProofAlternative,
+      }),
       ...(draft.processingSteps.length > 0 && { processingSteps: draft.processingSteps }),
       ...(curated && draft.summaryMd !== null && { crawledSummaryMd: draft.summaryMd }),
       source: curated ? 'seed' : 'crawler',

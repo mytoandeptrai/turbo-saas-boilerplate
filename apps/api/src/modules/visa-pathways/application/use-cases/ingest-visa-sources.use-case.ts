@@ -87,6 +87,7 @@ export class IngestVisaSourcesUseCase {
       englishRequirement: extracted.englishRequirement,
       financialProofMinVnd,
       financialProof,
+      financialProofAlternative: extracted.financialProofAlternative,
       quotaPerYear: extracted.quotaPerYear,
       status: extracted.status,
       officialUrl: url,

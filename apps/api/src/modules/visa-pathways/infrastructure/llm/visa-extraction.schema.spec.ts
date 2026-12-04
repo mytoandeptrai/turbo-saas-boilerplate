@@ -16,6 +16,7 @@ describe('visa extraction schema', () => {
       englishRequirement: null,
       financialProofAmount: null,
       financialProofCurrency: 'NZD',
+      financialProofAlternative: null,
       quotaPerYear: null,
       status: null,
       summaryMd: null,

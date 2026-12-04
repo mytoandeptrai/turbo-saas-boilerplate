@@ -39,10 +39,13 @@ export function hasProfile(profile: ApplicantProfile): boolean {
   return Object.values(profile).some((value) => value !== undefined)
 }
 
-function evaluateFunds(required: number, available: number | undefined): CriterionResult {
+function evaluateFunds(pathway: VisaPathway, available: number | undefined): CriterionResult {
+  const required = pathway.financialProofMinVnd
   if (required <= 0) return CriterionResult.MET
   if (available === undefined) return CriterionResult.UNKNOWN
-  return available >= required ? CriterionResult.MET : CriterionResult.NOT_MET
+  if (available >= required) return CriterionResult.MET
+  // Own funds are short, but the authority accepts something else in their place
+  return pathway.financialProofAlternative ? CriterionResult.UNKNOWN : CriterionResult.NOT_MET
 }
 
 function availabilityNote(pathway: VisaPathway): string | null {
@@ -107,23 +110,29 @@ export function assessPathway(pathway: VisaPathway, profile: ApplicantProfile): 
     age: pathway.ageRange.evaluate(profile.age),
     education: evaluateEducation(pathway.educationMin, profile.educationLevel),
     english: LanguageLevel.fromRequirement(pathway.englishRequirement).evaluate(profile),
-    funds: evaluateFunds(pathway.financialProofMinVnd, profile.availableFundsVnd),
+    funds: evaluateFunds(pathway, profile.availableFundsVnd),
   }
 
   const notes = failureNotes(pathway, criteria)
   const availability = availabilityNote(pathway)
   if (availability) notes.push(availability)
+  const fundsShortfallVnd =
+    profile.availableFundsVnd === undefined
+      ? 0
+      : Math.max(0, pathway.financialProofMinVnd - profile.availableFundsVnd)
   for (const key of Object.keys(criteria) as (keyof CriteriaResults)[]) {
-    if (criteria[key] === CriterionResult.UNKNOWN) notes.push(UNKNOWN_NOTES[key])
+    if (criteria[key] !== CriterionResult.UNKNOWN) continue
+    notes.push(
+      key === 'funds' && fundsShortfallVnd > 0
+        ? `Your own funds are short, but this is accepted instead: ${pathway.financialProofAlternative}.`
+        : UNKNOWN_NOTES[key],
+    )
   }
 
   return {
     verdict: verdictFor(criteria, pathway.status),
     criteria,
-    fundsShortfallVnd:
-      criteria.funds === CriterionResult.NOT_MET
-        ? pathway.financialProofMinVnd - (profile.availableFundsVnd ?? 0)
-        : 0,
+    fundsShortfallVnd,
     yearsLeft: profile.age === undefined ? null : pathway.ageRange.yearsLeft(profile.age),
     notes,
   }

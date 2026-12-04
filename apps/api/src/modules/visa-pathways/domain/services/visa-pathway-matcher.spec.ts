@@ -19,6 +19,7 @@ function pathway(overrides: Partial<VisaPathway> = {}): VisaPathway {
     englishRequirement: 'IELTS 4.5+ or PTE 30+',
     financialProofMinVnd: 87_500_000,
     financialProof: { amount: 5000, currency: 'AUD' },
+    financialProofAlternative: null,
     quotaPerYear: 1500,
     status: 'BALLOT_SYSTEM',
     officialUrl: 'https://immi.homeaffairs.gov.au/',
@@ -107,6 +108,20 @@ describe('assessPathway', () => {
       'Your age is outside the limit: you must be at least 18 and at most 30.',
     )
     expect(notes).toContain('Your English score is below the requirement: IELTS 4.5+ or PTE 30+.')
+  })
+
+  it('keeps a pathway open for review when something else replaces own funds', () => {
+    const assessment = assessPathway(
+      pathway({ financialProofAlternative: 'a declaration of commitment from a sponsor' }),
+      { ...strongProfile, availableFundsVnd: 10_000_000 },
+    )
+
+    expect(assessment.criteria.funds).toBe('UNKNOWN')
+    expect(assessment.verdict).toBe('NEEDS_REVIEW')
+    expect(assessment.fundsShortfallVnd).toBe(77_500_000)
+    expect(assessment.notes).toContain(
+      'Your own funds are short, but this is accepted instead: a declaration of commitment from a sponsor.',
+    )
   })
 })
 

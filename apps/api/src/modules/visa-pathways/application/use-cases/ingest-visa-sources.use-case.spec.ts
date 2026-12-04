@@ -22,6 +22,7 @@ function extracted(overrides: Partial<ExtractedVisaPathway> = {}): ExtractedVisa
     englishRequirement: 'Functional English',
     financialProofAmount: 5000,
     financialProofCurrency: 'AUD',
+    financialProofAlternative: null,
     quotaPerYear: null,
     status: 'BALLOT_SYSTEM',
     summaryMd: 'A summary.',

@@ -5,7 +5,7 @@ import type { VisaPathway } from '@/features/visa-pathways/format'
 
 /** Proof of funds in the authority's own currency, with the VND equivalent. */
 export function FinancialProof({ pathway }: { pathway: VisaPathway }) {
-  const { financialProof, financialProofMinVnd } = pathway
+  const { financialProof, financialProofMinVnd, financialProofAlternative } = pathway
   if (financialProofMinVnd <= 0) {
     return <span className="text-slate-600">No fixed amount stated</span>
   }
@@ -22,6 +22,9 @@ export function FinancialProof({ pathway }: { pathway: VisaPathway }) {
       <span className={financialProof ? 'text-slate-700' : 'font-semibold text-slate-900'}>
         {formatVnd(financialProofMinVnd)}
       </span>
+      {financialProofAlternative && (
+        <span className="block text-xs text-slate-500">or {financialProofAlternative}</span>
+      )}
     </span>
   )
 }
