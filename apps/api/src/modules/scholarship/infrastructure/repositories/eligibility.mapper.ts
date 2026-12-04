@@ -21,6 +21,11 @@ export function toEligibility(row: EligibilityColumns): EligibilityThresholds {
   })
 }
 
+/** Scale conversion leaves float noise (6.6 / 10 * 4 = 2.6399999999999997). */
+function roundGpa(value: number): number {
+  return Math.round(value * 1e6) / 1e6
+}
+
 /**
  * Rows a student with this GPA / IELTS band qualifies for. A row without a
  * requirement always qualifies; GPAs are compared on the row's own scale.
@@ -44,8 +49,8 @@ export function eligibilityWhere(criteria: {
     conditions.push({
       OR: [
         { minGpa: null },
-        { gpaScale: 4, minGpa: { lte: fraction * 4 } },
-        { gpaScale: 10, minGpa: { lte: fraction * 10 } },
+        { gpaScale: 4, minGpa: { lte: roundGpa(fraction * 4) } },
+        { gpaScale: 10, minGpa: { lte: roundGpa(fraction * 10) } },
       ],
     })
   }
