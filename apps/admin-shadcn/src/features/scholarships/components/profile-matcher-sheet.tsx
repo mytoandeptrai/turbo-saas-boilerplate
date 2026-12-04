@@ -51,7 +51,10 @@ function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () 
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-6 px-4">
+    <form
+      onSubmit={handleSubmit}
+      className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4"
+    >
       <div className="space-y-2">
         <Label htmlFor="profile-gpa">GPA</Label>
         <div className="flex gap-2">
@@ -122,14 +125,14 @@ function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () 
           inputMode="decimal"
           min={0}
           max={50}
-          step="0.5"
+          step="any"
           placeholder="vd. 3"
           value={workExpYears}
           onChange={(event) => setWorkExpYears(event.target.value)}
         />
         <p className="text-xs text-slate-500">
-          Tính thời gian đi làm toàn thời gian. Học bổng yêu cầu kinh nghiệm tối thiểu sẽ được so
-          với số này; học bổng coi trọng kinh nghiệm sẽ ghi nhận đây là điểm cộng.
+          Tính thời gian đi làm toàn thời gian sau khi tốt nghiệp. Học bổng yêu cầu kinh nghiệm tối
+          thiểu sẽ được so với số này; học bổng coi trọng kinh nghiệm sẽ ghi nhận đây là điểm cộng.
         </p>
       </div>
 
