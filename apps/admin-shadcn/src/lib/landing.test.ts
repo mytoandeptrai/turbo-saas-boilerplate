@@ -18,10 +18,22 @@ describe('landingPath', () => {
     expect(landingPath('USER', '/settings/general')).toBe('/settings/general')
   })
 
-  it.each(['https://evil.example', '//evil.example', String.raw`/\evil.example`, 'crawlers', ''])(
-    'ignores the non-local target %j',
-    (target) => {
-      expect(landingPath('ADMIN', target)).toBe('/dashboards/analytics')
-    },
-  )
+  it('keeps the query and hash of the requested page', () => {
+    expect(landingPath('USER', '/scholarships?view=programs#top')).toBe(
+      '/scholarships?view=programs#top',
+    )
+  })
+
+  it.each([
+    'https://evil.example',
+    '//evil.example',
+    String.raw`/\evil.example`,
+    '/\t/evil.example',
+    '/\n/evil.example',
+    String.raw`/\t\evil.example`.replace(String.raw`\t`, '\t'),
+    'crawlers',
+    '',
+  ])('ignores the non-local target %j', (target) => {
+    expect(landingPath('ADMIN', target)).toBe('/dashboards/analytics')
+  })
 })

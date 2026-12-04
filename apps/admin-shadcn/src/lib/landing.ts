@@ -3,9 +3,21 @@ import { hasRequiredRole, ROLES } from '@/lib/rbac'
 
 import type { RoleType } from '@/lib/rbac'
 
-/** Only same-origin paths: "/x", never "//host" or "/\host" */
-function isLocalPath(path: string): boolean {
-  return /^\/(?![/\\])/.test(path)
+const PLACEHOLDER_ORIGIN = 'http://local.invalid'
+
+/**
+ * The same-origin path a target resolves to, or null when a browser would
+ * resolve it to another origin ("//host", "/\\host", "/<tab>/host", ...).
+ */
+function localPath(target: string): string | null {
+  if (!target.startsWith('/')) return null
+  let url: URL
+  try {
+    url = new URL(target, PLACEHOLDER_ORIGIN)
+  } catch {
+    return null
+  }
+  return url.origin === PLACEHOLDER_ORIGIN ? `${url.pathname}${url.search}${url.hash}` : null
 }
 
 /**
@@ -13,7 +25,8 @@ function isLocalPath(path: string): boolean {
  * else the admin dashboard for admins and the public portal for everyone else.
  */
 export function landingPath(role: RoleType | null | undefined, redirectTo?: string | null): string {
-  if (redirectTo && isLocalPath(redirectTo)) return redirectTo
+  const requested = redirectTo ? localPath(redirectTo) : null
+  if (requested) return requested
   return hasRequiredRole(role, ROLES.ADMIN) ? appPaths.dashboard.href : appPaths.scholarships.href
 }
 
