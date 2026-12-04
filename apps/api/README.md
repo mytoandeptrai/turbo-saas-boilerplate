@@ -89,13 +89,12 @@ src/
 | `user-management` | Anemic            | User list, ban/unban                                          |
 | `profile`         | Anemic            | Current user profile view and update                          |
 | `audit-log`       | Anemic            | Audit log query                                               |
-| `dashboard`       | Anemic            | Stats aggregation                                             |
 | `upload`          | Anemic            | File upload — Multer diskStorage, 10 MB limit, image/\* + PDF |
 | `cache`           | Anemic            | Redis cache service wrapper                                   |
-| `scheduled-tasks` | Anemic            | @nestjs/schedule examples (cron/interval/timeout)             |
-| `todo`            | Anemic            | Minimal CRUD reference implementation                         |
-| `article`         | Rich DDD          | Aggregate root + domain events (DDD reference)                |
-| `order`           | Rich DDD          | Advanced features: idempotency, optimistic lock, async, bulk  |
+| `scheduled-tasks` | Anemic            | Hourly cleanup of expired sessions (@nestjs/schedule)         |
+| `scholarship`     | Rich DDD          | Scholarships, programs, net cost, LLM ingestion               |
+| `visa-pathways`   | Rich DDD          | Visa pathway search and profile matching                      |
+| `crawlers`        | Rich DDD          | Background crawl runs with progress tracking                  |
 
 ## Error Handling
 
@@ -132,6 +131,6 @@ AllExceptionsFilter → ProblemDetailsFilter → ThrottlerExceptionFilter
 
 | Module             | Use to learn                                                |
 | ------------------ | ----------------------------------------------------------- |
-| `modules/todo/`    | Minimal anemic CRUD                                         |
-| `modules/article/` | DDD aggregate root + domain events                          |
-| `modules/order/`   | Idempotency, optimistic locking, async processing, bulk ops |
+| `modules/upload/`        | Minimal anemic module                              |
+| `modules/scholarship/`   | DDD value objects, domain services, use cases      |
+| `modules/visa-pathways/` | DDD value objects and matching rules               |
