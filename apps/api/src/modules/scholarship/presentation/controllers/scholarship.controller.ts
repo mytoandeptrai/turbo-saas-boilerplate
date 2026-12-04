@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common'
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger'
 
+import { SourceKind } from '@/modules/scholarship/application/ports/source-catalog.port'
 import { IngestScholarshipSourceUseCase } from '@/modules/scholarship/application/use-cases/ingest-scholarship-source.use-case'
 import { SearchScholarshipsUseCase } from '@/modules/scholarship/application/use-cases/search-scholarships.use-case'
 import {
@@ -33,7 +34,9 @@ import { UseEnvelope } from '@/shared-kernel/infrastructure/decorators/use-envel
 import { OffsetPaginationDto } from '@/shared-kernel/infrastructure/dtos/offset-pagination.dto'
 import { ErrorCode } from '@/shared-kernel/infrastructure/enums/error-code'
 
+/** Sitemap pages ingested when no limit is given; the short seed list always runs in full */
 const DEFAULT_INGEST_LIMIT = 5
+const MAX_INGEST_LIMIT = 50
 
 @ApiTags('Scholarships')
 @ApiBearerAuth()
@@ -87,7 +90,10 @@ export class ScholarshipController {
     }
     const accepted = dto.url
       ? [dto.url]
-      : await this.ingestSource.listSourceUrls(dto.source!, dto.limit ?? DEFAULT_INGEST_LIMIT)
+      : await this.ingestSource.listSourceUrls(
+          dto.source!,
+          dto.limit ?? (dto.source === SourceKind.SEEDS ? MAX_INGEST_LIMIT : DEFAULT_INGEST_LIMIT),
+        )
 
     this.ingestSource.executeMany(accepted).catch((error: unknown) => {
       this.logger.error('Ingestion run aborted', error)
