@@ -1038,7 +1038,7 @@ export interface components {
              * @description Ingest every URL of a known source; ignored when "url" is given
              * @enum {string}
              */
-            source?: "SEEDS" | "SCHOLARS4DEV";
+            source?: "SEEDS" | "SCHOLARS4DEV" | "AGGREGATORS";
             /**
              * @description Ingest this single page
              * @example https://stipendiumhungaricum.hu/apply/
@@ -1528,7 +1528,7 @@ export interface components {
              * @example GOV_SEEDS
              * @enum {string}
              */
-            source: "SCHOLARS4DEV" | "GOV_SEEDS" | "VISA_FEEDS" | "ALL";
+            source: "SCHOLARS4DEV" | "AGGREGATORS" | "GOV_SEEDS" | "VISA_FEEDS" | "ALL";
             /**
              * @description Posts to take from the scholars4dev sitemap, newest first (default 5). Government seeds and visa feeds always run in full.
              * @example 5
@@ -1558,7 +1558,7 @@ export interface components {
              * @description Set on the row of a background run; null on per-page rows
              * @enum {string|null}
              */
-            source: "SCHOLARS4DEV" | "GOV_SEEDS" | "VISA_FEEDS" | "ALL" | null;
+            source: "SCHOLARS4DEV" | "AGGREGATORS" | "GOV_SEEDS" | "VISA_FEEDS" | "ALL" | null;
             /** @description Pages the run will crawl; null until its feeds are listed */
             pagesTotal: number | null;
             pagesProcessed: number | null;

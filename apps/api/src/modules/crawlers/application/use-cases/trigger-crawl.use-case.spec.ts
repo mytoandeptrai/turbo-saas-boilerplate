@@ -14,6 +14,7 @@ describe('trigger crawl use case', () => {
   let govSeeds: ReturnType<typeof createMock<CrawlFeed>>
   let scholars4dev: ReturnType<typeof createMock<CrawlFeed>>
   let visa: ReturnType<typeof createMock<CrawlFeed>>
+  let aggregators: ReturnType<typeof createMock<CrawlFeed>>
   let useCase: TriggerCrawlUseCase
 
   const lastUpdate = () => runLog.update.mock.calls.at(-1)![1]
@@ -23,13 +24,16 @@ describe('trigger crawl use case', () => {
     govSeeds = createMock<CrawlFeed>()
     scholars4dev = createMock<CrawlFeed>()
     visa = createMock<CrawlFeed>()
+    aggregators = createMock<CrawlFeed>()
+    aggregators.listUrls.mockResolvedValue(['https://agg/a'])
     runLog.start.mockResolvedValue('run-1')
     runLog.update.mockResolvedValue()
     govSeeds.listUrls.mockResolvedValue(['https://gov/a', 'https://gov/b'])
     scholars4dev.listUrls.mockResolvedValue(['https://s4d/a'])
     visa.listUrls.mockResolvedValue(['https://visa/a'])
-    for (const feed of [govSeeds, scholars4dev, visa]) feed.ingest.mockResolvedValue(ok)
-    useCase = new TriggerCrawlUseCase(runLog, govSeeds, scholars4dev, visa)
+    for (const feed of [govSeeds, scholars4dev, visa, aggregators])
+      feed.ingest.mockResolvedValue(ok)
+    useCase = new TriggerCrawlUseCase(runLog, govSeeds, scholars4dev, visa, aggregators)
   })
 
   it('returns the run id before any page is crawled', async () => {
@@ -92,10 +96,11 @@ describe('trigger crawl use case', () => {
     expect(govSeeds.ingest).toHaveBeenCalledTimes(2)
     expect(visa.ingest).toHaveBeenCalledTimes(1)
     expect(scholars4dev.ingest).toHaveBeenCalledTimes(1)
-    expect(lastUpdate()).toMatchObject({ status: 'SUCCESS', pagesTotal: 4, pagesProcessed: 4 })
+    expect(aggregators.ingest).toHaveBeenCalledTimes(1)
+    expect(lastUpdate()).toMatchObject({ status: 'SUCCESS', pagesTotal: 5, pagesProcessed: 5 })
   })
 
-  it('caps the scholars4dev sitemap at 5 pages unless a limit is given', async () => {
+  it('caps sitemap feeds at 5 pages unless a limit is given', async () => {
     await useCase.execute({ source: 'SCHOLARS4DEV' })
     await useCase.whenIdle()
     expect(scholars4dev.listUrls).toHaveBeenLastCalledWith(5)
@@ -103,6 +108,10 @@ describe('trigger crawl use case', () => {
     await useCase.execute({ source: 'SCHOLARS4DEV', limit: 12 })
     await useCase.whenIdle()
     expect(scholars4dev.listUrls).toHaveBeenLastCalledWith(12)
+
+    await useCase.execute({ source: 'AGGREGATORS' })
+    await useCase.whenIdle()
+    expect(aggregators.listUrls).toHaveBeenLastCalledWith(5)
   })
 
   it('does not limit curated feeds', async () => {
@@ -140,7 +149,7 @@ describe('trigger crawl use case', () => {
     expect(visa.ingest).toHaveBeenCalledTimes(1)
     expect(lastUpdate()).toMatchObject({
       status: 'FAILED',
-      pagesProcessed: 2,
+      pagesProcessed: 3,
       errorDetails: 'GOV_SEEDS: catalog down',
     })
   })

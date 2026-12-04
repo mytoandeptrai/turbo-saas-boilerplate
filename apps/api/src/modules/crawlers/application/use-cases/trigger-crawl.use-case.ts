@@ -3,6 +3,7 @@ import { ConflictException, Inject, Injectable, Logger } from '@nestjs/common'
 import { CrawlRunProgress } from '@/modules/crawlers/domain/crawl-run-progress'
 import { CrawlSource, feedsOf } from '@/modules/crawlers/domain/enums/crawl-source.enum'
 import {
+  AGGREGATORS_FEED,
   GOV_SEEDS_FEED,
   SCHOLARS4DEV_FEED,
   VISA_FEED,
@@ -18,12 +19,17 @@ import type {
 } from '@/shared-kernel/application/ports/crawl-run-log.port'
 import type { OnApplicationBootstrap } from '@nestjs/common'
 
-/** The scholars4dev sitemap is open-ended; a run takes its newest posts only */
+/** Sitemap feeds are open-ended; a run takes their newest posts only */
 export const DEFAULT_SITEMAP_PAGES = 5
+
+const SITEMAP_FEEDS: ReadonlySet<CrawlFeedName> = new Set([
+  CrawlSource.SCHOLARS4DEV,
+  CrawlSource.AGGREGATORS,
+])
 
 export interface TriggerCrawlInput {
   source: CrawlSource
-  /** Pages to take from the scholars4dev sitemap; curated feeds always run in full */
+  /** Pages to take from each sitemap feed; curated feeds always run in full */
   limit?: number
 }
 
@@ -45,8 +51,14 @@ export class TriggerCrawlUseCase implements OnApplicationBootstrap {
     @Inject(GOV_SEEDS_FEED) govSeeds: CrawlFeed,
     @Inject(SCHOLARS4DEV_FEED) scholars4dev: CrawlFeed,
     @Inject(VISA_FEED) visa: CrawlFeed,
+    @Inject(AGGREGATORS_FEED) aggregators: CrawlFeed,
   ) {
-    this.#feeds = { GOV_SEEDS: govSeeds, SCHOLARS4DEV: scholars4dev, VISA_FEEDS: visa }
+    this.#feeds = {
+      GOV_SEEDS: govSeeds,
+      SCHOLARS4DEV: scholars4dev,
+      AGGREGATORS: aggregators,
+      VISA_FEEDS: visa,
+    }
   }
 
   /** A run cannot outlive the process that held it. */
@@ -126,7 +138,7 @@ export class TriggerCrawlUseCase implements OnApplicationBootstrap {
         let urls: string[]
         try {
           urls = await feed.listUrls(
-            name === CrawlSource.SCHOLARS4DEV ? (input.limit ?? DEFAULT_SITEMAP_PAGES) : undefined,
+            SITEMAP_FEEDS.has(name) ? (input.limit ?? DEFAULT_SITEMAP_PAGES) : undefined,
           )
         } catch (error) {
           progress.recordError(`${name}: ${error instanceof Error ? error.message : String(error)}`)

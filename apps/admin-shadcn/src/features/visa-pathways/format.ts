@@ -15,7 +15,7 @@ export type Tone = 'positive' | 'warning' | 'muted' | 'critical' | 'neutral'
 export const MIN_AGE = 18
 export const MAX_AGE = 45
 
-export const VISA_COUNTRY_CODES = ['AU', 'NZ', 'DE', 'CA', 'US'] as const
+export const VISA_COUNTRY_CODES = ['AU', 'NZ', 'DE', 'CA', 'US', 'JP', 'GB'] as const
 
 export const IELTS_BANDS = [4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8] as const
 

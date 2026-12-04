@@ -30,6 +30,7 @@ import { UniversityProgramRepositoryImpl } from '@/modules/scholarship/infrastru
 import { ProgramController } from '@/modules/scholarship/presentation/controllers/program.controller'
 import { ScholarshipController } from '@/modules/scholarship/presentation/controllers/scholarship.controller'
 import {
+  AGGREGATORS_FEED,
   GOV_SEEDS_FEED,
   SCHOLARS4DEV_FEED,
 } from '@/shared-kernel/application/ports/crawl-feed.port'
@@ -72,7 +73,18 @@ import { PAGE_EXTRACTION_PORT } from '@/shared-kernel/application/ports/page-ext
         ingest.asFeed(SourceKind.SCHOLARS4DEV),
       inject: [IngestScholarshipSourceUseCase],
     },
+    {
+      provide: AGGREGATORS_FEED,
+      useFactory: (ingest: IngestScholarshipSourceUseCase) => ingest.asFeed(SourceKind.AGGREGATORS),
+      inject: [IngestScholarshipSourceUseCase],
+    },
   ],
-  exports: [PAGE_EXTRACTION_PORT, CRAWL_RUN_LOG, GOV_SEEDS_FEED, SCHOLARS4DEV_FEED],
+  exports: [
+    PAGE_EXTRACTION_PORT,
+    CRAWL_RUN_LOG,
+    GOV_SEEDS_FEED,
+    SCHOLARS4DEV_FEED,
+    AGGREGATORS_FEED,
+  ],
 })
 export class ScholarshipModule {}

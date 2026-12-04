@@ -3,6 +3,8 @@ export const SourceKind = {
   SEEDS: 'SEEDS',
   /** Scholarship posts discovered from the scholars4dev.com sitemap */
   SCHOLARS4DEV: 'SCHOLARS4DEV',
+  /** Scholarship posts discovered from the sitemaps of other aggregator sites */
+  AGGREGATORS: 'AGGREGATORS',
 } as const
 
 export type SourceKind = (typeof SourceKind)[keyof typeof SourceKind]

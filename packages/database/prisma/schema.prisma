@@ -189,6 +189,7 @@ enum CrawlStatus {
 
 enum CrawlSource {
   SCHOLARS4DEV
+  AGGREGATORS
   GOV_SEEDS
   VISA_FEEDS
   ALL

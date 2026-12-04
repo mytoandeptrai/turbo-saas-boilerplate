@@ -7,6 +7,7 @@ export const SOURCE_LABELS: Record<CrawlSource, string> = {
   ALL: 'Tất cả nguồn',
   GOV_SEEDS: 'Học bổng chính phủ',
   SCHOLARS4DEV: 'Scholars4dev',
+  AGGREGATORS: 'Trang tổng hợp học bổng khác',
   VISA_FEEDS: 'Trang visa chính thức',
 }
 

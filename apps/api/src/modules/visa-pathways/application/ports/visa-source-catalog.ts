@@ -9,7 +9,10 @@ export interface VisaSource {
   category: VisaCategory
 }
 
-/** Official government pages of the tracked visa pathways. */
+/**
+ * Pages of the tracked visa pathways: official government pages where they
+ * can be fetched, a third-party guide where the government site blocks crawlers.
+ */
 export const VISA_SOURCES: readonly VisaSource[] = [
   {
     url: 'https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/work-holiday-462',
@@ -40,5 +43,59 @@ export const VISA_SOURCES: readonly VisaSource[] = [
     country: 'DE',
     visaSubclass: 'Chancenkarte - Opportunity Card',
     category: VisaCategory.JOB_SEEKER,
+  },
+  {
+    url: 'https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/work/after-graduation/about.html',
+    country: 'CA',
+    visaSubclass: 'Post-Graduation Work Permit (PGWP)',
+    category: VisaCategory.GRADUATE_WORK,
+  },
+  {
+    url: 'https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply/federal-skilled-workers.html',
+    country: 'CA',
+    visaSubclass: 'Express Entry - Federal Skilled Worker',
+    category: VisaCategory.SKILLED_WORKER,
+  },
+  {
+    url: 'https://www.moj.go.jp/isa/applications/ssw/index.html',
+    country: 'JP',
+    visaSubclass: 'Specified Skilled Worker (SSW)',
+    category: VisaCategory.SKILLED_WORKER,
+  },
+  {
+    url: 'https://www.moj.go.jp/isa/applications/status/gijinkoku.html',
+    country: 'JP',
+    visaSubclass: 'Engineer / Specialist in Humanities / International Services',
+    category: VisaCategory.SKILLED_WORKER,
+  },
+  {
+    url: 'https://www.moj.go.jp/isa/applications/status/designatedactivities51.html',
+    country: 'JP',
+    visaSubclass: 'J-Find - Future Creation Individual',
+    category: VisaCategory.JOB_SEEKER,
+  },
+  {
+    url: 'https://www.gov.uk/graduate-visa',
+    country: 'GB',
+    visaSubclass: 'Graduate visa',
+    category: VisaCategory.GRADUATE_WORK,
+  },
+  {
+    url: 'https://www.gov.uk/skilled-worker-visa',
+    country: 'GB',
+    visaSubclass: 'Skilled Worker visa',
+    category: VisaCategory.SKILLED_WORKER,
+  },
+  {
+    url: 'https://www.make-it-in-germany.com/en/visa-residence/types/eu-blue-card',
+    country: 'DE',
+    visaSubclass: 'EU Blue Card',
+    category: VisaCategory.SKILLED_WORKER,
+  },
+  {
+    url: 'https://www.internationalstudent.com/study_usa/way-of-life/working-in-the-usa/',
+    country: 'US',
+    visaSubclass: 'F-1 Optional Practical Training (OPT)',
+    category: VisaCategory.GRADUATE_WORK,
   },
 ]

@@ -19,4 +19,5 @@ export interface CrawlFeed {
 
 export const GOV_SEEDS_FEED = Symbol('GOV_SEEDS_FEED')
 export const SCHOLARS4DEV_FEED = Symbol('SCHOLARS4DEV_FEED')
+export const AGGREGATORS_FEED = Symbol('AGGREGATORS_FEED')
 export const VISA_FEED = Symbol('VISA_FEED')
