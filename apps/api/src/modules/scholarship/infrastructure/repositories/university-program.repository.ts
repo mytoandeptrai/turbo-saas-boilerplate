@@ -5,6 +5,11 @@ import {
   eligibilityWhere,
   toEligibility,
 } from '@/modules/scholarship/infrastructure/repositories/eligibility.mapper'
+import {
+  inIdOrder,
+  loadRatesToVnd,
+  sortIdsByVnd,
+} from '@/modules/scholarship/infrastructure/repositories/vnd-sort'
 
 import type {
   ProgramSearchCriteria,
@@ -32,6 +37,31 @@ export class UniversityProgramRepositoryImpl implements UniversityProgramReposit
       ...(criteria.countryCodes?.length && { countryCode: { in: criteria.countryCodes } }),
       ...(criteria.degreeLevels?.length && { degreeLevel: { in: criteria.degreeLevels } }),
       AND: eligibilityWhere(criteria),
+    }
+
+    if (criteria.sortBy === 'annualTuition') {
+      const [candidates, rates] = await Promise.all([
+        this.prisma.universityProgram.findMany({
+          where,
+          select: { id: true, annualTuition: true, tuitionCurrency: true },
+        }),
+        loadRatesToVnd(this.prisma),
+      ])
+      const ids = sortIdsByVnd(
+        candidates.map((row) => ({
+          id: row.id,
+          amount: row.annualTuition.toNumber(),
+          currency: row.tuitionCurrency,
+        })),
+        rates,
+        criteria.sortOrder,
+      )
+      const start = (criteria.page - 1) * criteria.pageSize
+      const pageIds = ids.slice(start, start + criteria.pageSize)
+      const pageRows = await this.prisma.universityProgram.findMany({
+        where: { id: { in: pageIds } },
+      })
+      return { data: inIdOrder(pageIds, pageRows).map((row) => toDomain(row)), total: ids.length }
     }
 
     const [rows, total] = await Promise.all([

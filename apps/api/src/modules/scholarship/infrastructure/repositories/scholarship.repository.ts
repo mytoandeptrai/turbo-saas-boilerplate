@@ -7,6 +7,12 @@ import {
   eligibilityWhere,
   toEligibility,
 } from '@/modules/scholarship/infrastructure/repositories/eligibility.mapper'
+/** Prisma only accepts a `nulls` ordering on optional columns. */
+import {
+  inIdOrder,
+  loadRatesToVnd,
+  sortIdsByVnd,
+} from '@/modules/scholarship/infrastructure/repositories/vnd-sort'
 
 import type {
   ScholarshipRepository,
@@ -15,8 +21,7 @@ import type {
 import type { Scholarship, ScholarshipDraft } from '@/modules/scholarship/domain/models/scholarship'
 import type { Prisma, Scholarship as ScholarshipRow } from '@workspace/database'
 
-/** Prisma only accepts a `nulls` ordering on optional columns. */
-const NULLABLE_SORT_FIELDS: ReadonlySet<string> = new Set(['deadline', 'monthlyStipendAmount'])
+const NULLABLE_SORT_FIELDS: ReadonlySet<string> = new Set(['deadline'])
 
 /** Keeps a slug unique when another source page already owns it. */
 function sourceScopedSlug(slug: string, sourceUrl: string): string {
@@ -41,6 +46,29 @@ export class ScholarshipRepositoryImpl implements ScholarshipRepository {
       ...(criteria.degreeLevels?.length && { degreeLevels: { hasSome: criteria.degreeLevels } }),
       ...(criteria.fundingTypes && { fundingType: { in: criteria.fundingTypes } }),
       AND: eligibilityWhere(criteria),
+    }
+
+    if (criteria.sortBy === 'monthlyStipendAmount') {
+      const [candidates, rates] = await Promise.all([
+        this.prisma.scholarship.findMany({
+          where,
+          select: { id: true, monthlyStipendAmount: true, currency: true },
+        }),
+        loadRatesToVnd(this.prisma),
+      ])
+      const ids = sortIdsByVnd(
+        candidates.map((row) => ({
+          id: row.id,
+          amount: row.monthlyStipendAmount?.toNumber() ?? null,
+          currency: row.currency,
+        })),
+        rates,
+        criteria.sortOrder,
+      )
+      const start = (criteria.page - 1) * criteria.pageSize
+      const pageIds = ids.slice(start, start + criteria.pageSize)
+      const pageRows = await this.prisma.scholarship.findMany({ where: { id: { in: pageIds } } })
+      return { data: inIdOrder(pageIds, pageRows).map((row) => toDomain(row)), total: ids.length }
     }
 
     const [rows, total] = await Promise.all([
