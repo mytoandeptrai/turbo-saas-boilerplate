@@ -62,7 +62,7 @@ export interface IngestOptions {
  * content hash, so pages crawled under an older version are extracted again
  * instead of being skipped as unchanged.
  */
-const EXTRACTION_VERSION = 4
+const EXTRACTION_VERSION = 5
 
 type Outcome = Omit<IngestResult, 'targetUrl' | 'runDurationMs'> & { contentHash: string | null }
 
