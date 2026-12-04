@@ -7,7 +7,14 @@ import type { VisaPathway } from '@/features/visa-pathways/format'
 export function FinancialProof({ pathway }: { pathway: VisaPathway }) {
   const { financialProof, financialProofMinVnd, financialProofAlternative } = pathway
   if (financialProofMinVnd <= 0) {
-    return <span className="text-slate-600">Không nêu mức cố định</span>
+    return (
+      <span className="text-slate-600">
+        Không nêu mức cố định
+        {financialProofAlternative && (
+          <span className="block text-xs text-slate-500">{financialProofAlternative}</span>
+        )}
+      </span>
+    )
   }
   return (
     <span className="tabular-nums">

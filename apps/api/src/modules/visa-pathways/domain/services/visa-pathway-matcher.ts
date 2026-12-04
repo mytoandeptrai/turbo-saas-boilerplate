@@ -41,7 +41,10 @@ export function hasProfile(profile: ApplicantProfile): boolean {
 
 function evaluateFunds(pathway: VisaPathway, available: number | undefined): CriterionResult {
   const required = pathway.financialProofMinVnd
-  if (required <= 0) return CriterionResult.MET
+  if (required <= 0) {
+    // No amount to compare, but the authority still asks for evidence
+    return pathway.financialProofAlternative ? CriterionResult.UNKNOWN : CriterionResult.MET
+  }
   if (available === undefined) return CriterionResult.UNKNOWN
   if (available >= required) return CriterionResult.MET
   // Own funds are short, but the authority accepts something else in their place
@@ -75,6 +78,17 @@ const UNKNOWN_NOTES: Record<keyof CriteriaResults, string> = {
   education: 'Hãy đối chiếu yêu cầu học vấn với trang chính thức.',
   english: 'Hãy đối chiếu yêu cầu tiếng Anh với trang chính thức.',
   funds: 'Chưa kiểm tra được chứng minh tài chính: hãy nhập số tiền bạn có.',
+}
+
+function fundsReviewNote(pathway: VisaPathway, shortfallVnd: number): string {
+  const alternative = pathway.financialProofAlternative
+  if (!alternative) return UNKNOWN_NOTES.funds
+  if (pathway.financialProofMinVnd <= 0) {
+    return `Không nêu mức tiền cố định, nhưng cần chứng minh tài chính bằng: ${alternative}. Hãy kiểm tra trên trang chính thức.`
+  }
+  return shortfallVnd > 0
+    ? `Tiền của bạn chưa đủ, nhưng có thể thay bằng: ${alternative}. Hãy kiểm tra trên trang chính thức.`
+    : UNKNOWN_NOTES.funds
 }
 
 function failureNotes(pathway: VisaPathway, criteria: CriteriaResults): string[] {
@@ -120,11 +134,7 @@ export function assessPathway(pathway: VisaPathway, profile: ApplicantProfile): 
       : Math.max(0, pathway.financialProofMinVnd - profile.availableFundsVnd)
   for (const key of Object.keys(criteria) as (keyof CriteriaResults)[]) {
     if (criteria[key] !== CriterionResult.UNKNOWN) continue
-    notes.push(
-      key === 'funds' && fundsShortfallVnd > 0
-        ? `Tiền của bạn chưa đủ, nhưng có thể thay bằng: ${pathway.financialProofAlternative}. Hãy kiểm tra trên trang chính thức.`
-        : UNKNOWN_NOTES[key],
-    )
+    notes.push(key === 'funds' ? fundsReviewNote(pathway, fundsShortfallVnd) : UNKNOWN_NOTES[key])
   }
 
   return {

@@ -105,7 +105,7 @@ export function VisaFiltersPanel({ filters, onChange }: VisaFiltersPanelProps) {
       </div>
 
       <div className="space-y-2">
-        <Label className="text-slate-700">English level</Label>
+        <Label className="text-slate-700">Trình độ tiếng Anh</Label>
         <Select
           items={IELTS_ITEMS}
           value={filters.ielts === null ? ANY : String(filters.ielts)}
@@ -127,7 +127,7 @@ export function VisaFiltersPanel({ filters, onChange }: VisaFiltersPanelProps) {
       </div>
 
       <div className="space-y-2">
-        <Label className="text-slate-700">Highest education</Label>
+        <Label className="text-slate-700">Học vấn cao nhất</Label>
         <Select
           items={EDUCATION_ITEMS}
           value={filters.educationLevel ?? ANY}

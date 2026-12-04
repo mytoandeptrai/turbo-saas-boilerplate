@@ -123,6 +123,18 @@ describe('assessPathway', () => {
       'Tiền của bạn chưa đủ, nhưng có thể thay bằng: a declaration of commitment from a sponsor. Hãy kiểm tra trên trang chính thức.',
     )
   })
+
+  it('asks for a review when evidence is required without a stated amount', () => {
+    const assessment = assessPathway(
+      pathway({ financialProofMinVnd: 0, financialProofAlternative: 'a sponsor letter' }),
+      { ...strongProfile, availableFundsVnd: 10_000_000 },
+    )
+
+    expect(assessment.criteria.funds).toBe('UNKNOWN')
+    expect(assessment.notes).toContain(
+      'Không nêu mức tiền cố định, nhưng cần chứng minh tài chính bằng: a sponsor letter. Hãy kiểm tra trên trang chính thức.',
+    )
+  })
 })
 
 describe('hasProfile', () => {
