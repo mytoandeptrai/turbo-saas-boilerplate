@@ -23,6 +23,14 @@ describe('visa extraction schema', () => {
     })
   })
 
+  it('accepts a page that states no identity', () => {
+    expect(visaExtractionTask.parse({})).toMatchObject({
+      country: null,
+      visaSubclass: null,
+      category: null,
+    })
+  })
+
   it('rejects an unknown category or status', () => {
     expect(() => visaExtractionTask.parse({ ...minimal, category: 'TOURIST' })).toThrow()
     expect(() => visaExtractionTask.parse({ ...minimal, status: 'MAYBE' })).toThrow()

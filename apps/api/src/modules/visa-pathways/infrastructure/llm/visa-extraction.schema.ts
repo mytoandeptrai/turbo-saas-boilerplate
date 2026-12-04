@@ -11,13 +11,16 @@ const text = nullable(z.string().trim().min(1))
 const age = nullable(z.number().int().min(0).max(120))
 
 export const visaExtractionSchema = z.object({
-  country: z
-    .string()
-    .trim()
-    .length(2)
-    .transform((value) => value.toUpperCase()),
-  visaSubclass: z.string().trim().min(1),
-  category: z.enum(Object.values(VisaCategory) as [VisaCategory, ...VisaCategory[]]),
+  // Identity may be missing: a seed page already carries its own
+  country: nullable(
+    z
+      .string()
+      .trim()
+      .length(2)
+      .transform((value) => value.toUpperCase()),
+  ),
+  visaSubclass: text,
+  category: nullable(z.enum(Object.values(VisaCategory) as [VisaCategory, ...VisaCategory[]])),
   minAge: age,
   maxAge: age,
   educationMin: text,

@@ -5,9 +5,9 @@ import type { ExtractionTask } from '@/shared-kernel/application/ports/page-extr
 /** One visa pathway as read from an official page; null means "not stated". */
 export interface ExtractedVisaPathway {
   /** ISO 3166-1 alpha-2, upper case */
-  country: string
-  visaSubclass: string
-  category: VisaCategory
+  country: string | null
+  visaSubclass: string | null
+  category: VisaCategory | null
   minAge: number | null
   maxAge: number | null
   educationMin: string | null

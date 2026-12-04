@@ -89,6 +89,21 @@ describe('ingestVisaSourcesUseCase', () => {
     )
   })
 
+  it('uses the seed identity when the page states none', async () => {
+    page = extracted({ country: null, visaSubclass: null, category: null })
+    await useCase.execute(SEED.url)
+    expect(repository.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ country: 'AU', visaSubclass: '462 - Work and Holiday' }),
+    )
+  })
+
+  it('refuses an unknown page that states no identity', async () => {
+    page = extracted({ visaSubclass: null })
+    await expect(useCase.execute('https://example.org/visa')).rejects.toThrow(
+      'does not state the visa country, name and category',
+    )
+  })
+
   it('leaves the proof of funds unset when the page states none', async () => {
     page = extracted({ financialProofAmount: null, financialProofCurrency: null })
     await useCase.execute(SEED.url)

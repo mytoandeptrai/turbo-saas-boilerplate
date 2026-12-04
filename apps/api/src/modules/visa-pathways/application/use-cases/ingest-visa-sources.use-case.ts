@@ -69,11 +69,18 @@ export class IngestVisaSourcesUseCase {
       }
     }
 
+    // A seed page keeps its canonical identity however the model words it
+    const country = source?.country ?? extracted.country
+    const visaSubclass = source?.visaSubclass ?? extracted.visaSubclass
+    const category = source?.category ?? extracted.category
+    if (!country || !visaSubclass || !category) {
+      throw new Error('The page does not state the visa country, name and category')
+    }
+
     return {
-      // A seed page keeps its canonical identity however the model words it
-      country: source?.country ?? extracted.country,
-      visaSubclass: source?.visaSubclass ?? extracted.visaSubclass,
-      category: source?.category ?? extracted.category,
+      country,
+      visaSubclass,
+      category,
       minAge: extracted.minAge,
       maxAge: extracted.maxAge,
       educationMin: extracted.educationMin,
