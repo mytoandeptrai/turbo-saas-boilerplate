@@ -10,7 +10,7 @@ import {
 } from '@/features/scholarships/format'
 import { ScholarshipDetailPage } from '@/features/scholarships/scholarship-detail-page'
 import { SCHOLARSHIP_COUNTRIES, VISA_COUNTRIES } from '@/lib/seo/countries'
-import { breadcrumbJsonLd, JsonLd } from '@/lib/seo/json-ld'
+import { breadcrumbJsonLd, howToJsonLd, JsonLd } from '@/lib/seo/json-ld'
 import { getScholarship } from '@/lib/seo/portal-data'
 import { pageMetadata } from '@/lib/seo/site'
 
@@ -47,14 +47,30 @@ export default async function Page({ params }: Props) {
   const country = SCHOLARSHIP_COUNTRIES.find(({ code }) => code === scholarship.countryCode)
   const visaCountry = VISA_COUNTRIES.find(({ code }) => code === scholarship.countryCode)
 
+  const path = appPaths.scholarships.detail.getHref(scholarship.slug)
+
   return (
     <>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: 'Trang chủ', path: appPaths.home.href },
-          { name: 'Học bổng', path: appPaths.scholarships.href },
-          { name: scholarship.title, path: appPaths.scholarships.detail.getHref(scholarship.slug) },
-        ])}
+        data={[
+          breadcrumbJsonLd([
+            { name: 'Trang chủ', path: appPaths.home.href },
+            { name: 'Học bổng', path: appPaths.scholarships.href },
+            { name: scholarship.title, path },
+          ]),
+          ...(scholarship.guide
+            ? [
+                howToJsonLd({
+                  name: `Cách nộp hồ sơ ${scholarship.title}`,
+                  description:
+                    scholarship.guide.timeline ?? `Các bước nộp hồ sơ ${scholarship.title}.`,
+                  path,
+                  steps: scholarship.guide.steps,
+                  supplies: scholarship.guide.documents.map((document) => document.name),
+                }),
+              ]
+            : []),
+        ]}
       />
       <ScholarshipDetailPage slug={slug} initialData={scholarship} />
       <RelatedLinks

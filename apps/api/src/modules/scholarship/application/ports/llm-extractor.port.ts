@@ -15,6 +15,13 @@ export const LlmProviderName = {
 export type LlmProviderName = (typeof LlmProviderName)[keyof typeof LlmProviderName]
 
 /** One scholarship as read from a source page, validated but not yet persisted. */
+export interface ExtractedApplicationGuide {
+  timeline: string | null
+  applyUrl: string | null
+  steps: { title: string; detail: string }[]
+  documents: { name: string; note: string | null }[]
+}
+
 export interface ExtractedScholarship {
   title: string
   provider: ScholarshipProvider
@@ -27,6 +34,8 @@ export interface ExtractedScholarship {
   degreeLevels: DegreeLevel[]
   /** Empty when the scholarship is open to every field */
   fieldsOfStudy: FieldOfStudy[]
+  /** Null when the page does not explain how to apply */
+  applicationGuide: ExtractedApplicationGuide | null
   coversTuition: boolean
   /** 0-100 */
   tuitionCoveragePercent: number

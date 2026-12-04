@@ -134,6 +134,7 @@ export const ScholarshipFixtures = {
       currency: 'TWD',
       degreeLevels: ['BACHELOR', 'MASTER', 'PHD'],
       fieldsOfStudy: [],
+      applicationGuide: null,
       coverage: {
         coversTuition: true,
         tuitionCoveragePercent: 100,

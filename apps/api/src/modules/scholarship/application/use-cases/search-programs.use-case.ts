@@ -7,6 +7,7 @@ import {
   hasProfile,
   toProfile,
 } from '@/modules/scholarship/application/use-cases/search-scholarships.use-case'
+import { programApplicationGuide } from '@/modules/scholarship/domain/guides/program-guides'
 import { ErrorCode } from '@/shared-kernel/infrastructure/enums/error-code'
 
 import type { ScholarshipRepository } from '@/modules/scholarship/application/ports/scholarship.repository.port'
@@ -17,6 +18,7 @@ import type {
 import type { DegreeLevel } from '@/modules/scholarship/domain/enums/degree-level.enum'
 import type { FieldOfStudy } from '@/modules/scholarship/domain/enums/field-of-study.enum'
 import type { MatchCategory } from '@/modules/scholarship/domain/enums/match-category.enum'
+import type { ApplicationGuide } from '@/modules/scholarship/domain/models/application-guide'
 import type { Scholarship } from '@/modules/scholarship/domain/models/scholarship'
 import type { UniversityProgram } from '@/modules/scholarship/domain/models/university-program'
 import type { StudentProfile } from '@/modules/scholarship/domain/value-objects/eligibility-thresholds.vo'
@@ -41,6 +43,8 @@ export interface ProgramSearchItem {
 
 export interface ProgramDetail extends ProgramSearchItem {
   scholarships: Scholarship[]
+  /** The usual admission route for the program's country and degree */
+  guide: ApplicationGuide | null
 }
 
 @Injectable()
@@ -81,7 +85,11 @@ export class SearchProgramsUseCase {
       })
     }
     const scholarships = await this.scholarshipRepository.findByProgramId(program.id)
-    return { ...toItem(program, toProfile(profile)), scholarships }
+    return {
+      ...toItem(program, toProfile(profile)),
+      scholarships,
+      guide: programApplicationGuide(program.countryCode, program.degreeLevel),
+    }
   }
 }
 

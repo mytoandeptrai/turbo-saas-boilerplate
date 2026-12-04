@@ -7,6 +7,7 @@ import { FundingType } from '@/modules/scholarship/domain/enums/funding-type.enu
 import { IntakeSemester } from '@/modules/scholarship/domain/enums/intake-semester.enum'
 import { MatchCategory } from '@/modules/scholarship/domain/enums/match-category.enum'
 import { ScholarshipProvider } from '@/modules/scholarship/domain/enums/scholarship-provider.enum'
+import { ApplicationGuideDto } from '@/modules/scholarship/presentation/dtos/application-guide.dto'
 import { OffsetListResponseDto } from '@/shared-kernel/infrastructure/dtos/list-response.dto'
 
 import type { NetCostResult } from '@/modules/scholarship/application/use-cases/calculate-net-cost.use-case'
@@ -244,10 +245,18 @@ export class ScholarshipDetailDto extends ScholarshipListItemDto {
   @ApiProperty({ type: () => ProgramDto, isArray: true })
   programs: ProgramDto[]
 
+  @ApiProperty({
+    type: ApplicationGuideDto,
+    nullable: true,
+    description: 'How to apply, step by step',
+  })
+  guide: ApplicationGuideDto | null
+
   static fromDetail(detail: ScholarshipDetail): ScholarshipDetailDto {
     return {
       ...ScholarshipListItemDto.fromItem(detail),
       programs: detail.programs.map((program) => ProgramDto.fromDomain(program)),
+      guide: detail.guide,
     }
   }
 }
@@ -269,12 +278,20 @@ export class ProgramDetailDto extends ProgramListItemDto {
   @ApiProperty({ type: () => ScholarshipDto, isArray: true })
   scholarships: ScholarshipDto[]
 
+  @ApiProperty({
+    type: ApplicationGuideDto,
+    nullable: true,
+    description: 'How to apply, step by step',
+  })
+  guide: ApplicationGuideDto | null
+
   static fromDetail(detail: ProgramDetail): ProgramDetailDto {
     return {
       ...ProgramListItemDto.fromItem(detail),
       scholarships: detail.scholarships.map((scholarship) =>
         ScholarshipDto.fromDomain(scholarship),
       ),
+      guide: detail.guide,
     }
   }
 }

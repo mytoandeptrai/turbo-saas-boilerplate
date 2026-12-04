@@ -1084,6 +1084,46 @@ export interface components {
             livingCostCurrency: string;
             eligibility: components["schemas"]["EligibilityDto"];
         };
+        /**
+         * @description CURATED: written by hand; EXTRACTED: taken from the source page; GENERAL: the usual route for the country
+         * @enum {string}
+         */
+        GuideOrigin: "CURATED" | "EXTRACTED" | "GENERAL";
+        GuideLinkDto: {
+            label: string;
+            url: string;
+        };
+        ApplicationGuideStepDto: {
+            title: string;
+            detail: string;
+            duration: string | null;
+            cost: string | null;
+            tips: string[];
+            link: components["schemas"]["GuideLinkDto"] | null;
+        };
+        ApplicationGuideDocumentDto: {
+            name: string;
+            note: string | null;
+            /** @description False when only some applicants need it */
+            required: boolean;
+        };
+        GuideSourceDto: {
+            label: string;
+            url: string;
+            /** @description False for third-party guides */
+            official: boolean;
+        };
+        ApplicationGuideDto: {
+            /** @description CURATED: written by hand; EXTRACTED: taken from the source page; GENERAL: the usual route for the country */
+            origin: components["schemas"]["GuideOrigin"];
+            timeline: string | null;
+            applyAt: components["schemas"]["GuideLinkDto"] | null;
+            steps: components["schemas"]["ApplicationGuideStepDto"][];
+            documents: components["schemas"]["ApplicationGuideDocumentDto"][];
+            sources: components["schemas"]["GuideSourceDto"][];
+            /** @example 2026-12-04 */
+            reviewedAt: string | null;
+        };
         ScholarshipDetailDto: {
             /** Format: uuid */
             id: string;
@@ -1149,6 +1189,8 @@ export interface components {
              */
             matchCategory: "SAFETY" | "TARGET" | "REACH" | null;
             programs: components["schemas"]["ProgramDto"][];
+            /** @description How to apply, step by step */
+            guide: components["schemas"]["ApplicationGuideDto"] | null;
         };
         ProgramListItemDto: {
             /** Format: uuid */
@@ -1294,6 +1336,8 @@ export interface components {
              */
             matchCategory: "SAFETY" | "TARGET" | "REACH" | null;
             scholarships: components["schemas"]["ScholarshipDto"][];
+            /** @description How to apply, step by step */
+            guide: components["schemas"]["ApplicationGuideDto"] | null;
         };
         NetCostBreakdownDto: {
             /** @example VND */

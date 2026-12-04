@@ -3,6 +3,7 @@ import type { FieldOfStudy } from '@/modules/scholarship/domain/enums/field-of-s
 import type { FundingType } from '@/modules/scholarship/domain/enums/funding-type.enum'
 import type { IntakeSemester } from '@/modules/scholarship/domain/enums/intake-semester.enum'
 import type { ScholarshipProvider } from '@/modules/scholarship/domain/enums/scholarship-provider.enum'
+import type { ApplicationGuide } from '@/modules/scholarship/domain/models/application-guide'
 import type { EligibilityThresholds } from '@/modules/scholarship/domain/value-objects/eligibility-thresholds.vo'
 
 export interface ScholarshipCoverage {
@@ -38,6 +39,8 @@ export interface Scholarship {
   intakeSemester: IntakeSemester | null
   requiresNomination: boolean
   eligibility: EligibilityThresholds
+  /** How to apply, as extracted from the source page; null when it does not say */
+  applicationGuide: ApplicationGuide | null
   sourceUrl: string
   sourceHash: string
   lastCrawledAt: Date

@@ -15,11 +15,13 @@ import { SCHOLARSHIP_REPOSITORY } from '@/modules/scholarship/application/ports/
 import { SOURCE_CATALOG } from '@/modules/scholarship/application/ports/source-catalog.port'
 import { UNIVERSITY_PROGRAM_REPOSITORY } from '@/modules/scholarship/application/ports/university-program.repository.port'
 import { ScholarshipProvider } from '@/modules/scholarship/domain/enums/scholarship-provider.enum'
+import { GuideOrigin } from '@/modules/scholarship/domain/models/application-guide'
 import { slugify } from '@/modules/scholarship/domain/services/slugify'
 import { EligibilityThresholds } from '@/modules/scholarship/domain/value-objects/eligibility-thresholds.vo'
 
 import type { CrawlerLogRepository } from '@/modules/scholarship/application/ports/crawler-log.repository.port'
 import type {
+  ExtractedApplicationGuide,
   ExtractedScholarship,
   ILlmExtractor,
   LlmProviderName,
@@ -31,6 +33,7 @@ import type {
   SourceKind,
 } from '@/modules/scholarship/application/ports/source-catalog.port'
 import type { UniversityProgramRepository } from '@/modules/scholarship/application/ports/university-program.repository.port'
+import type { ApplicationGuide } from '@/modules/scholarship/domain/models/application-guide'
 import type { ScholarshipDraft } from '@/modules/scholarship/domain/models/scholarship'
 import type { CrawlFeed } from '@/shared-kernel/application/ports/crawl-feed.port'
 
@@ -58,7 +61,7 @@ export interface IngestOptions {
  * content hash, so pages crawled under an older version are extracted again
  * instead of being skipped as unchanged.
  */
-const EXTRACTION_VERSION = 2
+const EXTRACTION_VERSION = 3
 
 type Outcome = Omit<IngestResult, 'targetUrl' | 'runDurationMs'> & { contentHash: string | null }
 
@@ -115,9 +118,7 @@ export class IngestScholarshipSourceUseCase {
     let contentHash: string | null = null
     try {
       const page = await this.pageFetcher.fetch(targetUrl)
-      contentHash = createHash('sha256')
-        .update(`${EXTRACTION_VERSION}\n${page.text}`)
-        .digest('hex')
+      contentHash = createHash('sha256').update(`${EXTRACTION_VERSION}\n${page.text}`).digest('hex')
       const crawledAt = new Date()
 
       const lastHash = await this.crawlerLogRepository.findLastSuccessfulHash(targetUrl)
@@ -196,6 +197,7 @@ function toDraft(
     currency: item.currency,
     degreeLevels: item.degreeLevels,
     fieldsOfStudy: item.fieldsOfStudy,
+    applicationGuide: item.applicationGuide && toGuide(item.applicationGuide, sourceUrl, crawledAt),
     coverage: {
       coversTuition: item.coversTuition,
       tuitionCoveragePercent: item.tuitionCoveragePercent,
@@ -220,5 +222,32 @@ function toDraft(
     sourceUrl,
     sourceHash,
     lastCrawledAt: crawledAt,
+  }
+}
+
+/** Listing sites that summarise scholarships run by someone else */
+const AGGREGATOR_HOSTS =
+  /(^|\.)(scholars4dev\.com|scholarshipscorner\.website|opportunitiescorners\.com)$/
+
+function toGuide(
+  guide: ExtractedApplicationGuide,
+  sourceUrl: string,
+  crawledAt: Date,
+): ApplicationGuide {
+  const host = new URL(sourceUrl).hostname
+  return {
+    origin: GuideOrigin.EXTRACTED,
+    timeline: guide.timeline,
+    applyAt: guide.applyUrl ? { label: 'Trang nộp hồ sơ', url: guide.applyUrl } : null,
+    steps: guide.steps.map((step) => ({
+      ...step,
+      duration: null,
+      cost: null,
+      tips: [],
+      link: null,
+    })),
+    documents: guide.documents.map((document) => ({ ...document, required: true })),
+    sources: [{ label: host, url: sourceUrl, official: !AGGREGATOR_HOSTS.test(host) }],
+    reviewedAt: crawledAt.toISOString().slice(0, 10),
   }
 }

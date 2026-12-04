@@ -9,10 +9,11 @@ import type { VisaPathway } from '@/features/visa-pathways/format'
 
 type Guide = NonNullable<VisaPathway['guide']>
 
-const SECTION = 'space-y-4 rounded-xl border border-stone-200 bg-white p-5 text-sm text-slate-700'
+export const GUIDE_SECTION =
+  'space-y-4 rounded-xl border border-stone-200 bg-white p-5 text-sm text-slate-700'
 const LINK = 'text-slate-900 underline underline-offset-4 hover:text-slate-600'
 
-function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
+export function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <a href={href} target="_blank" rel="noreferrer" className={LINK}>
       {children}
@@ -29,9 +30,9 @@ function readTicked(storageKey: string): string[] {
   }
 }
 
-function Steps({ steps }: { steps: Guide['steps'] }) {
+export function GuideSteps({ steps }: { steps: Guide['steps'] }) {
   return (
-    <section className={SECTION}>
+    <section className={GUIDE_SECTION}>
       <h2 className="text-base font-semibold text-slate-900">Các bước thực hiện</h2>
       <ol className="space-y-6">
         {steps.map((step, index) => (
@@ -74,14 +75,14 @@ function Steps({ steps }: { steps: Guide['steps'] }) {
   )
 }
 
-function DocumentChecklist({
-  pathwayId,
+export function DocumentChecklist({
+  storageKey,
   documents,
 }: {
-  pathwayId: string
+  /** Browser storage key the ticks are kept under */
+  storageKey: string
   documents: Guide['documents']
 }) {
-  const storageKey = `visa-checklist:${pathwayId}`
   const [ticked, setTicked] = useState(() => readTicked(storageKey))
 
   function toggle(name: string, checked: boolean) {
@@ -97,7 +98,7 @@ function DocumentChecklist({
   const done = documents.filter((document) => ticked.includes(document.name)).length
 
   return (
-    <section className={SECTION}>
+    <section className={GUIDE_SECTION}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-base font-semibold text-slate-900">Giấy tờ cần chuẩn bị</h2>
         <p className="text-slate-500">
@@ -133,7 +134,7 @@ function DocumentChecklist({
 
 function Forms({ forms }: { forms: Guide['forms'] }) {
   return (
-    <section className={SECTION}>
+    <section className={GUIDE_SECTION}>
       <h2 className="text-base font-semibold text-slate-900">Form cần điền và cách điền</h2>
       {forms.map((form) => (
         <div key={form.name} className="space-y-3 rounded-lg border border-stone-200 p-4">
@@ -176,13 +177,13 @@ export function VisaGuide({ pathwayId, guide }: { pathwayId: string; guide: Guid
         </dl>
       )}
 
-      <Steps steps={guide.steps} />
+      <GuideSteps steps={guide.steps} />
       {guide.documents.length > 0 && (
-        <DocumentChecklist pathwayId={pathwayId} documents={guide.documents} />
+        <DocumentChecklist storageKey={`visa-checklist:${pathwayId}`} documents={guide.documents} />
       )}
       {guide.forms.length > 0 && <Forms forms={guide.forms} />}
 
-      <section className={SECTION}>
+      <section className={GUIDE_SECTION}>
         <h2 className="text-base font-semibold text-slate-900">Nguồn tham khảo</h2>
         <ul className="list-disc space-y-1 pl-5">
           {guide.sources.map((source) => (

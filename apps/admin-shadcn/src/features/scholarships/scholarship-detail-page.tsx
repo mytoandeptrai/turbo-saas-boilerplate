@@ -11,6 +11,7 @@ import { Skeleton } from '@workspace/ui/components/skeleton'
 import { useState } from 'react'
 
 import { appPaths } from '@/config/app-paths'
+import { ApplicationGuide } from '@/features/scholarships/components/application-guide'
 import {
   DetailLayout,
   DetailNotFound,
@@ -155,6 +156,10 @@ export function ScholarshipDetailPage({ slug, initialData }: ScholarshipDetailPa
           <span className="text-slate-500">(kiểm tra ngày {formatDate(data.lastCrawledAt)})</span>
         </Fact>
       </dl>
+
+      {data.guide && (
+        <ApplicationGuide storageKey={`scholarship-checklist:${data.id}`} guide={data.guide} />
+      )}
 
       {programId ? (
         <div className="space-y-3">

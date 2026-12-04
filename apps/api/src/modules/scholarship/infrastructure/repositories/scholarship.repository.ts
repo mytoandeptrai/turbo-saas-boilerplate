@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto'
 
 import { Inject, Injectable } from '@nestjs/common'
+import { Prisma } from '@workspace/database'
 
 import { PrismaService } from '@/app/database/prisma.service'
 import { EXCHANGE_RATE_PROVIDER } from '@/modules/scholarship/application/ports/exchange-rate-provider.port'
+import { parseApplicationGuide } from '@/modules/scholarship/infrastructure/repositories/application-guide.schema'
 import {
   eligibilityWhere,
   toEligibility,
@@ -18,7 +20,7 @@ import type {
 } from '@/modules/scholarship/application/ports/scholarship.repository.port'
 import type { DegreeLevel } from '@/modules/scholarship/domain/enums/degree-level.enum'
 import type { Scholarship, ScholarshipDraft } from '@/modules/scholarship/domain/models/scholarship'
-import type { Prisma, Scholarship as ScholarshipRow } from '@workspace/database'
+import type { Scholarship as ScholarshipRow } from '@workspace/database'
 
 const NULLABLE_SORT_FIELDS: ReadonlySet<string> = new Set(['deadline'])
 
@@ -191,9 +193,12 @@ export class ScholarshipRepositoryImpl implements ScholarshipRepository {
 }
 
 function toRow(draft: ScholarshipDraft): Prisma.ScholarshipCreateInput {
-  const { coverage, eligibility, ...rest } = draft
+  const { coverage, eligibility, applicationGuide, ...rest } = draft
   return {
     ...rest,
+    applicationGuide: applicationGuide
+      ? (applicationGuide as unknown as Prisma.InputJsonValue)
+      : Prisma.JsonNull,
     ...coverage,
     minGpa: eligibility.minGpa,
     gpaScale: eligibility.gpaScale,
@@ -214,6 +219,7 @@ function toDomain(row: ScholarshipRow): Scholarship {
     currency: row.currency,
     degreeLevels: row.degreeLevels,
     fieldsOfStudy: row.fieldsOfStudy,
+    applicationGuide: parseApplicationGuide(row.applicationGuide),
     coverage: {
       coversTuition: row.coversTuition,
       tuitionCoveragePercent: row.tuitionCoveragePercent.toNumber(),

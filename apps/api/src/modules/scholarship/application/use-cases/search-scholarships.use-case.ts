@@ -3,6 +3,7 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common'
 import { SCHOLARSHIP_REPOSITORY } from '@/modules/scholarship/application/ports/scholarship.repository.port'
 import { UNIVERSITY_PROGRAM_REPOSITORY } from '@/modules/scholarship/application/ports/university-program.repository.port'
 import { fundingTiersAtLeast } from '@/modules/scholarship/domain/enums/funding-type.enum'
+import { curatedScholarshipGuide } from '@/modules/scholarship/domain/guides/curated-scholarship-guides'
 import { applicationStatusAt } from '@/modules/scholarship/domain/services/application-window'
 import { ErrorCode } from '@/shared-kernel/infrastructure/enums/error-code'
 
@@ -16,6 +17,7 @@ import type { DegreeLevel } from '@/modules/scholarship/domain/enums/degree-leve
 import type { FieldOfStudy } from '@/modules/scholarship/domain/enums/field-of-study.enum'
 import type { FundingType } from '@/modules/scholarship/domain/enums/funding-type.enum'
 import type { MatchCategory } from '@/modules/scholarship/domain/enums/match-category.enum'
+import type { ApplicationGuide } from '@/modules/scholarship/domain/models/application-guide'
 import type { Scholarship } from '@/modules/scholarship/domain/models/scholarship'
 import type { UniversityProgram } from '@/modules/scholarship/domain/models/university-program'
 import type { StudentProfile } from '@/modules/scholarship/domain/value-objects/eligibility-thresholds.vo'
@@ -44,6 +46,8 @@ export interface ScholarshipSearchItem {
 }
 
 export interface ScholarshipDetail extends ScholarshipSearchItem {
+  /** Hand-written guide when one exists, otherwise what the crawler extracted */
+  guide: ApplicationGuide | null
   programs: UniversityProgram[]
 }
 
@@ -93,7 +97,13 @@ export class SearchScholarshipsUseCase {
       })
     }
     const programs = await this.programRepository.findByScholarshipId(scholarship.id)
-    return { ...toItem(scholarship, toProfile(profile), now), programs }
+    return {
+      ...toItem(scholarship, toProfile(profile), now),
+      programs,
+      guide:
+        curatedScholarshipGuide(scholarship.countryCode, scholarship.title) ??
+        scholarship.applicationGuide,
+    }
   }
 }
 

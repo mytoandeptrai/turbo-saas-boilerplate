@@ -11,6 +11,7 @@ import { Skeleton } from '@workspace/ui/components/skeleton'
 import { useState } from 'react'
 
 import { appPaths } from '@/config/app-paths'
+import { ApplicationGuide } from '@/features/scholarships/components/application-guide'
 import {
   DetailLayout,
   DetailNotFound,
@@ -82,6 +83,10 @@ export function ProgramDetailPage({ id, initialData }: ProgramDetailPageProps) {
         </Fact>
         <Fact label="Yêu cầu">{formatRequirements(data.eligibility) || 'Không nêu'}</Fact>
       </dl>
+
+      {data.guide && (
+        <ApplicationGuide storageKey={`program-checklist:${data.id}`} guide={data.guide} />
+      )}
 
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">

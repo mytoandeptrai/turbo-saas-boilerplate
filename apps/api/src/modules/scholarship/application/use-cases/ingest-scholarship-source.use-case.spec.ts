@@ -10,7 +10,7 @@ import type { ExtractedScholarship } from '@/modules/scholarship/application/por
 
 const URL = 'https://example.org/gks'
 const PAGE_TEXT = 'Global Korea Scholarship 2027 application guidelines'
-const PAGE_HASH = createHash('sha256').update(`2\n${PAGE_TEXT}`).digest('hex')
+const PAGE_HASH = createHash('sha256').update(`3\n${PAGE_TEXT}`).digest('hex')
 
 function extracted(overrides?: Partial<ExtractedScholarship>): ExtractedScholarship {
   return {
@@ -22,6 +22,7 @@ function extracted(overrides?: Partial<ExtractedScholarship>): ExtractedScholars
     currency: 'KRW',
     degreeLevels: ['MASTER', 'PHD'],
     fieldsOfStudy: [],
+    applicationGuide: null,
     coversTuition: true,
     tuitionCoveragePercent: 100,
     annualTuitionWaiverCap: null,
@@ -106,6 +107,58 @@ describe('ingestScholarshipSourceUseCase', () => {
     expect(draft.coverage.monthlyStipendAmount).toBe(1_000_000)
     expect(draft.eligibility.minGpa).toBe(2.64)
     expect(programIds).toEqual(['program-1'])
+  })
+
+  it('stores the extracted application guide with its source page', async () => {
+    mocks.llmExtractor.extract.mockResolvedValue({
+      provider: 'GEMINI',
+      scholarships: [
+        extracted({
+          applicationGuide: {
+            timeline: 'Mở đơn tháng 2.',
+            applyUrl: 'https://example.org/apply',
+            steps: [{ title: 'Nộp đơn', detail: 'Nộp trực tuyến.' }],
+            documents: [{ name: 'Hộ chiếu', note: null }],
+          },
+        }),
+      ],
+    })
+
+    await useCase.execute(URL)
+
+    const drafts = mocks.scholarshipRepository.replaceForSource.mock.calls[0]![1]
+    expect(drafts[0]!.draft.applicationGuide).toMatchObject({
+      origin: 'EXTRACTED',
+      applyAt: { url: 'https://example.org/apply' },
+      steps: [{ title: 'Nộp đơn', tips: [], link: null }],
+      documents: [{ name: 'Hộ chiếu', required: true }],
+      sources: [{ label: 'example.org', url: URL, official: true }],
+    })
+  })
+
+  it('labels a guide taken from a listing site as unofficial', async () => {
+    const listingUrl = 'https://www.scholars4dev.com/some-scholarship/'
+    mocks.pageFetcher.fetch.mockResolvedValue({ url: listingUrl, text: PAGE_TEXT })
+    mocks.llmExtractor.extract.mockResolvedValue({
+      provider: 'GEMINI',
+      scholarships: [
+        extracted({
+          applicationGuide: {
+            timeline: null,
+            applyUrl: null,
+            steps: [{ title: 'Nộp đơn', detail: 'Nộp trực tuyến.' }],
+            documents: [],
+          },
+        }),
+      ],
+    })
+
+    await useCase.execute(listingUrl)
+
+    const drafts = mocks.scholarshipRepository.replaceForSource.mock.calls[0]![1]
+    expect(drafts[0]!.draft.applicationGuide?.sources).toEqual([
+      { label: 'www.scholars4dev.com', url: listingUrl, official: false },
+    ])
   })
 
   it('links government scholarships to programs of the same country and degrees', async () => {

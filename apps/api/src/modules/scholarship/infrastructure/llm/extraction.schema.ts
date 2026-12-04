@@ -17,6 +17,37 @@ const benefit = z
   .nullish()
   .transform((value) => value ?? false)
 
+const guideText = z.string().trim().min(1).max(600)
+
+const applicationGuideSchema = z.object({
+  timeline: guideText.nullish().transform((value) => value ?? null),
+  // A malformed link is dropped without discarding the steps around it
+  applyUrl: z.unknown().transform((value) => {
+    const url = z.url({ protocol: /^https?$/ }).safeParse(value)
+    return url.success ? url.data : null
+  }),
+  steps: z
+    .array(z.object({ title: guideText, detail: guideText }))
+    .min(1)
+    .max(12),
+  documents: z
+    .array(
+      z.object({
+        name: guideText,
+        note: guideText.nullish().transform((value) => value ?? null),
+      }),
+    )
+    .max(20)
+    .nullish()
+    .transform((value) => value ?? []),
+})
+
+/** A guide the model got wrong is dropped rather than failing the whole page. */
+const applicationGuide = z.unknown().transform((value) => {
+  const guide = applicationGuideSchema.safeParse(value)
+  return guide.success ? guide.data : null
+})
+
 const extractedScholarshipSchema = z
   .object({
     title: z.string().trim().min(3).max(300),
@@ -38,6 +69,7 @@ const extractedScholarshipSchema = z
       .array(z.enum(FieldOfStudy))
       .nullish()
       .transform((value) => [...new Set(value ?? [])]),
+    applicationGuide,
     coversTuition: benefit,
     tuitionCoveragePercent: z.number().min(0).max(100).nullish(),
     annualTuitionWaiverCap: z.number().positive().nullable().default(null),
@@ -95,6 +127,11 @@ Return ONLY a JSON object of the form {"scholarships": [...]}. Each item has exa
 - currency: ISO 4217 code of the monetary amounts, e.g. "TWD"; never null, use the host country's currency when the page states no amounts
 - degreeLevels: array of "BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE"
 - fieldsOfStudy: array of "IT" (computing, data, AI) | "ENGINEERING" | "BUSINESS" (management, economics, finance) | "NATURAL_SCIENCES" (physics, chemistry, biology, mathematics) | "HEALTH" (medicine, pharmacy, nursing, public health) | "SOCIAL_SCIENCES" (humanities, languages, politics, development studies) | "ARTS" (art, design, music, architecture) | "LAW" | "EDUCATION" | "AGRICULTURE_ENVIRONMENT"; the fields the scholarship is limited to; [] when it is open to all or most fields or the page does not say
+- applicationGuide: object | null, how to apply as the page describes it, written in Vietnamese; null when the page does not explain the application process. Fields:
+  - timeline: string | null, one Vietnamese sentence on when applications open, close and results are announced
+  - applyUrl: string | null, the URL of the application portal or form given on the page
+  - steps: array of {"title": string, "detail": string} in the order an applicant follows them, at most 8, each detail 1-3 Vietnamese sentences with the concrete action
+  - documents: array of {"name": string, "note": string | null}, the documents applicants must prepare, names in Vietnamese with the original term in brackets when useful
 - coversTuition: boolean
 - tuitionCoveragePercent: number 0-100, share of tuition waived (100 when fully waived or waived up to a fixed cap, 0 when not covered)
 - annualTuitionWaiverCap: number | null, the most tuition waived per year in "currency" when the page states a cap; a cap per semester counts twice (two semesters a year); null when there is no cap

@@ -234,6 +234,8 @@ model Scholarship {
   degreeLevels           DegreeLevel[]       @map("degree_levels")
   /// Fields the scholarship is limited to; empty when it is open to every field
   fieldsOfStudy          FieldOfStudy[]      @default([]) @map("fields_of_study")
+  /// Application steps and documents extracted from the source page
+  applicationGuide       Json?               @map("application_guide")
   coversTuition          Boolean             @default(false) @map("covers_tuition")
   /// Share of tuition waived, 0-100
   tuitionCoveragePercent Decimal             @default(0) @map("tuition_coverage_percent") @db.Decimal(5, 2)

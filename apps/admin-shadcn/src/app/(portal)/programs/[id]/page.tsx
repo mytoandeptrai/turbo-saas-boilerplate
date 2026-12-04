@@ -5,7 +5,7 @@ import { appPaths } from '@/config/app-paths'
 import { countryName, DEGREE_LABELS, formatMoney } from '@/features/scholarships/format'
 import { ProgramDetailPage } from '@/features/scholarships/program-detail-page'
 import { SCHOLARSHIP_COUNTRIES } from '@/lib/seo/countries'
-import { breadcrumbJsonLd, JsonLd } from '@/lib/seo/json-ld'
+import { breadcrumbJsonLd, howToJsonLd, JsonLd } from '@/lib/seo/json-ld'
 import { getProgram } from '@/lib/seo/portal-data'
 import { pageMetadata } from '@/lib/seo/site'
 
@@ -34,17 +34,30 @@ export default async function Page({ params }: Props) {
 
   const country = SCHOLARSHIP_COUNTRIES.find(({ code }) => code === program.countryCode)
 
+  const name = `${program.programName}, ${program.universityName}`
+  const path = appPaths.programs.detail.getHref(program.id)
+
   return (
     <>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: 'Trang chủ', path: appPaths.home.href },
-          { name: 'Chương trình', path: appPaths.programs.href },
-          {
-            name: `${program.programName}, ${program.universityName}`,
-            path: appPaths.programs.detail.getHref(program.id),
-          },
-        ])}
+        data={[
+          breadcrumbJsonLd([
+            { name: 'Trang chủ', path: appPaths.home.href },
+            { name: 'Chương trình', path: appPaths.programs.href },
+            { name, path },
+          ]),
+          ...(program.guide
+            ? [
+                howToJsonLd({
+                  name: `Cách nộp hồ sơ ${name}`,
+                  description: program.guide.timeline ?? `Các bước nộp hồ sơ ${name}.`,
+                  path,
+                  steps: program.guide.steps,
+                  supplies: program.guide.documents.map((document) => document.name),
+                }),
+              ]
+            : []),
+        ]}
       />
       <ProgramDetailPage id={id} initialData={program} />
       <RelatedLinks
