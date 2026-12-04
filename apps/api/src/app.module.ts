@@ -32,6 +32,7 @@ import { ScheduledTasksModule } from '@/modules/scheduled-tasks/scheduled-tasks.
 import { ScholarshipModule } from '@/modules/scholarship/scholarship.module'
 import { TodoModule } from '@/modules/todo/todo.module'
 import { UploadModule } from '@/modules/upload/upload.module'
+import { VisaPathwayModule } from '@/modules/visa-pathways/visa-pathways.module'
 
 import type { Env } from '@/app/config/env.schema'
 import type { NestModule, MiddlewareConsumer } from '@nestjs/common'
@@ -91,6 +92,7 @@ import type { NestModule, MiddlewareConsumer } from '@nestjs/common'
     AuthModule, // Auth module (authentication + DDD example)
     IdentityModule, // Identity module (user identity shared subdomain, @Global)
     ScholarshipModule, // Scholarship intelligence (search, net cost, LLM ingestion)
+    VisaPathwayModule, // Visa pathways (public search, profile matching, LLM ingestion)
     OrderModule, // Order module (rich model DDD + 4 advanced HTTP features)
     ScheduledTasksModule, // Scheduled tasks (cron, interval, timeout examples)
     UploadModule, // File upload (Multer + local storage)

@@ -688,6 +688,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/visa-pathways": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search visa pathways by country, category and applicant details
+         * @description Applicant details are optional. When any is given, pathways the applicant cannot qualify for are left out and the rest carry an assessment.
+         */
+        get: operations["VisaPathwayController_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visa-pathways/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Match an applicant profile against every visa pathway
+         * @description Evaluates age, education, English and funds against each pathway, then its quota and ballot status. Pathways out of reach are returned too, with the failing criteria.
+         */
+        post: operations["VisaPathwayController_match"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visa-pathways/ingest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Crawl official visa pages through the LLM extraction pipeline (ADMIN only)
+         * @description Runs in the background; follow its outcome through GET /scholarships/crawler-logs.
+         */
+        post: operations["VisaPathwayController_ingest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visa-pathways/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one visa pathway, assessed when applicant details are given */
+        get: operations["VisaPathwayController_findOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/orders": {
         parameters: {
             query?: never;
@@ -1762,6 +1839,159 @@ export interface components {
              *     ]
              */
             supportedCurrencies: string[];
+        };
+        FinancialProofDto: {
+            /** @example 5000 */
+            amount: number;
+            /**
+             * @description ISO 4217
+             * @example AUD
+             */
+            currency: string;
+        };
+        CriteriaResultsDto: {
+            /** @enum {string} */
+            age: "MET" | "NOT_MET" | "UNKNOWN";
+            /** @enum {string} */
+            education: "MET" | "NOT_MET" | "UNKNOWN";
+            /** @enum {string} */
+            english: "MET" | "NOT_MET" | "UNKNOWN";
+            /** @enum {string} */
+            funds: "MET" | "NOT_MET" | "UNKNOWN";
+        };
+        VisaAssessmentDto: {
+            /** @enum {string} */
+            verdict: "ELIGIBLE" | "ELIGIBLE_BALLOT" | "ELIGIBLE_NOT_OPEN" | "NEEDS_REVIEW" | "NOT_ELIGIBLE";
+            criteria: components["schemas"]["CriteriaResultsDto"];
+            /**
+             * @description VND still missing to reach the proof of funds
+             * @example 0
+             */
+            fundsShortfallVnd: number;
+            /** @description Years before the applicant passes the upper age limit */
+            yearsLeft: number | null;
+            /** @description Caveats: ballot odds, filled quota, criteria to verify */
+            notes: string[];
+        };
+        VisaPathwayDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description ISO 3166-1 alpha-2
+             * @example AU
+             */
+            country: string;
+            /** @example 462 - Work and Holiday */
+            visaSubclass: string;
+            /** @enum {string} */
+            category: "WORKING_HOLIDAY" | "SKILLED_WORKER" | "JOB_SEEKER" | "INVESTMENT" | "GRADUATE_WORK";
+            /** @example 18 */
+            minAge: number | null;
+            /** @example 30 */
+            maxAge: number | null;
+            educationMin: string | null;
+            /** @example IELTS 4.5+ or PTE 30+ */
+            englishRequirement: string | null;
+            /**
+             * @description Minimum proof of funds in VND
+             * @example 87500000
+             */
+            financialProofMinVnd: number;
+            /** @description Proof of funds in the currency the authority states it in */
+            financialProof: components["schemas"]["FinancialProofDto"] | null;
+            /** @example 1500 */
+            quotaPerYear: number | null;
+            /** @enum {string} */
+            status: "OPEN" | "CLOSED" | "UPCOMING" | "BALLOT_SYSTEM";
+            officialUrl: string;
+            /** @description Markdown summary */
+            summaryMd: string;
+            /** @description Application steps, in order */
+            processingSteps: string[];
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description Null when no applicant detail was supplied */
+            assessment: components["schemas"]["VisaAssessmentDto"] | null;
+        };
+        VisaPathwayListResponseDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["VisaPathwayDto"][];
+            /**
+             * @description Current page number (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total number of items
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Whether there are more items
+             * @example true
+             */
+            hasMore: boolean;
+        };
+        MatchVisaPathwaysRequestDto: {
+            /**
+             * @description Applicant age in years
+             * @example 24
+             */
+            age?: number;
+            /**
+             * @description Highest completed education
+             * @enum {string}
+             */
+            educationLevel?: "HIGH_SCHOOL" | "VOCATIONAL" | "BACHELOR" | "MASTER" | "PHD";
+            /**
+             * @description Overall IELTS band
+             * @example 6
+             */
+            ielts?: number;
+            /**
+             * @description PTE Academic overall score
+             * @example 50
+             */
+            pte?: number;
+            /**
+             * @description Available funds in VND
+             * @example 150000000
+             */
+            availableFundsVnd?: number;
+            /**
+             * @description Limit the match to these countries (ISO 3166-1 alpha-2)
+             * @example [
+             *       "AU",
+             *       "DE"
+             *     ]
+             */
+            targetCountries?: string[];
+        };
+        VisaPathwayMatchResponseDto: {
+            /** @description Every pathway with its assessment, best verdict first */
+            data: components["schemas"]["VisaPathwayDto"][];
+        };
+        IngestVisaRequestDto: {
+            /**
+             * @description Ingest this single official page; omit to ingest every seed source
+             * @example https://www.immigration.govt.nz/visas/post-study-work-visa/
+             */
+            url?: string;
+        };
+        IngestVisaResponseDto: {
+            /** @description URLs queued for ingestion, in processing order */
+            accepted: string[];
         };
         OrderItemDto: {
             /** @example prod_01HXYZ */
@@ -3846,6 +4076,162 @@ export interface operations {
             };
             /** @description Scholarship does not apply to this program */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    VisaPathwayController_search: {
+        parameters: {
+            query?: {
+                /** @description Applicant age in years */
+                age?: number;
+                /** @description Highest completed education */
+                educationLevel?: "HIGH_SCHOOL" | "VOCATIONAL" | "BACHELOR" | "MASTER" | "PHD";
+                /** @description Overall IELTS band */
+                ielts?: number;
+                /** @description PTE Academic overall score */
+                pte?: number;
+                /** @description Available funds in VND */
+                availableFundsVnd?: number;
+                page?: number;
+                pageSize?: number;
+                /** @description Target countries (ISO 3166-1 alpha-2), comma-separated or repeated */
+                countries?: string[];
+                categories?: ("WORKING_HOLIDAY" | "SKILLED_WORKER" | "JOB_SEEKER" | "INVESTMENT" | "GRADUATE_WORK")[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisaPathwayListResponseDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    VisaPathwayController_match: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchVisaPathwaysRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisaPathwayMatchResponseDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    VisaPathwayController_ingest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IngestVisaRequestDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestVisaResponseDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    VisaPathwayController_findOne: {
+        parameters: {
+            query?: {
+                /** @description Applicant age in years */
+                age?: number;
+                /** @description Highest completed education */
+                educationLevel?: "HIGH_SCHOOL" | "VOCATIONAL" | "BACHELOR" | "MASTER" | "PHD";
+                /** @description Overall IELTS band */
+                ielts?: number;
+                /** @description PTE Academic overall score */
+                pte?: number;
+                /** @description Available funds in VND */
+                availableFundsVnd?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisaPathwayDto"];
+                };
+            };
+            /** @description Visa pathway not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

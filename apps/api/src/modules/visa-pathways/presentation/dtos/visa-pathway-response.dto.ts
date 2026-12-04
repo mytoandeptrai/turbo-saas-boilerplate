@@ -1,0 +1,157 @@
+import { ApiProperty } from '@nestjs/swagger'
+
+import {
+  CriterionResult,
+  MatchVerdict,
+} from '@/modules/visa-pathways/domain/enums/match-verdict.enum'
+import { VisaCategory } from '@/modules/visa-pathways/domain/enums/visa-category.enum'
+import { VisaPathwayStatus } from '@/modules/visa-pathways/domain/enums/visa-pathway-status.enum'
+import { OffsetListResponseDto } from '@/shared-kernel/infrastructure/dtos/list-response.dto'
+
+import type { VisaPathway } from '@/modules/visa-pathways/domain/models/visa-pathway'
+import type { VisaAssessment } from '@/modules/visa-pathways/domain/services/visa-pathway-matcher'
+
+export class FinancialProofDto {
+  @ApiProperty({ example: 5000 })
+  amount: number
+
+  @ApiProperty({ example: 'AUD', description: 'ISO 4217' })
+  currency: string
+}
+
+export class CriteriaResultsDto {
+  @ApiProperty({ enum: CriterionResult })
+  age: CriterionResult
+
+  @ApiProperty({ enum: CriterionResult })
+  education: CriterionResult
+
+  @ApiProperty({ enum: CriterionResult })
+  english: CriterionResult
+
+  @ApiProperty({ enum: CriterionResult })
+  funds: CriterionResult
+}
+
+export class VisaAssessmentDto {
+  @ApiProperty({ enum: MatchVerdict })
+  verdict: MatchVerdict
+
+  @ApiProperty({ type: CriteriaResultsDto })
+  criteria: CriteriaResultsDto
+
+  @ApiProperty({ example: 0, description: 'VND still missing to reach the proof of funds' })
+  fundsShortfallVnd: number
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'Years before the applicant passes the upper age limit',
+  })
+  yearsLeft: number | null
+
+  @ApiProperty({
+    type: String,
+    isArray: true,
+    description: 'Caveats: ballot odds, filled quota, criteria to verify',
+  })
+  notes: string[]
+
+  static from(assessment: VisaAssessment): VisaAssessmentDto {
+    return { ...assessment, criteria: { ...assessment.criteria } }
+  }
+}
+
+export class VisaPathwayDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string
+
+  @ApiProperty({ example: 'AU', description: 'ISO 3166-1 alpha-2' })
+  country: string
+
+  @ApiProperty({ example: '462 - Work and Holiday' })
+  visaSubclass: string
+
+  @ApiProperty({ enum: VisaCategory })
+  category: VisaCategory
+
+  @ApiProperty({ type: Number, nullable: true, example: 18 })
+  minAge: number | null
+
+  @ApiProperty({ type: Number, nullable: true, example: 30 })
+  maxAge: number | null
+
+  @ApiProperty({ type: String, nullable: true })
+  educationMin: string | null
+
+  @ApiProperty({ type: String, nullable: true, example: 'IELTS 4.5+ or PTE 30+' })
+  englishRequirement: string | null
+
+  @ApiProperty({ example: 87_500_000, description: 'Minimum proof of funds in VND' })
+  financialProofMinVnd: number
+
+  @ApiProperty({
+    type: FinancialProofDto,
+    nullable: true,
+    description: 'Proof of funds in the currency the authority states it in',
+  })
+  financialProof: FinancialProofDto | null
+
+  @ApiProperty({ type: Number, nullable: true, example: 1500 })
+  quotaPerYear: number | null
+
+  @ApiProperty({ enum: VisaPathwayStatus })
+  status: VisaPathwayStatus
+
+  @ApiProperty()
+  officialUrl: string
+
+  @ApiProperty({ description: 'Markdown summary' })
+  summaryMd: string
+
+  @ApiProperty({ type: String, isArray: true, description: 'Application steps, in order' })
+  processingSteps: string[]
+
+  @ApiProperty()
+  updatedAt: Date
+
+  @ApiProperty({
+    type: VisaAssessmentDto,
+    nullable: true,
+    description: 'Null when no applicant detail was supplied',
+  })
+  assessment: VisaAssessmentDto | null
+
+  static from(pathway: VisaPathway, assessment: VisaAssessment | null): VisaPathwayDto {
+    const { ageRange, ...rest } = pathway
+    return {
+      ...rest,
+      minAge: ageRange.min,
+      maxAge: ageRange.max,
+      assessment: assessment ? VisaAssessmentDto.from(assessment) : null,
+    }
+  }
+}
+
+export class VisaPathwayListResponseDto extends OffsetListResponseDto<VisaPathwayDto> {
+  @ApiProperty({ type: () => VisaPathwayDto, isArray: true })
+  declare data: VisaPathwayDto[]
+}
+
+export class VisaPathwayMatchResponseDto {
+  @ApiProperty({
+    type: VisaPathwayDto,
+    isArray: true,
+    description: 'Every pathway with its assessment, best verdict first',
+  })
+  data: VisaPathwayDto[]
+}
+
+export class IngestVisaResponseDto {
+  @ApiProperty({
+    type: String,
+    isArray: true,
+    description: 'URLs queued for ingestion, in processing order',
+  })
+  accepted: string[]
+}

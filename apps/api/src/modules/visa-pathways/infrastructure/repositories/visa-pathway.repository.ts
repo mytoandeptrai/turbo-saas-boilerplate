@@ -1,0 +1,122 @@
+import { Injectable } from '@nestjs/common'
+
+import { PrismaService } from '@/app/database/prisma.service'
+import { AgeRange } from '@/modules/visa-pathways/domain/value-objects/age-range.vo'
+
+import type {
+  VisaPathwayFilter,
+  VisaPathwayRepository,
+} from '@/modules/visa-pathways/application/ports/visa-pathway.repository.port'
+import type {
+  FinancialProof,
+  VisaPathway,
+  VisaPathwayDraft,
+} from '@/modules/visa-pathways/domain/models/visa-pathway'
+import type { Prisma, VisaPathway as VisaPathwayRow } from '@workspace/database'
+
+interface Metadata {
+  financialProof?: FinancialProof
+  processingSteps?: string[]
+  [key: string]: unknown
+}
+
+function toMetadata(value: Prisma.JsonValue): Metadata {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Metadata)
+    : {}
+}
+
+function toDomain(row: VisaPathwayRow): VisaPathway {
+  const metadata = toMetadata(row.rawMetadata)
+  const proof = metadata.financialProof
+  const steps = metadata.processingSteps
+  return {
+    id: row.id,
+    country: row.country,
+    visaSubclass: row.visaSubclass,
+    category: row.category,
+    ageRange: AgeRange.create(row.minAge, row.maxAge),
+    educationMin: row.educationMin,
+    englishRequirement: row.englishRequirement,
+    financialProofMinVnd: row.financialProofMinVnd.toNumber(),
+    financialProof:
+      typeof proof?.amount === 'number' && typeof proof.currency === 'string' ? proof : null,
+    quotaPerYear: row.quotaPerYear,
+    status: row.status,
+    officialUrl: row.officialUrl,
+    summaryMd: row.summaryMd,
+    processingSteps: Array.isArray(steps) ? steps.filter((step) => typeof step === 'string') : [],
+    updatedAt: row.updatedAt,
+  }
+}
+
+@Injectable()
+export class VisaPathwayRepositoryImpl implements VisaPathwayRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findAll(filter: VisaPathwayFilter): Promise<VisaPathway[]> {
+    const rows = await this.prisma.visaPathway.findMany({
+      where: {
+        ...(filter.countries?.length && { country: { in: filter.countries } }),
+        ...(filter.categories?.length && { category: { in: filter.categories } }),
+      },
+      orderBy: [{ country: 'asc' }, { visaSubclass: 'asc' }],
+    })
+    return rows.map((row) => toDomain(row))
+  }
+
+  async findById(id: string): Promise<VisaPathway | null> {
+    const row = await this.prisma.visaPathway.findUnique({ where: { id } })
+    return row ? toDomain(row) : null
+  }
+
+  async upsert(draft: VisaPathwayDraft): Promise<void> {
+    const identity = { country: draft.country, visaSubclass: draft.visaSubclass }
+    const existing = await this.prisma.visaPathway.findUnique({
+      where: { country_visaSubclass: identity },
+      select: { rawMetadata: true },
+    })
+    const stored = existing ? toMetadata(existing.rawMetadata) : {}
+    // A hand-written summary carries the caveats an official page leaves out,
+    // so a crawl stores its own summary beside it instead of replacing it.
+    const curated = stored.source === 'seed'
+    const rawMetadata: Prisma.InputJsonObject = {
+      ...(stored as Prisma.InputJsonObject),
+      ...(draft.financialProof && { financialProof: { ...draft.financialProof } }),
+      ...(draft.processingSteps.length > 0 && { processingSteps: draft.processingSteps }),
+      ...(curated && draft.summaryMd !== null && { crawledSummaryMd: draft.summaryMd }),
+      source: curated ? 'seed' : 'crawler',
+      lastCrawledAt: new Date().toISOString(),
+    }
+
+    // A value the page did not state keeps what is already stored
+    const values = {
+      ...(draft.minAge !== null && { minAge: draft.minAge }),
+      ...(draft.maxAge !== null && { maxAge: draft.maxAge }),
+      ...(draft.educationMin !== null && { educationMin: draft.educationMin }),
+      ...(draft.englishRequirement !== null && { englishRequirement: draft.englishRequirement }),
+      ...(draft.financialProofMinVnd !== null && {
+        financialProofMinVnd: draft.financialProofMinVnd,
+      }),
+      ...(draft.quotaPerYear !== null && { quotaPerYear: draft.quotaPerYear }),
+      ...(draft.status !== null && { status: draft.status }),
+      ...(draft.summaryMd !== null && !curated && { summaryMd: draft.summaryMd }),
+    }
+
+    await this.prisma.visaPathway.upsert({
+      where: { country_visaSubclass: identity },
+      create: {
+        // A page that states neither is stored as open with no proof of funds
+        status: 'OPEN',
+        financialProofMinVnd: 0,
+        summaryMd: '',
+        ...identity,
+        ...values,
+        category: draft.category,
+        officialUrl: draft.officialUrl,
+        rawMetadata,
+      },
+      update: { ...values, category: draft.category, officialUrl: draft.officialUrl, rawMetadata },
+    })
+  }
+}
