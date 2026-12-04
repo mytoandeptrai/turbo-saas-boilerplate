@@ -5,7 +5,7 @@ import { CrawlSource } from '@/modules/crawlers/domain/enums/crawl-source.enum'
 import { OffsetListResponseDto } from '@/shared-kernel/infrastructure/dtos/list-response.dto'
 
 const CRAWL_LOG_STATUSES = ['RUNNING', 'SUCCESS', 'FAILED', 'PARSE_ERROR'] as const
-const LLM_PROVIDERS = ['GEMINI', 'DEEPSEEK'] as const
+const LLM_PROVIDERS = ['GEMINI', 'DEEPSEEK', 'COARENA', 'CROWLLM', 'NUMES'] as const
 
 export class TriggerCrawlRequestDto {
   @ApiProperty({ enum: CrawlSource, example: CrawlSource.GOV_SEEDS })

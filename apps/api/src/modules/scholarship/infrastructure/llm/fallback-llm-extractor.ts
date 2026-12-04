@@ -26,7 +26,7 @@ export async function firstSuccessful<TClient extends { provider: LlmProviderNam
   call: (client: TClient) => Promise<TData>,
 ): Promise<{ provider: LlmProviderName; data: TData }> {
   if (clients.length === 0) {
-    throw new Error('No LLM provider is configured (set GEMINI_API_KEY or AGNES_API_KEY)')
+    throw new Error('No LLM provider is configured (set GEMINI_API_KEY or another provider key)')
   }
 
   const failures: string[] = []

@@ -9,7 +9,10 @@ import type { ConfigService } from '@nestjs/config'
 
 export const LLM_CLIENTS = Symbol('LLM_CLIENTS')
 
-/** Gemini first, DeepSeek as fallback; a provider without an API key is left out. */
+/**
+ * Gemini first, then DeepSeek, Coarena, CrowLLM and Numes as fallbacks;
+ * a provider without an API key is left out.
+ */
 export function createLlmClients(config: ConfigService<Env, true>): OpenAiCompatibleClient[] {
   const timeoutMs = config.get('LLM_TIMEOUT_MS', { infer: true })
   const geminiKey = config.get('GEMINI_API_KEY', { infer: true })
@@ -41,6 +44,26 @@ export function createLlmClients(config: ConfigService<Env, true>): OpenAiCompat
         headers: { 'x-opencode-session': randomUUID() },
       }),
     )
+  }
+
+  const gateways = [
+    { provider: LlmProviderName.COARENA, prefix: 'COARENA' },
+    { provider: LlmProviderName.CROWLLM, prefix: 'CROWLLM' },
+    { provider: LlmProviderName.NUMES, prefix: 'NUMES' },
+  ] as const
+  for (const { provider, prefix } of gateways) {
+    const apiKey = config.get(`${prefix}_API_KEY`, { infer: true })
+    if (apiKey) {
+      clients.push(
+        new OpenAiCompatibleClient({
+          provider,
+          baseUrl: config.get(`${prefix}_BASE_URL`, { infer: true }),
+          apiKey,
+          model: config.get(`${prefix}_MODEL`, { infer: true }),
+          timeoutMs,
+        }),
+      )
+    }
   }
   return clients
 }

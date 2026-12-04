@@ -199,6 +199,9 @@ enum CrawlSource {
 enum LlmProvider {
   GEMINI
   DEEPSEEK
+  COARENA
+  CROWLLM
+  NUMES
 
   @@map("llm_provider")
 }

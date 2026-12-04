@@ -6,6 +6,9 @@ import type { ScholarshipProvider } from '@/modules/scholarship/domain/enums/sch
 export const LlmProviderName = {
   GEMINI: 'GEMINI',
   DEEPSEEK: 'DEEPSEEK',
+  COARENA: 'COARENA',
+  CROWLLM: 'CROWLLM',
+  NUMES: 'NUMES',
 } as const
 
 export type LlmProviderName = (typeof LlmProviderName)[keyof typeof LlmProviderName]

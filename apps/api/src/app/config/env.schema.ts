@@ -136,6 +136,17 @@ export const envSchema = z.object({
   AGNES_API_KEY: z.string().optional(),
   LLM_BASE_URL: z.url().default('https://opencode.ai/inference/go/openai/v1'),
   LLM_MODEL: z.string().default('deepseek-v4.1-flash'),
+  // Scholarship ingestion: further fallbacks, tried in this order after the two above
+  COARENA_API_KEY: z.string().optional(),
+  COARENA_BASE_URL: z.url().default('https://coarena.ai/api/v1'),
+  COARENA_MODEL: z.string().default('deepseek-v4-1-flash-1017'),
+  CROWLLM_API_KEY: z.string().optional(),
+  CROWLLM_BASE_URL: z.url().default('https://crowllm.com/v1'),
+  CROWLLM_MODEL: z.string().default('deepseek-v4-flash-0731:free'),
+  NUMES_API_KEY: z.string().optional(),
+  NUMES_BASE_URL: z.url().default('https://api.numes.ai/api/v1'),
+  NUMES_MODEL: z.string().default('deepseek/deepseek-v4.1-flash:free'),
+
   LLM_TIMEOUT_MS: z
     .string()
     .default('250000')

@@ -1550,7 +1550,7 @@ export interface components {
             /** @enum {string} */
             status: "RUNNING" | "SUCCESS" | "FAILED" | "PARSE_ERROR";
             /** @enum {string|null} */
-            providerUsed: "GEMINI" | "DEEPSEEK" | null;
+            providerUsed: "GEMINI" | "DEEPSEEK" | "COARENA" | "CROWLLM" | "NUMES" | null;
             recordsIngested: number;
             errorDetails: string | null;
             runDurationMs: number;
