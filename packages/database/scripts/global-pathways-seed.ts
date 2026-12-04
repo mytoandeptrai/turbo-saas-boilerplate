@@ -417,6 +417,26 @@ export async function seedGlobalPathways(prisma: PrismaClient): Promise<void> {
   }
   console.log(`✅ ${VISA_PATHWAYS.length} visa pathways seeded`)
 
+  // Crawled pathways are not created here; attach their guides to existing rows.
+  const seededKeys = new Set(VISA_PATHWAYS.map((p) => `${p.country}:${p.visaSubclass}`))
+  let crawledGuides = 0
+  for (const [key, guide] of Object.entries(VISA_GUIDES)) {
+    if (seededKeys.has(key)) continue
+    const separator = key.indexOf(':')
+    const existing = await prisma.visaPathway.findFirst({
+      where: { country: key.slice(0, separator), visaSubclass: key.slice(separator + 1) },
+      select: { id: true, rawMetadata: true },
+    })
+    if (!existing) continue
+    const stored = existing.rawMetadata as Record<string, unknown> | null
+    await prisma.visaPathway.update({
+      where: { id: existing.id },
+      data: { rawMetadata: { ...stored, guide } as unknown as Prisma.InputJsonObject },
+    })
+    crawledGuides += 1
+  }
+  console.log(`✅ ${crawledGuides} guides attached to crawled visa pathways`)
+
   for (const institution of INSTITUTIONS) {
     const { tuitionRange, currency, meritScholarship, ...program } = institution
     const data = {

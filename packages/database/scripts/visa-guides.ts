@@ -4,6 +4,8 @@
  * update `reviewedAt` whenever a guide is checked against them again.
  */
 
+import { CRAWLED_VISA_GUIDES } from './visa-guides-crawled'
+
 interface Link {
   label: string
   url: string
@@ -57,6 +59,7 @@ const DE_CHECKLIST_URL =
 
 /** Keyed by `${country}:${visaSubclass}`, matching the seeded pathways. */
 export const VISA_GUIDES: Record<string, VisaGuideSeed> = {
+  ...CRAWLED_VISA_GUIDES,
   'AU:462 - Work and Holiday': {
     fee: 'AUD 25 phí đăng ký bốc thăm (không hoàn lại) + AUD 840 phí visa nếu được chọn',
     processingTime: 'Trung bình khoảng 3 tháng sau khi nộp hồ sơ visa',
