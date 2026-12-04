@@ -46,12 +46,12 @@ describe('eligibilityThresholds value object', () => {
     it('ignores criteria the profile does not provide', () => {
       expect(thresholds.match({ ielts: 7 })).toBe(MatchCategory.SAFETY)
       expect(thresholds.match({ gpa: 3.2, gpaScale: 4 })).toBe(MatchCategory.SAFETY)
-      expect(thresholds.match({})).toBe(MatchCategory.SAFETY)
+      expect(thresholds.match({})).toBeNull()
     })
 
-    it('is SAFETY when there are no thresholds at all', () => {
+    it('is not categorized when no requirement is stated', () => {
       const open = EligibilityThresholds.create({})
-      expect(open.match({ gpa: 1, gpaScale: 4, ielts: 3 })).toBe(MatchCategory.SAFETY)
+      expect(open.match({ gpa: 1, gpaScale: 4, ielts: 3 })).toBeNull()
     })
   })
 

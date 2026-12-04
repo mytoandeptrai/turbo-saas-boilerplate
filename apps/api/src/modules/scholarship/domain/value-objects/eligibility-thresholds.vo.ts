@@ -112,25 +112,26 @@ export class EligibilityThresholds {
    * Categorize a student profile against these thresholds.
    *
    * A criterion is only judged when both the threshold and the matching
-   * profile value are known. The overall category is the worst one.
+   * profile value are known. The overall category is the worst one, or null
+   * when nothing could be judged: an unstated requirement is not a match.
    */
-  match(profile: StudentProfile): MatchCategory {
+  match(profile: StudentProfile): MatchCategory | null {
     const categories = new Set([this.#matchGpa(profile), this.#matchIelts(profile)])
     if (categories.has(MatchCategory.REACH)) return MatchCategory.REACH
     if (categories.has(MatchCategory.TARGET)) return MatchCategory.TARGET
-    return MatchCategory.SAFETY
+    return categories.has(MatchCategory.SAFETY) ? MatchCategory.SAFETY : null
   }
 
-  #matchGpa(profile: StudentProfile): MatchCategory {
-    if (this.#minGpa === null || this.#gpaScale === null) return MatchCategory.SAFETY
-    if (profile.gpa === undefined || profile.gpaScale === undefined) return MatchCategory.SAFETY
+  #matchGpa(profile: StudentProfile): MatchCategory | null {
+    if (this.#minGpa === null || this.#gpaScale === null) return null
+    if (profile.gpa === undefined || profile.gpaScale === undefined) return null
     const gap = this.#minGpa / this.#gpaScale - profile.gpa / profile.gpaScale
     if (gap <= EPSILON) return MatchCategory.SAFETY
     return gap <= GPA_TARGET_TOLERANCE + EPSILON ? MatchCategory.TARGET : MatchCategory.REACH
   }
 
-  #matchIelts(profile: StudentProfile): MatchCategory {
-    if (this.#minIelts === null || profile.ielts === undefined) return MatchCategory.SAFETY
+  #matchIelts(profile: StudentProfile): MatchCategory | null {
+    if (this.#minIelts === null || profile.ielts === undefined) return null
     const gap = this.#minIelts - profile.ielts
     if (gap <= 0) return MatchCategory.SAFETY
     return gap <= IELTS_TARGET_TOLERANCE ? MatchCategory.TARGET : MatchCategory.REACH
