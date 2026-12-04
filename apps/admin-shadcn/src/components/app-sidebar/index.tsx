@@ -7,7 +7,6 @@ import {
   SidebarHeader,
   SidebarRail,
 } from '@workspace/ui/components/sidebar'
-import { GalleryVerticalEndIcon, AudioLinesIcon, TerminalIcon } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import * as React from 'react'
 
@@ -17,28 +16,10 @@ import { hasRequiredRole } from '@/lib/rbac'
 
 import { NavMain } from './nav-main'
 import { NavUser } from './nav-user'
-import { TeamSwitcher } from './team-switcher'
+import { SidebarBrand } from './sidebar-brand'
 
 import type { NavItem } from '@/config/app-paths'
 import type { RoleType } from '@/lib/rbac'
-
-const teams = [
-  {
-    name: 'Acme Inc',
-    logo: <GalleryVerticalEndIcon />,
-    plan: 'Enterprise',
-  },
-  {
-    name: 'Acme Corp.',
-    logo: <AudioLinesIcon />,
-    plan: 'Startup',
-  },
-  {
-    name: 'Evil Corp.',
-    logo: <TerminalIcon />,
-    plan: 'Free',
-  },
-]
 
 function visibleItems(items: NavItem[], userRole: RoleType | null): NavItem[] {
   return items.filter((item) => !item.requiredRole || hasRequiredRole(userRole, item.requiredRole))
@@ -75,7 +56,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={teams} />
+        <SidebarBrand />
       </SidebarHeader>
       <SidebarContent>
         {visibleItems(managementNavItems, userRole).length > 0 && (

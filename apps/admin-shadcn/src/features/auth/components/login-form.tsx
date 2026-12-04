@@ -11,7 +11,7 @@ import {
 } from '@workspace/ui/components/field'
 import { Input } from '@workspace/ui/components/input'
 import { cn } from '@workspace/ui/lib/utils'
-import { GalleryVerticalEndIcon } from 'lucide-react'
+import { GraduationCapIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Controller, useForm } from 'react-hook-form'
@@ -21,6 +21,7 @@ import { appPaths } from '@/config/app-paths'
 import { useRedirectTo } from '@/hooks/use-redirect-to'
 import { $api } from '@/lib/api'
 import { currentRedirectTo, landingPath } from '@/lib/landing'
+import { SITE_NAME } from '@/lib/seo/site'
 import { setToken, setRefreshToken, setUser } from '@/lib/token'
 
 const loginSchema = z.object({
@@ -62,13 +63,16 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <FieldGroup>
           <div className="flex flex-col items-center gap-2 text-center">
-            <a href="#" className="flex flex-col items-center gap-2 font-medium">
+            <Link
+              href={appPaths.home.href}
+              className="flex flex-col items-center gap-2 font-medium"
+            >
               <div className="flex size-8 items-center justify-center rounded-md">
-                <GalleryVerticalEndIcon className="size-6" />
+                <GraduationCapIcon className="size-6" aria-hidden />
               </div>
-              <span className="sr-only">Acme Inc.</span>
-            </a>
-            <h1 className="text-xl font-bold">Welcome to Acme Inc.</h1>
+              <span className="sr-only">{SITE_NAME}</span>
+            </Link>
+            <h1 className="text-xl font-bold">Welcome to {SITE_NAME}</h1>
             <FieldDescription>
               Don&apos;t have an account?{' '}
               <Link href={appPaths.auth.register.getHref(redirectTo)}>Sign up</Link>
@@ -120,8 +124,9 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
         </FieldGroup>
       </form>
       <FieldDescription className="px-6 text-center">
-        By clicking continue, you agree to our <a href="#">Terms of Service</a> and{' '}
-        <a href="#">Privacy Policy</a>.
+        By clicking continue, you agree to our{' '}
+        <Link href={appPaths.terms.href}>Terms of Service</Link> and{' '}
+        <Link href={appPaths.privacy.href}>Privacy Policy</Link>.
       </FieldDescription>
     </div>
   )
