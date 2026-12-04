@@ -29,8 +29,11 @@ export const FIELD_LABELS: Record<FieldOfStudy, string> = {
 }
 
 /** A scholarship with no listed field is open to every field. */
-export function formatFields(fields: FieldOfStudy[]): string {
-  return fields.length > 0 ? fields.map((field) => FIELD_LABELS[field]).join(', ') : 'Mọi ngành'
+export function formatFields(fields: FieldOfStudy[] | undefined): string {
+  // A page cached before the API listed fields carries none
+  return fields && fields.length > 0
+    ? fields.map((field) => FIELD_LABELS[field]).join(', ')
+    : 'Mọi ngành'
 }
 
 export const FUNDING_LABELS: Record<FundingType, string> = {

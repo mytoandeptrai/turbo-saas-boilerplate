@@ -1,7 +1,7 @@
 'use client'
 
 import { Checkbox } from '@workspace/ui/components/checkbox'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { formatDate } from '@/features/scholarships/format'
 
@@ -83,7 +83,12 @@ export function DocumentChecklist({
   storageKey: string
   documents: Guide['documents']
 }) {
-  const [ticked, setTicked] = useState(() => readTicked(storageKey))
+  const [ticked, setTicked] = useState<string[]>([])
+
+  // Stored ticks are read after hydration: the server render has none to match
+  useEffect(() => {
+    setTicked(readTicked(storageKey))
+  }, [storageKey])
 
   function toggle(name: string, checked: boolean) {
     const next = checked ? [...ticked, name] : ticked.filter((item) => item !== name)

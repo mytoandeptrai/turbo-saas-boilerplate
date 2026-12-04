@@ -140,7 +140,14 @@ const ROUTES: Record<string, CountryRoute> = {
       doc('Giấy tờ chứng minh tài chính', 'Trường cần để cấp mẫu I-20.'),
     ],
     visa: 'Trường cấp mẫu I-20; bạn đóng phí SEVIS, điền đơn DS-160 và phỏng vấn visa F-1.',
-    sources: [official('Common App', 'https://www.commonapp.org/')],
+    sources: [
+      official(
+        'EducationUSA: 5 bước du học Mỹ',
+        'https://educationusa.state.gov/your-5-steps-us-study',
+      ),
+      official('Study in the States (DHS)', 'https://studyinthestates.dhs.gov/students'),
+      official('Common App (bậc cử nhân)', 'https://www.commonapp.org/'),
+    ],
   },
   AU: {
     timeline:
