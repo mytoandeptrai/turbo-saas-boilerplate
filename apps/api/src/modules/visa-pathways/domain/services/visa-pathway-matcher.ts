@@ -74,6 +74,24 @@ const UNKNOWN_NOTES: Record<keyof CriteriaResults, string> = {
   funds: 'Proof of funds could not be checked: enter your available funds.',
 }
 
+function failureNotes(pathway: VisaPathway, criteria: CriteriaResults): string[] {
+  const notes: string[] = []
+  const { min, max } = pathway.ageRange
+  if (criteria.age === CriterionResult.NOT_MET) {
+    const limits = [min !== null && `at least ${min}`, max !== null && `at most ${max}`]
+    notes.push(
+      `Your age is outside the limit: you must be ${limits.filter(Boolean).join(' and ')}.`,
+    )
+  }
+  if (criteria.education === CriterionResult.NOT_MET) {
+    notes.push(`Your education is below the requirement: ${pathway.educationMin}.`)
+  }
+  if (criteria.english === CriterionResult.NOT_MET) {
+    notes.push(`Your English score is below the requirement: ${pathway.englishRequirement}.`)
+  }
+  return notes
+}
+
 function verdictFor(criteria: CriteriaResults, status: VisaPathwayStatus): MatchVerdict {
   const results = Object.values(criteria)
   if (results.includes(CriterionResult.NOT_MET)) return MatchVerdict.NOT_ELIGIBLE
@@ -92,7 +110,7 @@ export function assessPathway(pathway: VisaPathway, profile: ApplicantProfile): 
     funds: evaluateFunds(pathway.financialProofMinVnd, profile.availableFundsVnd),
   }
 
-  const notes: string[] = []
+  const notes = failureNotes(pathway, criteria)
   const availability = availabilityNote(pathway)
   if (availability) notes.push(availability)
   for (const key of Object.keys(criteria) as (keyof CriteriaResults)[]) {

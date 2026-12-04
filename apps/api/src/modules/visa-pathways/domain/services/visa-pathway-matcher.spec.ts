@@ -100,6 +100,14 @@ describe('assessPathway', () => {
   it('lets a failed criterion outweigh an unknown one', () => {
     expect(assessPathway(pathway(), { age: 40 }).verdict).toBe('NOT_ELIGIBLE')
   })
+  it('names every criterion the applicant fails', () => {
+    const { notes } = assessPathway(pathway(), { ...strongProfile, age: 35, ielts: 4 })
+
+    expect(notes).toContain(
+      'Your age is outside the limit: you must be at least 18 and at most 30.',
+    )
+    expect(notes).toContain('Your English score is below the requirement: IELTS 4.5+ or PTE 30+.')
+  })
 })
 
 describe('hasProfile', () => {
