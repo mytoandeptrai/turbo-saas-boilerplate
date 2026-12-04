@@ -90,7 +90,7 @@ export class IngestVisaSourcesUseCase {
       financialProofAlternative: extracted.financialProofAlternative,
       quotaPerYear: extracted.quotaPerYear,
       status: extracted.status,
-      officialUrl: url,
+      officialUrl: source?.officialUrl ?? url,
       summaryMd: extracted.summaryMd,
       processingSteps: extracted.processingSteps,
     }

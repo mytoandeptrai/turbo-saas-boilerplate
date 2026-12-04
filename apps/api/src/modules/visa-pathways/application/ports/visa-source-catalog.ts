@@ -7,6 +7,8 @@ export interface VisaSource {
   /** Canonical name, so a re-crawl always updates the same record */
   visaSubclass: string
   category: VisaCategory
+  /** Government page to send applicants to, when `url` is a third-party guide */
+  officialUrl?: string
 }
 
 /**
@@ -97,5 +99,7 @@ export const VISA_SOURCES: readonly VisaSource[] = [
     country: 'US',
     visaSubclass: 'F-1 Optional Practical Training (OPT)',
     category: VisaCategory.GRADUATE_WORK,
+    officialUrl:
+      'https://www.uscis.gov/working-in-the-united-states/students-and-exchange-visitors/optional-practical-training-opt-for-f-1-students',
   },
 ]
