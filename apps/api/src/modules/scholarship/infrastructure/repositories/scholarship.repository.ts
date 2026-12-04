@@ -91,22 +91,25 @@ export class ScholarshipRepositoryImpl implements ScholarshipRepository {
     drafts: { draft: ScholarshipDraft; programIds: string[] }[],
   ): Promise<number> {
     await this.prisma.$transaction(async (tx) => {
-      const taken = await tx.scholarship.findMany({
-        where: {
-          slug: { in: drafts.map(({ draft }) => draft.slug) },
-          sourceUrl: { not: sourceUrl },
-        },
-        select: { slug: true },
+      const scoped = new Map(
+        drafts.map(({ draft }) => [draft.slug, sourceScopedSlug(draft.slug, sourceUrl)]),
+      )
+      const existing = await tx.scholarship.findMany({
+        where: { slug: { in: [...scoped.keys(), ...scoped.values()] } },
+        select: { slug: true, sourceUrl: true },
       })
-      const takenSlugs = new Set(taken.map(({ slug }) => slug))
-      const owned = drafts.map(({ draft, programIds }) => ({
-        programIds,
-        data: toRow(
-          takenSlugs.has(draft.slug)
-            ? { ...draft, slug: sourceScopedSlug(draft.slug, sourceUrl) }
-            : draft,
-        ),
-      }))
+      // Keep the scoped slug once this source has it, so the record stays
+      // stable even after the other source drops its copy.
+      const useScoped = new Set(
+        existing.map((row) => (row.sourceUrl === sourceUrl ? row.slug : scoped.get(row.slug))),
+      )
+      const owned = drafts.map(({ draft, programIds }) => {
+        const scopedSlug = scoped.get(draft.slug)!
+        return {
+          programIds,
+          data: toRow(useScoped.has(scopedSlug) ? { ...draft, slug: scopedSlug } : draft),
+        }
+      })
 
       await tx.scholarship.deleteMany({
         where: { sourceUrl, slug: { notIn: owned.map(({ data }) => data.slug) } },
