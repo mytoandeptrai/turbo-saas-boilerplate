@@ -30,6 +30,7 @@ export const DESTINATION_CODES = [
   'CN',
   'SG',
   'DE',
+  'SE',
   'FR',
   'NL',
   'AT',
