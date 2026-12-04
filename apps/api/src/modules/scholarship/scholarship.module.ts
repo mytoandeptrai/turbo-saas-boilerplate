@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common'
+import { Global, Module } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 
 import { CRAWLER_LOG_REPOSITORY } from '@/modules/scholarship/application/ports/crawler-log.repository.port'
@@ -12,15 +12,21 @@ import { CalculateNetCostUseCase } from '@/modules/scholarship/application/use-c
 import { IngestScholarshipSourceUseCase } from '@/modules/scholarship/application/use-cases/ingest-scholarship-source.use-case'
 import { SearchProgramsUseCase } from '@/modules/scholarship/application/use-cases/search-programs.use-case'
 import { SearchScholarshipsUseCase } from '@/modules/scholarship/application/use-cases/search-scholarships.use-case'
+import { PageExtractionAdapter } from '@/modules/scholarship/infrastructure/adapters/page-extraction.adapter'
 import { PrismaExchangeRateProvider } from '@/modules/scholarship/infrastructure/adapters/prisma-exchange-rate.provider'
 import { HttpPageFetcher } from '@/modules/scholarship/infrastructure/crawler/http-page-fetcher'
 import { HttpSourceCatalog } from '@/modules/scholarship/infrastructure/crawler/source-catalog'
-import { createLlmExtractor } from '@/modules/scholarship/infrastructure/llm/llm-extractor.factory'
+import {
+  createLlmClients,
+  createLlmExtractor,
+  LLM_CLIENTS,
+} from '@/modules/scholarship/infrastructure/llm/llm-extractor.factory'
 import { CrawlerLogRepositoryImpl } from '@/modules/scholarship/infrastructure/repositories/crawler-log.repository'
 import { ScholarshipRepositoryImpl } from '@/modules/scholarship/infrastructure/repositories/scholarship.repository'
 import { UniversityProgramRepositoryImpl } from '@/modules/scholarship/infrastructure/repositories/university-program.repository'
 import { ProgramController } from '@/modules/scholarship/presentation/controllers/program.controller'
 import { ScholarshipController } from '@/modules/scholarship/presentation/controllers/scholarship.controller'
+import { PAGE_EXTRACTION_PORT } from '@/shared-kernel/application/ports/page-extraction.port'
 
 /**
  * Scholarship Module
@@ -28,6 +34,7 @@ import { ScholarshipController } from '@/modules/scholarship/presentation/contro
  * Study-abroad intelligence: scholarship and program search, true net cost
  * calculation, and LLM-backed ingestion of scholarship source pages.
  */
+@Global() // @global-approved: owns the crawler and LLM pipeline; visa-pathways ingests through PAGE_EXTRACTION_PORT
 @Module({
   controllers: [ScholarshipController, ProgramController],
   providers: [
@@ -42,7 +49,10 @@ import { ScholarshipController } from '@/modules/scholarship/presentation/contro
     { provide: EXCHANGE_RATE_PROVIDER, useClass: PrismaExchangeRateProvider },
     { provide: PAGE_FETCHER, useClass: HttpPageFetcher },
     { provide: SOURCE_CATALOG, useClass: HttpSourceCatalog },
-    { provide: LLM_EXTRACTOR, useFactory: createLlmExtractor, inject: [ConfigService] },
+    { provide: LLM_CLIENTS, useFactory: createLlmClients, inject: [ConfigService] },
+    { provide: LLM_EXTRACTOR, useFactory: createLlmExtractor, inject: [LLM_CLIENTS] },
+    { provide: PAGE_EXTRACTION_PORT, useClass: PageExtractionAdapter },
   ],
+  exports: [PAGE_EXTRACTION_PORT],
 })
 export class ScholarshipModule {}

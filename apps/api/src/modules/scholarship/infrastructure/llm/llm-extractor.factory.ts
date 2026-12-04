@@ -7,8 +7,10 @@ import { OpenAiCompatibleClient } from '@/modules/scholarship/infrastructure/llm
 import type { Env } from '@/app/config/env.schema'
 import type { ConfigService } from '@nestjs/config'
 
+export const LLM_CLIENTS = Symbol('LLM_CLIENTS')
+
 /** Gemini first, DeepSeek as fallback; a provider without an API key is left out. */
-export function createLlmExtractor(config: ConfigService<Env, true>): FallbackLlmExtractor {
+export function createLlmClients(config: ConfigService<Env, true>): OpenAiCompatibleClient[] {
   const timeoutMs = config.get('LLM_TIMEOUT_MS', { infer: true })
   const geminiKey = config.get('GEMINI_API_KEY', { infer: true })
   const deepseekKey = config.get('AGNES_API_KEY', { infer: true })
@@ -40,5 +42,9 @@ export function createLlmExtractor(config: ConfigService<Env, true>): FallbackLl
       }),
     )
   }
+  return clients
+}
+
+export function createLlmExtractor(clients: OpenAiCompatibleClient[]): FallbackLlmExtractor {
   return new FallbackLlmExtractor(clients)
 }

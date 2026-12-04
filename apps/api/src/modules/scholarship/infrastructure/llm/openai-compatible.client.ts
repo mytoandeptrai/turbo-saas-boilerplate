@@ -1,3 +1,5 @@
+import { ZodError } from 'zod'
+
 import { LlmValidationError } from '@/modules/scholarship/application/ports/llm-extractor.port'
 import { withRetry } from '@/modules/scholarship/infrastructure/crawler/retry'
 import {
@@ -10,6 +12,7 @@ import type {
   ExtractedScholarship,
   LlmProviderName,
 } from '@/modules/scholarship/application/ports/llm-extractor.port'
+import type { ExtractionTask } from '@/shared-kernel/application/ports/page-extraction.port'
 
 export interface LlmProviderConfig {
   provider: LlmProviderName
@@ -42,8 +45,19 @@ function unwrapJson(content: string): string {
   return fenced?.[1] ?? content.trim()
 }
 
+/** The first few schema issues of a failed validation, or the plain error message. */
+function describeIssues(error: unknown): string {
+  if (error instanceof ZodError) {
+    return error.issues
+      .slice(0, 5)
+      .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+      .join('; ')
+  }
+  return error instanceof Error ? error.message : String(error)
+}
+
 /**
- * Scholarship extraction against one OpenAI-compatible chat completions endpoint.
+ * Structured extraction against one OpenAI-compatible chat completions endpoint.
  */
 export class OpenAiCompatibleClient {
   constructor(
@@ -56,7 +70,17 @@ export class OpenAiCompatibleClient {
   }
 
   async extract(content: string, sourceUrl: string): Promise<ExtractedScholarship[]> {
-    const raw = await withRetry(() => this.complete(content, sourceUrl), {
+    const { scholarships } = await this.extractWith(
+      { systemPrompt: EXTRACTION_SYSTEM_PROMPT, parse: (json) => extractionSchema.parse(json) },
+      content,
+      sourceUrl,
+    )
+    return scholarships
+  }
+
+  /** Runs any extraction task: one completion, parsed as JSON and validated by the task. */
+  async extractWith<T>(task: ExtractionTask<T>, content: string, sourceUrl: string): Promise<T> {
+    const raw = await withRetry(() => this.complete(task.systemPrompt, content, sourceUrl), {
       attempts: MAX_ATTEMPTS,
       baseDelayMs: this.config.retryDelayMs ?? DEFAULT_RETRY_DELAY_MS,
       shouldRetry: isOverloaded,
@@ -69,18 +93,18 @@ export class OpenAiCompatibleClient {
       throw new LlmValidationError(`${this.provider}: response is not valid JSON`)
     }
 
-    const parsed = extractionSchema.safeParse(json)
-    if (!parsed.success) {
-      const issues = parsed.error.issues
-        .slice(0, 5)
-        .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
-        .join('; ')
-      throw new LlmValidationError(`${this.provider}: ${issues}`)
+    try {
+      return task.parse(json)
+    } catch (error) {
+      throw new LlmValidationError(`${this.provider}: ${describeIssues(error)}`)
     }
-    return parsed.data.scholarships
   }
 
-  private async complete(content: string, sourceUrl: string): Promise<string> {
+  private async complete(
+    systemPrompt: string,
+    content: string,
+    sourceUrl: string,
+  ): Promise<string> {
     const { baseUrl, apiKey, model, timeoutMs, headers, reasoningEffort } = this.config
 
     let response: Response
@@ -97,7 +121,7 @@ export class OpenAiCompatibleClient {
           ...(reasoningEffort && { reasoning_effort: reasoningEffort }),
           response_format: { type: 'json_object' },
           messages: [
-            { role: 'system', content: EXTRACTION_SYSTEM_PROMPT },
+            { role: 'system', content: systemPrompt },
             { role: 'user', content: `Source URL: ${sourceUrl}\n\nPage content:\n${content}` },
           ],
         }),
