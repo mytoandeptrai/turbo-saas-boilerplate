@@ -3,7 +3,8 @@
 /**
  * Database seed script
  *
- * Creates fixed test accounts: admin (administrator) and user (regular user)
+ * Creates fixed test accounts: admin (administrator) and user (regular user),
+ * plus sample university programs and government scholarships
  *
  * Usage: pnpm run db:seed
  */
@@ -12,6 +13,8 @@ import bcrypt from 'bcrypt'
 import { config } from 'dotenv'
 
 import { createPrismaClient, UserRole } from '../src/index'
+import { seedGlobalPathways } from './global-pathways-seed'
+import { seedScholarships } from './scholarship-seed'
 
 config({ path: '.env' })
 
@@ -82,6 +85,9 @@ async function seed() {
 
       console.log(`✅ ${account.email} (role: ${account.role}) created successfully`)
     }
+
+    await seedScholarships(prisma)
+    await seedGlobalPathways(prisma)
   } catch (error) {
     console.error('❌ Seed failed:', error)
     process.exit(1)

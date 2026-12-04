@@ -112,7 +112,7 @@ When in doubt, read the relevant rule file before writing code.
 
 ### 1. Add an API module (new bounded context)
 
-Use `modules/article` or `modules/order` as a reference implementation. Each context owns its own folder under `apps/api/src/modules/` with the full DDD stack:
+Use `modules/scholarship` or `modules/visa-pathways` as a reference implementation. Each context owns its own folder under `apps/api/src/modules/` with the full DDD stack:
 
 ```
 modules/{context}/
@@ -174,7 +174,7 @@ pnpm --filter @workspace/database db:push
 
 - Identity models (`User`, `Account`, `Session`, `Verification`) — owned by `identity` / `auth`; must stay Better Auth-compatible
 - Audit models (`AuditLog`, `LoginLog`) — owned by `audit-log` / `auth`
-- Domain models (`Todo`, `Article`, `Order`, `Job`, …) — owned by their feature modules
+- Domain models (`Scholarship`, `UniversityProgram`, `VisaPathway`, `CrawlerLog`, …) — owned by their feature modules
 
 ### 3. Sync API types to the frontend
 

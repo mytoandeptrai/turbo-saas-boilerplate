@@ -1,19 +1,16 @@
+import { AuthIdentity } from '@/modules/auth/domain/aggregates/auth-identity.aggregate'
+import { AuthSession } from '@/modules/auth/domain/entities/auth-session.entity'
 /**
  * Domain object fixtures for unit tests
  *
  * Provides standard domain object builders using factory methods or reconstitute,
  * avoiding test-specific constructors.
  */
-import { Article } from '@/modules/article/domain/aggregates/article.aggregate'
-import { Content } from '@/modules/article/domain/value-objects/content.vo'
-import { Slug } from '@/modules/article/domain/value-objects/slug.vo'
-import { Title } from '@/modules/article/domain/value-objects/title.vo'
-import { AuthIdentity } from '@/modules/auth/domain/aggregates/auth-identity.aggregate'
-import { AuthSession } from '@/modules/auth/domain/entities/auth-session.entity'
-import { Order } from '@/modules/order/domain/aggregates/order.aggregate'
-import { OrderStatus } from '@/modules/order/domain/enums/order-status.enum'
-import { Money } from '@/modules/order/domain/value-objects/money.vo'
-import { OrderItem } from '@/modules/order/domain/value-objects/order-item.vo'
+import { EligibilityThresholds } from '@/modules/scholarship/domain/value-objects/eligibility-thresholds.vo'
+
+import type { Scholarship } from '@/modules/scholarship/domain/models/scholarship'
+import type { UniversityProgram } from '@/modules/scholarship/domain/models/university-program'
+
 // ============================================================
 // Auth fixtures
 // ============================================================
@@ -95,107 +92,11 @@ export const AuthFixtures = {
 }
 
 // ============================================================
-// Order fixtures
-// ============================================================
-
-export const OrderFixtures = {
-  singleItem(overrides?: { productId?: string; quantity?: number; unitPrice?: string }): OrderItem {
-    return OrderItem.create(
-      overrides?.productId ?? 'prod-001',
-      overrides?.quantity ?? 2,
-      overrides?.unitPrice ?? '99.99',
-    )
-  },
-
-  pendingOrder(overrides?: { id?: string; userId?: string }): Order {
-    const items = [OrderItem.create('prod-001', 2, '99.99')]
-    const totalAmount = Money.create('199.98', 'CNY')
-    return Order.create(
-      overrides?.id ?? 'order-id-1',
-      overrides?.userId ?? 'user-id-1',
-      items,
-      totalAmount,
-    )
-  },
-
-  /**
-   * Returns an Order in PAID status with domain events cleared.
-   *
-   * Side-effect: internally calls `order.pay()` which increments `version` and emits
-   * `OrderPaidEvent`, then `clearDomainEvents()` discards those events so they don't
-   * interfere with assertions about subsequent operations.
-   *
-   * Use this when you need a paid order as a *precondition* (e.g. to test shipOrder).
-   * Use `reconstitutedOrder(OrderStatus.PAID)` when you need precise control over
-   * `version` or need to verify that NO domain events were raised during setup.
-   */
-  paidOrder(overrides?: { id?: string; userId?: string }): Order {
-    const order = OrderFixtures.pendingOrder(overrides)
-    order.pay()
-    order.clearDomainEvents()
-    return order
-  },
-
-  reconstitutedOrder(
-    status: OrderStatus = OrderStatus.PENDING_PAYMENT,
-    overrides?: { id?: string; userId?: string; version?: number },
-  ): Order {
-    const items = [OrderItem.create('prod-001', 1, '50.00')]
-    const totalAmount = Money.create('50.00', 'CNY')
-    const now = new Date()
-    return Order.reconstitute(
-      overrides?.id ?? 'order-id-recon',
-      overrides?.userId ?? 'user-id-1',
-      status,
-      items,
-      totalAmount,
-      overrides?.version ?? 0,
-      now,
-      now,
-    )
-  },
-}
-
-// ============================================================
-// Article fixtures
-// ============================================================
-
-const ARTICLE_BODY =
-  'This is a test article content with enough characters to be valid and publishable.'
-
-export const ArticleFixtures = {
-  draft(overrides?: { id?: string; title?: string; content?: string }): Article {
-    return Article.create(
-      overrides?.id ?? 'article-id-1',
-      Title.create(overrides?.title ?? 'Test Article'),
-      Content.create(overrides?.content ?? ARTICLE_BODY),
-      Slug.create('test-article'),
-    )
-  },
-
-  published(overrides?: { id?: string }): Article {
-    const article = ArticleFixtures.draft(overrides)
-    article.publish()
-    article.clearDomainEvents()
-    return article
-  },
-
-  archived(overrides?: { id?: string }): Article {
-    const article = ArticleFixtures.published(overrides)
-    article.archive()
-    article.clearDomainEvents()
-    return article
-  },
-}
-
-// ============================================================
 // User fixtures
 // ============================================================
 
 export const UserFixtures = {
-  user(
-    overrides?: Partial<{ id: string; name: string; email: string; role: 'ADMIN' | 'USER' }>,
-  ) {
+  user(overrides?: Partial<{ id: string; name: string; email: string; role: 'ADMIN' | 'USER' }>) {
     return {
       id: overrides?.id ?? 'user-id-1',
       name: overrides?.name ?? 'Test User',
@@ -213,5 +114,67 @@ export const UserFixtures = {
 
   admin(overrides?: Partial<{ id: string; email: string }>) {
     return UserFixtures.user({ ...overrides, role: 'ADMIN' })
+  },
+}
+
+// ============================================================
+// Scholarship fixtures
+// ============================================================
+
+export const ScholarshipFixtures = {
+  scholarship(overrides?: Partial<Scholarship>): Scholarship {
+    return {
+      id: 'scholarship-id-1',
+      slug: 'taiwan-moe-scholarship',
+      title: 'Taiwan MOE Scholarship',
+      provider: 'GOVERNMENT',
+      countryCode: 'TW',
+      description: null,
+      fundingType: 'FULL_RIDE',
+      currency: 'TWD',
+      degreeLevels: ['BACHELOR', 'MASTER', 'PHD'],
+      fieldsOfStudy: [],
+      applicationGuide: null,
+      coverage: {
+        coversTuition: true,
+        tuitionCoveragePercent: 100,
+        annualTuitionWaiverCap: null,
+        coversAccommodation: false,
+        monthlyStipendAmount: 20_000,
+        monthlyStipendByDegree: {},
+        coversHealthInsurance: false,
+        coversAirfare: false,
+      },
+      applicationStart: new Date('2027-02-01T00:00:00.000Z'),
+      deadline: new Date('2027-03-31T00:00:00.000Z'),
+      intakeYear: 2027,
+      intakeSemester: 'FALL',
+      requiresNomination: false,
+      eligibility: EligibilityThresholds.create({ minGpa: 3, gpaScale: 4, minIelts: 6 }),
+      sourceUrl: 'https://example.org/taiwan-moe',
+      sourceHash: 'a'.repeat(64),
+      lastCrawledAt: new Date('2027-01-01T00:00:00.000Z'),
+      ...overrides,
+    }
+  },
+
+  program(overrides?: Partial<UniversityProgram>): UniversityProgram {
+    return {
+      id: 'program-id-1',
+      slug: 'ntu-msc-computer-science',
+      universityName: 'National Taiwan University',
+      countryCode: 'TW',
+      city: 'Taipei',
+      programName: 'MSc Computer Science',
+      degreeLevel: 'MASTER',
+      fieldOfStudy: 'IT',
+      durationMonths: 24,
+      annualTuition: 100_000,
+      tuitionCurrency: 'TWD',
+      estimatedAnnualLivingCost: 180_000,
+      livingCostCurrency: 'TWD',
+      eligibility: EligibilityThresholds.create({ minGpa: 3, gpaScale: 4, minIelts: 6.5 }),
+      ...overrides,
+    }
   },
 }

@@ -11,7 +11,8 @@ import type { Env } from '@/app/config/env.schema'
 /**
  * Cache module
  *
- * Provides a caching service backed by Redis (via the Keyv adapter)
+ * Provides a caching service backed by Redis (via the Keyv adapter) when REDIS_URL is set,
+ * and by process memory otherwise
  * This is an example of the "thin application layer" pattern:
  * - primarily integrates third-party libraries (cache-manager + @keyv/redis)
  * - the service layer acts only as a coordinator with no complex business logic
@@ -20,7 +21,7 @@ import type { Env } from '@/app/config/env.schema'
 @Global() // @global-approved: Redis 缓存，所有需要缓存的 context 都依赖
 @Module({
   imports: [
-    // Configure cache-manager to use Redis (via the Keyv adapter)
+    // Configure cache-manager: Redis (via the Keyv adapter) when configured, else in-memory
     NestCacheModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService<Env, true>) => {
@@ -28,7 +29,7 @@ import type { Env } from '@/app/config/env.schema'
         const ttl = configService.get('REDIS_TTL', { infer: true })
 
         return {
-          stores: [new KeyvRedis(url)],
+          ...(url && { stores: [new KeyvRedis(url)] }),
           ttl: ttl * 1000,
         }
       },

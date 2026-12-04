@@ -11,14 +11,17 @@ import {
 } from '@workspace/ui/components/field'
 import { Input } from '@workspace/ui/components/input'
 import { cn } from '@workspace/ui/lib/utils'
-import { GalleryVerticalEndIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Controller, useForm } from 'react-hook-form'
 import * as z from 'zod'
 
+import { BrandLogo } from '@/components/brand-logo'
 import { appPaths } from '@/config/app-paths'
+import { useRedirectTo } from '@/hooks/use-redirect-to'
 import { $api } from '@/lib/api'
+import { currentRedirectTo, landingPath } from '@/lib/landing'
+import { SITE_NAME } from '@/lib/seo/site'
 import { setRefreshToken, setToken, setUser } from '@/lib/token'
 
 const registerSchema = z.object({
@@ -38,6 +41,7 @@ type RegisterFormValues = z.infer<typeof registerSchema>
 
 export function RegisterForm({ className, ...props }: React.ComponentProps<'div'>) {
   const router = useRouter()
+  const redirectTo = useRedirectTo()
 
   const { control, handleSubmit, setError } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
@@ -49,7 +53,7 @@ export function RegisterForm({ className, ...props }: React.ComponentProps<'div'
       setToken(data.accessToken)
       setRefreshToken(data.refreshToken)
       setUser(data.user)
-      router.push(appPaths.dashboard.href)
+      router.push(landingPath(data.user.role, currentRedirectTo()))
     },
     onError: (error) => {
       for (const e of error.errors ?? []) {
@@ -67,15 +71,17 @@ export function RegisterForm({ className, ...props }: React.ComponentProps<'div'
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <FieldGroup>
           <div className="flex flex-col items-center gap-2 text-center">
-            <a href="#" className="flex flex-col items-center gap-2 font-medium">
-              <div className="flex size-8 items-center justify-center rounded-md">
-                <GalleryVerticalEndIcon className="size-6" />
-              </div>
-              <span className="sr-only">Acme Inc.</span>
-            </a>
+            <Link
+              href={appPaths.home.href}
+              className="flex flex-col items-center gap-2 font-medium"
+            >
+              <BrandLogo className="size-10" />
+              <span className="sr-only">{SITE_NAME}</span>
+            </Link>
             <h1 className="text-xl font-bold">Create an account</h1>
             <FieldDescription>
-              Already have an account? <Link href={appPaths.auth.login.getHref()}>Sign in</Link>
+              Already have an account?{' '}
+              <Link href={appPaths.auth.login.getHref(redirectTo)}>Sign in</Link>
             </FieldDescription>
           </div>
 
@@ -142,8 +148,9 @@ export function RegisterForm({ className, ...props }: React.ComponentProps<'div'
         </FieldGroup>
       </form>
       <FieldDescription className="px-6 text-center">
-        By clicking continue, you agree to our <a href="#">Terms of Service</a> and{' '}
-        <a href="#">Privacy Policy</a>.
+        By clicking continue, you agree to our{' '}
+        <Link href={appPaths.terms.href}>Terms of Service</Link> and{' '}
+        <Link href={appPaths.privacy.href}>Privacy Policy</Link>.
       </FieldDescription>
     </div>
   )

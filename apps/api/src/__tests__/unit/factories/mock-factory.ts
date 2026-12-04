@@ -14,9 +14,13 @@ import type { PasswordHasher } from '@/modules/auth/application/ports/password-h
 import type { UserRoleRepository } from '@/modules/auth/application/ports/user-role.repository.port'
 import type { UserRepository } from '@/modules/auth/application/ports/user.repository.port'
 import type { IdentityRepository } from '@/modules/identity/application/ports/user.repository.port'
-import type { JobRepository } from '@/modules/order/application/ports/job.repository.port'
-import type { OrderRepository } from '@/modules/order/application/ports/order.repository.port'
-import type { CachePort } from '@/shared-kernel/application/ports/cache.port'
+import type { CrawlerLogRepository } from '@/modules/scholarship/application/ports/crawler-log.repository.port'
+import type { ExchangeRateProvider } from '@/modules/scholarship/application/ports/exchange-rate-provider.port'
+import type { ILlmExtractor } from '@/modules/scholarship/application/ports/llm-extractor.port'
+import type { PageFetcher } from '@/modules/scholarship/application/ports/page-fetcher.port'
+import type { ScholarshipRepository } from '@/modules/scholarship/application/ports/scholarship.repository.port'
+import type { SourceCatalog } from '@/modules/scholarship/application/ports/source-catalog.port'
+import type { UniversityProgramRepository } from '@/modules/scholarship/application/ports/university-program.repository.port'
 import type { ConfigService } from '@nestjs/config'
 import type { JwtService } from '@nestjs/jwt'
 
@@ -46,18 +50,21 @@ export function createOAuthMocks() {
   }
 }
 
-export function createOrderMocks() {
-  return {
-    orderRepository: createMock<OrderRepository>(),
-    jobRepository: createMock<JobRepository>(),
-    cache: createMock<CachePort>(),
-    domainEventPublisher: createMock<DomainEventPublisher>(),
-  }
-}
-
 export function createUserMocks() {
   return {
     userRepository: createMock<IdentityRepository>(),
     eventPublisher: createMock<DomainEventPublisher>(),
+  }
+}
+
+export function createScholarshipMocks() {
+  return {
+    scholarshipRepository: createMock<ScholarshipRepository>(),
+    programRepository: createMock<UniversityProgramRepository>(),
+    crawlerLogRepository: createMock<CrawlerLogRepository>(),
+    exchangeRateProvider: createMock<ExchangeRateProvider>(),
+    llmExtractor: createMock<ILlmExtractor>(),
+    pageFetcher: createMock<PageFetcher>(),
+    sourceCatalog: createMock<SourceCatalog>(),
   }
 }

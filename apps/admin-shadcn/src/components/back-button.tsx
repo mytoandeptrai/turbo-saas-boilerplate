@@ -7,7 +7,7 @@ export function BackButton() {
   const router = useRouter()
   return (
     <Button variant="outline" onClick={() => router.back()}>
-      Go back
+      Quay lại
     </Button>
   )
 }

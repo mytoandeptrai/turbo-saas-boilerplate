@@ -80,8 +80,10 @@ export class HealthController {
         // Database health check
         () => this.prisma.isHealthy('database'),
 
-        // Redis health check
-        () => this.redis.isHealthy('redis'),
+        // Redis health check, only when Redis backs the cache
+        ...(this.config.get('REDIS_URL', { infer: true })
+          ? [() => this.redis.isHealthy('redis')]
+          : []),
 
         // Memory health check (heap must not exceed 150 MB)
         () => this.memory.checkHeap('memory_heap', 150 * 1024 * 1024),

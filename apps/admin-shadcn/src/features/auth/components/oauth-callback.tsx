@@ -17,7 +17,7 @@ export function OAuthCallbackPage() {
     if (token && refreshToken) {
       setToken(token)
       setRefreshToken(refreshToken)
-      router.replace(appPaths.dashboard.href)
+      router.replace(appPaths.scholarships.href)
     } else {
       router.replace(appPaths.auth.login.getHref())
     }

@@ -28,7 +28,7 @@ Turborepo · pnpm · NestJS 11 · Next.js · PostgreSQL · Prisma · Redis · ox
 
 - **Auth & RBAC** — JWT + OAuth (Google / GitHub), role-based access
 - **Admin UI** — typed hooks from OpenAPI, form validation, role-aware UI
-- **Durable writes & audit** — idempotency keys, ETag optimistic locking, event-driven audit logs
+- **Audit** — event-driven audit logs and login logs
 - **Observability** — RFC 9457 problem details, structured logging, request-ID correlation
 - **End-to-end types** — Prisma for the DB; OpenAPI for the frontend
 - **AI-ready rules** — [`.claude/rules/`](./.claude/rules/) for Cursor / Claude Code (also useful as human onboarding)
@@ -91,7 +91,7 @@ pnpm --filter api test:e2e
 ## Documentation
 
 - [Architecture](./docs/architecture.md) — monorepo layout, layering, request lifecycle
-- [API Conventions](./docs/api-conventions.md) — URLs, errors, auth, idempotency, locking
+- [API Conventions](./docs/api-conventions.md) — URLs, errors, auth, audit logging
 - [Technology Choices](./docs/technology-choices.md) — Prisma, Base UI, opt-in DDD, oxlint
 - [Contributing](./CONTRIBUTING.md) — setup, workflows, troubleshooting
 

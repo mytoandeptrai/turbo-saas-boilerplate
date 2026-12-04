@@ -18,19 +18,18 @@ import { RequestContextInterceptor } from '@/app/interceptors/request-context.in
 import { TraceContextInterceptor } from '@/app/interceptors/trace-context.interceptor'
 import { LoggerModule } from '@/app/logger/logger.module'
 import { ETagMiddleware } from '@/app/middleware/etag.middleware'
-import { AnalyticsModule } from '@/modules/analytics/analytics.module'
-import { ArticleModule } from '@/modules/article/article.module'
 import { AuditLogModule } from '@/modules/audit-log/audit-log.module'
 import { AuthModule } from '@/modules/auth/auth.module'
 import { JwtAuthGuard } from '@/modules/auth/presentation/guards/jwt-auth.guard'
 import { RolesGuard } from '@/modules/auth/presentation/guards/roles.guard'
 import { CacheModule } from '@/modules/cache/cache.module'
+import { CrawlersModule } from '@/modules/crawlers/crawlers.module'
 import { HealthModule } from '@/modules/health/health.module'
 import { IdentityModule } from '@/modules/identity/identity.module'
-import { OrderModule } from '@/modules/order/order.module'
 import { ScheduledTasksModule } from '@/modules/scheduled-tasks/scheduled-tasks.module'
-import { TodoModule } from '@/modules/todo/todo.module'
+import { ScholarshipModule } from '@/modules/scholarship/scholarship.module'
 import { UploadModule } from '@/modules/upload/upload.module'
+import { VisaPathwayModule } from '@/modules/visa-pathways/visa-pathways.module'
 
 import type { Env } from '@/app/config/env.schema'
 import type { NestModule, MiddlewareConsumer } from '@nestjs/common'
@@ -84,15 +83,14 @@ import type { NestModule, MiddlewareConsumer } from '@nestjs/common'
     HealthModule, // health check module
     AuditLogModule, // audit log module (global)
     // Business modules
-    TodoModule, // Todo module (anemic model example)
     CacheModule, // Cache module (thin application layer example)
-    ArticleModule, // Article module (rich model DDD example)
     AuthModule, // Auth module (authentication + DDD example)
     IdentityModule, // Identity module (user identity shared subdomain, @Global)
-    OrderModule, // Order module (rich model DDD + 4 advanced HTTP features)
-    ScheduledTasksModule, // Scheduled tasks (cron, interval, timeout examples)
+    ScholarshipModule, // Scholarship intelligence (search, net cost, LLM ingestion)
+    VisaPathwayModule, // Visa pathways (public search, profile matching, LLM ingestion)
+    CrawlersModule, // Background crawl runs over the scholarship and visa feeds
+    ScheduledTasksModule, // Hourly cleanup of expired sessions
     UploadModule, // File upload (Multer + local storage)
-    AnalyticsModule, // Analytics dashboard data endpoints
   ],
   providers: [
     // Global guards (order matters: JWT first, then roles, then throttler)

@@ -87,13 +87,13 @@ export const envSchema = z.object({
         .filter(Boolean),
     ),
 
-  // Redis configuration (supports redis:// and rediss:// for TLS encrypted connections)
+  // Optional Redis cache (redis:// or rediss:// for TLS). Without it the cache lives in process memory.
   REDIS_URL: z
     .string()
     .refine((value) => /^rediss?:\/\/.+/.test(value), {
       message: 'REDIS_URL must start with redis:// or rediss://',
     })
-    .default('redis://localhost:6379'),
+    .optional(),
 
   REDIS_TTL: z
     .string()
@@ -126,6 +126,64 @@ export const envSchema = z.object({
     .default('100000')
     .transform((value) => Number.parseInt(value, 10))
     .refine((value) => value > 0, { message: 'THROTTLE_LIMIT must be greater than 0' }),
+
+  // Scholarship ingestion: primary LLM provider (OpenAI-compatible endpoint)
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_BASE_URL: z.url().default('https://generativelanguage.googleapis.com/v1beta/openai'),
+  GEMINI_MODEL: z.string().default('gemini-3-flash-preview'),
+
+  // Scholarship ingestion: fallback LLM provider (DeepSeek via an OpenAI-compatible endpoint)
+  AGNES_API_KEY: z.string().optional(),
+  LLM_BASE_URL: z.url().default('https://opencode.ai/inference/go/openai/v1'),
+  LLM_MODEL: z.string().default('deepseek-v4.1-flash'),
+  // Scholarship ingestion: further fallbacks, tried in this order after the two above
+  COARENA_API_KEY: z.string().optional(),
+  COARENA_BASE_URL: z.url().default('https://coarena.ai/api/v1'),
+  COARENA_MODEL: z.string().default('deepseek-v4-1-flash-1017'),
+  CROWLLM_API_KEY: z.string().optional(),
+  CROWLLM_BASE_URL: z.url().default('https://crowllm.com/v1'),
+  CROWLLM_MODEL: z.string().default('deepseek-v4-flash-0731:free'),
+  NUMES_API_KEY: z.string().optional(),
+  NUMES_BASE_URL: z.url().default('https://api.numes.ai/api/v1'),
+  NUMES_MODEL: z.string().default('deepseek/deepseek-v4.1-flash:free'),
+
+  // Run the full crawl every day at 02:00 Vietnam time; off unless set to "true"
+  SCHEDULED_CRAWL_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+
+  LLM_TIMEOUT_MS: z
+    .string()
+    .default('250000')
+    .transform((value) => Number.parseInt(value, 10))
+    .refine((value) => value >= 1000, { message: 'LLM_TIMEOUT_MS must be at least 1000ms' }),
+
+  // VND per one unit of each currency, e.g. "USD:26000,EUR:30000"
+  EXCHANGE_RATES_VND: z
+    .string()
+    .default(
+      'USD:26000,EUR:30000,GBP:35000,AUD:17500,CAD:19000,JPY:170,KRW:18,TWD:820,HUF:78,CNY:3650,SGD:20000',
+    )
+    .transform((value) =>
+      Object.fromEntries(
+        value
+          .split(',')
+          .map((pair) => pair.trim())
+          .filter(Boolean)
+          .map((pair) => {
+            const [currency = '', rate = ''] = pair.split(':')
+            return [currency.trim().toUpperCase(), Number(rate)] as const
+          }),
+      ),
+    )
+    .refine(
+      (rates) =>
+        Object.entries(rates).every(
+          ([currency, rate]) => /^[A-Z]{3}$/.test(currency) && Number.isFinite(rate) && rate > 0,
+        ),
+      { message: 'EXCHANGE_RATES_VND must look like "USD:26000,EUR:30000"' },
+    ),
 })
 
 /**

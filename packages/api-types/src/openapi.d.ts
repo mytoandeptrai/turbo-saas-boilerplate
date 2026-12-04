@@ -41,215 +41,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/todos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get all todos */
-        get: operations["TodoController_findAll"];
-        put?: never;
-        /** Create a new todo */
-        post: operations["TodoController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/todos/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a todo by ID */
-        get: operations["TodoController_findById"];
-        put?: never;
-        post?: never;
-        /** Delete a todo */
-        delete: operations["TodoController_delete"];
-        options?: never;
-        head?: never;
-        /** Update a todo */
-        patch: operations["TodoController_update"];
-        trace?: never;
-    };
-    "/api/articles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create a draft article */
-        post: operations["ArticleController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/articles/{id}/publish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Publish an article */
-        patch: operations["ArticleController_publish"];
-        trace?: never;
-    };
-    "/api/articles/{id}/archive": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Archive an article */
-        patch: operations["ArticleController_archive"];
-        trace?: never;
-    };
-    "/api/articles/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get article details by ID */
-        get: operations["ArticleController_findById"];
-        /** Update article content (only draft articles are editable) */
-        put: operations["ArticleController_update"];
-        post?: never;
-        /** Delete an article */
-        delete: operations["ArticleController_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/articles/{id}/tags": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Add a tag to an article */
-        post: operations["ArticleController_addTag"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/articles/{id}/tags/{tag}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Remove a tag from an article */
-        delete: operations["ArticleController_removeTag"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/articles/all": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get all articles (no pagination; suitable for small datasets) */
-        get: operations["ArticleController_findAll"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/articles/paginated": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get article list (offset pagination; default recommended approach) */
-        get: operations["ArticleController_findPaginated"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/articles/cursor": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get article list (cursor pagination; suitable for large or real-time datasets) */
-        get: operations["ArticleController_findCursor"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/articles/slug/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get an article by slug */
-        get: operations["ArticleController_findBySlug"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/auth/register": {
         parameters: {
             query?: never;
@@ -563,83 +354,15 @@ export interface paths {
         patch: operations["ProfileController_updateProfile"];
         trace?: never;
     };
-    "/api/orders": {
+    "/api/scholarships": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        put?: never;
-        /** Create order (idempotent) */
-        post: operations["OrderController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/orders/{id}/pay": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Confirm payment (optimistic locking) */
-        patch: operations["OrderController_pay"];
-        trace?: never;
-    };
-    "/api/orders/{id}/ship": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Initiate shipping (async) */
-        post: operations["OrderController_ship"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/orders/bulk-cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Bulk cancel orders (207 Multi-Status) */
-        delete: operations["OrderController_bulkCancel"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/orders/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get order details (response includes ETag) */
-        get: operations["OrderController_findById"];
+        /** Search scholarships by destination, degree, funding tier and student profile */
+        get: operations["ScholarshipController_search"];
         put?: never;
         post?: never;
         delete?: never;
@@ -648,15 +371,203 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/jobs/{id}": {
+    "/api/scholarships/ingest": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get async job status */
-        get: operations["JobController_findById"];
+        get?: never;
+        put?: never;
+        /**
+         * Start crawling a source through the LLM extraction pipeline (ADMIN only)
+         * @description Extraction can take minutes per page, so the run continues in the background. Follow its outcome through GET /v1/crawlers/logs.
+         */
+        post: operations["ScholarshipController_ingest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scholarships/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a scholarship with the programs it applies to */
+        get: operations["ScholarshipController_findBySlug"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search university programs by destination, degree and student profile */
+        get: operations["ProgramController_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/programs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a program with the scholarships that apply to it */
+        get: operations["ProgramController_findById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/programs/{id}/net-cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Real out-of-pocket cost of a program, optionally with a scholarship applied
+         * @description Annual net cost = tuition × (1 − tuition coverage) + living cost − stipend, returned in the tuition currency, in VND and in the requested currency.
+         */
+        get: operations["ProgramController_netCost"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visa-pathways": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search visa pathways by country and category
+         * @description Applicant details (age, education, English, funds) are personal data and are accepted only in the body of POST /match.
+         */
+        get: operations["VisaPathwayController_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visa-pathways/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Match an applicant profile against every visa pathway
+         * @description Evaluates age, education, English and funds against each pathway, then its quota and ballot status. Pathways out of reach are returned too, with the failing criteria.
+         */
+        post: operations["VisaPathwayController_match"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visa-pathways/ingest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Crawl official visa pages through the LLM extraction pipeline (ADMIN only)
+         * @description Runs in the background; follow its outcome through GET /v1/crawlers/logs.
+         */
+        post: operations["VisaPathwayController_ingest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visa-pathways/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one visa pathway */
+        get: operations["VisaPathwayController_findOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crawlers/trigger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a background crawl of a source (ADMIN only)
+         * @description Returns at once with the crawler log row that tracks the run. The row stays RUNNING and its page and record counts grow until the crawl finishes.
+         */
+        post: operations["CrawlerController_trigger"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crawlers/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List crawl runs and crawled pages, most recent first (ADMIN only) */
+        get: operations["CrawlerController_logs"];
         put?: never;
         post?: never;
         delete?: never;
@@ -693,57 +604,6 @@ export interface paths {
         put?: never;
         /** Upload up to 5 files (images and PDF, max 10MB each) */
         post: operations["UploadController_uploadFiles"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/dashboard/analytics-summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get analytics summary (published today + completed orders) */
-        get: operations["AnalyticsController_getAnalyticsSummary"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/dashboard/monthly-overview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get monthly overview for last 12 months */
-        get: operations["AnalyticsController_getMonthlyOverview"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/dashboard/article-category-stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get article category distribution and view counts */
-        get: operations["AnalyticsController_getArticleCategoryStats"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -792,191 +652,6 @@ export interface components {
              * @example 100
              */
             total: number;
-            /**
-             * @description Whether there are more items
-             * @example true
-             */
-            hasMore: boolean;
-        };
-        TodoResponseDto: {
-            /** @example 550e8400-e29b-41d4-a716-446655440000 */
-            id: string;
-            /** @example Buy groceries */
-            title: string;
-            /** @example Milk, eggs, bread */
-            description: string | null;
-            /** @example false */
-            isCompleted: boolean;
-            /**
-             * Format: date-time
-             * @example 2026-01-01T00:00:00.000Z
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @example 2026-01-01T00:00:00.000Z
-             */
-            updatedAt: string;
-        };
-        TodoListResponseDto: {
-            /**
-             * @description Object type identifier
-             * @example list
-             * @enum {string}
-             */
-            object: "list";
-            /** @description Actual data array */
-            data: components["schemas"]["TodoResponseDto"][];
-        };
-        CreateTodoDto: {
-            /** @example Buy groceries */
-            title: string;
-            /** @example Milk, eggs, bread */
-            description?: string;
-            /** @example false */
-            isCompleted?: boolean;
-        };
-        UpdateTodoDto: {
-            /** @example Buy groceries */
-            title?: string;
-            /** @example Milk, eggs, bread */
-            description?: string;
-            /** @example true */
-            isCompleted?: boolean;
-        };
-        CreateArticleDto: {
-            /** @example Getting Started with NestJS */
-            title: string;
-            /** @example NestJS is a progressive Node.js framework... */
-            content: string;
-            /**
-             * @example tech
-             * @enum {string}
-             */
-            category?: "tech" | "design" | "product" | "other";
-            /** @example John Doe */
-            author?: string;
-            /** @example false */
-            isPinned?: boolean;
-        };
-        ArticleResponseDto: {
-            /** @example 550e8400-e29b-41d4-a716-446655440000 */
-            id: string;
-            /** @example Getting Started with NestJS */
-            title: string;
-            /** @example NestJS is a progressive Node.js framework... */
-            content: string;
-            /** @example getting-started-with-nestjs */
-            slug: string;
-            /**
-             * @example draft
-             * @enum {string}
-             */
-            status: "draft" | "published" | "archived";
-            /**
-             * @example [
-             *       "nestjs",
-             *       "typescript"
-             *     ]
-             */
-            tags: string[];
-            /**
-             * @example tech
-             * @enum {string}
-             */
-            category: "tech" | "design" | "product" | "other";
-            /** @example John Doe */
-            author: string;
-            /** @example 42 */
-            viewCount: number;
-            /** @example false */
-            isPinned: boolean;
-            /**
-             * Format: date-time
-             * @example 2026-01-01T00:00:00.000Z
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @example 2026-01-01T00:00:00.000Z
-             */
-            updatedAt: string;
-            /** @example 2026-01-01T00:00:00.000Z */
-            publishedAt: string | null;
-        };
-        UpdateArticleDto: {
-            /** @example Getting Started with NestJS */
-            title?: string;
-            /** @example NestJS is a progressive Node.js framework... */
-            content?: string;
-            /**
-             * @example tech
-             * @enum {string}
-             */
-            category?: "tech" | "design" | "product" | "other";
-            /** @example John Doe */
-            author?: string;
-            /** @example false */
-            isPinned?: boolean;
-        };
-        AddTagDto: {
-            /** @example nestjs */
-            tag: string;
-        };
-        ArticleAllListResponseDto: {
-            /**
-             * @description Object type identifier
-             * @example list
-             * @enum {string}
-             */
-            object: "list";
-            /** @description Actual data array */
-            data: components["schemas"]["ArticleResponseDto"][];
-        };
-        ArticleListResponseDto: {
-            /**
-             * @description Object type identifier
-             * @example list
-             * @enum {string}
-             */
-            object: "list";
-            /** @description Actual data array */
-            data: components["schemas"]["ArticleResponseDto"][];
-            /**
-             * @description Current page number (1-based)
-             * @example 1
-             */
-            page: number;
-            /**
-             * @description Number of items per page
-             * @example 20
-             */
-            pageSize: number;
-            /**
-             * @description Total number of items
-             * @example 100
-             */
-            total: number;
-            /**
-             * @description Whether there are more items
-             * @example true
-             */
-            hasMore: boolean;
-        };
-        ArticleCursorListResponseDto: {
-            /**
-             * @description Object type identifier
-             * @example list
-             * @enum {string}
-             */
-            object: "list";
-            /** @description Actual data array */
-            data: components["schemas"]["ArticleResponseDto"][];
-            /**
-             * @description Next page cursor token (Base64-encoded); null when no more data
-             * @example eyJpZCI6InVzcl8wMjAifQ==
-             */
-            nextCursor: string | null;
             /**
              * @description Whether there are more items
              * @example true
@@ -1250,153 +925,754 @@ export interface components {
             /** @example https://example.com/avatar.png */
             avatarUrl?: string | null;
         };
-        OrderItemDto: {
-            /** @example prod_01HXYZ */
-            productId: string;
-            /** @example 2 */
-            quantity: number;
+        EligibilityDto: {
+            /** @example 3 */
+            minGpa: number | null;
             /**
-             * @description Unit price as string to ensure decimal precision safety
-             * @example 99.99
+             * @example 4
+             * @enum {number|null}
              */
-            unitPrice: string;
-        };
-        CreateOrderDto: {
-            /** @example usr_01HXYZ */
-            userId: string;
-            items: components["schemas"]["OrderItemDto"][];
-            /**
-             * @description 3 uppercase letters, e.g. CNY, USD
-             * @example CNY
-             */
-            currency?: string;
-        };
-        OrderItemResponseDto: {
-            /** @example prod_01HXYZ */
-            productId: string;
+            gpaScale: 4 | 10 | null;
+            /** @example 6.5 */
+            minIelts: number | null;
+            /** @example 80 */
+            minToefl: number | null;
             /** @example 2 */
-            quantity: number;
-            /** @example 99.99 */
-            unitPrice: string;
+            minWorkExpYears: number | null;
+            /** @description Selection weighs professional experience */
+            valuesWorkExperience: boolean;
+            /** @example 35 */
+            maxAge: number | null;
         };
-        OrderResponseDto: {
-            /** @example ord_01HXYZ */
-            id: string;
-            /** @example usr_01HXYZ */
-            userId: string;
+        MatchReasonDto: {
             /** @enum {string} */
-            status: "pending_payment" | "paid" | "shipping" | "completed" | "cancelled";
-            items: components["schemas"]["OrderItemResponseDto"][];
-            /** @example 199.98 */
-            totalAmount: string;
-            /** @example CNY */
-            currency: string;
+            criterion: "GPA" | "IELTS" | "TOEFL" | "WORK_EXPERIENCE" | "AGE";
             /**
-             * @description Optimistic lock version number (used for ETag)
-             * @example 1
+             * @description ADVANTAGE: nothing is required, but the selection favours what the student has
+             * @enum {string}
              */
-            version: number;
-            /**
-             * Format: date-time
-             * @example 2026-01-01T00:00:00.000Z
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @example 2026-01-01T00:00:00.000Z
-             */
-            updatedAt: string;
+            status: "MET" | "CLOSE" | "MISSING" | "ADVANTAGE";
+            /** @description Threshold on the scale of the student value; null when nothing is required */
+            required: number | null;
+            /** @description The student value that was judged */
+            actual: number;
         };
-        ShipOrderResponseDto: {
-            /**
-             * @description Async job ID; client polls GET /jobs/:jobId for status
-             * @example job_01HXYZ
-             */
-            jobId: string;
-        };
-        BulkCancelDto: {
-            /**
-             * @example [
-             *       "550e8400-e29b-41d4-a716-446655440000"
-             *     ]
-             */
-            ids: string[];
-        };
-        BulkCancelItemResponseDto: {
-            /** @example ord_01HXYZ */
+        ScholarshipListItemDto: {
+            /** Format: uuid */
             id: string;
-            /** @example 204 */
-            status: number;
-            error: {
-                code?: string;
-                message?: string;
-            } | null;
-        };
-        BulkCancelResponseDto: {
-            /** @example batch_result */
-            object: string;
-            data: components["schemas"]["BulkCancelItemResponseDto"][];
+            /** @example taiwan-moe-scholarship */
+            slug: string;
+            title: string;
+            /** @enum {string} */
+            provider: "GOVERNMENT" | "UNIVERSITY" | "NGO" | "PRIVATE";
+            /** @example TW */
+            countryCode: string;
+            description: string | null;
+            /** @enum {string} */
+            fundingType: "FULL_RIDE" | "FULL_TUITION" | "PARTIAL_TUITION" | "STIPEND_ONLY";
+            /** @example TWD */
+            currency: string;
+            degreeLevels: ("BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE")[];
+            /** @description Empty when the scholarship is open to every field */
+            fieldsOfStudy: ("IT" | "ENGINEERING" | "BUSINESS" | "NATURAL_SCIENCES" | "HEALTH" | "SOCIAL_SCIENCES" | "ARTS" | "LAW" | "EDUCATION" | "AGRICULTURE_ENVIRONMENT")[];
+            coversTuition: boolean;
             /**
+             * @description Share of tuition waived, 0-100
+             * @example 100
+             */
+            tuitionCoveragePercent: number;
+            /**
+             * @description Most tuition waived per year, in the scholarship currency
+             * @example 80000
+             */
+            annualTuitionWaiverCap: number | null;
+            coversAccommodation: boolean;
+            /** @example 20000 */
+            monthlyStipendAmount: number | null;
+            /**
+             * @description Monthly stipend for the degree levels where it differs
              * @example {
-             *       "succeeded": 3,
-             *       "failed": 1
+             *       "BACHELOR": 15000,
+             *       "MASTER": 20000
              *     }
              */
-            summary: {
-                succeeded?: number;
-                failed?: number;
+            monthlyStipendByDegree: {
+                [key: string]: number;
             };
-        };
-        JobResponseDto: {
-            id: string;
-            type: string;
-            /** @enum {string} */
-            status: "pending" | "running" | "succeeded" | "failed" | "cancelled";
-            payload: Record<string, never>;
-            /** @description Populated after the job completes */
-            result: Record<string, never> | null;
-            /** @description Populated after the job fails */
-            error: {
-                code?: string;
-                message?: string;
-            } | null;
+            coversHealthInsurance: boolean;
+            coversAirfare: boolean;
+            /** Format: date */
+            applicationStart: string | null;
+            /** Format: date */
+            deadline: string | null;
+            /** @example 2027 */
+            intakeYear: number | null;
+            /** @enum {string|null} */
+            intakeSemester: "FALL" | "SPRING" | null;
+            requiresNomination: boolean;
+            eligibility: components["schemas"]["EligibilityDto"];
+            sourceUrl: string;
             /** Format: date-time */
-            createdAt: string;
+            lastCrawledAt: string;
+            /** @enum {string} */
+            applicationStatus: "OPEN" | "APPROACHING_DEADLINE" | "CLOSED";
+            /**
+             * @description Null when no student profile was supplied
+             * @enum {string|null}
+             */
+            matchCategory: "SAFETY" | "TARGET" | "REACH" | null;
+            matchReasons: components["schemas"]["MatchReasonDto"][];
+        };
+        ScholarshipListResponseDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["ScholarshipListItemDto"][];
+            /**
+             * @description Current page number (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total number of items
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Whether there are more items
+             * @example true
+             */
+            hasMore: boolean;
+        };
+        IngestRequestDto: {
+            /**
+             * @description Ingest every URL of a known source; ignored when "url" is given
+             * @enum {string}
+             */
+            source?: "SEEDS" | "SCHOLARS4DEV" | "AGGREGATORS";
+            /**
+             * @description Ingest this single page
+             * @example https://stipendiumhungaricum.hu/apply/
+             */
+            url?: string;
+            /**
+             * @description Maximum pages to ingest for a source
+             * @example 5
+             */
+            limit?: number;
+            /**
+             * @description Extract again even when the page content has not changed
+             * @example false
+             */
+            force?: boolean;
+        };
+        IngestResponseDto: {
+            /** @description URLs queued for ingestion, in processing order */
+            accepted: string[];
+        };
+        ProgramDto: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            universityName: string;
+            /** @example TW */
+            countryCode: string;
+            city: string;
+            programName: string;
+            /** @enum {string} */
+            degreeLevel: "BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE";
+            /** @enum {string|null} */
+            fieldOfStudy: "IT" | "ENGINEERING" | "BUSINESS" | "NATURAL_SCIENCES" | "HEALTH" | "SOCIAL_SCIENCES" | "ARTS" | "LAW" | "EDUCATION" | "AGRICULTURE_ENVIRONMENT" | null;
+            /** @example 24 */
+            durationMonths: number;
+            annualTuition: number;
+            /** @example TWD */
+            tuitionCurrency: string;
+            estimatedAnnualLivingCost: number;
+            /** @example TWD */
+            livingCostCurrency: string;
+            eligibility: components["schemas"]["EligibilityDto"];
+        };
+        /**
+         * @description CURATED: written by hand; EXTRACTED: taken from the source page; GENERAL: the usual route for the country
+         * @enum {string}
+         */
+        GuideOrigin: "CURATED" | "EXTRACTED" | "GENERAL";
+        GuideLinkDto: {
+            label: string;
+            url: string;
+        };
+        ApplicationGuideStepDto: {
+            title: string;
+            detail: string;
+            duration: string | null;
+            cost: string | null;
+            tips: string[];
+            link: components["schemas"]["GuideLinkDto"] | null;
+        };
+        ApplicationGuideDocumentDto: {
+            name: string;
+            note: string | null;
+            /** @description False when only some applicants need it */
+            required: boolean;
+        };
+        GuideSourceDto: {
+            label: string;
+            url: string;
+            /** @description False for third-party guides */
+            official: boolean;
+        };
+        ApplicationGuideDto: {
+            /** @description CURATED: written by hand; EXTRACTED: taken from the source page; GENERAL: the usual route for the country */
+            origin: components["schemas"]["GuideOrigin"];
+            timeline: string | null;
+            applyAt: components["schemas"]["GuideLinkDto"] | null;
+            steps: components["schemas"]["ApplicationGuideStepDto"][];
+            documents: components["schemas"]["ApplicationGuideDocumentDto"][];
+            sources: components["schemas"]["GuideSourceDto"][];
+            /** @example 2026-12-04 */
+            reviewedAt: string | null;
+        };
+        ScholarshipDetailDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example taiwan-moe-scholarship */
+            slug: string;
+            title: string;
+            /** @enum {string} */
+            provider: "GOVERNMENT" | "UNIVERSITY" | "NGO" | "PRIVATE";
+            /** @example TW */
+            countryCode: string;
+            description: string | null;
+            /** @enum {string} */
+            fundingType: "FULL_RIDE" | "FULL_TUITION" | "PARTIAL_TUITION" | "STIPEND_ONLY";
+            /** @example TWD */
+            currency: string;
+            degreeLevels: ("BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE")[];
+            /** @description Empty when the scholarship is open to every field */
+            fieldsOfStudy: ("IT" | "ENGINEERING" | "BUSINESS" | "NATURAL_SCIENCES" | "HEALTH" | "SOCIAL_SCIENCES" | "ARTS" | "LAW" | "EDUCATION" | "AGRICULTURE_ENVIRONMENT")[];
+            coversTuition: boolean;
+            /**
+             * @description Share of tuition waived, 0-100
+             * @example 100
+             */
+            tuitionCoveragePercent: number;
+            /**
+             * @description Most tuition waived per year, in the scholarship currency
+             * @example 80000
+             */
+            annualTuitionWaiverCap: number | null;
+            coversAccommodation: boolean;
+            /** @example 20000 */
+            monthlyStipendAmount: number | null;
+            /**
+             * @description Monthly stipend for the degree levels where it differs
+             * @example {
+             *       "BACHELOR": 15000,
+             *       "MASTER": 20000
+             *     }
+             */
+            monthlyStipendByDegree: {
+                [key: string]: number;
+            };
+            coversHealthInsurance: boolean;
+            coversAirfare: boolean;
+            /** Format: date */
+            applicationStart: string | null;
+            /** Format: date */
+            deadline: string | null;
+            /** @example 2027 */
+            intakeYear: number | null;
+            /** @enum {string|null} */
+            intakeSemester: "FALL" | "SPRING" | null;
+            requiresNomination: boolean;
+            eligibility: components["schemas"]["EligibilityDto"];
+            sourceUrl: string;
+            /** Format: date-time */
+            lastCrawledAt: string;
+            /** @enum {string} */
+            applicationStatus: "OPEN" | "APPROACHING_DEADLINE" | "CLOSED";
+            /**
+             * @description Null when no student profile was supplied
+             * @enum {string|null}
+             */
+            matchCategory: "SAFETY" | "TARGET" | "REACH" | null;
+            matchReasons: components["schemas"]["MatchReasonDto"][];
+            programs: components["schemas"]["ProgramDto"][];
+            /** @description How to apply, step by step */
+            guide: components["schemas"]["ApplicationGuideDto"] | null;
+        };
+        ProgramListItemDto: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            universityName: string;
+            /** @example TW */
+            countryCode: string;
+            city: string;
+            programName: string;
+            /** @enum {string} */
+            degreeLevel: "BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE";
+            /** @enum {string|null} */
+            fieldOfStudy: "IT" | "ENGINEERING" | "BUSINESS" | "NATURAL_SCIENCES" | "HEALTH" | "SOCIAL_SCIENCES" | "ARTS" | "LAW" | "EDUCATION" | "AGRICULTURE_ENVIRONMENT" | null;
+            /** @example 24 */
+            durationMonths: number;
+            annualTuition: number;
+            /** @example TWD */
+            tuitionCurrency: string;
+            estimatedAnnualLivingCost: number;
+            /** @example TWD */
+            livingCostCurrency: string;
+            eligibility: components["schemas"]["EligibilityDto"];
+            /**
+             * @description Null when no student profile was supplied
+             * @enum {string|null}
+             */
+            matchCategory: "SAFETY" | "TARGET" | "REACH" | null;
+            matchReasons: components["schemas"]["MatchReasonDto"][];
+        };
+        ProgramListResponseDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["ProgramListItemDto"][];
+            /**
+             * @description Current page number (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total number of items
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Whether there are more items
+             * @example true
+             */
+            hasMore: boolean;
+        };
+        ScholarshipDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example taiwan-moe-scholarship */
+            slug: string;
+            title: string;
+            /** @enum {string} */
+            provider: "GOVERNMENT" | "UNIVERSITY" | "NGO" | "PRIVATE";
+            /** @example TW */
+            countryCode: string;
+            description: string | null;
+            /** @enum {string} */
+            fundingType: "FULL_RIDE" | "FULL_TUITION" | "PARTIAL_TUITION" | "STIPEND_ONLY";
+            /** @example TWD */
+            currency: string;
+            degreeLevels: ("BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE")[];
+            /** @description Empty when the scholarship is open to every field */
+            fieldsOfStudy: ("IT" | "ENGINEERING" | "BUSINESS" | "NATURAL_SCIENCES" | "HEALTH" | "SOCIAL_SCIENCES" | "ARTS" | "LAW" | "EDUCATION" | "AGRICULTURE_ENVIRONMENT")[];
+            coversTuition: boolean;
+            /**
+             * @description Share of tuition waived, 0-100
+             * @example 100
+             */
+            tuitionCoveragePercent: number;
+            /**
+             * @description Most tuition waived per year, in the scholarship currency
+             * @example 80000
+             */
+            annualTuitionWaiverCap: number | null;
+            coversAccommodation: boolean;
+            /** @example 20000 */
+            monthlyStipendAmount: number | null;
+            /**
+             * @description Monthly stipend for the degree levels where it differs
+             * @example {
+             *       "BACHELOR": 15000,
+             *       "MASTER": 20000
+             *     }
+             */
+            monthlyStipendByDegree: {
+                [key: string]: number;
+            };
+            coversHealthInsurance: boolean;
+            coversAirfare: boolean;
+            /** Format: date */
+            applicationStart: string | null;
+            /** Format: date */
+            deadline: string | null;
+            /** @example 2027 */
+            intakeYear: number | null;
+            /** @enum {string|null} */
+            intakeSemester: "FALL" | "SPRING" | null;
+            requiresNomination: boolean;
+            eligibility: components["schemas"]["EligibilityDto"];
+            sourceUrl: string;
+            /** Format: date-time */
+            lastCrawledAt: string;
+        };
+        ProgramDetailDto: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            universityName: string;
+            /** @example TW */
+            countryCode: string;
+            city: string;
+            programName: string;
+            /** @enum {string} */
+            degreeLevel: "BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE";
+            /** @enum {string|null} */
+            fieldOfStudy: "IT" | "ENGINEERING" | "BUSINESS" | "NATURAL_SCIENCES" | "HEALTH" | "SOCIAL_SCIENCES" | "ARTS" | "LAW" | "EDUCATION" | "AGRICULTURE_ENVIRONMENT" | null;
+            /** @example 24 */
+            durationMonths: number;
+            annualTuition: number;
+            /** @example TWD */
+            tuitionCurrency: string;
+            estimatedAnnualLivingCost: number;
+            /** @example TWD */
+            livingCostCurrency: string;
+            eligibility: components["schemas"]["EligibilityDto"];
+            /**
+             * @description Null when no student profile was supplied
+             * @enum {string|null}
+             */
+            matchCategory: "SAFETY" | "TARGET" | "REACH" | null;
+            matchReasons: components["schemas"]["MatchReasonDto"][];
+            scholarships: components["schemas"]["ScholarshipDto"][];
+            /** @description How to apply, step by step */
+            guide: components["schemas"]["ApplicationGuideDto"] | null;
+        };
+        NetCostBreakdownDto: {
+            /** @example VND */
+            currency: string;
+            annualTuition: number;
+            /** @description Tuition waived by the scholarship per year */
+            annualTuitionWaiver: number;
+            annualLivingCost: number;
+            annualStipend: number;
+            /** @description Tuition waiver plus stipend */
+            annualTotalAid: number;
+            /** @description Tuition + living cost - total aid; negative when aid exceeds costs */
+            annualNetCost: number;
+            /** @description What the student pays per year, never below zero */
+            annualOutOfPocket: number;
+            /** @description Aid left over after all costs per year */
+            annualSurplus: number;
+            /** @description Net cost over the full program duration */
+            totalNetCost: number;
+        };
+        NetCostResponseDto: {
+            program: components["schemas"]["ProgramDto"];
+            scholarship: components["schemas"]["ScholarshipDto"] | null;
+            /** @description In the tuition currency */
+            local: components["schemas"]["NetCostBreakdownDto"];
+            vnd: components["schemas"]["NetCostBreakdownDto"];
+            /** @description In the requested currency */
+            selected: components["schemas"]["NetCostBreakdownDto"];
+            /**
+             * @example [
+             *       "EUR",
+             *       "USD",
+             *       "VND"
+             *     ]
+             */
+            supportedCurrencies: string[];
+        };
+        FinancialProofDto: {
+            /** @example 5000 */
+            amount: number;
+            /**
+             * @description ISO 4217
+             * @example AUD
+             */
+            currency: string;
+        };
+        VisaGuideLinkDto: {
+            label: string;
+            url: string;
+        };
+        VisaGuideStepDto: {
+            title: string;
+            detail: string;
+            duration: string | null;
+            cost: string | null;
+            tips: string[];
+            link: components["schemas"]["VisaGuideLinkDto"] | null;
+        };
+        VisaGuideDocumentDto: {
+            name: string;
+            note: string | null;
+            /** @description False when only requested in some cases */
+            required: boolean;
+        };
+        VisaGuideFormSectionDto: {
+            section: string;
+            guidance: string;
+        };
+        VisaGuideFormDto: {
+            name: string;
+            /** @description Portal or office the form is filled in at */
+            where: string;
+            url: string | null;
+            sections: components["schemas"]["VisaGuideFormSectionDto"][];
+        };
+        VisaGuideDto: {
+            fee: string | null;
+            processingTime: string | null;
+            steps: components["schemas"]["VisaGuideStepDto"][];
+            documents: components["schemas"]["VisaGuideDocumentDto"][];
+            forms: components["schemas"]["VisaGuideFormDto"][];
+            sources: components["schemas"]["VisaGuideLinkDto"][];
+            /**
+             * @description Date last checked against the sources
+             * @example 2026-12-04
+             */
+            reviewedAt: string;
+        };
+        CriteriaResultsDto: {
+            /** @enum {string} */
+            age: "MET" | "NOT_MET" | "UNKNOWN";
+            /** @enum {string} */
+            education: "MET" | "NOT_MET" | "UNKNOWN";
+            /** @enum {string} */
+            english: "MET" | "NOT_MET" | "UNKNOWN";
+            /** @enum {string} */
+            funds: "MET" | "NOT_MET" | "UNKNOWN";
+        };
+        VisaAssessmentDto: {
+            /** @enum {string} */
+            verdict: "ELIGIBLE" | "ELIGIBLE_BALLOT" | "ELIGIBLE_NOT_OPEN" | "NEEDS_REVIEW" | "NOT_ELIGIBLE";
+            criteria: components["schemas"]["CriteriaResultsDto"];
+            /**
+             * @description VND still missing to reach the proof of funds
+             * @example 0
+             */
+            fundsShortfallVnd: number;
+            /** @description Years before the applicant passes the upper age limit */
+            yearsLeft: number | null;
+            /** @description Caveats: ballot odds, filled quota, criteria to verify */
+            notes: string[];
+        };
+        VisaPathwayDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example au-462-work-and-holiday */
+            slug: string;
+            /**
+             * @description ISO 3166-1 alpha-2
+             * @example AU
+             */
+            country: string;
+            /** @example 462 - Work and Holiday */
+            visaSubclass: string;
+            /** @enum {string} */
+            category: "WORKING_HOLIDAY" | "SKILLED_WORKER" | "JOB_SEEKER" | "INVESTMENT" | "GRADUATE_WORK";
+            /** @example 18 */
+            minAge: number | null;
+            /** @example 30 */
+            maxAge: number | null;
+            educationMin: string | null;
+            /** @example IELTS 4.5+ or PTE 30+ */
+            englishRequirement: string | null;
+            /**
+             * @description Minimum proof of funds in VND
+             * @example 87500000
+             */
+            financialProofMinVnd: number;
+            /** @description Proof of funds in the currency the authority states it in */
+            financialProof: components["schemas"]["FinancialProofDto"] | null;
+            /**
+             * @description What the authority accepts instead of own funds
+             * @example Declaration of commitment from a sponsor in Germany
+             */
+            financialProofAlternative: string | null;
+            /** @example 1500 */
+            quotaPerYear: number | null;
+            /** @enum {string} */
+            status: "OPEN" | "CLOSED" | "UPCOMING" | "BALLOT_SYSTEM";
+            officialUrl: string;
+            /** @description Markdown summary */
+            summaryMd: string;
+            /** @description Application steps, in order */
+            processingSteps: string[];
+            /** @description Step-by-step walkthrough, null when none has been reviewed yet */
+            guide: components["schemas"]["VisaGuideDto"] | null;
             /** Format: date-time */
             updatedAt: string;
+            /** @description Null when no applicant detail was supplied */
+            assessment: components["schemas"]["VisaAssessmentDto"] | null;
         };
-        AnalyticsSummaryDto: {
-            /** @description Number of articles published today */
-            publishedToday: number;
-            /** @description Number of completed orders */
-            completedOrders: number;
-        };
-        MonthlyOverviewItemDto: {
+        VisaPathwayListResponseDto: {
             /**
-             * @description Month in YYYY-MM format
-             * @example 2025-03
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
              */
-            month: string;
-            /** @description Number of new registered users */
-            newUsers: number;
-            /** @description Number of published articles */
-            publishedArticles: number;
-            /** @description Number of login attempts */
-            loginAttempts: number;
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["VisaPathwayDto"][];
+            /**
+             * @description Current page number (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total number of items
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Whether there are more items
+             * @example true
+             */
+            hasMore: boolean;
         };
-        MonthlyOverviewDto: {
-            months: components["schemas"]["MonthlyOverviewItemDto"][];
+        MatchVisaPathwaysRequestDto: {
+            /**
+             * @description Applicant age in years
+             * @example 24
+             */
+            age?: number;
+            /**
+             * @description Highest completed education
+             * @enum {string}
+             */
+            educationLevel?: "HIGH_SCHOOL" | "VOCATIONAL" | "BACHELOR" | "MASTER" | "PHD";
+            /**
+             * @description Overall IELTS band
+             * @example 6
+             */
+            ielts?: number;
+            /**
+             * @description PTE Academic overall score
+             * @example 50
+             */
+            pte?: number;
+            /**
+             * @description Available funds in VND
+             * @example 150000000
+             */
+            availableFundsVnd?: number;
+            /**
+             * @description Limit the match to these countries (ISO 3166-1 alpha-2)
+             * @example [
+             *       "AU",
+             *       "DE"
+             *     ]
+             */
+            targetCountries?: string[];
         };
-        ArticleCategoryStatItemDto: {
+        VisaPathwayMatchResponseDto: {
+            /** @description Every pathway with its assessment, best verdict first */
+            data: components["schemas"]["VisaPathwayDto"][];
+        };
+        IngestVisaRequestDto: {
+            /**
+             * @description Ingest this single official page; omit to ingest every seed source
+             * @example https://www.immigration.govt.nz/visas/post-study-work-visa/
+             */
+            url?: string;
+        };
+        IngestVisaResponseDto: {
+            /** @description URLs queued for ingestion, in processing order */
+            accepted: string[];
+        };
+        TriggerCrawlRequestDto: {
+            /**
+             * @example GOV_SEEDS
+             * @enum {string}
+             */
+            source: "SCHOLARS4DEV" | "AGGREGATORS" | "GOV_SEEDS" | "VISA_FEEDS" | "ALL";
+            /**
+             * @description Posts to take from the scholars4dev sitemap, newest first (default 5). Government seeds and visa feeds always run in full.
+             * @example 5
+             */
+            limit?: number;
+        };
+        TriggerCrawlResponseDto: {
+            /**
+             * Format: uuid
+             * @description Crawler log row that tracks this run; follow it through GET /v1/crawlers/logs
+             */
+            crawlerLogId: string;
+        };
+        CrawlerLogDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description Page crawled, or "run:<source>" on the row of a whole run */
+            targetUrl: string;
             /** @enum {string} */
-            category: "tech" | "design" | "product" | "other";
-            /** @description Total article count in this category */
-            count: number;
-            /** @description Total view count for this category */
-            viewCount: number;
+            status: "RUNNING" | "SUCCESS" | "FAILED" | "PARSE_ERROR";
+            /** @enum {string|null} */
+            providerUsed: "GEMINI" | "DEEPSEEK" | "COARENA" | "CROWLLM" | "NUMES" | null;
+            recordsIngested: number;
+            errorDetails: string | null;
+            runDurationMs: number;
+            /**
+             * @description Set on the row of a background run; null on per-page rows
+             * @enum {string|null}
+             */
+            source: "SCHOLARS4DEV" | "AGGREGATORS" | "GOV_SEEDS" | "VISA_FEEDS" | "ALL" | null;
+            /** @description Pages the run will crawl; null until its feeds are listed */
+            pagesTotal: number | null;
+            pagesProcessed: number | null;
+            /** Format: date-time */
+            createdAt: string;
         };
-        ArticleCategoryStatsDto: {
-            categories: components["schemas"]["ArticleCategoryStatItemDto"][];
+        CrawlerLogListResponseDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["CrawlerLogDto"][];
+            /**
+             * @description Current page number (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total number of items
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Whether there are more items
+             * @example true
+             */
+            hasMore: boolean;
+            /** @description Background runs in progress */
+            running: number;
         };
         FieldError: {
             /**
@@ -1655,677 +1931,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AuditLogListResponseDto"];
                 };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    TodoController_findAll: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Returns the list of todos */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TodoListResponseDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    TodoController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateTodoDto"];
-            };
-        };
-        responses: {
-            /** @description Todo created successfully */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TodoResponseDto"];
-                };
-            };
-            /** @description Validation failed */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    TodoController_findById: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Returns the todo */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TodoResponseDto"];
-                };
-            };
-            /** @description Todo not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    TodoController_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Todo deleted successfully */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Todo not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    TodoController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateTodoDto"];
-            };
-        };
-        responses: {
-            /** @description Todo updated successfully */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TodoResponseDto"];
-                };
-            };
-            /** @description Todo not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation failed */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    ArticleController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateArticleDto"];
-            };
-        };
-        responses: {
-            /** @description Article created successfully */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ArticleResponseDto"];
-                };
-            };
-            /** @description Invalid request parameters */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    ArticleController_publish: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Article ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Article published successfully */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ArticleResponseDto"];
-                };
-            };
-            /** @description Business rule violation (e.g. content is fewer than 50 characters) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Article not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    ArticleController_archive: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Article ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Article archived successfully */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ArticleResponseDto"];
-                };
-            };
-            /** @description Business rule violation (e.g. article is not published) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Article not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    ArticleController_findById: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Article ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Article found successfully */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ArticleResponseDto"];
-                };
-            };
-            /** @description Article not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    ArticleController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Article ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateArticleDto"];
-            };
-        };
-        responses: {
-            /** @description Article updated successfully */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ArticleResponseDto"];
-                };
-            };
-            /** @description Business rule violation (e.g. article is already published) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Article not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    ArticleController_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Article ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Article deleted successfully */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Article not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    ArticleController_addTag: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Article ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddTagDto"];
-            };
-        };
-        responses: {
-            /** @description Tag added successfully */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ArticleResponseDto"];
-                };
-            };
-            /** @description Business rule violation (e.g. tag count limit exceeded) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Article not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    ArticleController_removeTag: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Article ID */
-                id: string;
-                /** @description Tag name */
-                tag: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Tag removed successfully */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ArticleResponseDto"];
-                };
-            };
-            /** @description Article not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    ArticleController_findAll: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ArticleAllListResponseDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    ArticleController_findPaginated: {
-        parameters: {
-            query?: {
-                page?: number;
-                pageSize?: number;
-                q?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ArticleListResponseDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    ArticleController_findCursor: {
-        parameters: {
-            query?: {
-                pageSize?: number;
-                cursor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ArticleCursorListResponseDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    ArticleController_findBySlug: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Article slug */
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Article found successfully */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ArticleResponseDto"];
-                };
-            };
-            /** @description Article not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
             default: {
@@ -3042,42 +2647,293 @@ export interface operations {
             };
         };
     };
-    OrderController_create: {
+    ScholarshipController_search: {
         parameters: {
-            query?: never;
-            header: {
-                "idempotency-key": string;
-                /** @description Client-generated UUID to prevent duplicate order submissions */
-                "Idempotency-Key": string;
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                /** @description Destination ISO 3166-1 alpha-2 codes (comma separated) */
+                countryCodes?: string[];
+                degreeLevels?: ("BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE")[];
+                /** @description Scholarships open to every field always match */
+                fieldsOfStudy?: ("IT" | "ENGINEERING" | "BUSINESS" | "NATURAL_SCIENCES" | "HEALTH" | "SOCIAL_SCIENCES" | "ARTS" | "LAW" | "EDUCATION" | "AGRICULTURE_ENVIRONMENT")[];
+                /** @description Student GPA; requires gpaScale */
+                gpa?: number;
+                /** @description Scale the GPA is on */
+                gpaScale?: 4 | 10;
+                /** @description Student overall IELTS band */
+                ielts?: number;
+                /** @description Student TOEFL iBT score */
+                toefl?: number;
+                /** @description Years of full-time work experience */
+                workExpYears?: number;
+                /** @description Student age in years */
+                age?: number;
+                /** @description Keep only results whose GPA, IELTS and work experience requirements the profile meets */
+                eligibleOnly?: boolean;
+                sortOrder?: "asc" | "desc";
+                fundingTypes?: ("FULL_RIDE" | "FULL_TUITION" | "PARTIAL_TUITION" | "STIPEND_ONLY")[];
+                /** @description Least generous funding tier to include (FULL_RIDE is the most generous) */
+                minFundingTier?: "FULL_RIDE" | "FULL_TUITION" | "PARTIAL_TUITION" | "STIPEND_ONLY";
+                sortBy?: "deadline" | "title" | "monthlyStipendAmount" | "lastCrawledAt";
             };
+            header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateOrderDto"];
-            };
-        };
+        requestBody?: never;
         responses: {
-            /** @description Idempotent replay (response header contains Idempotent-Replayed: true) */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OrderResponseDto"];
+                    "application/json": components["schemas"]["ScholarshipListResponseDto"];
                 };
             };
-            /** @description Order created successfully */
-            201: {
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OrderResponseDto"];
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
                 };
             };
-            /** @description Same Idempotency-Key but different request body */
+        };
+    };
+    ScholarshipController_ingest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IngestRequestDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestResponseDto"];
+                };
+            };
+            /** @description Neither "url" nor "source" was given */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    ScholarshipController_findBySlug: {
+        parameters: {
+            query?: {
+                /** @description Student GPA; requires gpaScale */
+                gpa?: number;
+                /** @description Scale the GPA is on */
+                gpaScale?: 4 | 10;
+                /** @description Student overall IELTS band */
+                ielts?: number;
+                /** @description Student TOEFL iBT score */
+                toefl?: number;
+                /** @description Years of full-time work experience */
+                workExpYears?: number;
+                /** @description Student age in years */
+                age?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScholarshipDetailDto"];
+                };
+            };
+            /** @description Scholarship not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    ProgramController_search: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                /** @description Destination ISO 3166-1 alpha-2 codes (comma separated) */
+                countryCodes?: string[];
+                degreeLevels?: ("BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE")[];
+                /** @description Scholarships open to every field always match */
+                fieldsOfStudy?: ("IT" | "ENGINEERING" | "BUSINESS" | "NATURAL_SCIENCES" | "HEALTH" | "SOCIAL_SCIENCES" | "ARTS" | "LAW" | "EDUCATION" | "AGRICULTURE_ENVIRONMENT")[];
+                /** @description Student GPA; requires gpaScale */
+                gpa?: number;
+                /** @description Scale the GPA is on */
+                gpaScale?: 4 | 10;
+                /** @description Student overall IELTS band */
+                ielts?: number;
+                /** @description Student TOEFL iBT score */
+                toefl?: number;
+                /** @description Years of full-time work experience */
+                workExpYears?: number;
+                /** @description Student age in years */
+                age?: number;
+                /** @description Keep only results whose GPA, IELTS and work experience requirements the profile meets */
+                eligibleOnly?: boolean;
+                sortOrder?: "asc" | "desc";
+                sortBy?: "universityName" | "programName" | "annualTuition";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgramListResponseDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    ProgramController_findById: {
+        parameters: {
+            query?: {
+                /** @description Student GPA; requires gpaScale */
+                gpa?: number;
+                /** @description Scale the GPA is on */
+                gpaScale?: 4 | 10;
+                /** @description Student overall IELTS band */
+                ielts?: number;
+                /** @description Student TOEFL iBT score */
+                toefl?: number;
+                /** @description Years of full-time work experience */
+                workExpYears?: number;
+                /** @description Student age in years */
+                age?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgramDetailDto"];
+                };
+            };
+            /** @description Program not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    ProgramController_netCost: {
+        parameters: {
+            query?: {
+                /** @description Scholarship to apply; omit for the self-funded cost */
+                scholarshipId?: string;
+                /** @description Currency of the "selected" breakdown */
+                currency?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetCostResponseDto"];
+                };
+            };
+            /** @description Unsupported target currency */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Program or scholarship not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Scholarship does not apply to this program */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3095,58 +2951,28 @@ export interface operations {
             };
         };
     };
-    OrderController_pay: {
+    VisaPathwayController_search: {
         parameters: {
-            query?: never;
-            header: {
-                "if-match": string;
-                /** @description ETag version number (from GET /orders/:id response header), format: "<number>" */
-                "If-Match": string;
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Target countries (ISO 3166-1 alpha-2), comma-separated or repeated */
+                countries?: string[];
+                categories?: ("WORKING_HOLIDAY" | "SKILLED_WORKER" | "JOB_SEEKER" | "INVESTMENT" | "GRADUATE_WORK")[];
             };
-            path: {
-                /** @description Order ID */
-                id: string;
-            };
+            header?: never;
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Payment successful */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OrderResponseDto"];
+                    "application/json": components["schemas"]["VisaPathwayListResponseDto"];
                 };
-            };
-            /** @description Order not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Order already paid */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Version conflict (order was modified by another request) */
-            412: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Missing If-Match request header */
-            428: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
             default: {
@@ -3159,58 +2985,7 @@ export interface operations {
             };
         };
     };
-    OrderController_ship: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Order ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Shipping request accepted; poll the URL in the Location header for job status */
-            202: {
-                headers: {
-                    /**
-                     * @description Job status polling URL
-                     * @example /api/jobs/550e8400-...
-                     */
-                    Location?: unknown;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ShipOrderResponseDto"];
-                };
-            };
-            /** @description Order status does not allow shipping */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Order not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    OrderController_bulkCancel: {
+    VisaPathwayController_match: {
         parameters: {
             query?: never;
             header?: never;
@@ -3219,26 +2994,16 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["BulkCancelDto"];
+                "application/json": components["schemas"]["MatchVisaPathwaysRequestDto"];
             };
         };
         responses: {
-            /** @description All orders cancelled successfully */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BulkCancelResponseDto"];
-                };
-            };
-            /** @description Partial success (includes per-item error details) */
-            207: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BulkCancelResponseDto"];
+                    "application/json": components["schemas"]["VisaPathwayMatchResponseDto"];
                 };
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
@@ -3252,33 +3017,59 @@ export interface operations {
             };
         };
     };
-    OrderController_findById: {
+    VisaPathwayController_ingest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IngestVisaRequestDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestVisaResponseDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    VisaPathwayController_findOne: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description Order ID */
+                /** @description UUID or slug, e.g. au-462-work-and-holiday */
                 id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Query successful */
             200: {
                 headers: {
-                    /**
-                     * @description Version number for optimistic locking
-                     * @example "0"
-                     */
-                    ETag?: unknown;
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OrderResponseDto"];
+                    "application/json": components["schemas"]["VisaPathwayDto"];
                 };
             };
-            /** @description Order not found */
+            /** @description Visa pathway not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -3296,33 +3087,64 @@ export interface operations {
             };
         };
     };
-    JobController_findById: {
+    CrawlerController_trigger: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                /** @description Job ID (from the Location header in the 202 response) */
-                id: string;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TriggerCrawlRequestDto"];
             };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TriggerCrawlResponseDto"];
+                };
+            };
+            /** @description A crawl is already running */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    CrawlerController_logs: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Query successful */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JobResponseDto"];
+                    "application/json": components["schemas"]["CrawlerLogListResponseDto"];
                 };
-            };
-            /** @description Job not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
             default: {
@@ -3388,90 +3210,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AnalyticsController_getAnalyticsSummary: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AnalyticsSummaryDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AnalyticsController_getMonthlyOverview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MonthlyOverviewDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AnalyticsController_getArticleCategoryStats: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ArticleCategoryStatsDto"];
-                };
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
             default: {
