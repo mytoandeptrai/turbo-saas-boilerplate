@@ -3,8 +3,8 @@
 import {
   BarChart2Icon,
   FileTextIcon,
+  BotIcon,
   GraduationCapIcon,
-  PlaneTakeoffIcon,
   UsersIcon,
   ShieldCheckIcon,
   ListChecksIcon,
@@ -46,6 +46,10 @@ export const appPaths = {
     href: '/visa-pathways',
     label: 'Lộ trình visa',
     detail: { getHref: (id: string) => `/visa-pathways/${id}` },
+  },
+  crawlers: {
+    href: '/crawlers',
+    label: 'Crawlers',
   },
   auth: {
     register: {
@@ -105,16 +109,15 @@ export const managementNavItems: NavItem[] = [
     requiredRole: 'ADMIN',
   },
   {
-    title: 'Học bổng',
-    url: appPaths.scholarships.href,
-    icon: GraduationCapIcon,
+    title: 'Crawlers',
+    url: appPaths.crawlers.href,
+    icon: BotIcon,
     requiredRole: ROLES.ADMIN,
   },
   {
-    title: 'Lộ trình visa',
-    url: appPaths.visaPathways.href,
-    icon: PlaneTakeoffIcon,
-    requiredRole: ROLES.ADMIN,
+    title: 'Cổng du học',
+    url: appPaths.scholarships.href,
+    icon: GraduationCapIcon,
   },
   {
     title: 'Users',
