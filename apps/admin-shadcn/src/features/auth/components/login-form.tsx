@@ -20,6 +20,7 @@ import * as z from 'zod'
 
 import { appPaths } from '@/config/app-paths'
 import { env } from '@/config/env'
+import { useRedirectTo } from '@/hooks/use-redirect-to'
 import { $api } from '@/lib/api'
 import { currentRedirectTo, landingPath } from '@/lib/landing'
 import { setToken, setRefreshToken, setUser } from '@/lib/token'
@@ -33,6 +34,7 @@ type LoginFormValues = z.infer<typeof loginSchema>
 
 export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) {
   const router = useRouter()
+  const redirectTo = useRedirectTo()
 
   const { control, handleSubmit, setError } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -71,7 +73,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
             <h1 className="text-xl font-bold">Welcome to Acme Inc.</h1>
             <FieldDescription>
               Don&apos;t have an account?{' '}
-              <Link href={appPaths.auth.register.getHref()}>Sign up</Link>
+              <Link href={appPaths.auth.register.getHref(redirectTo)}>Sign up</Link>
             </FieldDescription>
           </div>
 

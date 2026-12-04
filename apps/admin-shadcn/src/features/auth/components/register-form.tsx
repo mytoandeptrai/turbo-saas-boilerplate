@@ -18,6 +18,7 @@ import { Controller, useForm } from 'react-hook-form'
 import * as z from 'zod'
 
 import { appPaths } from '@/config/app-paths'
+import { useRedirectTo } from '@/hooks/use-redirect-to'
 import { $api } from '@/lib/api'
 import { currentRedirectTo, landingPath } from '@/lib/landing'
 import { setRefreshToken, setToken, setUser } from '@/lib/token'
@@ -39,6 +40,7 @@ type RegisterFormValues = z.infer<typeof registerSchema>
 
 export function RegisterForm({ className, ...props }: React.ComponentProps<'div'>) {
   const router = useRouter()
+  const redirectTo = useRedirectTo()
 
   const { control, handleSubmit, setError } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
@@ -76,7 +78,8 @@ export function RegisterForm({ className, ...props }: React.ComponentProps<'div'
             </a>
             <h1 className="text-xl font-bold">Create an account</h1>
             <FieldDescription>
-              Already have an account? <Link href={appPaths.auth.login.getHref()}>Sign in</Link>
+              Already have an account?{' '}
+              <Link href={appPaths.auth.login.getHref(redirectTo)}>Sign in</Link>
             </FieldDescription>
           </div>
 
