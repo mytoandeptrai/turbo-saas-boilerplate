@@ -1,4 +1,5 @@
 import { LlmValidationError } from '@/modules/scholarship/application/ports/llm-extractor.port'
+import { withRetry } from '@/modules/scholarship/infrastructure/crawler/retry'
 import {
   EXTRACTION_SYSTEM_PROMPT,
   extractionSchema,
@@ -16,7 +17,19 @@ export interface LlmProviderConfig {
   apiKey: string
   model: string
   timeoutMs: number
+  /** Base backoff between attempts when the provider is rate limited or overloaded */
+  retryDelayMs?: number
   headers?: Record<string, string>
+  /** Caps hidden reasoning on thinking models; extraction needs little of it */
+  reasoningEffort?: 'low' | 'medium' | 'high'
+}
+
+const MAX_ATTEMPTS = 3
+const DEFAULT_RETRY_DELAY_MS = 2000
+
+/** Rate limits and overload are transient, so they are worth another attempt. */
+function isOverloaded(error: unknown): boolean {
+  return error instanceof LlmTransportError && (error.status === 429 || error.status === 503)
 }
 
 interface ChatCompletionResponse {
@@ -43,7 +56,11 @@ export class OpenAiCompatibleClient {
   }
 
   async extract(content: string, sourceUrl: string): Promise<ExtractedScholarship[]> {
-    const raw = await this.complete(content, sourceUrl)
+    const raw = await withRetry(() => this.complete(content, sourceUrl), {
+      attempts: MAX_ATTEMPTS,
+      baseDelayMs: this.config.retryDelayMs ?? DEFAULT_RETRY_DELAY_MS,
+      shouldRetry: isOverloaded,
+    })
 
     let json: unknown
     try {
@@ -64,7 +81,7 @@ export class OpenAiCompatibleClient {
   }
 
   private async complete(content: string, sourceUrl: string): Promise<string> {
-    const { baseUrl, apiKey, model, timeoutMs, headers } = this.config
+    const { baseUrl, apiKey, model, timeoutMs, headers, reasoningEffort } = this.config
 
     let response: Response
     try {
@@ -77,7 +94,7 @@ export class OpenAiCompatibleClient {
         },
         body: JSON.stringify({
           model,
-          temperature: 0,
+          ...(reasoningEffort && { reasoning_effort: reasoningEffort }),
           response_format: { type: 'json_object' },
           messages: [
             { role: 'system', content: EXTRACTION_SYSTEM_PROMPT },

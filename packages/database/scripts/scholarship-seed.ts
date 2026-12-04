@@ -287,7 +287,7 @@ const SCHOLARSHIPS = [
     intakeSemester: 'FALL',
     minGpa: 3,
     gpaScale: 4,
-    sourceUrl: 'https://english.moe.gov.tw/cp-24-16983-71c2d-1.html',
+    sourceUrl: 'https://english.moe.gov.tw/cp-24-16833-23C09-1.html',
   },
   {
     slug: 'stipendium-hungaricum',

@@ -10,6 +10,7 @@ const CONFIG = {
   apiKey: 'test-key',
   model: 'test-model',
   timeoutMs: 1000,
+  retryDelayMs: 0,
 } as const
 
 const VALID = {
@@ -105,12 +106,64 @@ describe('openAiCompatibleClient', () => {
     )
   })
 
-  it('raises LlmTransportError carrying the HTTP status', async () => {
+  it('treats benefits the model left null as not covered', async () => {
+    const fetchFn = completion(
+      JSON.stringify({
+        scholarships: [
+          {
+            ...VALID,
+            tuitionCoveragePercent: null,
+            coversAccommodation: null,
+            coversAirfare: null,
+          },
+        ],
+      }),
+    )
+
+    const [scholarship] = await new OpenAiCompatibleClient(CONFIG, fetchFn).extract('p', 'u')
+
+    expect(scholarship).toMatchObject({
+      tuitionCoveragePercent: 100,
+      coversAccommodation: false,
+      coversAirfare: false,
+    })
+  })
+
+  it('converts a percentage GPA requirement to the 10-point scale', async () => {
+    const fetchFn = completion(
+      JSON.stringify({ scholarships: [{ ...VALID, minGpa: 80, gpaScale: 4 }] }),
+    )
+
+    const [scholarship] = await new OpenAiCompatibleClient(CONFIG, fetchFn).extract('p', 'u')
+
+    expect(scholarship).toMatchObject({ minGpa: 8, gpaScale: 10 })
+  })
+
+  it('raises LlmTransportError carrying the HTTP status after retrying a rate limit', async () => {
     const fetchFn = completion('', 429)
 
     await expect(
       new OpenAiCompatibleClient(CONFIG, fetchFn).extract('p', 'u'),
     ).rejects.toMatchObject({ name: 'LlmTransportError', status: 429 })
+    expect(fetchFn).toHaveBeenCalledTimes(3)
+  })
+
+  it('recovers when an overloaded provider answers on a later attempt', async () => {
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('', { status: 503 }))
+      .mockResolvedValueOnce(
+        Response.json({ choices: [{ message: { content: '{"scholarships":[]}' } }] }),
+      )
+
+    await expect(new OpenAiCompatibleClient(CONFIG, fetchFn).extract('p', 'u')).resolves.toEqual([])
+  })
+
+  it('does not retry a rejected credential', async () => {
+    const fetchFn = completion('', 401)
+
+    await expect(new OpenAiCompatibleClient(CONFIG, fetchFn).extract('p', 'u')).rejects.toThrow()
+    expect(fetchFn).toHaveBeenCalledTimes(1)
   })
 
   it('raises LlmTransportError when the request times out', async () => {

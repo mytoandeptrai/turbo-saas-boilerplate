@@ -10,6 +10,12 @@ const isoDate = z
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'must be YYYY-MM-DD')
   .refine((value) => !Number.isNaN(Date.parse(value)), 'must be a real date')
 
+/** A benefit the page does not mention is treated as not covered. */
+const benefit = z
+  .boolean()
+  .nullish()
+  .transform((value) => value ?? false)
+
 const extractedScholarshipSchema = z
   .object({
     title: z.string().trim().min(3).max(300),
@@ -27,17 +33,17 @@ const extractedScholarshipSchema = z
       .toUpperCase()
       .regex(/^[A-Z]{3}$/, 'must be an ISO 4217 code'),
     degreeLevels: z.array(z.enum(DegreeLevel)).default([]),
-    coversTuition: z.boolean(),
-    tuitionCoveragePercent: z.number().min(0).max(100),
-    coversAccommodation: z.boolean(),
+    coversTuition: benefit,
+    tuitionCoveragePercent: z.number().min(0).max(100).nullish(),
+    coversAccommodation: benefit,
     monthlyStipendAmount: z.number().nonnegative().nullable().default(null),
-    coversHealthInsurance: z.boolean(),
-    coversAirfare: z.boolean(),
+    coversHealthInsurance: benefit,
+    coversAirfare: benefit,
     applicationStart: isoDate.nullable().default(null),
     deadline: isoDate.nullable().default(null),
     intakeYear: z.number().int().min(2000).max(2100).nullable().default(null),
     intakeSemester: z.enum(IntakeSemester).nullable().default(null),
-    requiresNomination: z.boolean(),
+    requiresNomination: benefit,
     minGpa: z.number().nonnegative().nullable().default(null),
     gpaScale: z
       .union([z.literal(4), z.literal(10)])
@@ -46,6 +52,15 @@ const extractedScholarshipSchema = z
     minIelts: z.number().min(0).max(9).nullable().default(null),
     minToefl: z.number().int().min(0).max(120).nullable().default(null),
   })
+  .transform((value) => ({
+    ...value,
+    // Without a stated share, tuition is either waived or it is not
+    tuitionCoveragePercent: value.tuitionCoveragePercent ?? (value.coversTuition ? 100 : 0),
+    // Models often report a percentage requirement verbatim ("80%")
+    ...(value.minGpa !== null &&
+      value.minGpa > 10 &&
+      value.minGpa <= 100 && { minGpa: value.minGpa / 10, gpaScale: 10 as const }),
+  }))
   .refine((value) => value.minGpa === null || value.gpaScale !== null, {
     path: ['gpaScale'],
     message: 'is required when minGpa is set',
@@ -67,10 +82,10 @@ Return ONLY a JSON object of the form {"scholarships": [...]}. Each item has exa
 - countryCode: ISO 3166-1 alpha-2 code of the country where the student studies, e.g. "TW"
 - description: string | null, at most 2 sentences
 - fundingType: "FULL_RIDE" (tuition and living costs) | "FULL_TUITION" (all tuition, no living costs) | "PARTIAL_TUITION" | "STIPEND_ONLY" (living allowance, no tuition)
-- currency: ISO 4217 code of the monetary amounts, e.g. "TWD"
+- currency: ISO 4217 code of the monetary amounts, e.g. "TWD"; never null, use the host country's currency when the page states no amounts
 - degreeLevels: array of "BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE"
 - coversTuition: boolean
-- tuitionCoveragePercent: number 0-100, share of tuition waived (100 when fully waived, 0 when not covered)
+- tuitionCoveragePercent: number 0-100, share of tuition waived (100 when fully waived or waived up to a fixed cap, 0 when not covered); mention any cap in description
 - coversAccommodation: boolean
 - monthlyStipendAmount: number | null, monthly living allowance in "currency"; convert yearly amounts to monthly
 - coversHealthInsurance: boolean
@@ -81,12 +96,13 @@ Return ONLY a JSON object of the form {"scholarships": [...]}. Each item has exa
 - intakeSemester: "FALL" | "SPRING" | null
 - requiresNomination: boolean, true when applicants must be nominated by an embassy, government or home university
 - minGpa: number | null, minimum GPA required
-- gpaScale: 4 | 10 | null, the scale minGpa is on; convert percentages to the 10-point scale
+- gpaScale: 4 | 10 | null, the scale minGpa is on; convert percentages to the 10-point scale (80% is minGpa 8, gpaScale 10); when several scales are given, report the 4-point one
 - minIelts: number | null, minimum overall IELTS band
 - minToefl: number | null, minimum TOEFL iBT score
 
 Rules:
 - Use only facts stated on the page. Use null for anything the page does not state; never guess amounts or dates.
+- Boolean fields are never null: use false when the page does not state the benefit or requirement.
 - When one benefit differs by degree level, report the amount for the lowest degree level listed.
 - A page describing one scholarship yields one item. A page listing several distinct scholarships yields one item each.
 - A page that is not about a specific scholarship (tips, lists of links, news) yields {"scholarships": []}.`

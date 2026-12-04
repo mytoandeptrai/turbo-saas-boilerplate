@@ -22,6 +22,8 @@ export function createLlmExtractor(config: ConfigService<Env, true>): FallbackLl
         apiKey: geminiKey,
         model: config.get('GEMINI_MODEL', { infer: true }),
         timeoutMs,
+        // Unbounded thinking made single-page extractions take minutes
+        reasoningEffort: 'low',
       }),
     )
   }

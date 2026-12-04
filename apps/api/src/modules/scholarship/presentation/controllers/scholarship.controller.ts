@@ -4,6 +4,7 @@ import {
   Controller,
   Get,
   HttpCode,
+  Logger,
   Param,
   Post,
   Query,
@@ -37,6 +38,8 @@ const DEFAULT_INGEST_LIMIT = 5
 @ApiBearerAuth()
 @Controller('scholarships')
 export class ScholarshipController {
+  private readonly logger = new Logger(ScholarshipController.name)
+
   constructor(
     private readonly searchScholarships: SearchScholarshipsUseCase,
     private readonly ingestSource: IngestScholarshipSourceUseCase,
@@ -64,25 +67,32 @@ export class ScholarshipController {
   }
 
   @Post('ingest')
-  @HttpCode(200)
+  @HttpCode(202)
   @Roles('ADMIN')
   @ApiOperation({
-    summary: 'Crawl a source and extract its scholarships with the LLM pipeline (ADMIN only)',
+    summary: 'Start crawling a source through the LLM extraction pipeline (ADMIN only)',
+    description:
+      'Extraction can take minutes per page, so the run continues in the background. ' +
+      'Follow its outcome through GET /scholarships/crawler-logs.',
   })
-  @ApiResponse({ status: 200, type: IngestResponseDto })
+  @ApiResponse({ status: 202, type: IngestResponseDto })
   @ApiResponse({ status: 400, description: 'Neither "url" nor "source" was given' })
   async ingest(@Body() dto: IngestRequestDto): Promise<IngestResponseDto> {
-    if (dto.url) {
-      return { results: [await this.ingestSource.execute(dto.url)] }
+    if (!dto.url && !dto.source) {
+      throw new BadRequestException({
+        code: ErrorCode.BAD_REQUEST,
+        message: 'Provide either "url" or "source"',
+      })
     }
-    if (dto.source) {
-      const limit = dto.limit ?? DEFAULT_INGEST_LIMIT
-      return { results: await this.ingestSource.executeForSource(dto.source, limit) }
-    }
-    throw new BadRequestException({
-      code: ErrorCode.BAD_REQUEST,
-      message: 'Provide either "url" or "source"',
+    const accepted = dto.url
+      ? [dto.url]
+      : await this.ingestSource.listSourceUrls(dto.source!, dto.limit ?? DEFAULT_INGEST_LIMIT)
+
+    this.ingestSource.executeMany(accepted).catch((error: unknown) => {
+      this.logger.error('Ingestion run aborted', error)
     })
+
+    return { accepted }
   }
 
   @Get('crawler-logs')

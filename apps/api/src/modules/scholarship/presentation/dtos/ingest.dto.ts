@@ -31,32 +31,13 @@ export class IngestRequestDto {
   limit?: number
 }
 
-export class IngestResultDto {
-  @ApiProperty()
-  targetUrl: string
-
-  @ApiProperty({ enum: CrawlStatus })
-  status: CrawlStatus
-
-  @ApiProperty({ description: 'True when the page was unchanged and the LLM was skipped' })
-  unchanged: boolean
-
-  @ApiProperty({ enum: LlmProviderName, nullable: true })
-  providerUsed: LlmProviderName | null
-
-  @ApiProperty()
-  recordsIngested: number
-
-  @ApiProperty({ type: String, nullable: true })
-  errorDetails: string | null
-
-  @ApiProperty()
-  runDurationMs: number
-}
-
 export class IngestResponseDto {
-  @ApiProperty({ type: () => IngestResultDto, isArray: true })
-  results: IngestResultDto[]
+  @ApiProperty({
+    type: String,
+    isArray: true,
+    description: 'URLs queued for ingestion, in processing order',
+  })
+  accepted: string[]
 }
 
 export class CrawlerLogDto {

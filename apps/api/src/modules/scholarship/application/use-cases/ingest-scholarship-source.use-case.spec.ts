@@ -138,6 +138,15 @@ describe('ingestScholarshipSourceUseCase', () => {
     expect(result.recordsIngested).toBe(1)
   })
 
+  it('keeps previously ingested scholarships when the page yields none', async () => {
+    mocks.llmExtractor.extract.mockResolvedValue({ provider: 'GEMINI', scholarships: [] })
+
+    const result = await useCase.execute(URL)
+
+    expect(result).toMatchObject({ status: 'SUCCESS', recordsIngested: 0 })
+    expect(mocks.scholarshipRepository.replaceForSource).not.toHaveBeenCalled()
+  })
+
   it('skips the LLM when the content hash matches the last successful crawl', async () => {
     mocks.crawlerLogRepository.findLastSuccessfulHash.mockResolvedValue(PAGE_HASH)
 

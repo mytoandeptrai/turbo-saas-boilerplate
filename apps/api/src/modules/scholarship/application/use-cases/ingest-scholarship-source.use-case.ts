@@ -75,7 +75,14 @@ export class IngestScholarshipSourceUseCase {
 
   /** Ingest every URL of a source, one page at a time to stay under provider rate limits. */
   async executeForSource(source: SourceKind, limit: number): Promise<IngestResult[]> {
-    const urls = await this.sourceCatalog.listUrls(source, limit)
+    return this.executeMany(await this.listSourceUrls(source, limit))
+  }
+
+  listSourceUrls(source: SourceKind, limit: number): Promise<string[]> {
+    return this.sourceCatalog.listUrls(source, limit)
+  }
+
+  async executeMany(urls: string[]): Promise<IngestResult[]> {
     const results: IngestResult[] = []
     for (const url of urls) {
       results.push(await this.execute(url))
@@ -106,7 +113,10 @@ export class IngestScholarshipSourceUseCase {
           extraction.scholarships.map((item) => toDraft(item, targetUrl, contentHash!, crawledAt)),
         ).map(async (draft) => ({ draft, programIds: await this.#eligibleProgramIds(draft) })),
       )
-      const recordsIngested = await this.scholarshipRepository.replaceForSource(targetUrl, drafts)
+      // A page that yields nothing (moved, restructured, not a scholarship) must
+      // not erase what an earlier crawl of the same URL found.
+      const recordsIngested =
+        drafts.length > 0 ? await this.scholarshipRepository.replaceForSource(targetUrl, drafts) : 0
 
       return success({
         contentHash,

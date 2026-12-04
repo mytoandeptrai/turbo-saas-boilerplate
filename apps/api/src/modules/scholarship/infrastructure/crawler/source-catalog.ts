@@ -8,7 +8,7 @@ import type { SourceCatalog } from '@/modules/scholarship/application/ports/sour
 /** Official pages of the priority government scholarships. */
 export const SEED_URLS = [
   // Taiwan MOE / MOFA Taiwan Scholarship
-  'https://english.moe.gov.tw/cp-24-16983-71c2d-1.html',
+  'https://english.moe.gov.tw/cp-24-16833-23C09-1.html',
   'https://www.scholars4dev.com/taiwan-government-scholarships-for-international-students/',
   // Hungary: Stipendium Hungaricum
   'https://stipendiumhungaricum.hu/apply/',
