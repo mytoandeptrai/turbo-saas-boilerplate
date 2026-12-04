@@ -162,8 +162,7 @@ All errors are shaped by `ProblemDetailsFilter` (`app/filters/problem-details.fi
 Defined centrally in `shared-kernel/infrastructure/enums/error-code.ts` as an `as const` object. Examples:
 
 - `USER_NOT_FOUND`
-- `IDEMPOTENCY_KEY_REUSE_CONFLICT`
-- `ORDER_VERSION_CONFLICT`
+- `SCHOLARSHIP_NOT_FOUND`
 - `VALIDATION_FAILED`
 
 **Add a new code** when the client needs to branch on the specific failure (e.g. show a different UI). For one-off errors, reuse generic HTTP status codes.
@@ -261,63 +260,9 @@ Add a new role in **one place**: the Prisma `UserRole` enum. Run `db:generate`, 
 
 If a route has `JwtAuthGuard` but no `@Roles()`, any authenticated user reaches it. Add `@Roles('ADMIN')` when admin-only.
 
-## Idempotency
+## Conditional GET
 
-The `order` module implements full idempotency for mutation endpoints. Use it as a reference for any other non-idempotent operation.
-
-### Request
-
-```http
-POST /api/orders
-Idempotency-Key: 01HXYZ...
-Content-Type: application/json
-```
-
-### Behavior (implemented in `OrderService.createOrder`)
-
-1. Compute SHA-256 hash of the request body
-2. Look up `idempotency:{key}` in Redis (TTL 24h)
-3. **Cache miss** → process normally, store `{ hash, response }`
-4. **Cache hit, hash matches** → return the stored response with `Idempotent-Replayed: true` header (safe replay)
-5. **Cache hit, hash differs** → **422** `IDEMPOTENCY_KEY_REUSE_CONFLICT` (client bug: same key, different payload)
-
-### Why 24h?
-
-Long enough to cover client retry windows and flaky-network scenarios; short enough to bound Redis memory. Tune via `IDEMPOTENCY_TTL_SECONDS` if needed.
-
-## Optimistic Locking
-
-Implemented via `ETag` / `If-Match` on the `order` aggregate. Every state-changing request on a versioned resource must send `If-Match`.
-
-### Read
-
-```http
-GET /api/orders/abc-123
-```
-
-```http
-HTTP/1.1 200 OK
-ETag: "5"
-```
-
-### Write
-
-```http
-POST /api/orders/abc-123/pay
-If-Match: "5"
-```
-
-- **Version matches** → process, increment `version`, respond with new `ETag`
-- **Version differs** → **412 Precondition Failed** + `ORDER_VERSION_CONFLICT` code
-- **`If-Match` missing** → **428 Precondition Required**
-
-### Why version lives inside the aggregate
-
-`order.aggregate.ts` owns `#version: number` and increments it on every state transition. The repository persists it; the controller surfaces it as the ETag. Domain logic stays pure — the aggregate doesn't know about HTTP.
-
-### ETag middleware
-
-`app/middleware/etag.middleware.ts` generates ETags for responses. Business-set ETags (from versioned aggregates) are preserved; otherwise it falls back to a content MD5. `If-None-Match` conditional GETs return **304 Not Modified**.
+`app/middleware/etag.middleware.ts` generates ETags for responses. A handler-set ETag is preserved; otherwise it falls back to a content MD5. `If-None-Match` conditional GETs return **304 Not Modified**.
 
 ## Audit Logging
 
@@ -336,7 +281,7 @@ Driven by **domain events**, not decorators. Keeps write controllers free of aud
   action: 'user.created' | 'auth.login' | ...,
   actorId?: string,
   actorEmail?: string,
-  resourceType?: string,   // 'user', 'order', ...
+  resourceType?: string,   // 'user', ...
   resourceId?: string,
   before?: object,         // state before change
   after?: object,          // state after change
@@ -349,7 +294,6 @@ Driven by **domain events**, not decorators. Keeps write controllers free of aud
 
 - **Auth** — login (password and OAuth), OAuth registration
 - **Identity** — user created / banned / unbanned / role-assigned / deleted
-- **Order** — (via order events; see `modules/order/domain/events/`)
 
 ### Adding audit to a new context
 
@@ -405,7 +349,5 @@ See [`CONTRIBUTING.md`](../CONTRIBUTING.md#3-sync-api-types-to-the-frontend) for
 
 - **New endpoint returning a list?** → Use `OffsetListResponseDto` or `CursorListResponseDto`. Interceptor handles `object: 'list'`.
 - **New error condition?** → Add a code in `error-code.ts`. Throw an exception that extends the problem-details base; the filter shapes it.
-- **New mutation that must be safe to retry?** → Add `Idempotency-Key` handling; follow `OrderService.createOrder` as the reference.
-- **New versioned resource?** → Give the aggregate a `#version`; surface via ETag; require `If-Match` on writes.
 - **New audited action?** → Emit a domain event; add a listener under `audit-log/`.
 - **New role?** → Add to the Prisma `UserRole` enum, `db:generate` + rebuild `@workspace/database`. Everything else falls out of the type system.

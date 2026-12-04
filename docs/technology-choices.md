@@ -102,15 +102,15 @@ DDD is a powerful toolkit, but forcing every `modules/*` context to have `domain
 
 The split in this repo:
 
-- `todo` — no `domain/`. Service talks to repository port directly.
+- `upload` — no `domain/`. Service talks to repository port directly.
 - `auth` — `domain/events/` only. Events drive audit logging; no aggregates needed (Better Auth owns the state).
 - `identity` — minimal `domain/events/`. Better Auth handles business rules; identity context is a persistence gateway.
-- `article` — full DDD. Aggregate root, value objects, events.
-- `order` — full DDD with the works: aggregate with state machine, `Money` and `OrderItem` value objects, four domain events (created/paid/shipped/cancelled), optimistic locking via `#version`.
+- `scholarship` — full DDD: value objects (`NetCost`, `EligibilityThresholds`), domain services, use cases behind ports.
+- `visa-pathways` — full DDD: `AgeRange` and `LanguageLevel` value objects, matching rules in the domain.
 
 ### Trade-offs
 
-- **Inconsistency** — a developer reading `todo` will see a different shape than `order`. We treat this as a **feature**: the shape *is* the signal that says "this context has real invariants; tread carefully."
+- **Inconsistency** — a developer reading `upload` will see a different shape than `scholarship`. We treat this as a **feature**: the shape *is* the signal that says "this context has real invariants; tread carefully."
 - **Risk of premature promotion** — someone adds a `domain/` layer before it's warranted. Mitigated by the rule: **start anemic, promote when state transitions get non-trivial.**
 - **Risk of late promotion** — a context grows complex and invariants leak into services. Mitigated by code review: if a service has state-machine `switch` statements, the aggregate should own them.
 

@@ -102,11 +102,11 @@ presentation → application/services → application/ports ← infrastructure
 
 Not every context needs a `domain/` layer. The rule is: **add the layer only when you have real business invariants to protect.**
 
-- `todo` — anemic CRUD, no `domain/`. Service talks to repository directly through a port.
+- `upload` — anemic CRUD, no `domain/`. Service talks to repository directly through a port.
 - `auth` — has `domain/events/` only (login events drive audit logging).
 - `identity` — minimal `domain/events/`, relies on Better Auth for rules.
-- `article` — full DDD: aggregate root, value objects, events.
-- `order` — full DDD: aggregate with a state machine, `Money` and `OrderItem` value objects, four domain events (created/paid/shipped/cancelled), optimistic locking via `version`.
+- `scholarship` — full DDD: value objects (`NetCost`, `EligibilityThresholds`), domain services, use cases behind ports.
+- `visa-pathways` — full DDD: `AgeRange` and `LanguageLevel` value objects, matching rules in the domain.
 
 > [!TIP]
 > When adding a module, start anemic. Promote to full DDD only when state transitions get non-trivial or invariants emerge.
@@ -157,11 +157,11 @@ apps/admin-shadcn/src/
 
 ### Feature ↔ Context mapping
 
-A frontend feature typically maps 1:1 to a backend context. Promote a component to `src/components/` only when ≥ 2 features need it. Collections are plural (`articles`, `audit-logs`), workflows are singular (`auth`, `settings`).
+A frontend feature typically maps 1:1 to a backend context. Promote a component to `src/components/` only when ≥ 2 features need it. Collections are plural (`scholarships`, `audit-logs`), workflows are singular (`auth`, `settings`).
 
 ## Data Flow: One Request End-to-End
 
-Following "GET `/api/articles?page=1&pageSize=20`":
+Following "GET `/api/audit-logs?page=1&pageSize=20`":
 
 ```mermaid
 sequenceDiagram
@@ -169,24 +169,24 @@ sequenceDiagram
     participant RQ as openapi-react-query
     participant MW as app/middleware<br/>(request-id, pino-http)
     participant Guard as JwtAuthGuard<br/>→ RolesGuard
-    participant Ctrl as ArticleController
-    participant Svc as ArticleService
-    participant Port as ArticleRepositoryPort
-    participant Repo as ArticleRepositoryImpl
+    participant Ctrl as AuditLogController
+    participant Svc as AuditLogService
+    participant Port as AuditLogRepositoryPort
+    participant Repo as AuditLogRepositoryImpl
     participant DB as PostgreSQL
     participant Intr as TransformInterceptor
     participant Filter as ProblemDetailsFilter
 
-    Browser->>RQ: useArticlesQuery({page:1, pageSize:20})
-    RQ->>MW: GET /api/articles with Bearer token
+    Browser->>RQ: useQuery('get', '/api/audit-logs', {page:1, pageSize:20})
+    RQ->>MW: GET /api/audit-logs with Bearer token
     MW->>Guard: attach requestId, log
     Guard->>Ctrl: validated JWT, user attached
-    Ctrl->>Svc: listArticles(query)
+    Ctrl->>Svc: list(query)
     Svc->>Port: find({page, pageSize})
     Port->>Repo: (injected implementation)
     Repo->>DB: prisma findMany... limit/offset
     DB-->>Repo: rows
-    Repo-->>Svc: Article[]
+    Repo-->>Svc: AuditLog[]
     Svc-->>Ctrl: { data, total, hasMore }
     Ctrl-->>Intr: raw return value
     Intr-->>Browser: { object: 'list', data, page, pageSize, total, hasMore }
@@ -213,7 +213,7 @@ Mocks target ports via `createMock<T>()`. Domain objects are never mocked — th
 
 ## Further Reading
 
-- [`api-conventions.md`](./api-conventions.md) — HTTP contract: URLs, responses, errors, pagination, auth, idempotency, optimistic locking
+- [`api-conventions.md`](./api-conventions.md) — HTTP contract: URLs, responses, errors, pagination, auth, audit logging
 - [`technology-choices.md`](./technology-choices.md) — why Prisma, why Base UI, why DDD double-standard, why oxlint
 - [`.claude/rules/api.md`](../.claude/rules/api.md) — full backend layering and context boundary rules
 - [`.claude/rules/admin-shadcn.md`](../.claude/rules/admin-shadcn.md) — full frontend rules

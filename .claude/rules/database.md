@@ -24,7 +24,7 @@ packages/database/
 │   └── migrations/              # Prisma migrations
 ├── src/
 │   ├── client.ts                # createPrismaClient helper
-│   ├── types.ts                 # Compatibility aliases (UserDatabase, InsertTodo, …)
+│   ├── types.ts                 # Compatibility aliases (UserDatabase, InsertAuditLog, …)
 │   └── index.ts                 # Package entry
 └── scripts/
     └── seed.ts
