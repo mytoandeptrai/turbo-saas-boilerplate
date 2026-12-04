@@ -19,6 +19,7 @@ import * as z from 'zod'
 
 import { appPaths } from '@/config/app-paths'
 import { $api } from '@/lib/api'
+import { currentRedirectTo, landingPath } from '@/lib/landing'
 import { setRefreshToken, setToken, setUser } from '@/lib/token'
 
 const registerSchema = z.object({
@@ -49,7 +50,7 @@ export function RegisterForm({ className, ...props }: React.ComponentProps<'div'
       setToken(data.accessToken)
       setRefreshToken(data.refreshToken)
       setUser(data.user)
-      router.push(appPaths.dashboard.href)
+      router.push(landingPath(data.user.role, currentRedirectTo()))
     },
     onError: (error) => {
       for (const e of error.errors ?? []) {

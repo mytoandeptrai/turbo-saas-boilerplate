@@ -8,7 +8,7 @@ export default async function PortalLayout({ children }: { children: React.React
 
   return (
     <div className="flex min-h-dvh min-w-0 flex-col bg-white">
-      <PortalHeader isAdmin={hasRequiredRole(user?.role, ROLES.ADMIN)} />
+      <PortalHeader isAdmin={hasRequiredRole(user?.role, ROLES.ADMIN)} isSignedIn={user !== null} />
       <main
         id="main-content"
         className="mx-auto flex w-full max-w-7xl min-w-0 flex-1 flex-col pt-4"

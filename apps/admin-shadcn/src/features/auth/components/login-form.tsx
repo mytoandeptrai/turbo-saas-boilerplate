@@ -21,6 +21,7 @@ import * as z from 'zod'
 import { appPaths } from '@/config/app-paths'
 import { env } from '@/config/env'
 import { $api } from '@/lib/api'
+import { currentRedirectTo, landingPath } from '@/lib/landing'
 import { setToken, setRefreshToken, setUser } from '@/lib/token'
 
 const loginSchema = z.object({
@@ -43,7 +44,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
       setToken(data.accessToken)
       setRefreshToken(data.refreshToken)
       setUser(data.user)
-      router.push(appPaths.dashboard.href)
+      router.push(landingPath(data.user.role, currentRedirectTo()))
     },
     onError: (error) => {
       for (const e of error.errors ?? []) {
