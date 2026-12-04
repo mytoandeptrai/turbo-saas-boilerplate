@@ -12,7 +12,7 @@ import { CalculateNetCostUseCase } from '@/modules/scholarship/application/use-c
 import { IngestScholarshipSourceUseCase } from '@/modules/scholarship/application/use-cases/ingest-scholarship-source.use-case'
 import { SearchProgramsUseCase } from '@/modules/scholarship/application/use-cases/search-programs.use-case'
 import { SearchScholarshipsUseCase } from '@/modules/scholarship/application/use-cases/search-scholarships.use-case'
-import { EnvExchangeRateProvider } from '@/modules/scholarship/infrastructure/adapters/env-exchange-rate.provider'
+import { PrismaExchangeRateProvider } from '@/modules/scholarship/infrastructure/adapters/prisma-exchange-rate.provider'
 import { HttpPageFetcher } from '@/modules/scholarship/infrastructure/crawler/http-page-fetcher'
 import { HttpSourceCatalog } from '@/modules/scholarship/infrastructure/crawler/source-catalog'
 import { createLlmExtractor } from '@/modules/scholarship/infrastructure/llm/llm-extractor.factory'
@@ -39,7 +39,7 @@ import { ScholarshipController } from '@/modules/scholarship/presentation/contro
     { provide: SCHOLARSHIP_REPOSITORY, useClass: ScholarshipRepositoryImpl },
     { provide: UNIVERSITY_PROGRAM_REPOSITORY, useClass: UniversityProgramRepositoryImpl },
     { provide: CRAWLER_LOG_REPOSITORY, useClass: CrawlerLogRepositoryImpl },
-    { provide: EXCHANGE_RATE_PROVIDER, useClass: EnvExchangeRateProvider },
+    { provide: EXCHANGE_RATE_PROVIDER, useClass: PrismaExchangeRateProvider },
     { provide: PAGE_FETCHER, useClass: HttpPageFetcher },
     { provide: SOURCE_CATALOG, useClass: HttpSourceCatalog },
     { provide: LLM_EXTRACTOR, useFactory: createLlmExtractor, inject: [ConfigService] },

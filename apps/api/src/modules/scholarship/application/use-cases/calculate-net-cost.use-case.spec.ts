@@ -26,7 +26,7 @@ describe('calculateNetCostUseCase', () => {
       mocks.scholarshipRepository,
       mocks.exchangeRateProvider,
     )
-    mocks.exchangeRateProvider.getRates.mockReturnValue(
+    mocks.exchangeRateProvider.getRates.mockResolvedValue(
       ExchangeRates.create({ USD: 25_000, TWD: 800 }),
     )
     mocks.programRepository.findById.mockResolvedValue(program)

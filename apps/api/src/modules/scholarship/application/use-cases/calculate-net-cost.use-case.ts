@@ -51,7 +51,7 @@ export class CalculateNetCostUseCase {
   ) {}
 
   async execute(input: CalculateNetCostInput): Promise<NetCostResult> {
-    const rates = this.exchangeRateProvider.getRates()
+    const rates = await this.exchangeRateProvider.getRates()
     const currency = input.currency ?? ExchangeRates.BASE_CURRENCY
     if (!rates.supports(currency)) {
       throw new BadRequestException({
