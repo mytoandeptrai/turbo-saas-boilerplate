@@ -359,7 +359,12 @@ export async function seedScholarships(prisma: PrismaClient): Promise<void> {
       // Rows seeded before these terms existed still need them for net cost
       if ('annualTuitionWaiverCap' in scholarship) {
         await prisma.scholarship.updateMany({
-          where: { sourceUrl: scholarship.sourceUrl, annualTuitionWaiverCap: null },
+          // Crawled rows keep what the crawler extracted
+          where: {
+            sourceUrl: scholarship.sourceUrl,
+            sourceHash: SEED_HASH,
+            annualTuitionWaiverCap: null,
+          },
           data: {
             annualTuitionWaiverCap: scholarship.annualTuitionWaiverCap,
             monthlyStipendByDegree: scholarship.monthlyStipendByDegree,
