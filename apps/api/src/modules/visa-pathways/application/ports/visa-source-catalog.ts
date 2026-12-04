@@ -9,6 +9,8 @@ export interface VisaSource {
   category: VisaCategory
   /** Government page to send applicants to, when `url` is a third-party guide */
   officialUrl?: string
+  /** The page describes how to apply at one post abroad, so its steps do not carry over */
+  stepsAreLocal?: boolean
 }
 
 /**
@@ -103,12 +105,13 @@ export const VISA_SOURCES: readonly VisaSource[] = [
       'https://www.uscis.gov/working-in-the-united-states/students-and-exchange-visitors/optional-practical-training-opt-for-f-1-students',
   },
   // The Korea Visa Portal and HiKorea render their guides client-side, so this
-  // reads the same Ministry of Justice rules off a Korean embassy page.
+  // reads the same Ministry of Justice rules off the Korean embassy in Singapore.
   {
     url: 'https://overseas.mofa.go.kr/sg-en/brd/m_2444/view.do?seq=761423',
     country: 'KR',
     visaSubclass: 'D-10-1 Job Seeker',
     category: VisaCategory.JOB_SEEKER,
     officialUrl: 'https://www.visa.go.kr/',
+    stepsAreLocal: true,
   },
 ]

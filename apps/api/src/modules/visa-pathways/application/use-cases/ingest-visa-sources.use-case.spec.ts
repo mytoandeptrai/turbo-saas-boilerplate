@@ -90,6 +90,15 @@ describe('ingestVisaSourcesUseCase', () => {
     )
   })
 
+  it('drops the steps of a page that describes one post abroad', async () => {
+    const korea = VISA_SOURCES.find((source) => source.stepsAreLocal)!
+    page = extracted({ country: null, visaSubclass: null, category: null })
+    await useCase.execute(korea.url)
+    expect(repository.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ country: 'KR', processingSteps: [] }),
+    )
+  })
+
   it('uses the seed identity when the page states none', async () => {
     page = extracted({ country: null, visaSubclass: null, category: null })
     await useCase.execute(SEED.url)

@@ -92,7 +92,7 @@ export class IngestVisaSourcesUseCase {
       status: extracted.status,
       officialUrl: source?.officialUrl ?? url,
       summaryMd: extracted.summaryMd,
-      processingSteps: extracted.processingSteps,
+      processingSteps: source?.stepsAreLocal ? [] : extracted.processingSteps,
     }
   }
 }
