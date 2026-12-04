@@ -62,14 +62,17 @@ export function ScholarshipDetailPage({ slug }: { slug: string }) {
     data.coversAirfare && 'Vé máy bay',
   ].filter(Boolean)
 
-  const stipendsByDegree = (Object.keys(DEGREE_LABELS) as (keyof typeof DEGREE_LABELS)[]).flatMap(
-    (level) => {
-      const amount = data.monthlyStipendByDegree[level]
-      return amount === undefined
-        ? []
-        : `${DEGREE_LABELS[level]}: ${formatMoney(amount, data.currency)}`
-    },
-  )
+  // Degrees without their own rate are paid the standard stipend
+  const stipendOverrides = data.monthlyStipendByDegree ?? {}
+  const stipendsByDegree =
+    Object.keys(stipendOverrides).length === 0
+      ? []
+      : data.degreeLevels.flatMap((level) => {
+          const amount = stipendOverrides[level] ?? data.monthlyStipendAmount
+          return amount === null
+            ? []
+            : `${DEGREE_LABELS[level]}: ${formatMoney(amount, data.currency)}`
+        })
 
   return (
     <DetailLayout
