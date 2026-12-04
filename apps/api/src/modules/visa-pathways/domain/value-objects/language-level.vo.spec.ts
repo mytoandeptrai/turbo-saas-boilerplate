@@ -43,4 +43,11 @@ describe('languageLevel value object', () => {
     expect(LanguageLevel.fromRequirement(null).evaluate({})).toBe('MET')
     expect(LanguageLevel.fromRequirement('  ').isRequired).toBe(false)
   })
+
+  it('cannot rule out an applicant when another language also qualifies', () => {
+    const level = LanguageLevel.fromRequirement('English B2 (about IELTS 5.5) or German A1')
+
+    expect(level.evaluate({ ielts: 5 })).toBe('UNKNOWN')
+    expect(level.evaluate({ ielts: 6 })).toBe('MET')
+  })
 })

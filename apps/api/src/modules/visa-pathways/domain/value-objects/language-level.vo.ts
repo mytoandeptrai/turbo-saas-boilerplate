@@ -6,6 +6,9 @@ export interface LanguageScores {
 }
 
 const IELTS_PATTERN = /IELTS[^\d]{0,20}(\d(?:\.\d)?)/i
+/** Another language the visa accepts instead of English, which a test score cannot judge */
+const OTHER_LANGUAGE_PATTERN =
+  /\b(German|French|Spanish|Italian|Dutch|Japanese|Korean|Mandarin|Chinese)\b/i
 const PTE_PATTERN = /PTE[^\d]{0,20}(\d{2})/i
 
 /**
@@ -21,6 +24,8 @@ export class LanguageLevel {
     readonly minPte: number | null,
     /** True when a requirement is stated but names no IELTS or PTE score */
     readonly unparsed: boolean,
+    /** True when another language also satisfies the requirement */
+    readonly hasAlternative = false,
   ) {}
 
   static fromRequirement(requirement: string | null | undefined): LanguageLevel {
@@ -30,7 +35,12 @@ export class LanguageLevel {
     const pte = PTE_PATTERN.exec(text)?.[1]
     const minIelts = ielts === undefined ? null : Number(ielts)
     const minPte = pte === undefined ? null : Number(pte)
-    return new LanguageLevel(minIelts, minPte, minIelts === null && minPte === null)
+    return new LanguageLevel(
+      minIelts,
+      minPte,
+      minIelts === null && minPte === null,
+      OTHER_LANGUAGE_PATTERN.test(text),
+    )
   }
 
   get isRequired(): boolean {
@@ -50,6 +60,8 @@ export class LanguageLevel {
     }
     if (results.includes(true)) return CriterionResult.MET
     // A score for the other test says nothing about the one the visa names
-    return results.length > 0 ? CriterionResult.NOT_MET : CriterionResult.UNKNOWN
+    return results.length > 0 && !this.hasAlternative
+      ? CriterionResult.NOT_MET
+      : CriterionResult.UNKNOWN
   }
 }
