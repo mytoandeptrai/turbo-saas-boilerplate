@@ -5,7 +5,7 @@ import { fetchDetail, fetchOrNull, serverApi } from '@/lib/server-api'
 /** Page size of the client lists, so the server render matches what hydrates */
 const LIST_PAGE_SIZE = 10
 const VISA_PAGE_SIZE = 100
-/** Upper bound the API accepts per page; enough for the sitemap and landing pages */
+/** Upper bound the API accepts per page */
 const MAX_PAGE_SIZE = 100
 
 /*
@@ -45,21 +45,49 @@ export const getPrograms = cache((countryCodes: string[] = []) =>
   ),
 )
 
+/** Safety stop for the page loop; far above any catalog this site will hold */
+const MAX_PAGES = 50
+
+interface Paginated<T> {
+  data: T[]
+  total: number
+}
+
+/** Every item of a paginated list, or null when the first page cannot be loaded. */
+async function fetchAllPages<T>(
+  fetchPage: (page: number) => Promise<Paginated<T> | null>,
+): Promise<T[] | null> {
+  const first = await fetchPage(1)
+  if (!first) return null
+
+  const items = [...first.data]
+  for (let page = 2; items.length < first.total && page <= MAX_PAGES; page++) {
+    const next = await fetchPage(page)
+    if (!next || next.data.length === 0) break
+    items.push(...next.data)
+  }
+  return items
+}
+
 export const getAllScholarships = cache(() =>
-  fetchOrNull(
-    serverApi.GET('/api/scholarships', {
-      params: { query: { page: 1, pageSize: MAX_PAGE_SIZE, sortBy: 'deadline', sortOrder: 'asc' } },
-    }),
+  fetchAllPages((page) =>
+    fetchOrNull(
+      serverApi.GET('/api/scholarships', {
+        params: { query: { page, pageSize: MAX_PAGE_SIZE, sortBy: 'deadline', sortOrder: 'asc' } },
+      }),
+    ),
   ),
 )
 
 export const getAllPrograms = cache(() =>
-  fetchOrNull(
-    serverApi.GET('/api/programs', {
-      params: {
-        query: { page: 1, pageSize: MAX_PAGE_SIZE, sortBy: 'universityName', sortOrder: 'asc' },
-      },
-    }),
+  fetchAllPages((page) =>
+    fetchOrNull(
+      serverApi.GET('/api/programs', {
+        params: {
+          query: { page, pageSize: MAX_PAGE_SIZE, sortBy: 'universityName', sortOrder: 'asc' },
+        },
+      }),
+    ),
   ),
 )
 

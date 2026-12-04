@@ -17,7 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getAllPrograms(),
     getVisaPathways(),
   ])
-  const scholarshipCountries = new Set(scholarships?.data.map((item) => item.countryCode))
+  const scholarshipCountries = new Set(scholarships?.map((item) => item.countryCode))
   const visaCountries = new Set(pathways?.data.map((item) => item.country))
 
   return [
@@ -43,13 +43,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly' as const,
       priority: 0.8,
     })),
-    ...(scholarships?.data ?? []).map((scholarship) => ({
+    ...(scholarships ?? []).map((scholarship) => ({
       url: absoluteUrl(appPaths.scholarships.detail.getHref(scholarship.slug)),
       lastModified: new Date(scholarship.lastCrawledAt),
       changeFrequency: 'weekly' as const,
       priority: 0.7,
     })),
-    ...(programs?.data ?? []).map((program) => ({
+    ...(programs ?? []).map((program) => ({
       url: absoluteUrl(appPaths.programs.detail.getHref(program.id)),
       changeFrequency: 'monthly' as const,
       priority: 0.6,
