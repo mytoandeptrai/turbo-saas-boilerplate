@@ -13,12 +13,11 @@ import { ProfileMatcherSheet } from '@/features/scholarships/components/profile-
 import { ProgramsTable } from '@/features/scholarships/components/programs-table'
 import { ScholarshipsTable } from '@/features/scholarships/components/scholarships-table'
 import {
-  countryName,
-  DEGREE_LABELS,
-  DESTINATION_CODES,
-  FIELD_LABELS,
-  FUNDING_LABELS,
-} from '@/features/scholarships/format'
+  COUNTRY_OPTIONS,
+  DEGREE_OPTIONS,
+  FIELD_OPTIONS,
+} from '@/features/scholarships/facet-options'
+import { FUNDING_LABELS } from '@/features/scholarships/format'
 import { useStudentProfile } from '@/features/scholarships/hooks/use-student-profile'
 import { HubSwitcher } from '@/features/study-abroad-hub/hub-switcher'
 import { $api } from '@/lib/api'
@@ -43,15 +42,6 @@ const DEFAULT_SORTING: Record<View, SortingState> = {
   programs: [{ id: 'universityName', desc: false }],
 }
 
-const COUNTRY_OPTIONS = DESTINATION_CODES.map((code) => ({ value: code, label: countryName(code) }))
-const DEGREE_OPTIONS = (Object.keys(DEGREE_LABELS) as DegreeLevel[]).map((value) => ({
-  value,
-  label: DEGREE_LABELS[value],
-}))
-const FIELD_OPTIONS = (Object.keys(FIELD_LABELS) as FieldOfStudy[]).map((value) => ({
-  value,
-  label: FIELD_LABELS[value],
-}))
 const FUNDING_OPTIONS = (Object.keys(FUNDING_LABELS) as FundingType[]).map((value) => ({
   value,
   label: FUNDING_LABELS[value],
@@ -89,7 +79,7 @@ export function ScholarshipsPage({
   const [fundingTypes, setFundingTypes] = useState<FundingType[]>([])
   const [eligibleOnly, setEligibleOnly] = useState(false)
   const [sorting, setSorting] = useState(DEFAULT_SORTING)
-  const { query: profileQuery, hasProfile } = useStudentProfile()
+  const { profile, query: profileQuery, hasProfile, hasPreferences } = useStudentProfile()
 
   const sort = sorting[view][0]
   // The server rendered page one in the default order for the countries the page opened with
@@ -207,6 +197,20 @@ export function ScholarshipsPage({
             selected={fundingTypes}
             onChange={resetPage(setFundingTypes)}
           />
+        )}
+        {hasPreferences && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={resetPage(() => {
+              setCountryCodes(profile.countryCodes)
+              setDegreeLevels(profile.degreeLevels)
+              setFieldsOfStudy(profile.fieldsOfStudy)
+            })}
+          >
+            Lọc theo hồ sơ
+          </Button>
         )}
         <div className="ml-auto flex items-center gap-2">
           <Checkbox

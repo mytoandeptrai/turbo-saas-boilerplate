@@ -69,4 +69,30 @@ describe('profileMatcherSheet', () => {
     expect(screen.getByLabelText('GPA')).toBeInvalid()
     expect(localStorage.length).toBe(0)
   })
+
+  it('stores what the student wants to study without changing the match query', async () => {
+    const user = userEvent.setup()
+    function Preferences() {
+      const { profile, hasPreferences, query } = useStudentProfile()
+      return (
+        <output>{JSON.stringify({ fields: profile.fieldsOfStudy, hasPreferences, query })}</output>
+      )
+    }
+    renderWithProviders(
+      <>
+        <ProfileMatcherSheet />
+        <Preferences />
+      </>,
+    )
+
+    await user.click(screen.getByRole('button', { name: /so khớp hồ sơ của tôi/i }))
+    await user.click(await screen.findByRole('button', { name: /ngành học/i }))
+    await user.click(await screen.findByRole('menuitemcheckbox', { name: /công nghệ thông tin/i }))
+    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: /^so khớp hồ sơ$/i }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      JSON.stringify({ fields: ['IT'], hasPreferences: true, query: {} }),
+    )
+  })
 })

@@ -15,7 +15,13 @@ import {
 import { UserRoundSearchIcon } from 'lucide-react'
 import { useState } from 'react'
 
+import { FacetFilter } from '@/features/scholarships/components/facet-filter'
 import { MatchCategoryBadge } from '@/features/scholarships/components/scholarship-badges'
+import {
+  COUNTRY_OPTIONS,
+  DEGREE_OPTIONS,
+  FIELD_OPTIONS,
+} from '@/features/scholarships/facet-options'
 import { useStudentProfile } from '@/features/scholarships/hooks/use-student-profile'
 
 import type { StudentProfile } from '@/features/scholarships/hooks/use-student-profile'
@@ -32,6 +38,9 @@ function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () 
   const [ielts, setIelts] = useState(initial.ielts?.toString() ?? '')
   const [toefl, setToefl] = useState(initial.toefl?.toString() ?? '')
   const [workExpYears, setWorkExpYears] = useState(initial.workExpYears?.toString() ?? '')
+  const [countryCodes, setCountryCodes] = useState(initial.countryCodes)
+  const [degreeLevels, setDegreeLevels] = useState(initial.degreeLevels)
+  const [fieldsOfStudy, setFieldsOfStudy] = useState(initial.fieldsOfStudy)
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
@@ -41,6 +50,9 @@ function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () 
       ielts: toNumber(ielts, 9),
       toefl: toNumber(toefl, 120),
       workExpYears: toNumber(workExpYears, 50),
+      countryCodes,
+      degreeLevels,
+      fieldsOfStudy,
     })
     onDone()
   }
@@ -133,6 +145,34 @@ function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () 
         <p className="text-xs text-slate-500">
           Tính thời gian đi làm toàn thời gian sau khi tốt nghiệp. Học bổng yêu cầu kinh nghiệm tối
           thiểu sẽ được so với số này; học bổng coi trọng kinh nghiệm sẽ ghi nhận đây là điểm cộng.
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-sm font-medium">Bạn muốn học gì, ở đâu?</p>
+        <div className="flex flex-wrap gap-2">
+          <FacetFilter
+            label="Quốc gia"
+            options={COUNTRY_OPTIONS}
+            selected={countryCodes}
+            onChange={setCountryCodes}
+          />
+          <FacetFilter
+            label="Bậc học"
+            options={DEGREE_OPTIONS}
+            selected={degreeLevels}
+            onChange={setDegreeLevels}
+          />
+          <FacetFilter
+            label="Ngành học"
+            options={FIELD_OPTIONS}
+            selected={fieldsOfStudy}
+            onChange={setFieldsOfStudy}
+          />
+        </div>
+        <p className="text-xs text-slate-500">
+          Không ảnh hưởng tới mức phù hợp. Bấm "Lọc theo hồ sơ" ở danh sách để chỉ xem học bổng và
+          chương trình đúng lựa chọn này.
         </p>
       </div>
 
