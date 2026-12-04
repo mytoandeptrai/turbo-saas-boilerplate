@@ -53,44 +53,42 @@ function availabilityNote(pathway: VisaPathway): string | null {
   switch (pathway.status) {
     case VisaPathwayStatus.BALLOT_SYSTEM: {
       return quota === null
-        ? 'Places are drawn by random ballot: meeting the criteria does not guarantee a visa.'
-        : `Only ${quota} places a year, drawn by random ballot: meeting the criteria does not guarantee a visa.`
+        ? 'Suất được bốc thăm ngẫu nhiên: đủ điều kiện không có nghĩa là chắc chắn có visa.'
+        : `Chỉ ${quota} suất mỗi năm, bốc thăm ngẫu nhiên: đủ điều kiện không có nghĩa là chắc chắn có visa.`
     }
     case VisaPathwayStatus.CLOSED: {
       return quota === null
-        ? 'Applications are closed for now.'
-        : `The yearly quota of ${quota} places is filled or applications are closed for now.`
+        ? 'Hiện đã ngừng nhận hồ sơ.'
+        : `Hạn ngạch ${quota} suất mỗi năm đã hết hoặc hiện đã ngừng nhận hồ sơ.`
     }
     case VisaPathwayStatus.UPCOMING: {
-      return 'Applications have not opened yet.'
+      return 'Chưa mở nhận hồ sơ.'
     }
     default: {
-      return quota === null ? null : `Limited to ${quota} places a year.`
+      return quota === null ? null : `Giới hạn ${quota} suất mỗi năm.`
     }
   }
 }
 
 const UNKNOWN_NOTES: Record<keyof CriteriaResults, string> = {
-  age: 'Age limit could not be checked: enter your age.',
-  education: 'Check the education requirement against the official page.',
-  english: 'Check the English requirement against the official page.',
-  funds: 'Proof of funds could not be checked: enter your available funds.',
+  age: 'Chưa kiểm tra được giới hạn tuổi: hãy nhập tuổi của bạn.',
+  education: 'Hãy đối chiếu yêu cầu học vấn với trang chính thức.',
+  english: 'Hãy đối chiếu yêu cầu tiếng Anh với trang chính thức.',
+  funds: 'Chưa kiểm tra được chứng minh tài chính: hãy nhập số tiền bạn có.',
 }
 
 function failureNotes(pathway: VisaPathway, criteria: CriteriaResults): string[] {
   const notes: string[] = []
   const { min, max } = pathway.ageRange
   if (criteria.age === CriterionResult.NOT_MET) {
-    const limits = [min !== null && `at least ${min}`, max !== null && `at most ${max}`]
-    notes.push(
-      `Your age is outside the limit: you must be ${limits.filter(Boolean).join(' and ')}.`,
-    )
+    const limits = [min !== null && `từ ${min} tuổi`, max !== null && `không quá ${max} tuổi`]
+    notes.push(`Tuổi của bạn nằm ngoài giới hạn: phải ${limits.filter(Boolean).join(' và ')}.`)
   }
   if (criteria.education === CriterionResult.NOT_MET) {
-    notes.push(`Your education is below the requirement: ${pathway.educationMin}.`)
+    notes.push(`Học vấn của bạn thấp hơn yêu cầu: ${pathway.educationMin}.`)
   }
   if (criteria.english === CriterionResult.NOT_MET) {
-    notes.push(`Your English score is below the requirement: ${pathway.englishRequirement}.`)
+    notes.push(`Điểm tiếng Anh của bạn thấp hơn yêu cầu: ${pathway.englishRequirement}.`)
   }
   return notes
 }
@@ -124,7 +122,7 @@ export function assessPathway(pathway: VisaPathway, profile: ApplicantProfile): 
     if (criteria[key] !== CriterionResult.UNKNOWN) continue
     notes.push(
       key === 'funds' && fundsShortfallVnd > 0
-        ? `Your own funds are short, but this is accepted instead: ${pathway.financialProofAlternative}.`
+        ? `Tiền của bạn chưa đủ, nhưng có thể thay bằng: ${pathway.financialProofAlternative}. Hãy kiểm tra trên trang chính thức.`
         : UNKNOWN_NOTES[key],
     )
   }

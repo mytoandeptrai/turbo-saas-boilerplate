@@ -48,7 +48,7 @@ describe('assessPathway', () => {
       english: 'MET',
       funds: 'MET',
     })
-    expect(assessment.notes[0]).toContain('1500 places a year, drawn by random ballot')
+    expect(assessment.notes[0]).toContain('1500 suất mỗi năm, bốc thăm ngẫu nhiên')
     expect(assessment.yearsLeft).toBe(6)
   })
 
@@ -67,7 +67,7 @@ describe('assessPathway', () => {
       pathway({ status: 'CLOSED', quotaPerYear: 100 }),
       strongProfile,
     )
-    expect(assessment.notes[0]).toContain('quota of 100 places is filled')
+    expect(assessment.notes[0]).toContain('Hạn ngạch 100 suất mỗi năm đã hết')
   })
 
   it('is NOT_ELIGIBLE above the age limit', () => {
@@ -95,7 +95,7 @@ describe('assessPathway', () => {
     expect(assessment.verdict).toBe('NEEDS_REVIEW')
     expect(assessment.criteria.education).toBe('UNKNOWN')
     expect(assessment.criteria.english).toBe('UNKNOWN')
-    expect(assessment.notes).toContain('Check the English requirement against the official page.')
+    expect(assessment.notes).toContain('Hãy đối chiếu yêu cầu tiếng Anh với trang chính thức.')
   })
 
   it('lets a failed criterion outweigh an unknown one', () => {
@@ -105,9 +105,9 @@ describe('assessPathway', () => {
     const { notes } = assessPathway(pathway(), { ...strongProfile, age: 35, ielts: 4 })
 
     expect(notes).toContain(
-      'Your age is outside the limit: you must be at least 18 and at most 30.',
+      'Tuổi của bạn nằm ngoài giới hạn: phải từ 18 tuổi và không quá 30 tuổi.',
     )
-    expect(notes).toContain('Your English score is below the requirement: IELTS 4.5+ or PTE 30+.')
+    expect(notes).toContain('Điểm tiếng Anh của bạn thấp hơn yêu cầu: IELTS 4.5+ or PTE 30+.')
   })
 
   it('keeps a pathway open for review when something else replaces own funds', () => {
@@ -120,7 +120,7 @@ describe('assessPathway', () => {
     expect(assessment.verdict).toBe('NEEDS_REVIEW')
     expect(assessment.fundsShortfallVnd).toBe(77_500_000)
     expect(assessment.notes).toContain(
-      'Your own funds are short, but this is accepted instead: a declaration of commitment from a sponsor.',
+      'Tiền của bạn chưa đủ, nhưng có thể thay bằng: a declaration of commitment from a sponsor. Hãy kiểm tra trên trang chính thức.',
     )
   })
 })
