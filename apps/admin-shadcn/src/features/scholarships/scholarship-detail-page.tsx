@@ -76,6 +76,14 @@ export function ScholarshipDetailPage({ slug }: { slug: string }) {
             ? []
             : `${DEGREE_LABELS[level]}: ${formatMoney(amount, data.currency)}`
         })
+  // With no degree list, any other degree is still paid the standard stipend
+  if (
+    stipendsByDegree.length > 0 &&
+    data.degreeLevels.length === 0 &&
+    data.monthlyStipendAmount !== null
+  ) {
+    stipendsByDegree.push(`Bậc khác: ${formatMoney(data.monthlyStipendAmount, data.currency)}`)
+  }
 
   return (
     <DetailLayout
