@@ -21,6 +21,7 @@ export function PortalHeader({ isAdmin }: { isAdmin: boolean }) {
             nativeButton={false}
             variant="outline"
             size="sm"
+            className="border-stone-300 bg-white text-slate-900 hover:bg-stone-100 hover:text-slate-900"
           >
             Trang quản trị
           </Button>
@@ -30,6 +31,7 @@ export function PortalHeader({ isAdmin }: { isAdmin: boolean }) {
             nativeButton={false}
             variant="ghost"
             size="sm"
+            className="text-slate-900 hover:bg-stone-200 hover:text-slate-900"
           >
             Đăng nhập quản trị
           </Button>
