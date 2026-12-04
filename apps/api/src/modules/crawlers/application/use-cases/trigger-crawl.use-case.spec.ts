@@ -207,6 +207,50 @@ describe('trigger crawl use case', () => {
     expect(lastUpdate()).toMatchObject({ status: 'SUCCESS' })
   })
 
+  it('closes a run whose final update was lost before starting the next one', async () => {
+    runLog.update.mockRejectedValue(new Error('db down'))
+    await useCase.execute({ source: 'GOV_SEEDS' })
+    await useCase.whenIdle()
+    runLog.failUnfinished.mockClear()
+    runLog.start.mockClear()
+
+    await useCase.execute({ source: 'GOV_SEEDS' })
+    await useCase.whenIdle()
+
+    expect(runLog.failUnfinished).toHaveBeenCalledWith('Final status could not be saved')
+    expect(runLog.failUnfinished.mock.invocationCallOrder[0]).toBeLessThan(
+      runLog.start.mock.invocationCallOrder[0]!,
+    )
+  })
+
+  it('does not report a run as running when none is active in this process', async () => {
+    const stale = { data: [], total: 1, running: 1 }
+    const settled = { data: [], total: 1, running: 0 }
+    runLog.findPaginated.mockResolvedValueOnce(stale).mockResolvedValueOnce(settled)
+
+    await expect(useCase.findLogs(1, 20)).resolves.toBe(settled)
+    expect(runLog.failUnfinished).toHaveBeenCalledWith('Final status could not be saved')
+  })
+
+  it('leaves the active run alone when listing logs', async () => {
+    let finishPage!: () => void
+    govSeeds.ingest.mockReturnValue(
+      new Promise((resolve) => {
+        finishPage = () => resolve(ok)
+      }),
+    )
+    await useCase.execute({ source: 'GOV_SEEDS' })
+    runLog.failUnfinished.mockClear()
+    const active = { data: [], total: 1, running: 1 }
+    runLog.findPaginated.mockResolvedValue(active)
+
+    await expect(useCase.findLogs(1, 20)).resolves.toBe(active)
+    expect(runLog.failUnfinished).not.toHaveBeenCalled()
+
+    finishPage()
+    await useCase.whenIdle()
+  })
+
   it('marks runs left over from a previous process as failed on startup', async () => {
     runLog.failUnfinished.mockResolvedValue(1)
 

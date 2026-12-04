@@ -32,6 +32,8 @@ export interface TriggerCrawlInput {
  * updated after every page. Runs are held in this process, so one run at a
  * time and a restart ends the run in progress.
  */
+const LOST_FINAL_UPDATE = 'Final status could not be saved'
+
 @Injectable()
 export class TriggerCrawlUseCase implements OnApplicationBootstrap {
   readonly #logger = new Logger(TriggerCrawlUseCase.name)
@@ -76,6 +78,8 @@ export class TriggerCrawlUseCase implements OnApplicationBootstrap {
 
     let crawlerLogId: string
     try {
+      // No run is active in this process, so a row still RUNNING lost its final update
+      await this.runLog.failUnfinished(LOST_FINAL_UPDATE)
       crawlerLogId = await this.runLog.start(input.source)
     } catch (error) {
       done()
@@ -90,10 +94,15 @@ export class TriggerCrawlUseCase implements OnApplicationBootstrap {
     return this.#active ?? Promise.resolve()
   }
 
-  findLogs(
+  async findLogs(
     page: number,
     pageSize: number,
   ): Promise<{ data: CrawlLogRecord[]; total: number; running: number }> {
+    const logs = await this.runLog.findPaginated(page, pageSize)
+    if (logs.running === 0 || this.#active) return logs
+
+    // Nothing is running in this process: those rows lost their final update
+    await this.runLog.failUnfinished(LOST_FINAL_UPDATE)
     return this.runLog.findPaginated(page, pageSize)
   }
 
