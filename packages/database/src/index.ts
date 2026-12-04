@@ -8,6 +8,7 @@ export {
   IntakeSemester,
   DegreeLevel,
   CrawlStatus,
+  CrawlSource,
   LlmProvider,
   VisaCategory,
   VisaPathwayStatus,

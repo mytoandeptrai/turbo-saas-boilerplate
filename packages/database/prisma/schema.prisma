@@ -242,11 +242,22 @@ enum DegreeLevel {
 }
 
 enum CrawlStatus {
+  /// A background crawl run that has not finished yet
+  RUNNING
   SUCCESS
   FAILED
   PARSE_ERROR
 
   @@map("crawl_status")
+}
+
+enum CrawlSource {
+  SCHOLARS4DEV
+  GOV_SEEDS
+  VISA_FEEDS
+  ALL
+
+  @@map("crawl_source")
 }
 
 enum LlmProvider {
@@ -355,6 +366,10 @@ model CrawlerLog {
   contentHash     String?      @map("content_hash") @db.Char(64)
   errorDetails    String?      @map("error_details")
   runDurationMs   Int          @map("run_duration_ms")
+  /// Set on the row that tracks a whole background run; null on per-page rows
+  source          CrawlSource?
+  pagesTotal      Int?         @map("pages_total")
+  pagesProcessed  Int?         @map("pages_processed")
   createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
 
   @@index([targetUrl, createdAt], map: "crawler_logs_target_url_created_at_idx")
