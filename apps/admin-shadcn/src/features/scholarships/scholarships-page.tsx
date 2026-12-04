@@ -95,6 +95,9 @@ export function ScholarshipsPage({ initialView = 'scholarships' }: { initialView
   )
 
   const total = (view === 'scholarships' ? scholarships.data?.total : programs.data?.total) ?? 0
+  const totalPages = Math.ceil(total / PAGE_SIZE)
+  // A profile edit can shrink the result set below the current page
+  if (total > 0 && page > totalPages) setPage(totalPages)
 
   /** Any change to what is listed starts again from the first page. */
   function resetPage<TArgs extends unknown[]>(update: (...args: TArgs) => void) {
@@ -200,11 +203,7 @@ export function ScholarshipsPage({ initialView = 'scholarships' }: { initialView
         <p className="text-sm text-slate-500">
           {total} result{total === 1 ? '' : 's'}
         </p>
-        <TablePagination
-          page={page}
-          totalPages={Math.ceil(total / PAGE_SIZE)}
-          onPageChange={setPage}
-        />
+        <TablePagination page={page} totalPages={totalPages} onPageChange={setPage} />
       </div>
     </div>
   )
