@@ -12,6 +12,7 @@ export interface ProgramSearchCriteria {
   fieldsOfStudy?: FieldOfStudy[]
   maxRequiredGpa?: { gpa: number; scale: GpaScale }
   maxRequiredIelts?: number
+  maxRequiredToefl?: number
   maxRequiredWorkExpYears?: number
   sortBy: ProgramSortField
   sortOrder: 'asc' | 'desc'

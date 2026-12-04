@@ -131,6 +131,7 @@ export function eligibilityFilters(profile: StudentProfile) {
         maxRequiredGpa: { gpa: profile.gpa, scale: profile.gpaScale },
       }),
     ...(profile.ielts !== undefined && { maxRequiredIelts: profile.ielts }),
+    ...(profile.toefl !== undefined && { maxRequiredToefl: profile.toefl }),
     ...(profile.workExpYears !== undefined && { maxRequiredWorkExpYears: profile.workExpYears }),
   }
 }

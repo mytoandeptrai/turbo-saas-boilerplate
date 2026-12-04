@@ -31,21 +31,28 @@ function roundGpa(value: number): number {
   return Math.round(value * 1e6) / 1e6
 }
 
+type LanguageCondition =
+  | { minIelts: null }
+  | { minIelts: { lte: number } }
+  | { minToefl: null }
+  | { minToefl: { lte: number } }
+
 /**
- * Rows a student with this GPA / IELTS band / work experience qualifies for. A row without a
+ * Rows a student with this GPA / language score / work experience qualifies for. A row without a
  * requirement always qualifies; GPAs are compared on the row's own scale.
  */
 export function eligibilityWhere(criteria: {
   maxRequiredGpa?: { gpa: number; scale: GpaScale }
   maxRequiredIelts?: number
+  maxRequiredToefl?: number
   maxRequiredWorkExpYears?: number
 }) {
   const conditions: {
     OR: (
       | { minGpa: null }
       | { gpaScale: number; minGpa: { lte: number } }
-      | { minIelts: null }
-      | { minIelts: { lte: number } }
+      | LanguageCondition
+      | { AND: LanguageCondition[] }
       | { minWorkExpYears: null }
       | { minWorkExpYears: { lte: number } }
     )[]
@@ -62,9 +69,19 @@ export function eligibilityWhere(criteria: {
       ],
     })
   }
+  // Either test satisfies the language requirement: a row passes when one of
+  // the student's scores meets its threshold, or none of them can be judged
+  const met: LanguageCondition[] = []
+  const unjudged: LanguageCondition[] = []
   if (criteria.maxRequiredIelts !== undefined) {
-    conditions.push({ OR: [{ minIelts: null }, { minIelts: { lte: criteria.maxRequiredIelts } }] })
+    met.push({ minIelts: { lte: criteria.maxRequiredIelts } })
+    unjudged.push({ minIelts: null })
   }
+  if (criteria.maxRequiredToefl !== undefined) {
+    met.push({ minToefl: { lte: criteria.maxRequiredToefl } })
+    unjudged.push({ minToefl: null })
+  }
+  if (met.length > 0) conditions.push({ OR: [{ AND: unjudged }, ...met] })
   if (criteria.maxRequiredWorkExpYears !== undefined) {
     conditions.push({
       OR: [
