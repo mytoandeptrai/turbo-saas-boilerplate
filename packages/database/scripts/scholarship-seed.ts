@@ -356,6 +356,16 @@ export async function seedScholarships(prisma: PrismaClient): Promise<void> {
       where: { sourceUrl: scholarship.sourceUrl },
     })
     if (existing > 0) {
+      // Rows seeded before these terms existed still need them for net cost
+      if ('annualTuitionWaiverCap' in scholarship) {
+        await prisma.scholarship.updateMany({
+          where: { sourceUrl: scholarship.sourceUrl, annualTuitionWaiverCap: null },
+          data: {
+            annualTuitionWaiverCap: scholarship.annualTuitionWaiverCap,
+            monthlyStipendByDegree: scholarship.monthlyStipendByDegree,
+          },
+        })
+      }
       console.log(`✅ ${scholarship.title} already present, skipping`)
       continue
     }

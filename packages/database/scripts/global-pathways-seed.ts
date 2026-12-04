@@ -360,10 +360,22 @@ export async function seedGlobalPathways(prisma: PrismaClient): Promise<void> {
   console.log(`✅ ${Object.keys(EXCHANGE_RATES_VND).length} exchange rates seeded`)
 
   for (const { financialProof, ...pathway } of VISA_PATHWAYS) {
-    const existing = await prisma.visaPathway.count({
+    const existing = await prisma.visaPathway.findFirst({
       where: { country: pathway.country, visaSubclass: pathway.visaSubclass },
+      select: { id: true, rawMetadata: true },
     })
-    if (existing > 0) continue
+    if (existing) {
+      // Rows seeded before the alternative existed still need it for matching
+      const stored = existing.rawMetadata as Record<string, unknown> | null
+      const alternative = (pathway.rawMetadata as Record<string, unknown>).financialProofAlternative
+      if (alternative && !stored?.financialProofAlternative) {
+        await prisma.visaPathway.update({
+          where: { id: existing.id },
+          data: { rawMetadata: { ...stored, financialProofAlternative: alternative } },
+        })
+      }
+      continue
+    }
     await prisma.visaPathway.create({
       data: {
         ...pathway,
