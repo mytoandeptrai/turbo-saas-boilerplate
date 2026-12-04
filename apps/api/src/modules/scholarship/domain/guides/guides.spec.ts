@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { curatedScholarshipGuide } from '@/modules/scholarship/domain/guides/curated-scholarship-guides'
+import {
+  curatedScholarshipGuide,
+  curatedWorkExperience,
+} from '@/modules/scholarship/domain/guides/curated-scholarship-guides'
+import { generalScholarshipGuide } from '@/modules/scholarship/domain/guides/general-scholarship-guide'
 import { programApplicationGuide } from '@/modules/scholarship/domain/guides/program-guides'
 
 describe('curatedScholarshipGuide', () => {
@@ -21,7 +25,37 @@ describe('curatedScholarshipGuide', () => {
 
     expect(guide?.origin).toBe('CURATED')
     expect(guide?.steps.length).toBeGreaterThan(2)
-    expect(guide?.sources.every((source) => source.official)).toBe(true)
+    expect(guide?.sources.some((source) => source.official)).toBe(true)
+  })
+
+  it.each([
+    ['GB', 'Gates Cambridge Scholarships'],
+    ['GB', 'Clarendon Scholarships'],
+    ['GB', 'GREAT Scholarships'],
+    ['GB', 'UCL Global Masters Scholarships'],
+    ['SE', 'KTH Scholarship'],
+    ['AT', 'Fully Funded PhD Program at Institute of Science and Technology Austria'],
+  ])('has a hand-written guide for the university award %s %s', (countryCode, title) => {
+    const guide = curatedScholarshipGuide(countryCode, title)
+
+    expect(guide?.origin).toBe('CURATED')
+    expect(guide?.sources[0]?.official).toBe(true)
+  })
+
+  it('matches a scholarship without a single host country in any country', () => {
+    const title = 'Joint Japan World Bank Graduate Scholarship Program'
+
+    expect(curatedScholarshipGuide('GB', title)?.origin).toBe('CURATED')
+    expect(curatedScholarshipGuide('JP', title)?.origin).toBe('CURATED')
+    expect(curatedWorkExperience('GB', title)?.minWorkExpYears).toBe(3)
+  })
+
+  it('labels applicant blogs as unofficial sources', () => {
+    const sources = curatedScholarshipGuide('GB', 'Chevening Scholarship')?.sources ?? []
+
+    expect(sources.filter((source) => !source.official).map((source) => source.url)).toContain(
+      'https://phuonggiao.com/blog/hanh-trinh-chinh-phuc-hoc-bong-chevening-sieu-trai-nganh/',
+    )
   })
 
   it('tells the graduate and undergraduate GKS calendars apart', () => {
@@ -42,6 +76,31 @@ describe('curatedScholarshipGuide', () => {
     ['US', 'Chevening Scholarship'],
   ])('leaves %s %s to its extracted guide', (countryCode, title) => {
     expect(curatedScholarshipGuide(countryCode, title)).toBeNull()
+  })
+})
+
+describe('generalScholarshipGuide', () => {
+  it('gives university awards the usual route and links their own page', () => {
+    const guide = generalScholarshipGuide('UNIVERSITY', 'https://www.deakin.edu.au/scholarships')
+
+    expect(guide?.origin).toBe('GENERAL')
+    expect(guide?.sources).toEqual([
+      {
+        label: 'Trang thông tin học bổng',
+        url: 'https://www.deakin.edu.au/scholarships',
+        official: true,
+      },
+    ])
+  })
+
+  it('marks a listing site as an unofficial source', () => {
+    const guide = generalScholarshipGuide('UNIVERSITY', 'https://www.scholars4dev.com/lse-phd/')
+
+    expect(guide?.sources[0]?.official).toBe(false)
+  })
+
+  it('has no generic route for government scholarships', () => {
+    expect(generalScholarshipGuide('GOVERNMENT', 'https://example.org/award')).toBeNull()
   })
 })
 

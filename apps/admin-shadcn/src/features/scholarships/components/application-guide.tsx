@@ -15,7 +15,7 @@ const ORIGIN_NOTES: Record<ApplicationGuideData['origin'], string> = {
   EXTRACTED:
     'Hướng dẫn được trích tự động từ trang nguồn bên dưới, có thể thiếu hoặc chưa chính xác.',
   GENERAL:
-    'Đây là quy trình thông thường theo quốc gia và bậc học, không riêng cho trường này. Yêu cầu của từng trường và từng ngành khác nhau.',
+    'Đây là quy trình thông thường, không riêng cho trường hay học bổng này. Yêu cầu cụ thể xem ở trang chính thức.',
 }
 
 /** Step-by-step application guide shown on scholarship and program pages. */

@@ -4,6 +4,7 @@ import { SCHOLARSHIP_REPOSITORY } from '@/modules/scholarship/application/ports/
 import { UNIVERSITY_PROGRAM_REPOSITORY } from '@/modules/scholarship/application/ports/university-program.repository.port'
 import { fundingTiersAtLeast } from '@/modules/scholarship/domain/enums/funding-type.enum'
 import { curatedScholarshipGuide } from '@/modules/scholarship/domain/guides/curated-scholarship-guides'
+import { generalScholarshipGuide } from '@/modules/scholarship/domain/guides/general-scholarship-guide'
 import { applicationStatusAt } from '@/modules/scholarship/domain/services/application-window'
 import { ErrorCode } from '@/shared-kernel/infrastructure/enums/error-code'
 
@@ -108,7 +109,8 @@ export class SearchScholarshipsUseCase {
       programs,
       guide:
         curatedScholarshipGuide(scholarship.countryCode, scholarship.title) ??
-        scholarship.applicationGuide,
+        scholarship.applicationGuide ??
+        generalScholarshipGuide(scholarship.provider, scholarship.sourceUrl),
     }
   }
 }

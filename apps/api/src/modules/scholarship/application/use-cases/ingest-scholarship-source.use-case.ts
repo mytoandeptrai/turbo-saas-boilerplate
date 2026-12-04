@@ -16,6 +16,7 @@ import { SOURCE_CATALOG } from '@/modules/scholarship/application/ports/source-c
 import { UNIVERSITY_PROGRAM_REPOSITORY } from '@/modules/scholarship/application/ports/university-program.repository.port'
 import { ScholarshipProvider } from '@/modules/scholarship/domain/enums/scholarship-provider.enum'
 import { curatedWorkExperience } from '@/modules/scholarship/domain/guides/curated-scholarship-guides'
+import { isAggregatorUrl } from '@/modules/scholarship/domain/guides/general-scholarship-guide'
 import { GuideOrigin } from '@/modules/scholarship/domain/models/application-guide'
 import { slugify } from '@/modules/scholarship/domain/services/slugify'
 import { EligibilityThresholds } from '@/modules/scholarship/domain/value-objects/eligibility-thresholds.vo'
@@ -231,10 +232,6 @@ function toDraft(
   }
 }
 
-/** Listing sites that summarise scholarships run by someone else */
-const AGGREGATOR_HOSTS =
-  /(^|\.)(scholars4dev\.com|scholarshipscorner\.website|opportunitiescorners\.com)$/
-
 function toGuide(
   guide: ExtractedApplicationGuide,
   sourceUrl: string,
@@ -253,7 +250,7 @@ function toGuide(
       link: null,
     })),
     documents: guide.documents.map((document) => ({ ...document, required: true })),
-    sources: [{ label: host, url: sourceUrl, official: !AGGREGATOR_HOSTS.test(host) }],
+    sources: [{ label: host, url: sourceUrl, official: !isAggregatorUrl(sourceUrl) }],
     reviewedAt: crawledAt.toISOString().slice(0, 10),
   }
 }

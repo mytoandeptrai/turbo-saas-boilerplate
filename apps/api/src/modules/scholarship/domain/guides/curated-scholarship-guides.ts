@@ -1,20 +1,19 @@
 import {
+  JJ_WBGSP,
+  UNIVERSITY_CURATED_GUIDES,
+} from '@/modules/scholarship/domain/guides/curated-university-guides'
+import {
   doc,
   link,
   official,
   optionalDoc,
   step,
+  unofficial,
 } from '@/modules/scholarship/domain/guides/guide-builders'
 import { GuideOrigin } from '@/modules/scholarship/domain/models/application-guide'
 
+import type { CuratedGuide } from '@/modules/scholarship/domain/guides/curated-guide'
 import type { ApplicationGuide } from '@/modules/scholarship/domain/models/application-guide'
-
-interface CuratedGuide {
-  countryCode: string
-  /** Matched against the scholarship title */
-  title: RegExp
-  guide: Omit<ApplicationGuide, 'origin' | 'reviewedAt'>
-}
 
 /** Date the guides below were last checked against their sources */
 const REVIEWED_AT = '2026-12-04'
@@ -102,6 +101,14 @@ const CHEVENING: CuratedGuide = {
         'https://www.chevening.org/scholarships/application-timeline/',
       ),
       official('Chevening Việt Nam', 'https://www.chevening.org/scholarship/vietnam/'),
+      unofficial(
+        'Giao Nguyen: hành trình chinh phục học bổng Chevening',
+        'https://phuonggiao.com/blog/hanh-trinh-chinh-phuc-hoc-bong-chevening-sieu-trai-nganh/',
+      ),
+      unofficial(
+        'Optyhunting: kinh nghiệm nộp học bổng Erasmus Mundus và Chevening',
+        'https://optyhunting.org/kinh-nghiem-nop-hoc-bong-do-erasmus-mundus-chevening/',
+      ),
     ],
   },
 }
@@ -175,6 +182,10 @@ const FULBRIGHT: CuratedGuide = {
         'Đại sứ quán Mỹ: Chương trình học bổng Fulbright cho sinh viên Việt Nam',
         'https://vn.usembassy.gov/fulbright-vietnamese-student-program/',
       ),
+      unofficial(
+        'VnExpress: năm lời khuyên của người đạt học bổng Fulbright và AAS',
+        'https://vnexpress.net/nam-loi-khuyen-cua-tho-san-hoc-bong-chinh-phu-4263144.html',
+      ),
     ],
   },
 }
@@ -234,6 +245,10 @@ const AUSTRALIA_AWARDS: CuratedGuide = {
       official(
         'Australia Awards Việt Nam: điều kiện',
         'https://www.australiaawardsvietnam.org/index.php/en/scholarships/eligibility',
+      ),
+      unofficial(
+        'Scholars4Dev: Australia Awards Scholarships',
+        'https://www.scholars4dev.com/australia-awards-scholarships/',
       ),
     ],
   },
@@ -322,6 +337,10 @@ const MANAAKI: CuratedGuide = {
       official(
         'Manaaki: quốc gia đủ điều kiện',
         'https://www.nzscholarships.govt.nz/check-eligible-countries/',
+      ),
+      unofficial(
+        'Scholars4Dev: Manaaki New Zealand Scholarships',
+        'https://www.scholars4dev.com/new-zealand-development-scholarships-for-africans-asians-latin-americans-and-pacific-islanders/',
       ),
     ],
   },
@@ -547,6 +566,10 @@ const MEXT: CuratedGuide = {
         'Study in Japan: Japanese Government (MEXT) Scholarship',
         'https://www.studyinjapan.go.jp/en/planning/scholarships/mext-scholarships/',
       ),
+      unofficial(
+        'Scholars4Dev: Japanese Government Scholarships',
+        'https://www.scholars4dev.com/japanese-government-scholarships-for-international-students/',
+      ),
     ],
   },
 }
@@ -721,6 +744,14 @@ const ERASMUS_MUNDUS: CuratedGuide = {
         'Uỷ ban châu Âu: Erasmus Mundus Joint Masters',
         'https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters',
       ),
+      unofficial(
+        'Optyhunting: kinh nghiệm nộp học bổng Erasmus Mundus và Chevening',
+        'https://optyhunting.org/kinh-nghiem-nop-hoc-bong-do-erasmus-mundus-chevening/',
+      ),
+      unofficial(
+        'Scholars4Dev: Erasmus Mundus Scholarships',
+        'https://www.scholars4dev.com/erasmus-mundus-scholarships-for-developing-countries/',
+      ),
     ],
   },
 }
@@ -784,7 +815,12 @@ const CURATED_GUIDES: CuratedGuide[] = [
   TAIWAN,
   ERASMUS_MUNDUS,
   DAAD,
+  ...UNIVERSITY_CURATED_GUIDES,
 ]
+
+function matchesCountry(entry: CuratedGuide, countryCode: string): boolean {
+  return entry.countryCode === null || entry.countryCode === countryCode
+}
 
 /** The hand-written guide for a major scholarship, or null when there is none. */
 export function curatedScholarshipGuide(
@@ -792,7 +828,7 @@ export function curatedScholarshipGuide(
   title: string,
 ): ApplicationGuide | null {
   const match = CURATED_GUIDES.find(
-    (entry) => entry.countryCode === countryCode && entry.title.test(title),
+    (entry) => matchesCountry(entry, countryCode) && entry.title.test(title),
   )
   return match ? { ...match.guide, origin: GuideOrigin.CURATED, reviewedAt: REVIEWED_AT } : null
 }
@@ -809,6 +845,8 @@ const CURATED_WORK_EXPERIENCE: { guide: CuratedGuide; minWorkExpYears: number }[
   { guide: AUSTRALIA_AWARDS, minWorkExpYears: 2 },
   // 3,000 hours for applicants from Vietnam
   { guide: SWEDISH_INSTITUTE, minWorkExpYears: 1.5 },
+  // 3 years of paid development-related work since the bachelor's degree
+  { guide: JJ_WBGSP, minWorkExpYears: 3 },
 ]
 
 /** The hand-checked work experience rule of a major scholarship, or null when there is none. */
@@ -817,7 +855,7 @@ export function curatedWorkExperience(
   title: string,
 ): { minWorkExpYears: number; valuesWorkExperience: true } | null {
   const match = CURATED_WORK_EXPERIENCE.find(
-    ({ guide }) => guide.countryCode === countryCode && guide.title.test(title),
+    ({ guide }) => matchesCountry(guide, countryCode) && guide.title.test(title),
   )
   return match ? { minWorkExpYears: match.minWorkExpYears, valuesWorkExperience: true } : null
 }

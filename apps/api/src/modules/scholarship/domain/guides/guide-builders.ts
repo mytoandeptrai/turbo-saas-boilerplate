@@ -39,3 +39,8 @@ export function link(label: string, url: string): GuideLink {
 export function official(label: string, url: string): GuideSource {
   return { label, url, official: true }
 }
+
+/** An applicant blog or listing site, shown as unofficial. */
+export function unofficial(label: string, url: string): GuideSource {
+  return { label, url, official: false }
+}
