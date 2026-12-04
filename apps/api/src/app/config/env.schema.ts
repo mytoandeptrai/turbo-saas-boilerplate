@@ -87,13 +87,13 @@ export const envSchema = z.object({
         .filter(Boolean),
     ),
 
-  // Redis configuration (supports redis:// and rediss:// for TLS encrypted connections)
+  // Optional Redis cache (redis:// or rediss:// for TLS). Without it the cache lives in process memory.
   REDIS_URL: z
     .string()
     .refine((value) => /^rediss?:\/\/.+/.test(value), {
       message: 'REDIS_URL must start with redis:// or rediss://',
     })
-    .default('redis://localhost:6379'),
+    .optional(),
 
   REDIS_TTL: z
     .string()

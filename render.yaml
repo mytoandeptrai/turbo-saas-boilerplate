@@ -27,9 +27,10 @@ services:
       # ...?sslmode=require&sslcert=/etc/secrets/aiven-ca.pem
       - key: DATABASE_URL
         sync: false
-      - key: REDIS_URL
-        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: ALLOWED_ORIGINS
+        sync: false
+      # Public URL of this service, e.g. https://turbo-saas-api.onrender.com
+      - key: API_BASE_URL
         sync: false
