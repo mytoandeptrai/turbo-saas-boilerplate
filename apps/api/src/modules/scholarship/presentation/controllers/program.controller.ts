@@ -1,4 +1,4 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common'
+import { Controller, Get, Header, Param, ParseUUIDPipe, Query } from '@nestjs/common'
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger'
 
 import { CalculateNetCostUseCase } from '@/modules/scholarship/application/use-cases/calculate-net-cost.use-case'
@@ -26,6 +26,7 @@ export class ProgramController {
   ) {}
 
   @Get()
+  @Header('Cache-Control', 'no-cache')
   @UseEnvelope()
   @ApiOperation({
     summary: 'Search university programs by destination, degree and student profile',
@@ -47,6 +48,7 @@ export class ProgramController {
   }
 
   @Get(':id')
+  @Header('Cache-Control', 'no-cache')
   @ApiOperation({ summary: 'Get a program with the scholarships that apply to it' })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiResponse({ status: 200, type: ProgramDetailDto })
@@ -59,6 +61,7 @@ export class ProgramController {
   }
 
   @Get(':id/net-cost')
+  @Header('Cache-Control', 'no-cache')
   @ApiOperation({
     summary: 'Real out-of-pocket cost of a program, optionally with a scholarship applied',
     description:

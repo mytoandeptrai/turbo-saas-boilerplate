@@ -50,6 +50,7 @@ export class ScholarshipController {
   ) {}
 
   @Get()
+  @Header('Cache-Control', 'no-cache')
   @UseEnvelope()
   @ApiOperation({
     summary: 'Search scholarships by destination, degree, funding tier and student profile',
@@ -124,6 +125,7 @@ export class ScholarshipController {
   }
 
   @Get(':slug')
+  @Header('Cache-Control', 'no-cache')
   @ApiOperation({ summary: 'Get a scholarship with the programs it applies to' })
   @ApiParam({ name: 'slug', example: 'taiwan-moe-scholarship' })
   @ApiResponse({ status: 200, type: ScholarshipDetailDto })

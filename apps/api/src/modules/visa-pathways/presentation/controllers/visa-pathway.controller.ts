@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   HttpCode,
   Logger,
   Param,
@@ -42,6 +43,7 @@ export class VisaPathwayController {
   ) {}
 
   @Get()
+  @Header('Cache-Control', 'no-cache')
   @Public()
   @UseEnvelope()
   @ApiOperation({
@@ -102,6 +104,7 @@ export class VisaPathwayController {
   }
 
   @Get(':id')
+  @Header('Cache-Control', 'no-cache')
   @Public()
   @ApiOperation({ summary: 'Get one visa pathway, assessed when applicant details are given' })
   @ApiParam({ name: 'id', format: 'uuid' })
