@@ -25,6 +25,7 @@ import { AuthModule } from '@/modules/auth/auth.module'
 import { JwtAuthGuard } from '@/modules/auth/presentation/guards/jwt-auth.guard'
 import { RolesGuard } from '@/modules/auth/presentation/guards/roles.guard'
 import { CacheModule } from '@/modules/cache/cache.module'
+import { CrawlersModule } from '@/modules/crawlers/crawlers.module'
 import { HealthModule } from '@/modules/health/health.module'
 import { IdentityModule } from '@/modules/identity/identity.module'
 import { OrderModule } from '@/modules/order/order.module'
@@ -93,6 +94,7 @@ import type { NestModule, MiddlewareConsumer } from '@nestjs/common'
     IdentityModule, // Identity module (user identity shared subdomain, @Global)
     ScholarshipModule, // Scholarship intelligence (search, net cost, LLM ingestion)
     VisaPathwayModule, // Visa pathways (public search, profile matching, LLM ingestion)
+    CrawlersModule, // Background crawl runs over the scholarship and visa feeds
     OrderModule, // Order module (rich model DDD + 4 advanced HTTP features)
     ScheduledTasksModule, // Scheduled tasks (cron, interval, timeout examples)
     UploadModule, // File upload (Multer + local storage)

@@ -591,26 +591,9 @@ export interface paths {
         put?: never;
         /**
          * Start crawling a source through the LLM extraction pipeline (ADMIN only)
-         * @description Extraction can take minutes per page, so the run continues in the background. Follow its outcome through GET /scholarships/crawler-logs.
+         * @description Extraction can take minutes per page, so the run continues in the background. Follow its outcome through GET /v1/crawlers/logs.
          */
         post: operations["ScholarshipController_ingest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/scholarships/crawler-logs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List ingestion runs, most recent first (ADMIN only) */
-        get: operations["ScholarshipController_crawlerLogs"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -739,7 +722,7 @@ export interface paths {
         put?: never;
         /**
          * Crawl official visa pages through the LLM extraction pipeline (ADMIN only)
-         * @description Runs in the background; follow its outcome through GET /scholarships/crawler-logs.
+         * @description Runs in the background; follow its outcome through GET /v1/crawlers/logs.
          */
         post: operations["VisaPathwayController_ingest"];
         delete?: never;
@@ -757,6 +740,43 @@ export interface paths {
         };
         /** Get one visa pathway */
         get: operations["VisaPathwayController_findOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crawlers/trigger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a background crawl of a source (ADMIN only)
+         * @description Returns at once with the crawler log row that tracks the run. The row stays RUNNING and its page and record counts grow until the crawl finishes.
+         */
+        post: operations["CrawlerController_trigger"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crawlers/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List crawl runs and crawled pages, most recent first (ADMIN only) */
+        get: operations["CrawlerController_logs"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1586,50 +1606,6 @@ export interface components {
             /** @description URLs queued for ingestion, in processing order */
             accepted: string[];
         };
-        CrawlerLogDto: {
-            /** Format: uuid */
-            id: string;
-            targetUrl: string;
-            /** @enum {string} */
-            status: "SUCCESS" | "FAILED" | "PARSE_ERROR";
-            /** @enum {string|null} */
-            providerUsed: "GEMINI" | "DEEPSEEK" | null;
-            recordsIngested: number;
-            errorDetails: string | null;
-            runDurationMs: number;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        CrawlerLogListResponseDto: {
-            /**
-             * @description Object type identifier
-             * @example list
-             * @enum {string}
-             */
-            object: "list";
-            /** @description Actual data array */
-            data: components["schemas"]["CrawlerLogDto"][];
-            /**
-             * @description Current page number (1-based)
-             * @example 1
-             */
-            page: number;
-            /**
-             * @description Number of items per page
-             * @example 20
-             */
-            pageSize: number;
-            /**
-             * @description Total number of items
-             * @example 100
-             */
-            total: number;
-            /**
-             * @description Whether there are more items
-             * @example true
-             */
-            hasMore: boolean;
-        };
         ProgramDto: {
             /** Format: uuid */
             id: string;
@@ -2047,6 +2023,80 @@ export interface components {
         IngestVisaResponseDto: {
             /** @description URLs queued for ingestion, in processing order */
             accepted: string[];
+        };
+        TriggerCrawlRequestDto: {
+            /**
+             * @example GOV_SEEDS
+             * @enum {string}
+             */
+            source: "SCHOLARS4DEV" | "GOV_SEEDS" | "VISA_FEEDS" | "ALL";
+            /**
+             * @description Posts to take from the scholars4dev sitemap, newest first (default 5). Government seeds and visa feeds always run in full.
+             * @example 5
+             */
+            limit?: number;
+        };
+        TriggerCrawlResponseDto: {
+            /**
+             * Format: uuid
+             * @description Crawler log row that tracks this run; follow it through GET /v1/crawlers/logs
+             */
+            crawlerLogId: string;
+        };
+        CrawlerLogDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description Page crawled, or "run:<source>" on the row of a whole run */
+            targetUrl: string;
+            /** @enum {string} */
+            status: "RUNNING" | "SUCCESS" | "FAILED" | "PARSE_ERROR";
+            /** @enum {string|null} */
+            providerUsed: "GEMINI" | "DEEPSEEK" | null;
+            recordsIngested: number;
+            errorDetails: string | null;
+            runDurationMs: number;
+            /**
+             * @description Set on the row of a background run; null on per-page rows
+             * @enum {string|null}
+             */
+            source: "SCHOLARS4DEV" | "GOV_SEEDS" | "VISA_FEEDS" | "ALL" | null;
+            /** @description Pages the run will crawl; null until its feeds are listed */
+            pagesTotal: number | null;
+            pagesProcessed: number | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CrawlerLogListResponseDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["CrawlerLogDto"][];
+            /**
+             * @description Current page number (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total number of items
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Whether there are more items
+             * @example true
+             */
+            hasMore: boolean;
+            /** @description Background runs in progress */
+            running: number;
         };
         OrderItemDto: {
             /** @example prod_01HXYZ */
@@ -3927,37 +3977,6 @@ export interface operations {
             };
         };
     };
-    ScholarshipController_crawlerLogs: {
-        parameters: {
-            query?: {
-                page?: number;
-                pageSize?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CrawlerLogListResponseDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
     ScholarshipController_findBySlug: {
         parameters: {
             query?: {
@@ -4270,6 +4289,76 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    CrawlerController_trigger: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TriggerCrawlRequestDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TriggerCrawlResponseDto"];
+                };
+            };
+            /** @description A crawl is already running */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    CrawlerController_logs: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrawlerLogListResponseDto"];
+                };
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
             default: {

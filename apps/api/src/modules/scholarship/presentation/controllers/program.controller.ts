@@ -1,5 +1,5 @@
 import { Controller, Get, Header, Param, ParseUUIDPipe, Query } from '@nestjs/common'
-import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger'
+import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger'
 
 import { CalculateNetCostUseCase } from '@/modules/scholarship/application/use-cases/calculate-net-cost.use-case'
 import { SearchProgramsUseCase } from '@/modules/scholarship/application/use-cases/search-programs.use-case'
@@ -14,10 +14,11 @@ import {
   ProgramListItemDto,
   ProgramListResponseDto,
 } from '@/modules/scholarship/presentation/dtos/scholarship-response.dto'
+import { Public } from '@/shared-kernel/infrastructure/decorators/public.decorator'
 import { UseEnvelope } from '@/shared-kernel/infrastructure/decorators/use-envelope.decorator'
 
 @ApiTags('Scholarships')
-@ApiBearerAuth()
+@Public()
 @Controller('programs')
 export class ProgramController {
   constructor(

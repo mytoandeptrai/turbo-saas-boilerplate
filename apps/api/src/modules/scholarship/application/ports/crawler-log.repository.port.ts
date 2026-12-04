@@ -18,16 +18,10 @@ export interface CrawlerLogEntry {
   runDurationMs: number
 }
 
-export interface CrawlerLog extends CrawlerLogEntry {
-  id: string
-  createdAt: Date
-}
-
 export interface CrawlerLogRepository {
   record(entry: CrawlerLogEntry): Promise<void>
   /** Content hash of the most recent successful crawl of this URL. */
   findLastSuccessfulHash(targetUrl: string): Promise<string | null>
-  findPaginated(page: number, pageSize: number): Promise<{ data: CrawlerLog[]; total: number }>
 }
 
 export const CRAWLER_LOG_REPOSITORY = Symbol('CRAWLER_LOG_REPOSITORY')

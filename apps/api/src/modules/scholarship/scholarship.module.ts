@@ -6,7 +6,10 @@ import { EXCHANGE_RATE_PROVIDER } from '@/modules/scholarship/application/ports/
 import { LLM_EXTRACTOR } from '@/modules/scholarship/application/ports/llm-extractor.port'
 import { PAGE_FETCHER } from '@/modules/scholarship/application/ports/page-fetcher.port'
 import { SCHOLARSHIP_REPOSITORY } from '@/modules/scholarship/application/ports/scholarship.repository.port'
-import { SOURCE_CATALOG } from '@/modules/scholarship/application/ports/source-catalog.port'
+import {
+  SOURCE_CATALOG,
+  SourceKind,
+} from '@/modules/scholarship/application/ports/source-catalog.port'
 import { UNIVERSITY_PROGRAM_REPOSITORY } from '@/modules/scholarship/application/ports/university-program.repository.port'
 import { CalculateNetCostUseCase } from '@/modules/scholarship/application/use-cases/calculate-net-cost.use-case'
 import { IngestScholarshipSourceUseCase } from '@/modules/scholarship/application/use-cases/ingest-scholarship-source.use-case'
@@ -26,6 +29,11 @@ import { ScholarshipRepositoryImpl } from '@/modules/scholarship/infrastructure/
 import { UniversityProgramRepositoryImpl } from '@/modules/scholarship/infrastructure/repositories/university-program.repository'
 import { ProgramController } from '@/modules/scholarship/presentation/controllers/program.controller'
 import { ScholarshipController } from '@/modules/scholarship/presentation/controllers/scholarship.controller'
+import {
+  GOV_SEEDS_FEED,
+  SCHOLARS4DEV_FEED,
+} from '@/shared-kernel/application/ports/crawl-feed.port'
+import { CRAWL_RUN_LOG } from '@/shared-kernel/application/ports/crawl-run-log.port'
 import { PAGE_EXTRACTION_PORT } from '@/shared-kernel/application/ports/page-extraction.port'
 
 /**
@@ -34,7 +42,7 @@ import { PAGE_EXTRACTION_PORT } from '@/shared-kernel/application/ports/page-ext
  * Study-abroad intelligence: scholarship and program search, true net cost
  * calculation, and LLM-backed ingestion of scholarship source pages.
  */
-@Global() // @global-approved: owns the crawler and LLM pipeline; visa-pathways ingests through PAGE_EXTRACTION_PORT
+@Global() // @global-approved: owns the crawler and LLM pipeline; visa-pathways ingests through PAGE_EXTRACTION_PORT, crawlers runs its feeds and run log
 @Module({
   controllers: [ScholarshipController, ProgramController],
   providers: [
@@ -52,7 +60,19 @@ import { PAGE_EXTRACTION_PORT } from '@/shared-kernel/application/ports/page-ext
     { provide: LLM_CLIENTS, useFactory: createLlmClients, inject: [ConfigService] },
     { provide: LLM_EXTRACTOR, useFactory: createLlmExtractor, inject: [LLM_CLIENTS] },
     { provide: PAGE_EXTRACTION_PORT, useClass: PageExtractionAdapter },
+    { provide: CRAWL_RUN_LOG, useExisting: CRAWLER_LOG_REPOSITORY },
+    {
+      provide: GOV_SEEDS_FEED,
+      useFactory: (ingest: IngestScholarshipSourceUseCase) => ingest.asFeed(SourceKind.SEEDS),
+      inject: [IngestScholarshipSourceUseCase],
+    },
+    {
+      provide: SCHOLARS4DEV_FEED,
+      useFactory: (ingest: IngestScholarshipSourceUseCase) =>
+        ingest.asFeed(SourceKind.SCHOLARS4DEV),
+      inject: [IngestScholarshipSourceUseCase],
+    },
   ],
-  exports: [PAGE_EXTRACTION_PORT],
+  exports: [PAGE_EXTRACTION_PORT, CRAWL_RUN_LOG, GOV_SEEDS_FEED, SCHOLARS4DEV_FEED],
 })
 export class ScholarshipModule {}

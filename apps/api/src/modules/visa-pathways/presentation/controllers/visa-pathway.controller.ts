@@ -95,8 +95,7 @@ export class VisaPathwayController {
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Crawl official visa pages through the LLM extraction pipeline (ADMIN only)',
-    description:
-      'Runs in the background; follow its outcome through GET /scholarships/crawler-logs.',
+    description: 'Runs in the background; follow its outcome through GET /v1/crawlers/logs.',
   })
   @ApiResponse({ status: 202, type: IngestVisaResponseDto })
   ingest(@Body() dto: IngestVisaRequestDto): IngestVisaResponseDto {

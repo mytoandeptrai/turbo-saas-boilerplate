@@ -1,10 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import { IsBoolean, IsIn, IsInt, IsOptional, IsUrl, Max, Min } from 'class-validator'
 
-import { CrawlStatus } from '@/modules/scholarship/application/ports/crawler-log.repository.port'
-import { LlmProviderName } from '@/modules/scholarship/application/ports/llm-extractor.port'
 import { SourceKind } from '@/modules/scholarship/application/ports/source-catalog.port'
-import { OffsetListResponseDto } from '@/shared-kernel/infrastructure/dtos/list-response.dto'
 
 export class IngestRequestDto {
   @ApiPropertyOptional({
@@ -46,35 +43,4 @@ export class IngestResponseDto {
     description: 'URLs queued for ingestion, in processing order',
   })
   accepted: string[]
-}
-
-export class CrawlerLogDto {
-  @ApiProperty({ format: 'uuid' })
-  id: string
-
-  @ApiProperty()
-  targetUrl: string
-
-  @ApiProperty({ enum: CrawlStatus })
-  status: CrawlStatus
-
-  @ApiProperty({ enum: LlmProviderName, nullable: true })
-  providerUsed: LlmProviderName | null
-
-  @ApiProperty()
-  recordsIngested: number
-
-  @ApiProperty({ type: String, nullable: true })
-  errorDetails: string | null
-
-  @ApiProperty()
-  runDurationMs: number
-
-  @ApiProperty()
-  createdAt: Date
-}
-
-export class CrawlerLogListResponseDto extends OffsetListResponseDto<CrawlerLogDto> {
-  @ApiProperty({ type: () => CrawlerLogDto, isArray: true })
-  declare data: CrawlerLogDto[]
 }

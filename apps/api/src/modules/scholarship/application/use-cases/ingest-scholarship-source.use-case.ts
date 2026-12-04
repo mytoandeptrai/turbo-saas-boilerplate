@@ -18,10 +18,7 @@ import { ScholarshipProvider } from '@/modules/scholarship/domain/enums/scholars
 import { slugify } from '@/modules/scholarship/domain/services/slugify'
 import { EligibilityThresholds } from '@/modules/scholarship/domain/value-objects/eligibility-thresholds.vo'
 
-import type {
-  CrawlerLog,
-  CrawlerLogRepository,
-} from '@/modules/scholarship/application/ports/crawler-log.repository.port'
+import type { CrawlerLogRepository } from '@/modules/scholarship/application/ports/crawler-log.repository.port'
 import type {
   ExtractedScholarship,
   ILlmExtractor,
@@ -35,6 +32,10 @@ import type {
 } from '@/modules/scholarship/application/ports/source-catalog.port'
 import type { UniversityProgramRepository } from '@/modules/scholarship/application/ports/university-program.repository.port'
 import type { ScholarshipDraft } from '@/modules/scholarship/domain/models/scholarship'
+import type { CrawlFeed } from '@/shared-kernel/application/ports/crawl-feed.port'
+
+/** Upper bound of pages one feed run takes from a source */
+const MAX_FEED_PAGES = 50
 
 export interface IngestResult {
   targetUrl: string
@@ -87,16 +88,20 @@ export class IngestScholarshipSourceUseCase {
     return this.sourceCatalog.listUrls(source, limit)
   }
 
+  /** Publishes a source as a feed the crawlers context can run page by page. */
+  asFeed(source: SourceKind): CrawlFeed {
+    return {
+      listUrls: (limit = MAX_FEED_PAGES) => this.listSourceUrls(source, limit),
+      ingest: (url) => this.execute(url),
+    }
+  }
+
   async executeMany(urls: string[], options: IngestOptions = {}): Promise<IngestResult[]> {
     const results: IngestResult[] = []
     for (const url of urls) {
       results.push(await this.execute(url, options))
     }
     return results
-  }
-
-  findLogs(page: number, pageSize: number): Promise<{ data: CrawlerLog[]; total: number }> {
-    return this.crawlerLogRepository.findPaginated(page, pageSize)
   }
 
   async #ingest(targetUrl: string, force: boolean): Promise<Outcome> {

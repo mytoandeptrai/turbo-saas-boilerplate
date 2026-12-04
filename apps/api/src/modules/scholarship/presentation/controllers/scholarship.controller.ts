@@ -16,7 +16,6 @@ import { SourceKind } from '@/modules/scholarship/application/ports/source-catal
 import { IngestScholarshipSourceUseCase } from '@/modules/scholarship/application/use-cases/ingest-scholarship-source.use-case'
 import { SearchScholarshipsUseCase } from '@/modules/scholarship/application/use-cases/search-scholarships.use-case'
 import {
-  CrawlerLogListResponseDto,
   IngestRequestDto,
   IngestResponseDto,
 } from '@/modules/scholarship/presentation/dtos/ingest.dto'
@@ -29,9 +28,9 @@ import {
   ScholarshipListItemDto,
   ScholarshipListResponseDto,
 } from '@/modules/scholarship/presentation/dtos/scholarship-response.dto'
+import { Public } from '@/shared-kernel/infrastructure/decorators/public.decorator'
 import { Roles } from '@/shared-kernel/infrastructure/decorators/roles.decorator'
 import { UseEnvelope } from '@/shared-kernel/infrastructure/decorators/use-envelope.decorator'
-import { OffsetPaginationDto } from '@/shared-kernel/infrastructure/dtos/offset-pagination.dto'
 import { ErrorCode } from '@/shared-kernel/infrastructure/enums/error-code'
 
 /** Sitemap pages ingested when no limit is given; the short seed list always runs in full */
@@ -39,7 +38,6 @@ const DEFAULT_INGEST_LIMIT = 5
 const MAX_INGEST_LIMIT = 50
 
 @ApiTags('Scholarships')
-@ApiBearerAuth()
 @Controller('scholarships')
 export class ScholarshipController {
   private readonly logger = new Logger(ScholarshipController.name)
@@ -50,6 +48,7 @@ export class ScholarshipController {
   ) {}
 
   @Get()
+  @Public()
   @Header('Cache-Control', 'no-cache')
   @UseEnvelope()
   @ApiOperation({
@@ -74,11 +73,12 @@ export class ScholarshipController {
   @Post('ingest')
   @HttpCode(202)
   @Roles('ADMIN')
+  @ApiBearerAuth()
   @ApiOperation({
     summary: 'Start crawling a source through the LLM extraction pipeline (ADMIN only)',
     description:
       'Extraction can take minutes per page, so the run continues in the background. ' +
-      'Follow its outcome through GET /scholarships/crawler-logs.',
+      'Follow its outcome through GET /v1/crawlers/logs.',
   })
   @ApiResponse({ status: 202, type: IngestResponseDto })
   @ApiResponse({ status: 400, description: 'Neither "url" nor "source" was given' })
@@ -103,28 +103,8 @@ export class ScholarshipController {
     return { accepted }
   }
 
-  @Get('crawler-logs')
-  @Header('Cache-Control', 'no-store')
-  @UseEnvelope()
-  @Roles('ADMIN')
-  @ApiOperation({ summary: 'List ingestion runs, most recent first (ADMIN only)' })
-  @ApiResponse({ status: 200, type: CrawlerLogListResponseDto })
-  async crawlerLogs(@Query() query: OffsetPaginationDto): Promise<CrawlerLogListResponseDto> {
-    const page = query.page ?? 1
-    const pageSize = query.pageSize ?? 20
-    const { data, total } = await this.ingestSource.findLogs(page, pageSize)
-
-    return {
-      object: 'list',
-      data: data.map(({ contentHash: _contentHash, ...log }) => log),
-      page,
-      pageSize,
-      total,
-      hasMore: page * pageSize < total,
-    }
-  }
-
   @Get(':slug')
+  @Public()
   @Header('Cache-Control', 'no-cache')
   @ApiOperation({ summary: 'Get a scholarship with the programs it applies to' })
   @ApiParam({ name: 'slug', example: 'taiwan-moe-scholarship' })
