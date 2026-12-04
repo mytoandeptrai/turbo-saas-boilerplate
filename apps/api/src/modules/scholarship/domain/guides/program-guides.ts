@@ -38,7 +38,7 @@ const COMMON_APP = link('Common App', 'https://www.commonapp.org/')
 const ROUTES: Record<string, CountryRoute> = {
   GB: {
     timeline:
-      'Bậc cử nhân nộp qua UCAS, hạn chính vào cuối tháng 1 cho kỳ tháng 9 (Oxford, Cambridge và ngành y vào giữa tháng 10 năm trước). Bậc thạc sĩ nộp thẳng cho trường, nhận hồ sơ quanh năm cho tới khi đủ chỗ.',
+      'Bậc cử nhân nộp qua UCAS, hạn chính vào giữa tháng 1 cho kỳ tháng 9 (Oxford, Cambridge và phần lớn ngành y, nha, thú y vào 15 tháng 10 năm trước). Bậc thạc sĩ nộp thẳng cho trường, nhận hồ sơ quanh năm cho tới khi đủ chỗ.',
     portal: (degree) => (isBachelor(degree) ? UCAS : null),
     steps: (degree) =>
       isBachelor(degree)
@@ -47,7 +47,7 @@ const ROUTES: Record<string, CountryRoute> = {
               'Nộp đơn qua UCAS',
               'Tạo tài khoản UCAS, chọn tối đa 5 khoá học, điền học vấn, viết bài luận cá nhân (personal statement) và mời một người viết thư giới thiệu.',
               {
-                duration: 'Mở từ tháng 9, hạn chính cuối tháng 1',
+                duration: 'Nhận đơn từ đầu tháng 9, hạn chính giữa tháng 1',
                 cost: 'Có phí hồ sơ UCAS',
                 tips: [
                   'Một bài luận dùng chung cho cả 5 lựa chọn, nên chọn các khoá cùng hướng ngành.',
@@ -73,8 +73,14 @@ const ROUTES: Record<string, CountryRoute> = {
             ),
           ],
     documents: [optionalDoc('IELTS for UKVI', 'Khi trường yêu cầu bài thi được UKVI công nhận.')],
-    visa: 'Sau khi đáp ứng mọi điều kiện, trường cấp mã CAS để bạn xin visa Student.',
-    sources: [official('UCAS', 'https://www.ucas.com/')],
+    visa: 'Sau khi đáp ứng mọi điều kiện, trường cấp mã CAS để bạn xin visa Student. Từ ngoài nước Anh, bạn nộp sớm nhất 6 tháng trước ngày khai giảng.',
+    sources: [
+      official(
+        'UCAS: các mốc và hạn nộp',
+        'https://www.ucas.com/applying/applying-to-university/dates-and-deadlines-for-uni-applications',
+      ),
+      official('GOV.UK: Student visa', 'https://www.gov.uk/student-visa'),
+    ],
   },
   DE: {
     timeline:
@@ -83,7 +89,7 @@ const ROUTES: Record<string, CountryRoute> = {
     steps: () => [
       step(
         'Xin chứng chỉ APS',
-        'Người học có bằng cấp Việt Nam phải có chứng chỉ APS do Đại sứ quán Đức cấp trước khi xin học và xin visa. Nộp hồ sơ thẩm tra càng sớm càng tốt.',
+        'Người học có bằng cấp Việt Nam phải có chứng chỉ APS do Đại sứ quán Đức tại Hà Nội cấp trước khi xin học bậc cử nhân hoặc thạc sĩ. Bậc tiến sĩ không cần APS. Nộp hồ sơ thẩm tra càng sớm càng tốt.',
         {
           duration: 'Thường mất vài tháng',
           cost: 'Có lệ phí thẩm tra',
@@ -95,7 +101,7 @@ const ROUTES: Record<string, CountryRoute> = {
         {
           cost: 'uni-assist thu phí theo số nguyện vọng',
           tips: [
-            'uni-assist cần vài tuần để thẩm định, hãy nộp trước hạn của trường ít nhất 6 tuần.',
+            'uni-assist thường cần 4-6 tuần để thẩm định và khuyên nộp trước hạn ít nhất 8 tuần.',
           ],
           link: UNI_ASSIST,
         },
@@ -106,7 +112,20 @@ const ROUTES: Record<string, CountryRoute> = {
       optionalDoc('Chứng chỉ tiếng Đức (TestDaF, DSH)', 'Với chương trình dạy bằng tiếng Đức.'),
     ],
     visa: 'Có thư nhập học, bạn mở tài khoản phong toả để chứng minh tài chính rồi xin visa du học Đức.',
-    sources: [official('uni-assist', 'https://www.uni-assist.de/en/')],
+    sources: [
+      official(
+        'uni-assist: quy trình chuẩn',
+        'https://www.uni-assist.de/en/how-to-apply/plan-your-application/standard-procedure/',
+      ),
+      official(
+        'DAAD: quy trình nộp hồ sơ',
+        'https://www.daad.de/en/studying-in-germany/requirements/application-process/',
+      ),
+      official(
+        'Đại sứ quán Đức: APS tại Việt Nam',
+        'https://vietnam.diplo.de/vn-de/willkommen/aktuelles/aps-1236800',
+      ),
+    ],
   },
   US: {
     timeline:
@@ -146,6 +165,10 @@ const ROUTES: Record<string, CountryRoute> = {
         'https://educationusa.state.gov/your-5-steps-us-study',
       ),
       official('Study in the States (DHS)', 'https://studyinthestates.dhs.gov/students'),
+      official(
+        'Bộ Ngoại giao Mỹ: visa du học',
+        'https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html',
+      ),
       official('Common App (bậc cử nhân)', 'https://www.commonapp.org/'),
     ],
   },
@@ -185,12 +208,18 @@ const ROUTES: Record<string, CountryRoute> = {
       ),
       step(
         'Nhận thư chấp nhận (LOA)',
-        'Chấp nhận thư mời và đóng đặt cọc. Kiểm tra xem tỉnh bang có yêu cầu thư xác nhận của tỉnh (PAL) để xin giấy phép du học không.',
+        'Chấp nhận thư mời và đóng đặt cọc. Phần lớn hồ sơ xin giấy phép du học cần thư xác nhận của tỉnh bang (PAL/TAL); bậc thạc sĩ và tiến sĩ tại trường công được miễn, còn Quebec dùng chứng nhận CAQ.',
       ),
     ],
     documents: [doc('Giấy tờ chứng minh tài chính', 'Theo mức yêu cầu khi xin giấy phép du học.')],
     visa: 'Dùng thư chấp nhận để xin giấy phép du học (study permit) trên trang của IRCC.',
-    sources: [official('EduCanada', 'https://www.educanada.ca/')],
+    sources: [
+      official('EduCanada', 'https://www.educanada.ca/'),
+      official(
+        'IRCC: thư xác nhận của tỉnh bang (PAL/TAL)',
+        'https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/get-documents/provincial-attestation-letter.html',
+      ),
+    ],
   },
   KR: {
     timeline:
