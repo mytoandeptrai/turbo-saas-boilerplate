@@ -11,6 +11,8 @@ import {
   SettingsIcon,
 } from 'lucide-react'
 
+import { ROLES } from '@/lib/rbac'
+
 import type { RoleType } from '@/lib/rbac'
 import type { LucideIcon } from 'lucide-react'
 
@@ -100,7 +102,7 @@ export const managementNavItems: NavItem[] = [
     title: 'Scholarships',
     url: appPaths.scholarships.href,
     icon: GraduationCapIcon,
-    requiredRole: 'ADMIN',
+    requiredRole: ROLES.ADMIN,
   },
   {
     title: 'Users',
