@@ -46,9 +46,9 @@ export function Fact({ label, children }: { label: string; children: React.React
 export function DetailNotFound({ what }: { what: string }) {
   return (
     <div className="p-4 pt-0 text-sm text-slate-600">
-      This {what} could not be found.{' '}
+      Không tìm thấy {what}.{' '}
       <Link href={appPaths.scholarships.href} className="underline underline-offset-4">
-        Back to the directory
+        Quay lại danh mục
       </Link>
     </div>
   )

@@ -46,10 +46,10 @@ export function VisaCard({ pathway }: { pathway: VisaPathway }) {
       </header>
 
       <dl className="space-y-1.5">
-        <Row label="Age">{formatAgeRange(pathway.minAge, pathway.maxAge)}</Row>
-        <Row label="Education">{pathway.educationMin ?? 'Not stated'}</Row>
-        <Row label="English">{pathway.englishRequirement ?? 'Not stated'}</Row>
-        <Row label="Proof of funds">
+        <Row label="Độ tuổi">{formatAgeRange(pathway.minAge, pathway.maxAge)}</Row>
+        <Row label="Học vấn">{pathway.educationMin ?? 'Không nêu'}</Row>
+        <Row label="Tiếng Anh">{pathway.englishRequirement ?? 'Không nêu'}</Row>
+        <Row label="Chứng minh tài chính">
           <FinancialProof pathway={pathway} />
         </Row>
       </dl>
@@ -57,7 +57,10 @@ export function VisaCard({ pathway }: { pathway: VisaPathway }) {
       {assessment && (assessment.notes.length > 0 || assessment.fundsShortfallVnd > 0) && (
         <ul className="space-y-1 rounded-lg bg-[#FAF9F6] p-3 text-sm text-slate-700">
           {assessment.fundsShortfallVnd > 0 && (
-            <li>You are {formatVnd(assessment.fundsShortfallVnd)} short of the proof of funds.</li>
+            <li>
+              Bạn còn thiếu {formatVnd(assessment.fundsShortfallVnd)} so với mức chứng minh tài
+              chính.
+            </li>
           )}
           {assessment.notes.map((note) => (
             <li key={note}>{note}</li>

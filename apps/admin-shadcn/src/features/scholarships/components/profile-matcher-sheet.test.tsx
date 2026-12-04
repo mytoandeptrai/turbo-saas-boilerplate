@@ -26,11 +26,11 @@ describe('profileMatcherSheet', () => {
       </>,
     )
 
-    await user.click(screen.getByRole('button', { name: /match my profile/i }))
-    await user.click(await screen.findByRole('button', { name: '10-scale' }))
+    await user.click(screen.getByRole('button', { name: /so khớp hồ sơ của tôi/i }))
+    await user.click(await screen.findByRole('button', { name: 'Thang 10' }))
     await user.type(screen.getByLabelText('GPA'), '8.2')
     await user.type(screen.getByLabelText(/ielts/i), '6.5')
-    await user.click(screen.getByRole('button', { name: /^match my profile$/i }))
+    await user.click(screen.getByRole('button', { name: /^so khớp hồ sơ$/i }))
 
     expect(await screen.findByRole('button', { name: /GPA 8.2\/10 · IELTS 6.5/ })).toBeVisible()
     expect(screen.getByRole('status')).toHaveTextContent(
@@ -42,9 +42,9 @@ describe('profileMatcherSheet', () => {
     const user = userEvent.setup()
     renderWithProviders(<ProfileMatcherSheet />)
 
-    await user.click(screen.getByRole('button', { name: /match my profile/i }))
+    await user.click(screen.getByRole('button', { name: /so khớp hồ sơ của tôi/i }))
     await user.type(await screen.findByLabelText('GPA'), '8.2')
-    await user.click(screen.getByRole('button', { name: /^match my profile$/i }))
+    await user.click(screen.getByRole('button', { name: /^so khớp hồ sơ$/i }))
 
     expect(screen.getByLabelText('GPA')).toBeInvalid()
     expect(localStorage.length).toBe(0)

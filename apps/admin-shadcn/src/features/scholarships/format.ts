@@ -8,17 +8,29 @@ export type FundingType = Scholarship['fundingType']
 export type MatchCategory = NonNullable<Scholarship['matchCategory']>
 
 export const DEGREE_LABELS: Record<DegreeLevel, string> = {
-  BACHELOR: 'Bachelor',
-  MASTER: 'Master',
-  PHD: 'PhD',
-  NON_DEGREE: 'Non-degree',
+  BACHELOR: 'Đại học',
+  MASTER: 'Thạc sĩ',
+  PHD: 'Tiến sĩ',
+  NON_DEGREE: 'Không cấp bằng',
 }
 
 export const FUNDING_LABELS: Record<FundingType, string> = {
-  FULL_RIDE: 'Full ride',
-  FULL_TUITION: 'Full tuition',
-  PARTIAL_TUITION: 'Partial tuition',
-  STIPEND_ONLY: 'Stipend only',
+  FULL_RIDE: 'Toàn phần',
+  FULL_TUITION: 'Toàn bộ học phí',
+  PARTIAL_TUITION: 'Một phần học phí',
+  STIPEND_ONLY: 'Chỉ sinh hoạt phí',
+}
+
+export const PROVIDER_LABELS: Record<Scholarship['provider'], string> = {
+  GOVERNMENT: 'Chính phủ',
+  UNIVERSITY: 'Trường đại học',
+  NGO: 'Tổ chức phi chính phủ',
+  PRIVATE: 'Tư nhân',
+}
+
+export const SEMESTER_LABELS: Record<NonNullable<Scholarship['intakeSemester']>, string> = {
+  FALL: 'Kỳ thu',
+  SPRING: 'Kỳ xuân',
 }
 
 /** Destinations offered in the country filter */
@@ -41,7 +53,7 @@ export const DESTINATION_CODES = [
   'NZ',
 ] as const
 
-const regionNames = new Intl.DisplayNames(['en'], { type: 'region' })
+const regionNames = new Intl.DisplayNames(['vi'], { type: 'region' })
 
 export function countryName(code: string): string {
   try {
@@ -65,9 +77,9 @@ export function formatMoney(amount: number, currency: string): string {
 
 export function formatDate(value: string | null): string {
   if (!value) return '—'
-  return new Date(value).toLocaleDateString('en-GB', {
+  return new Date(value).toLocaleDateString('vi-VN', {
     day: '2-digit',
-    month: 'short',
+    month: '2-digit',
     year: 'numeric',
     // Application dates are calendar dates stored at UTC midnight
     timeZone: 'UTC',
@@ -81,6 +93,6 @@ export function formatRequirements(eligibility: Eligibility): string {
   }
   if (eligibility.minIelts !== null) parts.push(`IELTS ${eligibility.minIelts}`)
   if (eligibility.minToefl !== null) parts.push(`TOEFL ${eligibility.minToefl}`)
-  if (eligibility.minWorkExpYears) parts.push(`${eligibility.minWorkExpYears}y experience`)
+  if (eligibility.minWorkExpYears) parts.push(`${eligibility.minWorkExpYears} năm kinh nghiệm`)
   return parts.join(' · ')
 }

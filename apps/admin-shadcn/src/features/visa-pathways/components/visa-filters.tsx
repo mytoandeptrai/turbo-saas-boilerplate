@@ -50,11 +50,11 @@ const COUNTRY_OPTIONS = VISA_COUNTRY_CODES.map((code) => ({
   label: countryName(code),
 }))
 const IELTS_ITEMS = [
-  { value: ANY, label: 'Not set' },
+  { value: ANY, label: 'Chưa chọn' },
   ...IELTS_BANDS.map((band) => ({ value: String(band), label: `IELTS ${band.toFixed(1)}` })),
 ]
 const EDUCATION_ITEMS = [
-  { value: ANY, label: 'Not set' },
+  { value: ANY, label: 'Chưa chọn' },
   ...(Object.keys(EDUCATION_LABELS) as EducationLevel[]).map((value) => ({
     value: value as string,
     label: EDUCATION_LABELS[value],
@@ -78,14 +78,14 @@ export function VisaFiltersPanel({ filters, onChange }: VisaFiltersPanelProps) {
 
   return (
     <section
-      aria-label="Filters"
+      aria-label="Bộ lọc"
       className="grid gap-4 rounded-lg border border-stone-200 bg-[#FAF9F6] p-4 md:grid-cols-2 xl:grid-cols-4"
     >
       <div className="space-y-2">
         <Label htmlFor="visa-age" className="text-slate-700">
-          Age:{' '}
+          Tuổi:{' '}
           <span className="font-semibold text-slate-900">
-            {filters.age === null ? 'not set' : filters.age}
+            {filters.age === null ? 'chưa chọn' : filters.age}
           </span>
         </Label>
         <input
@@ -113,7 +113,7 @@ export function VisaFiltersPanel({ filters, onChange }: VisaFiltersPanelProps) {
             patch({ ielts: !value || value === ANY ? null : Number(value) })
           }
         >
-          <SelectTrigger aria-label="English level" className="w-full bg-white">
+          <SelectTrigger aria-label="Trình độ tiếng Anh" className="w-full bg-white">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -135,7 +135,7 @@ export function VisaFiltersPanel({ filters, onChange }: VisaFiltersPanelProps) {
             patch({ educationLevel: !value || value === ANY ? null : (value as EducationLevel) })
           }
         >
-          <SelectTrigger aria-label="Highest education" className="w-full bg-white">
+          <SelectTrigger aria-label="Học vấn cao nhất" className="w-full bg-white">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -150,12 +150,12 @@ export function VisaFiltersPanel({ filters, onChange }: VisaFiltersPanelProps) {
 
       <div className="space-y-2">
         <Label htmlFor="visa-funds" className="text-slate-700">
-          Available funds (VND)
+          Số tiền hiện có (VND)
         </Label>
         <Input
           id="visa-funds"
           inputMode="numeric"
-          placeholder="e.g. 150,000,000"
+          placeholder="vd. 150,000,000"
           value={filters.availableFundsVnd?.toLocaleString('en-US') ?? ''}
           onChange={(event) => patch({ availableFundsVnd: parseVnd(event.target.value) })}
           className="bg-white"
@@ -164,7 +164,7 @@ export function VisaFiltersPanel({ filters, onChange }: VisaFiltersPanelProps) {
 
       <div className="flex flex-wrap items-center gap-3 md:col-span-2 xl:col-span-4">
         <FacetFilter
-          label="Target countries"
+          label="Quốc gia mong muốn"
           options={COUNTRY_OPTIONS}
           selected={filters.countries}
           onChange={(countries) => patch({ countries })}
@@ -177,7 +177,7 @@ export function VisaFiltersPanel({ filters, onChange }: VisaFiltersPanelProps) {
             onCheckedChange={(checked: boolean) => patch({ includeOutOfReach: checked })}
           />
           <Label htmlFor="visa-out-of-reach" className="text-sm font-normal text-slate-700">
-            Also show pathways out of my reach, with the reason
+            Hiện cả lộ trình tôi chưa đủ điều kiện, kèm lý do
           </Label>
         </div>
         <Button
@@ -186,7 +186,7 @@ export function VisaFiltersPanel({ filters, onChange }: VisaFiltersPanelProps) {
           className="ml-auto"
           onClick={() => onChange(EMPTY_FILTERS)}
         >
-          Clear
+          Xoá bộ lọc
         </Button>
       </div>
     </section>

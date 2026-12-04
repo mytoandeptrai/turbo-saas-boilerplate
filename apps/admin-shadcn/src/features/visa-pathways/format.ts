@@ -20,34 +20,34 @@ export const VISA_COUNTRY_CODES = ['AU', 'NZ', 'DE', 'CA', 'US'] as const
 export const IELTS_BANDS = [4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8] as const
 
 export const CATEGORY_LABELS: Record<VisaCategory, string> = {
-  WORKING_HOLIDAY: 'Working holiday',
-  SKILLED_WORKER: 'Skilled worker',
-  JOB_SEEKER: 'Job seeker',
-  INVESTMENT: 'Investment',
-  GRADUATE_WORK: 'Graduate work',
+  WORKING_HOLIDAY: 'Lao động kết hợp kỳ nghỉ',
+  SKILLED_WORKER: 'Lao động tay nghề',
+  JOB_SEEKER: 'Tìm việc',
+  INVESTMENT: 'Đầu tư',
+  GRADUATE_WORK: 'Làm việc sau tốt nghiệp',
 }
 
 export const EDUCATION_LABELS: Record<EducationLevel, string> = {
-  HIGH_SCHOOL: 'High school',
-  VOCATIONAL: 'College / vocational (2+ years)',
-  BACHELOR: 'Bachelor',
-  MASTER: 'Master',
-  PHD: 'PhD',
+  HIGH_SCHOOL: 'Trung học phổ thông',
+  VOCATIONAL: 'Cao đẳng / nghề (từ 2 năm)',
+  BACHELOR: 'Đại học',
+  MASTER: 'Thạc sĩ',
+  PHD: 'Tiến sĩ',
 }
 
 export const VERDICTS: Record<Verdict, { label: string; tone: Tone }> = {
-  ELIGIBLE: { label: 'You meet the criteria', tone: 'positive' },
-  ELIGIBLE_BALLOT: { label: 'Criteria met · ballot decides', tone: 'warning' },
-  ELIGIBLE_NOT_OPEN: { label: 'Criteria met · not open', tone: 'muted' },
-  NEEDS_REVIEW: { label: 'Needs checking', tone: 'neutral' },
-  NOT_ELIGIBLE: { label: 'Out of reach', tone: 'critical' },
+  ELIGIBLE: { label: 'Bạn đủ điều kiện', tone: 'positive' },
+  ELIGIBLE_BALLOT: { label: 'Đủ điều kiện · chờ bốc thăm', tone: 'warning' },
+  ELIGIBLE_NOT_OPEN: { label: 'Đủ điều kiện · chưa mở', tone: 'muted' },
+  NEEDS_REVIEW: { label: 'Cần kiểm tra thêm', tone: 'neutral' },
+  NOT_ELIGIBLE: { label: 'Chưa đủ điều kiện', tone: 'critical' },
 }
 
 export const CRITERIA: { key: keyof VisaAssessment['criteria']; label: string }[] = [
-  { key: 'age', label: 'Age' },
-  { key: 'education', label: 'Education' },
-  { key: 'english', label: 'English' },
-  { key: 'funds', label: 'Proof of funds' },
+  { key: 'age', label: 'Độ tuổi' },
+  { key: 'education', label: 'Học vấn' },
+  { key: 'english', label: 'Tiếng Anh' },
+  { key: 'funds', label: 'Chứng minh tài chính' },
 ]
 
 /** What the quota means for an applicant today. */
@@ -56,22 +56,24 @@ export function quotaStatus(pathway: Pick<VisaPathway, 'status' | 'quotaPerYear'
   tone: Tone
 } {
   const places =
-    pathway.quotaPerYear === null ? '' : ` · ${pathway.quotaPerYear.toLocaleString('en-US')} / year`
+    pathway.quotaPerYear === null
+      ? ''
+      : ` · ${pathway.quotaPerYear.toLocaleString('en-US')} suất / năm`
   switch (pathway.status) {
     case 'BALLOT_SYSTEM': {
-      return { label: `Ballot open${places}`, tone: 'warning' }
+      return { label: `Đang mở bốc thăm${places}`, tone: 'warning' }
     }
     case 'CLOSED': {
       return {
-        label: pathway.quotaPerYear === null ? 'Closed' : `Quota filled${places}`,
+        label: pathway.quotaPerYear === null ? 'Đã đóng' : `Đã hết suất${places}`,
         tone: 'critical',
       }
     }
     case 'UPCOMING': {
-      return { label: `Opening soon${places}`, tone: 'muted' }
+      return { label: `Sắp mở${places}`, tone: 'muted' }
     }
     default: {
-      return { label: `Open${places}`, tone: 'positive' }
+      return { label: `Đang mở${places}`, tone: 'positive' }
     }
   }
 }
@@ -79,8 +81,8 @@ export function quotaStatus(pathway: Pick<VisaPathway, 'status' | 'quotaPerYear'
 export function formatAgeRange(minAge: number | null, maxAge: number | null): string {
   if (minAge !== null && maxAge !== null) return `${minAge}–${maxAge}`
   if (minAge !== null) return `${minAge}+`
-  if (maxAge !== null) return `Up to ${maxAge}`
-  return 'No age limit'
+  if (maxAge !== null) return `Đến ${maxAge} tuổi`
+  return 'Không giới hạn tuổi'
 }
 
 export function formatVnd(amount: number): string {

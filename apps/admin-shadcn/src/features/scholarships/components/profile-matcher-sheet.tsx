@@ -54,7 +54,7 @@ function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () 
             min={0}
             max={gpaScale}
             step="0.01"
-            placeholder={gpaScale === 4 ? 'e.g. 3.4' : 'e.g. 8.2'}
+            placeholder={gpaScale === 4 ? 'vd. 3.4' : 'vd. 8.2'}
             value={gpa}
             onChange={(event) => setGpa(event.target.value)}
           />
@@ -68,7 +68,7 @@ function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () 
                 aria-pressed={gpaScale === scale}
                 onClick={() => setGpaScale(scale)}
               >
-                {scale}-scale
+                Thang {scale}
               </Button>
             ))}
           </div>
@@ -76,7 +76,7 @@ function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () 
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="profile-ielts">IELTS overall band</Label>
+        <Label htmlFor="profile-ielts">Điểm IELTS tổng</Label>
         <Input
           id="profile-ielts"
           type="number"
@@ -84,7 +84,7 @@ function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () 
           min={0}
           max={9}
           step="0.5"
-          placeholder="e.g. 6.5"
+          placeholder="vd. 6.5"
           value={ielts}
           onChange={(event) => setIelts(event.target.value)}
         />
@@ -95,26 +95,26 @@ function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () 
           <dt className="w-16 shrink-0">
             <MatchCategoryBadge category="SAFETY" />
           </dt>
-          <dd>You meet or exceed every stated GPA and IELTS requirement.</dd>
+          <dd>Bạn đạt hoặc vượt mọi yêu cầu GPA và IELTS được nêu.</dd>
         </div>
         <div className="flex items-start gap-3">
           <dt className="w-16 shrink-0">
             <MatchCategoryBadge category="TARGET" />
           </dt>
-          <dd>You are just under a threshold; a strong application can close the gap.</dd>
+          <dd>Bạn chỉ thiếu một chút so với ngưỡng; hồ sơ mạnh có thể bù lại.</dd>
         </div>
         <div className="flex items-start gap-3">
           <dt className="w-16 shrink-0">
             <MatchCategoryBadge category="REACH" />
           </dt>
-          <dd>Well below a requirement; improve your profile before applying.</dd>
+          <dd>Còn cách xa yêu cầu; nên cải thiện hồ sơ trước khi nộp.</dd>
         </div>
       </dl>
 
       <SheetFooter className="mt-auto px-0">
-        <Button type="submit">Match my profile</Button>
+        <Button type="submit">So khớp hồ sơ</Button>
         <Button type="button" variant="outline" onClick={handleClear}>
-          Clear profile
+          Xoá hồ sơ
         </Button>
       </SheetFooter>
     </form>
@@ -138,15 +138,15 @@ export function ProfileMatcherSheet() {
         render={
           <Button variant={hasProfile ? 'outline' : 'default'} size="sm">
             <UserRoundSearchIcon className="size-4" />
-            {hasProfile ? summary : 'Match my profile'}
+            {hasProfile ? summary : 'So khớp hồ sơ của tôi'}
           </Button>
         }
       />
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>Student profile</SheetTitle>
+          <SheetTitle>Hồ sơ học sinh</SheetTitle>
           <SheetDescription>
-            Enter your GPA and IELTS score to sort every result into Safety, Target or Reach.
+            Nhập GPA và điểm IELTS để xếp mỗi kết quả vào nhóm An toàn, Vừa sức hoặc Thử thách.
           </SheetDescription>
         </SheetHeader>
         {open && <ProfileForm initial={profile} onDone={() => setOpen(false)} />}

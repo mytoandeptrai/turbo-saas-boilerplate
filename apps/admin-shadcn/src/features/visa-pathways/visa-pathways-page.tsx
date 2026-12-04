@@ -67,13 +67,13 @@ export function VisaPathwaysPage() {
     <div className="flex flex-col gap-4 p-4 pt-0 text-slate-900">
       <HubSwitcher active="visa-pathways" />
       <TablePageHeader
-        title="Visa & working holiday pathways"
-        description="Official criteria, quotas and proof of funds, checked against your profile. No visa here is guaranteed."
+        title="Lộ trình visa & working holiday"
+        description="Điều kiện chính thức, số suất và mức chứng minh tài chính, đối chiếu với hồ sơ của bạn. Không visa nào ở đây được bảo đảm."
       />
       <VisaFiltersPanel filters={filters} onChange={setFilters} />
 
       {active.isError && (
-        <p className="text-sm text-rose-700">Visa pathways could not be loaded.</p>
+        <p className="text-sm text-rose-700">Không tải được danh sách lộ trình visa.</p>
       )}
       {active.isLoading ? (
         <div className="grid gap-4 lg:grid-cols-2">
@@ -83,8 +83,8 @@ export function VisaPathwaysPage() {
       ) : (
         <>
           <p className="text-sm text-slate-500">
-            {pathways.length} pathway{pathways.length === 1 ? '' : 's'}
-            {hasProfile && !filters.includeOutOfReach && ' you are not ruled out of'}
+            {pathways.length} lộ trình
+            {hasProfile && !filters.includeOutOfReach && ' bạn chưa bị loại'}
           </p>
           <div className="grid gap-4 lg:grid-cols-2">
             {pathways.map((pathway) => (
@@ -94,8 +94,8 @@ export function VisaPathwaysPage() {
           {pathways.length === 0 && !active.isError && (
             <p className="rounded-lg border border-dashed border-stone-300 p-8 text-center text-sm text-slate-600">
               {hasProfile
-                ? 'No pathway fits these filters. Tick “Also show pathways out of my reach” to see what is missing.'
-                : 'No pathway is listed for these countries yet. Pick another country or clear the filters.'}
+                ? 'Không có lộ trình nào khớp bộ lọc. Chọn “Hiện cả lộ trình tôi chưa đủ điều kiện” để xem còn thiếu gì.'
+                : 'Chưa có lộ trình nào cho các quốc gia này. Hãy chọn quốc gia khác hoặc xoá bộ lọc.'}
             </p>
           )}
         </>

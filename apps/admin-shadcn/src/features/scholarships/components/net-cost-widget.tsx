@@ -92,7 +92,7 @@ export function NetCostWidget({ programId, scholarshipId }: NetCostWidgetProps) 
   const vnd = vndData?.selected
 
   if (isError) {
-    return <p className="text-sm text-rose-700">Net cost could not be calculated.</p>
+    return <p className="text-sm text-rose-700">Không tính được chi phí thực.</p>
   }
   if (isLoading || !data) {
     return <Skeleton className="h-56 w-full" />
@@ -108,15 +108,15 @@ export function NetCostWidget({ programId, scholarshipId }: NetCostWidgetProps) 
 
   return (
     <section
-      aria-label="Net cost breakdown"
+      aria-label="Chi tiết chi phí thực"
       className="space-y-5 rounded-xl border border-stone-200 bg-[#FAF9F6] p-5"
     >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="font-semibold text-slate-900">True net cost per year</h3>
+          <h3 className="font-semibold text-slate-900">Chi phí thực mỗi năm</h3>
           <p className="text-sm text-slate-600">
-            Tuition + living cost − scholarship value
-            {data.scholarship ? ` (${data.scholarship.title})` : ' (self-funded)'}
+            Học phí + sinh hoạt phí − giá trị học bổng
+            {data.scholarship ? ` (${data.scholarship.title})` : ' (tự túc)'}
           </p>
         </div>
         <Select
@@ -124,7 +124,7 @@ export function NetCostWidget({ programId, scholarshipId }: NetCostWidgetProps) 
           value={currency}
           onValueChange={(value) => setCurrency(value ?? DEFAULT_CURRENCY)}
         >
-          <SelectTrigger aria-label="Display currency" className="w-24 bg-white">
+          <SelectTrigger aria-label="Loại tiền hiển thị" className="w-24 bg-white">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -138,31 +138,35 @@ export function NetCostWidget({ programId, scholarshipId }: NetCostWidgetProps) 
       </div>
 
       <StackedBar
-        title="Cost of attendance"
+        title="Tổng chi phí học"
         currency={selected.currency}
         scale={scale}
         segments={[
-          { label: 'Tuition', amount: selected.annualTuition, className: 'bg-slate-700' },
-          { label: 'Living cost', amount: selected.annualLivingCost, className: 'bg-slate-400' },
+          { label: 'Học phí', amount: selected.annualTuition, className: 'bg-slate-700' },
+          { label: 'Sinh hoạt phí', amount: selected.annualLivingCost, className: 'bg-slate-400' },
         ]}
       />
       <StackedBar
-        title="Total aid"
+        title="Tổng hỗ trợ"
         currency={selected.currency}
         scale={scale}
         segments={[
           {
-            label: 'Tuition waiver',
+            label: 'Miễn học phí',
             amount: selected.annualTuitionWaiver,
             className: 'bg-emerald-600',
           },
-          { label: 'Stipend', amount: selected.annualStipend, className: 'bg-emerald-400' },
+          {
+            label: 'Trợ cấp sinh hoạt',
+            amount: selected.annualStipend,
+            className: 'bg-emerald-400',
+          },
         ]}
       />
 
       <div className="grid gap-4 border-t border-stone-200 pt-4 sm:grid-cols-2">
         <div>
-          <p className="text-xs tracking-wide text-slate-500 uppercase">Net out-of-pocket / year</p>
+          <p className="text-xs tracking-wide text-slate-500 uppercase">Tự chi trả / năm</p>
           <p className="text-2xl font-semibold text-slate-900 tabular-nums">
             {formatMoney(selected.annualOutOfPocket, selected.currency)}
           </p>
@@ -176,19 +180,19 @@ export function NetCostWidget({ programId, scholarshipId }: NetCostWidgetProps) 
             )
             .map((breakdown) => (
               <p key={breakdown!.currency} className="text-sm text-slate-600 tabular-nums">
-                {breakdown!.currency === local.currency ? 'Original currency: ' : 'In VND: '}
+                {breakdown!.currency === local.currency ? 'Tiền gốc: ' : 'Quy đổi VND: '}
                 {formatMoney(breakdown!.annualOutOfPocket, breakdown!.currency)}
               </p>
             ))}
           {selected.annualSurplus > 0 && (
             <p className="text-sm text-emerald-700 tabular-nums">
-              Aid exceeds costs by {formatMoney(selected.annualSurplus, selected.currency)}
+              Hỗ trợ vượt chi phí {formatMoney(selected.annualSurplus, selected.currency)}
             </p>
           )}
         </div>
         <div>
           <p className="text-xs tracking-wide text-slate-500 uppercase">
-            Whole program ({years % 1 === 0 ? years : years.toFixed(1)} years)
+            Toàn chương trình ({years % 1 === 0 ? years : years.toFixed(1)} năm)
           </p>
           <p className="text-2xl font-semibold text-slate-900 tabular-nums">
             {formatMoney(Math.max(selected.totalNetCost, 0), selected.currency)}

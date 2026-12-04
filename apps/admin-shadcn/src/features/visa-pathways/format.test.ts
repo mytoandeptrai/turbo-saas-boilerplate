@@ -5,24 +5,24 @@ import { formatAgeRange, formatVnd, parseSummary, parseVnd, quotaStatus } from '
 describe('quotaStatus', () => {
   it('labels a ballot with its yearly places', () => {
     expect(quotaStatus({ status: 'BALLOT_SYSTEM', quotaPerYear: 1500 })).toEqual({
-      label: 'Ballot open · 1,500 / year',
+      label: 'Đang mở bốc thăm · 1,500 suất / năm',
       tone: 'warning',
     })
   })
 
   it('calls a closed capped pathway "Quota filled"', () => {
     expect(quotaStatus({ status: 'CLOSED', quotaPerYear: 200 }).label).toBe(
-      'Quota filled · 200 / year',
+      'Đã hết suất · 200 suất / năm',
     )
-    expect(quotaStatus({ status: 'CLOSED', quotaPerYear: null }).label).toBe('Closed')
+    expect(quotaStatus({ status: 'CLOSED', quotaPerYear: null }).label).toBe('Đã đóng')
   })
 
   it('labels open and upcoming pathways', () => {
     expect(quotaStatus({ status: 'OPEN', quotaPerYear: null })).toEqual({
-      label: 'Open',
+      label: 'Đang mở',
       tone: 'positive',
     })
-    expect(quotaStatus({ status: 'UPCOMING', quotaPerYear: null }).label).toBe('Opening soon')
+    expect(quotaStatus({ status: 'UPCOMING', quotaPerYear: null }).label).toBe('Sắp mở')
   })
 })
 
@@ -30,8 +30,8 @@ describe('formatAgeRange', () => {
   it('handles open bounds', () => {
     expect(formatAgeRange(18, 30)).toBe('18–30')
     expect(formatAgeRange(18, null)).toBe('18+')
-    expect(formatAgeRange(null, 35)).toBe('Up to 35')
-    expect(formatAgeRange(null, null)).toBe('No age limit')
+    expect(formatAgeRange(null, 35)).toBe('Đến 35 tuổi')
+    expect(formatAgeRange(null, null)).toBe('Không giới hạn tuổi')
   })
 })
 

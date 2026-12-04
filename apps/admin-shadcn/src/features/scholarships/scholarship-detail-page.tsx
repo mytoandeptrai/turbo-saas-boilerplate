@@ -28,6 +28,8 @@ import {
   formatDate,
   formatMoney,
   formatRequirements,
+  PROVIDER_LABELS,
+  SEMESTER_LABELS,
 } from '@/features/scholarships/format'
 import { useStudentProfile } from '@/features/scholarships/hooks/use-student-profile'
 import { $api } from '@/lib/api'
@@ -41,7 +43,7 @@ export function ScholarshipDetailPage({ slug }: { slug: string }) {
   })
 
   if (isLoading) return <Skeleton className="m-4 h-96" />
-  if (!data) return <DetailNotFound what="scholarship" />
+  if (!data) return <DetailNotFound what="học bổng" />
 
   const programId = selectedProgramId ?? data.programs[0]?.id
   const programItems = data.programs.map((program) => ({
@@ -50,14 +52,14 @@ export function ScholarshipDetailPage({ slug }: { slug: string }) {
   }))
   const covered = [
     data.coversTuition &&
-      `Tuition (${data.tuitionCoveragePercent}%${
+      `Học phí (${data.tuitionCoveragePercent}%${
         data.annualTuitionWaiverCap === null
           ? ''
-          : `, up to ${formatMoney(data.annualTuitionWaiverCap, data.currency)} a year`
+          : `, tối đa ${formatMoney(data.annualTuitionWaiverCap, data.currency)} / năm`
       })`,
-    data.coversAccommodation && 'Accommodation',
-    data.coversHealthInsurance && 'Health insurance',
-    data.coversAirfare && 'Airfare',
+    data.coversAccommodation && 'Chỗ ở',
+    data.coversHealthInsurance && 'Bảo hiểm y tế',
+    data.coversAirfare && 'Vé máy bay',
   ].filter(Boolean)
 
   const stipendsByDegree = (Object.keys(DEGREE_LABELS) as (keyof typeof DEGREE_LABELS)[]).flatMap(
@@ -72,9 +74,9 @@ export function ScholarshipDetailPage({ slug }: { slug: string }) {
   return (
     <DetailLayout
       backHref={appPaths.scholarships.href}
-      backLabel="All scholarships"
+      backLabel="Tất cả học bổng"
       title={data.title}
-      subtitle={data.description ?? `Scholarship in ${countryName(data.countryCode)}`}
+      subtitle={data.description ?? `Học bổng tại ${countryName(data.countryCode)}`}
       badges={
         <>
           <FundingTypeBadge fundingType={data.fundingType} />
@@ -84,34 +86,33 @@ export function ScholarshipDetailPage({ slug }: { slug: string }) {
       }
     >
       <dl className="grid gap-4 rounded-xl border border-stone-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-4">
-        <Fact label="Destination">{countryName(data.countryCode)}</Fact>
-        <Fact label="Provider">
-          <span className="capitalize">{data.provider.toLowerCase()}</span>
+        <Fact label="Điểm đến">{countryName(data.countryCode)}</Fact>
+        <Fact label="Đơn vị cấp">{PROVIDER_LABELS[data.provider]}</Fact>
+        <Fact label="Bậc học">
+          {data.degreeLevels.map((level) => DEGREE_LABELS[level]).join(', ') || 'Không nêu'}
         </Fact>
-        <Fact label="Degrees">
-          {data.degreeLevels.map((level) => DEGREE_LABELS[level]).join(', ') || 'Not stated'}
-        </Fact>
-        <Fact label="Monthly stipend">
+        <Fact label="Sinh hoạt phí / tháng">
           {stipendsByDegree.length > 0
             ? stipendsByDegree.join(' · ')
             : data.monthlyStipendAmount === null
-              ? 'Not stated'
+              ? 'Không nêu'
               : formatMoney(data.monthlyStipendAmount, data.currency)}
         </Fact>
-        <Fact label="Covers">{covered.join(', ') || 'Not stated'}</Fact>
-        <Fact label="Application window">
+        <Fact label="Bao gồm">{covered.join(', ') || 'Không nêu'}</Fact>
+        <Fact label="Thời gian nộp hồ sơ">
           {formatDate(data.applicationStart)} → {formatDate(data.deadline)}
         </Fact>
-        <Fact label="Intake">
-          {[data.intakeSemester?.toLowerCase(), data.intakeYear].filter(Boolean).join(' ') ||
-            'Not stated'}
-        </Fact>
-        <Fact label="Requirements">
-          {[formatRequirements(data.eligibility), data.requiresNomination && 'Nomination required']
+        <Fact label="Kỳ nhập học">
+          {[data.intakeSemester && SEMESTER_LABELS[data.intakeSemester], data.intakeYear]
             .filter(Boolean)
-            .join(' · ') || 'Not stated'}
+            .join(' ') || 'Không nêu'}
         </Fact>
-        <Fact label="Source">
+        <Fact label="Yêu cầu">
+          {[formatRequirements(data.eligibility), data.requiresNomination && 'Cần được đề cử']
+            .filter(Boolean)
+            .join(' · ') || 'Không nêu'}
+        </Fact>
+        <Fact label="Nguồn">
           <a
             href={data.sourceUrl}
             target="_blank"
@@ -120,20 +121,20 @@ export function ScholarshipDetailPage({ slug }: { slug: string }) {
           >
             {new URL(data.sourceUrl).hostname}
           </a>{' '}
-          <span className="text-slate-500">(checked {formatDate(data.lastCrawledAt)})</span>
+          <span className="text-slate-500">(kiểm tra ngày {formatDate(data.lastCrawledAt)})</span>
         </Fact>
       </dl>
 
       {programId ? (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="font-semibold">Net cost with this scholarship at</h2>
+            <h2 className="font-semibold">Chi phí thực với học bổng này tại</h2>
             <Select
               items={programItems}
               value={programId}
               onValueChange={(value) => setSelectedProgramId(value)}
             >
-              <SelectTrigger aria-label="Program" className="w-full max-w-md bg-white">
+              <SelectTrigger aria-label="Chương trình" className="w-full max-w-md bg-white">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -149,8 +150,8 @@ export function ScholarshipDetailPage({ slug }: { slug: string }) {
         </div>
       ) : (
         <p className="rounded-lg border border-dashed border-stone-300 bg-[#FAF9F6] p-4 text-sm text-slate-600">
-          No program in the directory is linked to this scholarship yet, so a net cost cannot be
-          estimated.
+          Chưa có chương trình nào trong danh mục gắn với học bổng này nên chưa ước tính được chi
+          phí thực.
         </p>
       )}
     </DetailLayout>

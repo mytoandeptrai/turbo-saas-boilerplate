@@ -32,8 +32,8 @@ type ScholarshipSort = 'deadline' | 'title' | 'monthlyStipendAmount'
 type ProgramSort = 'universityName' | 'programName' | 'annualTuition'
 
 const VIEWS: { value: View; label: string }[] = [
-  { value: 'scholarships', label: 'Scholarships' },
-  { value: 'programs', label: 'Programs' },
+  { value: 'scholarships', label: 'Học bổng' },
+  { value: 'programs', label: 'Chương trình' },
 ]
 
 const DEFAULT_SORTING: Record<View, SortingState> = {
@@ -112,8 +112,8 @@ export function ScholarshipsPage({ initialView = 'scholarships' }: { initialView
     <div className="flex flex-col gap-4 p-4 pt-0 text-slate-900">
       <HubSwitcher active="scholarships" />
       <TablePageHeader
-        title="Scholarship intelligence"
-        description="Compare scholarships and programs by what they really cost, not by what is advertised."
+        title="Tra cứu học bổng"
+        description="So sánh học bổng và chương trình theo chi phí thực, không theo quảng cáo."
         actions={<ProfileMatcherSheet />}
       />
 
@@ -134,8 +134,8 @@ export function ScholarshipsPage({ initialView = 'scholarships' }: { initialView
         </div>
         <Input
           type="search"
-          placeholder={view === 'scholarships' ? 'Search scholarships…' : 'Search programs…'}
-          aria-label="Search"
+          placeholder={view === 'scholarships' ? 'Tìm học bổng…' : 'Tìm chương trình…'}
+          aria-label="Tìm kiếm"
           value={search}
           onChange={resetPage((event: React.ChangeEvent<HTMLInputElement>) =>
             setSearch(event.target.value),
@@ -143,20 +143,20 @@ export function ScholarshipsPage({ initialView = 'scholarships' }: { initialView
           className="h-8 w-56 bg-white"
         />
         <FacetFilter
-          label="Country"
+          label="Quốc gia"
           options={COUNTRY_OPTIONS}
           selected={countryCodes}
           onChange={resetPage(setCountryCodes)}
         />
         <FacetFilter
-          label="Degree"
+          label="Bậc học"
           options={DEGREE_OPTIONS}
           selected={degreeLevels}
           onChange={resetPage(setDegreeLevels)}
         />
         {view === 'scholarships' && (
           <FacetFilter
-            label="Funding"
+            label="Mức tài trợ"
             options={FUNDING_OPTIONS}
             selected={fundingTypes}
             onChange={resetPage(setFundingTypes)}
@@ -170,7 +170,7 @@ export function ScholarshipsPage({ initialView = 'scholarships' }: { initialView
             onCheckedChange={resetPage((checked: boolean) => setEligibleOnly(checked))}
           />
           <Label htmlFor="eligible-only" className="text-sm font-normal text-slate-700">
-            Only what my GPA / IELTS qualifies for
+            Chỉ hiện mục GPA / IELTS của tôi đủ điều kiện
           </Label>
         </div>
       </div>
@@ -202,9 +202,7 @@ export function ScholarshipsPage({ initialView = 'scholarships' }: { initialView
       )}
 
       <div className="flex items-center justify-between">
-        <p className="text-sm text-slate-500">
-          {total} result{total === 1 ? '' : 's'}
-        </p>
+        <p className="text-sm text-slate-500">{total} kết quả</p>
         <TablePagination page={page} totalPages={totalPages} onPageChange={setPage} />
       </div>
     </div>

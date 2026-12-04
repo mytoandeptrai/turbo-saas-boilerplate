@@ -38,10 +38,10 @@ export function ProgramDetailPage({ id }: { id: string }) {
   })
 
   if (isLoading) return <Skeleton className="m-4 h-96" />
-  if (!data) return <DetailNotFound what="program" />
+  if (!data) return <DetailNotFound what="chương trình" />
 
   const scholarshipItems = [
-    { value: SELF_FUNDED, label: 'No scholarship (self-funded)' },
+    { value: SELF_FUNDED, label: 'Không học bổng (tự túc)' },
     ...data.scholarships.map((scholarship) => ({
       value: scholarship.id,
       label: scholarship.title,
@@ -52,30 +52,30 @@ export function ProgramDetailPage({ id }: { id: string }) {
   return (
     <DetailLayout
       backHref={appPaths.programs.href}
-      backLabel="All programs"
+      backLabel="Tất cả chương trình"
       title={data.programName}
       subtitle={`${data.universityName} · ${data.city}, ${countryName(data.countryCode)}`}
       badges={data.matchCategory && <MatchCategoryBadge category={data.matchCategory} />}
     >
       <dl className="grid gap-4 rounded-xl border border-stone-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-5">
-        <Fact label="Degree">{DEGREE_LABELS[data.degreeLevel]}</Fact>
-        <Fact label="Duration">{data.durationMonths} months</Fact>
-        <Fact label="Tuition / year">{formatMoney(data.annualTuition, data.tuitionCurrency)}</Fact>
-        <Fact label="Living cost / year">
+        <Fact label="Bậc học">{DEGREE_LABELS[data.degreeLevel]}</Fact>
+        <Fact label="Thời lượng">{data.durationMonths} tháng</Fact>
+        <Fact label="Học phí / năm">{formatMoney(data.annualTuition, data.tuitionCurrency)}</Fact>
+        <Fact label="Sinh hoạt phí / năm">
           {formatMoney(data.estimatedAnnualLivingCost, data.livingCostCurrency)}
         </Fact>
-        <Fact label="Requirements">{formatRequirements(data.eligibility) || 'Not stated'}</Fact>
+        <Fact label="Yêu cầu">{formatRequirements(data.eligibility) || 'Không nêu'}</Fact>
       </dl>
 
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="font-semibold">Net cost with</h2>
+          <h2 className="font-semibold">Chi phí thực với</h2>
           <Select
             items={scholarshipItems}
             value={scholarshipChoice}
             onValueChange={(value) => setSelected(value)}
           >
-            <SelectTrigger aria-label="Scholarship" className="w-full max-w-md bg-white">
+            <SelectTrigger aria-label="Học bổng" className="w-full max-w-md bg-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

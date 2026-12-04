@@ -12,7 +12,7 @@ describe('formatRequirements', () => {
         minToefl: 85,
         minWorkExpYears: 2,
       }),
-    ).toBe('GPA 3.2/4 · IELTS 6.5 · TOEFL 85 · 2y experience')
+    ).toBe('GPA 3.2/4 · IELTS 6.5 · TOEFL 85 · 2 năm kinh nghiệm')
   })
 
   it('is empty when the source states no requirement', () => {
@@ -46,7 +46,7 @@ describe('formatDate', () => {
 
 describe('countryName', () => {
   it('resolves ISO codes and keeps unknown input as is', () => {
-    expect(countryName('TW')).toBe('Taiwan')
+    expect(countryName('TW')).toBe('Đài Loan')
     expect(countryName('not a code')).toBe('not a code')
   })
 })

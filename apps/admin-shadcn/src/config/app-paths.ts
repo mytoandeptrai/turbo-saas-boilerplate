@@ -34,17 +34,17 @@ export const appPaths = {
   },
   scholarships: {
     href: '/scholarships',
-    label: 'Scholarships',
+    label: 'Học bổng',
     detail: { getHref: (slug: string) => `/scholarships/${encodeURIComponent(slug)}` },
   },
   programs: {
     href: '/scholarships?view=programs',
-    label: 'Programs',
+    label: 'Chương trình',
     detail: { getHref: (id: string) => `/programs/${id}` },
   },
   visaPathways: {
     href: '/visa-pathways',
-    label: 'Visa Pathways',
+    label: 'Lộ trình visa',
     detail: { getHref: (id: string) => `/visa-pathways/${id}` },
   },
   auth: {
@@ -105,13 +105,13 @@ export const managementNavItems: NavItem[] = [
     requiredRole: 'ADMIN',
   },
   {
-    title: 'Scholarships',
+    title: 'Học bổng',
     url: appPaths.scholarships.href,
     icon: GraduationCapIcon,
     requiredRole: ROLES.ADMIN,
   },
   {
-    title: 'Visa Pathways',
+    title: 'Lộ trình visa',
     url: appPaths.visaPathways.href,
     icon: PlaneTakeoffIcon,
     requiredRole: ROLES.ADMIN,

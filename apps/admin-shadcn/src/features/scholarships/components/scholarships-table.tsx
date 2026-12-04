@@ -14,6 +14,7 @@ import {
   formatDate,
   formatMoney,
   formatRequirements,
+  PROVIDER_LABELS,
 } from '@/features/scholarships/format'
 
 import type { Scholarship } from '@/features/scholarships/format'
@@ -22,7 +23,7 @@ import type { ColumnDef, OnChangeFn, SortingState } from '@tanstack/react-table'
 const columns: ColumnDef<Scholarship>[] = [
   {
     accessorKey: 'title',
-    header: 'Scholarship',
+    header: 'Học bổng',
     cell: ({ row }) => (
       <div className="max-w-xs whitespace-normal">
         <Link
@@ -31,25 +32,25 @@ const columns: ColumnDef<Scholarship>[] = [
         >
           {row.original.title}
         </Link>
-        <p className="text-xs text-slate-500 capitalize">{row.original.provider.toLowerCase()}</p>
+        <p className="text-xs text-slate-500">{PROVIDER_LABELS[row.original.provider]}</p>
       </div>
     ),
   },
   {
     id: 'country',
-    header: 'Destination',
+    header: 'Điểm đến',
     enableSorting: false,
     cell: ({ row }) => countryName(row.original.countryCode),
   },
   {
     id: 'funding',
-    header: 'Funding',
+    header: 'Mức tài trợ',
     enableSorting: false,
     cell: ({ row }) => <FundingTypeBadge fundingType={row.original.fundingType} />,
   },
   {
     accessorKey: 'monthlyStipendAmount',
-    header: 'Stipend / month',
+    header: 'Sinh hoạt phí / tháng',
     cell: ({ row }) =>
       row.original.monthlyStipendAmount === null ? (
         <span className="text-muted-foreground">—</span>
@@ -61,7 +62,7 @@ const columns: ColumnDef<Scholarship>[] = [
   },
   {
     accessorKey: 'deadline',
-    header: 'Deadline',
+    header: 'Hạn nộp',
     cell: ({ row }) => (
       <div className="space-y-1">
         <div className="tabular-nums">{formatDate(row.original.deadline)}</div>
@@ -71,16 +72,16 @@ const columns: ColumnDef<Scholarship>[] = [
   },
   {
     id: 'requirements',
-    header: 'Requirements',
+    header: 'Yêu cầu',
     enableSorting: false,
     cell: ({ row }) =>
       formatRequirements(row.original.eligibility) || (
-        <span className="text-muted-foreground">Not stated</span>
+        <span className="text-muted-foreground">Không nêu</span>
       ),
   },
   {
     id: 'match',
-    header: 'Match',
+    header: 'Mức phù hợp',
     enableSorting: false,
     cell: ({ row }) => <MatchCategoryBadge category={row.original.matchCategory} />,
   },
@@ -95,6 +96,6 @@ interface ScholarshipsTableProps {
 
 export function ScholarshipsTable(props: ScholarshipsTableProps) {
   return (
-    <DirectoryTable columns={columns} emptyText="No scholarships match these filters." {...props} />
+    <DirectoryTable columns={columns} emptyText="Không có học bổng nào khớp bộ lọc." {...props} />
   )
 }

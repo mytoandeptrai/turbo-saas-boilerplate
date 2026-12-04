@@ -25,9 +25,9 @@ const STATUS: Record<
   Scholarship['applicationStatus'],
   { label: string; tone: keyof typeof TONES }
 > = {
-  OPEN: { label: 'Open', tone: 'positive' },
-  APPROACHING_DEADLINE: { label: 'Approaching deadline', tone: 'warning' },
-  CLOSED: { label: 'Closed', tone: 'muted' },
+  OPEN: { label: 'Đang mở', tone: 'positive' },
+  APPROACHING_DEADLINE: { label: 'Sắp hết hạn', tone: 'warning' },
+  CLOSED: { label: 'Đã đóng', tone: 'muted' },
 }
 
 export function ApplicationStatusBadge({ status }: { status: Scholarship['applicationStatus'] }) {
@@ -35,9 +35,9 @@ export function ApplicationStatusBadge({ status }: { status: Scholarship['applic
 }
 
 const MATCH: Record<MatchCategory, { label: string; tone: keyof typeof TONES }> = {
-  SAFETY: { label: 'Safety', tone: 'positive' },
-  TARGET: { label: 'Target', tone: 'warning' },
-  REACH: { label: 'Reach', tone: 'critical' },
+  SAFETY: { label: 'An toàn', tone: 'positive' },
+  TARGET: { label: 'Vừa sức', tone: 'warning' },
+  REACH: { label: 'Thử thách', tone: 'critical' },
 }
 
 export function MatchCategoryBadge({ category }: { category: MatchCategory | null }) {

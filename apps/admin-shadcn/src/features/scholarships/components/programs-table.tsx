@@ -18,7 +18,7 @@ import type { ColumnDef, OnChangeFn, SortingState } from '@tanstack/react-table'
 const columns: ColumnDef<Program>[] = [
   {
     accessorKey: 'programName',
-    header: 'Program',
+    header: 'Chương trình',
     cell: ({ row }) => (
       <Link
         href={appPaths.programs.detail.getHref(row.original.id)}
@@ -30,7 +30,7 @@ const columns: ColumnDef<Program>[] = [
   },
   {
     accessorKey: 'universityName',
-    header: 'University',
+    header: 'Trường',
     cell: ({ row }) => (
       <div className="max-w-56 whitespace-normal">
         {row.original.universityName}
@@ -42,13 +42,13 @@ const columns: ColumnDef<Program>[] = [
   },
   {
     id: 'degree',
-    header: 'Degree',
+    header: 'Bậc học',
     enableSorting: false,
     cell: ({ row }) => DEGREE_LABELS[row.original.degreeLevel],
   },
   {
     accessorKey: 'annualTuition',
-    header: 'Tuition / year',
+    header: 'Học phí / năm',
     cell: ({ row }) => (
       <span className="tabular-nums">
         {formatMoney(row.original.annualTuition, row.original.tuitionCurrency)}
@@ -57,7 +57,7 @@ const columns: ColumnDef<Program>[] = [
   },
   {
     id: 'living',
-    header: 'Living cost / year',
+    header: 'Sinh hoạt phí / năm',
     enableSorting: false,
     cell: ({ row }) => (
       <span className="tabular-nums">
@@ -67,16 +67,16 @@ const columns: ColumnDef<Program>[] = [
   },
   {
     id: 'requirements',
-    header: 'Requirements',
+    header: 'Yêu cầu',
     enableSorting: false,
     cell: ({ row }) =>
       formatRequirements(row.original.eligibility) || (
-        <span className="text-muted-foreground">Not stated</span>
+        <span className="text-muted-foreground">Không nêu</span>
       ),
   },
   {
     id: 'match',
-    header: 'Match',
+    header: 'Mức phù hợp',
     enableSorting: false,
     cell: ({ row }) => <MatchCategoryBadge category={row.original.matchCategory} />,
   },
@@ -91,6 +91,10 @@ interface ProgramsTableProps {
 
 export function ProgramsTable(props: ProgramsTableProps) {
   return (
-    <DirectoryTable columns={columns} emptyText="No programs match these filters." {...props} />
+    <DirectoryTable
+      columns={columns}
+      emptyText="Không có chương trình nào khớp bộ lọc."
+      {...props}
+    />
   )
 }

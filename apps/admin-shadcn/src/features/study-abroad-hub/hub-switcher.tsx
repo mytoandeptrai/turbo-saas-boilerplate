@@ -7,14 +7,14 @@ const HUBS = [
   {
     key: 'scholarships',
     href: appPaths.scholarships.href,
-    title: 'Scholarship & Net Cost Intelligence',
-    caption: 'EU, US, AU, CA, Asia',
+    title: 'Học bổng & Chi phí thực',
+    caption: 'Châu Âu, Mỹ, Úc, Canada, châu Á',
   },
   {
     key: 'visa-pathways',
     href: appPaths.visaPathways.href,
-    title: 'Global Visa & Working Holiday Pathways',
-    caption: '462, Job Seeker, PR, Investment',
+    title: 'Visa & Lộ trình Working Holiday',
+    caption: '462, tìm việc, định cư, đầu tư',
   },
 ] as const
 
@@ -23,7 +23,7 @@ export type Hub = (typeof HUBS)[number]['key']
 /** Top-level switch between the two study-abroad hubs. */
 export function HubSwitcher({ active }: { active: Hub }) {
   return (
-    <nav aria-label="Hub" className="grid gap-2 sm:grid-cols-2">
+    <nav aria-label="Chuyên mục" className="grid gap-2 sm:grid-cols-2">
       {HUBS.map((hub) => (
         <Link
           key={hub.key}
