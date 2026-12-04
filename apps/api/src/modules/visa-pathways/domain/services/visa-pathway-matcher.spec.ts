@@ -25,6 +25,7 @@ function pathway(overrides: Partial<VisaPathway> = {}): VisaPathway {
     officialUrl: 'https://immi.homeaffairs.gov.au/',
     summaryMd: '',
     processingSteps: [],
+    guide: null,
     updatedAt: new Date('2026-12-01'),
     ...overrides,
   }

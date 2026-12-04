@@ -62,6 +62,90 @@ export class VisaAssessmentDto {
   }
 }
 
+export class VisaGuideLinkDto {
+  @ApiProperty()
+  label: string
+
+  @ApiProperty()
+  url: string
+}
+
+export class VisaGuideStepDto {
+  @ApiProperty()
+  title: string
+
+  @ApiProperty()
+  detail: string
+
+  @ApiProperty({ type: String, nullable: true })
+  duration: string | null
+
+  @ApiProperty({ type: String, nullable: true })
+  cost: string | null
+
+  @ApiProperty({ type: String, isArray: true })
+  tips: string[]
+
+  @ApiProperty({ type: VisaGuideLinkDto, nullable: true })
+  link: VisaGuideLinkDto | null
+}
+
+export class VisaGuideDocumentDto {
+  @ApiProperty()
+  name: string
+
+  @ApiProperty({ type: String, nullable: true })
+  note: string | null
+
+  @ApiProperty({ description: 'False when only requested in some cases' })
+  required: boolean
+}
+
+export class VisaGuideFormSectionDto {
+  @ApiProperty()
+  section: string
+
+  @ApiProperty()
+  guidance: string
+}
+
+export class VisaGuideFormDto {
+  @ApiProperty()
+  name: string
+
+  @ApiProperty({ description: 'Portal or office the form is filled in at' })
+  where: string
+
+  @ApiProperty({ type: String, nullable: true })
+  url: string | null
+
+  @ApiProperty({ type: VisaGuideFormSectionDto, isArray: true })
+  sections: VisaGuideFormSectionDto[]
+}
+
+export class VisaGuideDto {
+  @ApiProperty({ type: String, nullable: true })
+  fee: string | null
+
+  @ApiProperty({ type: String, nullable: true })
+  processingTime: string | null
+
+  @ApiProperty({ type: VisaGuideStepDto, isArray: true })
+  steps: VisaGuideStepDto[]
+
+  @ApiProperty({ type: VisaGuideDocumentDto, isArray: true })
+  documents: VisaGuideDocumentDto[]
+
+  @ApiProperty({ type: VisaGuideFormDto, isArray: true })
+  forms: VisaGuideFormDto[]
+
+  @ApiProperty({ type: VisaGuideLinkDto, isArray: true })
+  sources: VisaGuideLinkDto[]
+
+  @ApiProperty({ example: '2026-12-04', description: 'Date last checked against the sources' })
+  reviewedAt: string
+}
+
 export class VisaPathwayDto {
   @ApiProperty({ format: 'uuid' })
   id: string
@@ -119,6 +203,13 @@ export class VisaPathwayDto {
 
   @ApiProperty({ type: String, isArray: true, description: 'Application steps, in order' })
   processingSteps: string[]
+
+  @ApiProperty({
+    type: VisaGuideDto,
+    nullable: true,
+    description: 'Step-by-step walkthrough, null when none has been reviewed yet',
+  })
+  guide: VisaGuideDto | null
 
   @ApiProperty()
   updatedAt: Date

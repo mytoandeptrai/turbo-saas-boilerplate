@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common'
 
 import { PrismaService } from '@/app/database/prisma.service'
 import { AgeRange } from '@/modules/visa-pathways/domain/value-objects/age-range.vo'
+import { parseVisaGuide } from '@/modules/visa-pathways/infrastructure/repositories/visa-guide.schema'
 
 import type {
   VisaPathwayFilter,
@@ -51,6 +52,7 @@ function toDomain(row: VisaPathwayRow): VisaPathway {
     officialUrl: row.officialUrl,
     summaryMd: row.summaryMd,
     processingSteps: Array.isArray(steps) ? steps.filter((step) => typeof step === 'string') : [],
+    guide: parseVisaGuide(metadata.guide),
     updatedAt: row.updatedAt,
   }
 }

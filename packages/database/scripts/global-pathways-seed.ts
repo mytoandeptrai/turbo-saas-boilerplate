@@ -8,7 +8,15 @@
  */
 import { createHash } from 'node:crypto'
 
-import type { DegreeLevel, PrismaClient, VisaCategory, VisaPathwayStatus } from '../src/index'
+import { VISA_GUIDES } from './visa-guides'
+
+import type {
+  DegreeLevel,
+  Prisma,
+  PrismaClient,
+  VisaCategory,
+  VisaPathwayStatus,
+} from '../src/index'
 
 const SEED_HASH = createHash('sha256').update('seed').digest('hex')
 
@@ -364,16 +372,23 @@ export async function seedGlobalPathways(prisma: PrismaClient): Promise<void> {
       where: { country: pathway.country, visaSubclass: pathway.visaSubclass },
       select: { id: true, rawMetadata: true },
     })
+    const guide = VISA_GUIDES[`${pathway.country}:${pathway.visaSubclass}`]
     if (existing) {
-      // Rows seeded before the alternative existed still need it for matching
+      // Rows seeded before the alternative existed still need it for matching.
+      // The guide is hand-written, so the seed always holds its latest version.
       const stored = existing.rawMetadata as Record<string, unknown> | null
       const alternative = (pathway.rawMetadata as Record<string, unknown>).financialProofAlternative
-      if (alternative && !stored?.financialProofAlternative) {
-        await prisma.visaPathway.update({
-          where: { id: existing.id },
-          data: { rawMetadata: { ...stored, financialProofAlternative: alternative } },
-        })
+      const rawMetadata = {
+        ...stored,
+        ...(alternative && !stored?.financialProofAlternative
+          ? { financialProofAlternative: alternative }
+          : {}),
+        ...(guide && { guide }),
       }
+      await prisma.visaPathway.update({
+        where: { id: existing.id },
+        data: { rawMetadata: rawMetadata as Prisma.InputJsonObject },
+      })
       continue
     }
     await prisma.visaPathway.create({
@@ -381,7 +396,12 @@ export async function seedGlobalPathways(prisma: PrismaClient): Promise<void> {
         ...pathway,
         financialProofMinVnd:
           financialProof.amount * (EXCHANGE_RATES_VND[financialProof.currency] ?? 0),
-        rawMetadata: { ...pathway.rawMetadata, financialProof, source: 'seed' },
+        rawMetadata: {
+          ...pathway.rawMetadata,
+          financialProof,
+          source: 'seed',
+          ...(guide && { guide }),
+        } as unknown as Prisma.InputJsonObject,
       },
     })
   }

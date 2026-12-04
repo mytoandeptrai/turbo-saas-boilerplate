@@ -1,5 +1,6 @@
 import type { VisaCategory } from '@/modules/visa-pathways/domain/enums/visa-category.enum'
 import type { VisaPathwayStatus } from '@/modules/visa-pathways/domain/enums/visa-pathway-status.enum'
+import type { VisaGuide } from '@/modules/visa-pathways/domain/models/visa-guide'
 import type { AgeRange } from '@/modules/visa-pathways/domain/value-objects/age-range.vo'
 
 /** Proof of funds as the authority states it, before conversion to VND. */
@@ -27,6 +28,8 @@ export interface VisaPathway {
   officialUrl: string
   summaryMd: string
   processingSteps: string[]
+  /** Null until a reviewed walkthrough exists for the pathway */
+  guide: VisaGuide | null
   updatedAt: Date
 }
 

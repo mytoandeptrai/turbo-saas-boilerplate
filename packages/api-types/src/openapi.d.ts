@@ -1328,6 +1328,48 @@ export interface components {
              */
             currency: string;
         };
+        VisaGuideLinkDto: {
+            label: string;
+            url: string;
+        };
+        VisaGuideStepDto: {
+            title: string;
+            detail: string;
+            duration: string | null;
+            cost: string | null;
+            tips: string[];
+            link: components["schemas"]["VisaGuideLinkDto"] | null;
+        };
+        VisaGuideDocumentDto: {
+            name: string;
+            note: string | null;
+            /** @description False when only requested in some cases */
+            required: boolean;
+        };
+        VisaGuideFormSectionDto: {
+            section: string;
+            guidance: string;
+        };
+        VisaGuideFormDto: {
+            name: string;
+            /** @description Portal or office the form is filled in at */
+            where: string;
+            url: string | null;
+            sections: components["schemas"]["VisaGuideFormSectionDto"][];
+        };
+        VisaGuideDto: {
+            fee: string | null;
+            processingTime: string | null;
+            steps: components["schemas"]["VisaGuideStepDto"][];
+            documents: components["schemas"]["VisaGuideDocumentDto"][];
+            forms: components["schemas"]["VisaGuideFormDto"][];
+            sources: components["schemas"]["VisaGuideLinkDto"][];
+            /**
+             * @description Date last checked against the sources
+             * @example 2026-12-04
+             */
+            reviewedAt: string;
+        };
         CriteriaResultsDto: {
             /** @enum {string} */
             age: "MET" | "NOT_MET" | "UNKNOWN";
@@ -1392,6 +1434,8 @@ export interface components {
             summaryMd: string;
             /** @description Application steps, in order */
             processingSteps: string[];
+            /** @description Step-by-step walkthrough, null when none has been reviewed yet */
+            guide: components["schemas"]["VisaGuideDto"] | null;
             /** Format: date-time */
             updatedAt: string;
             /** @description Null when no applicant detail was supplied */
