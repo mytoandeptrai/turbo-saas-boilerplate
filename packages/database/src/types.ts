@@ -1,13 +1,9 @@
 import type {
   Account,
-  Article,
   AuditLog,
-  Job,
   LoginLog,
-  Order,
   Prisma,
   Session,
-  Todo,
   User,
   Verification,
 } from '@prisma/client'
@@ -42,18 +38,6 @@ export type InsertVerificationTokenDatabase = Prisma.VerificationUncheckedCreate
 
 export type LoginLogDatabase = LoginLog
 export type InsertLoginLogDatabase = Prisma.LoginLogUncheckedCreateInput
-
-export type { Todo }
-export type InsertTodo = Prisma.TodoUncheckedCreateInput
-
-export type ArticleDatabase = Article
-export type InsertArticleDatabase = Prisma.ArticleUncheckedCreateInput
-
-export type OrderDatabase = Order
-export type InsertOrderDatabase = Prisma.OrderUncheckedCreateInput
-
-export type JobDatabase = Job
-export type InsertJobDatabase = Prisma.JobUncheckedCreateInput
 
 export type { AuditLog }
 export type InsertAuditLog = Prisma.AuditLogUncheckedCreateInput
