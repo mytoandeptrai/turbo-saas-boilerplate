@@ -1,0 +1,52 @@
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it } from 'vitest'
+
+import { useStudentProfile } from '@/features/scholarships/hooks/use-student-profile'
+import { renderWithProviders } from '@/testing/render'
+
+import { ProfileMatcherSheet } from './profile-matcher-sheet'
+
+function ProfileQuery() {
+  const { query } = useStudentProfile()
+  return <output>{JSON.stringify(query)}</output>
+}
+
+describe('profileMatcherSheet', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
+  it('stores GPA on the chosen scale and IELTS for matching', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(
+      <>
+        <ProfileMatcherSheet />
+        <ProfileQuery />
+      </>,
+    )
+
+    await user.click(screen.getByRole('button', { name: /match my profile/i }))
+    await user.click(await screen.findByRole('button', { name: '10-scale' }))
+    await user.type(screen.getByLabelText('GPA'), '8.2')
+    await user.type(screen.getByLabelText(/ielts/i), '6.5')
+    await user.click(screen.getByRole('button', { name: /^match my profile$/i }))
+
+    expect(await screen.findByRole('button', { name: /GPA 8.2\/10 · IELTS 6.5/ })).toBeVisible()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      JSON.stringify({ gpa: 8.2, gpaScale: 10, ielts: 6.5 }),
+    )
+  })
+
+  it('does not save a GPA above the chosen scale', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ProfileMatcherSheet />)
+
+    await user.click(screen.getByRole('button', { name: /match my profile/i }))
+    await user.type(await screen.findByLabelText('GPA'), '8.2')
+    await user.click(screen.getByRole('button', { name: /^match my profile$/i }))
+
+    expect(screen.getByLabelText('GPA')).toBeInvalid()
+    expect(localStorage.length).toBe(0)
+  })
+})

@@ -17,22 +17,22 @@ import type { ColumnDef, OnChangeFn, SortingState } from '@tanstack/react-table'
 
 const columns: ColumnDef<Program>[] = [
   {
-    id: 'programName',
+    accessorKey: 'programName',
     header: 'Program',
     cell: ({ row }) => (
       <Link
         href={appPaths.programs.detail.getHref(row.original.id)}
-        className="font-medium text-slate-900 underline-offset-4 hover:underline"
+        className="block max-w-56 font-medium whitespace-normal text-slate-900 underline-offset-4 hover:underline"
       >
         {row.original.programName}
       </Link>
     ),
   },
   {
-    id: 'universityName',
+    accessorKey: 'universityName',
     header: 'University',
     cell: ({ row }) => (
-      <div>
+      <div className="max-w-56 whitespace-normal">
         {row.original.universityName}
         <p className="text-xs text-slate-500">
           {row.original.city}, {countryName(row.original.countryCode)}
@@ -47,7 +47,7 @@ const columns: ColumnDef<Program>[] = [
     cell: ({ row }) => DEGREE_LABELS[row.original.degreeLevel],
   },
   {
-    id: 'annualTuition',
+    accessorKey: 'annualTuition',
     header: 'Tuition / year',
     cell: ({ row }) => (
       <span className="tabular-nums">

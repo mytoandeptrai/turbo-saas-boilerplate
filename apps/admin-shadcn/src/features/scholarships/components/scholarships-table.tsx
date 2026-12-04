@@ -21,7 +21,7 @@ import type { ColumnDef, OnChangeFn, SortingState } from '@tanstack/react-table'
 
 const columns: ColumnDef<Scholarship>[] = [
   {
-    id: 'title',
+    accessorKey: 'title',
     header: 'Scholarship',
     cell: ({ row }) => (
       <div className="max-w-xs whitespace-normal">
@@ -48,7 +48,7 @@ const columns: ColumnDef<Scholarship>[] = [
     cell: ({ row }) => <FundingTypeBadge fundingType={row.original.fundingType} />,
   },
   {
-    id: 'monthlyStipendAmount',
+    accessorKey: 'monthlyStipendAmount',
     header: 'Stipend / month',
     cell: ({ row }) =>
       row.original.monthlyStipendAmount === null ? (
@@ -60,7 +60,7 @@ const columns: ColumnDef<Scholarship>[] = [
       ),
   },
   {
-    id: 'deadline',
+    accessorKey: 'deadline',
     header: 'Deadline',
     cell: ({ row }) => (
       <div className="space-y-1">
