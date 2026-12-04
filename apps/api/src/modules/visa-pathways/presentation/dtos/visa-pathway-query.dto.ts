@@ -18,7 +18,10 @@ import { UpperCsvArray } from '@/modules/visa-pathways/presentation/dtos/query.t
 
 const COUNTRY_CODE = /^[A-Z]{2}$/
 
-/** Optional applicant details; a pathway is judged only on what is supplied. */
+/**
+ * Optional applicant details; a pathway is judged only on what is supplied.
+ * Accepted in a request body only, so ages and funds never reach URLs or access logs.
+ */
 export class ApplicantProfileDto {
   @ApiPropertyOptional({ example: 24, description: 'Applicant age in years' })
   @IsOptional()
@@ -57,7 +60,7 @@ export class ApplicantProfileDto {
   availableFundsVnd?: number
 }
 
-export class VisaPathwayQueryDto extends ApplicantProfileDto {
+export class VisaPathwayQueryDto {
   @ApiPropertyOptional({ example: 1 })
   @IsOptional()
   @Type(() => Number)

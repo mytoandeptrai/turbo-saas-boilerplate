@@ -28,8 +28,8 @@ export function VisaPathwaysPage() {
   const [filters, setFilters] = useState(EMPTY_FILTERS)
   const profile = toProfile(filters)
   const hasProfile = Object.keys(profile).length > 0
-  // Matching keeps the pathways the applicant fails; search leaves them out
-  const useMatch = hasProfile && filters.includeOutOfReach
+  // A profile is personal data: it goes in the body of POST /match, never in a URL
+  const useMatch = hasProfile
 
   const search = $api.useQuery(
     'get',
@@ -38,7 +38,6 @@ export function VisaPathwaysPage() {
       params: {
         query: {
           pageSize: PAGE_SIZE,
-          ...profile,
           ...(filters.countries.length > 0 && { countries: filters.countries }),
         },
       },
@@ -58,7 +57,11 @@ export function VisaPathwaysPage() {
   )
 
   const active = useMatch ? match : search
-  const pathways = active.data?.data ?? []
+  const loaded = active.data?.data ?? []
+  const pathways =
+    useMatch && !filters.includeOutOfReach
+      ? loaded.filter((pathway) => pathway.assessment?.verdict !== 'NOT_ELIGIBLE')
+      : loaded
 
   return (
     <div className="flex flex-col gap-4 p-4 pt-0 text-slate-900">
@@ -81,7 +84,7 @@ export function VisaPathwaysPage() {
         <>
           <p className="text-sm text-slate-500">
             {pathways.length} pathway{pathways.length === 1 ? '' : 's'}
-            {hasProfile && !useMatch && ' you are not ruled out of'}
+            {hasProfile && !filters.includeOutOfReach && ' you are not ruled out of'}
           </p>
           <div className="grid gap-4 lg:grid-cols-2">
             {pathways.map((pathway) => (

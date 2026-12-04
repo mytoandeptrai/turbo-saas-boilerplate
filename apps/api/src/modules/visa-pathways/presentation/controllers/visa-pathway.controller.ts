@@ -16,7 +16,6 @@ import { IngestVisaSourcesUseCase } from '@/modules/visa-pathways/application/us
 import { MatchVisaPathwaysUseCase } from '@/modules/visa-pathways/application/use-cases/match-visa-pathways.use-case'
 import { SearchVisaPathwaysUseCase } from '@/modules/visa-pathways/application/use-cases/search-visa-pathways.use-case'
 import {
-  ApplicantProfileDto,
   IngestVisaRequestDto,
   MatchVisaPathwaysRequestDto,
   VisaPathwayQueryDto,
@@ -47,16 +46,21 @@ export class VisaPathwayController {
   @Public()
   @UseEnvelope()
   @ApiOperation({
-    summary: 'Search visa pathways by country, category and applicant details',
+    summary: 'Search visa pathways by country and category',
     description:
-      'Applicant details are optional. When any is given, pathways the applicant ' +
-      'cannot qualify for are left out and the rest carry an assessment.',
+      'Applicant details (age, education, English, funds) are personal data and are ' +
+      'accepted only in the body of POST /match.',
   })
   @ApiResponse({ status: 200, type: VisaPathwayListResponseDto })
   async search(@Query() query: VisaPathwayQueryDto): Promise<VisaPathwayListResponseDto> {
     const page = query.page ?? 1
     const pageSize = query.pageSize ?? 20
-    const { data, total } = await this.searchPathways.execute({ ...query, page, pageSize })
+    const { data, total } = await this.searchPathways.execute({
+      countries: query.countries,
+      categories: query.categories,
+      page,
+      pageSize,
+    })
 
     return {
       object: 'list',
@@ -106,15 +110,12 @@ export class VisaPathwayController {
   @Get(':id')
   @Header('Cache-Control', 'no-cache')
   @Public()
-  @ApiOperation({ summary: 'Get one visa pathway, assessed when applicant details are given' })
+  @ApiOperation({ summary: 'Get one visa pathway' })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiResponse({ status: 200, type: VisaPathwayDto })
   @ApiResponse({ status: 404, description: 'Visa pathway not found' })
-  async findOne(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Query() profile: ApplicantProfileDto,
-  ): Promise<VisaPathwayDto> {
-    const { pathway, assessment } = await this.searchPathways.findById(id, profile)
+  async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<VisaPathwayDto> {
+    const { pathway, assessment } = await this.searchPathways.findById(id)
     return VisaPathwayDto.from(pathway, assessment)
   }
 }
