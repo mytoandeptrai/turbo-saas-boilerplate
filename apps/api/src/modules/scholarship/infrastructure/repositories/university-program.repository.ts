@@ -14,6 +14,7 @@ import type {
   UniversityProgramRepository,
 } from '@/modules/scholarship/application/ports/university-program.repository.port'
 import type { DegreeLevel } from '@/modules/scholarship/domain/enums/degree-level.enum'
+import type { FieldOfStudy } from '@/modules/scholarship/domain/enums/field-of-study.enum'
 import type { UniversityProgram } from '@/modules/scholarship/domain/models/university-program'
 import type { Prisma, UniversityProgram as UniversityProgramRow } from '@workspace/database'
 
@@ -95,11 +96,13 @@ export class UniversityProgramRepositoryImpl implements UniversityProgramReposit
   async findIdsByCountryAndDegrees(
     countryCode: string,
     degreeLevels: DegreeLevel[],
+    fieldsOfStudy: FieldOfStudy[],
   ): Promise<string[]> {
     const rows = await this.prisma.universityProgram.findMany({
       where: {
         countryCode,
         ...(degreeLevels.length > 0 && { degreeLevel: { in: degreeLevels } }),
+        ...(fieldsOfStudy.length > 0 && { fieldOfStudy: { in: fieldsOfStudy } }),
       },
       select: { id: true },
     })

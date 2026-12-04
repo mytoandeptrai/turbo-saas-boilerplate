@@ -148,13 +148,18 @@ export class IngestScholarshipSourceUseCase {
 
   /**
    * Government scholarships are tenable at any program of the host country,
-   * so they are linked to every known program there with a matching degree.
+   * so they are linked to every known program there with a matching degree
+   * and, when the scholarship is limited to some fields, a matching field.
    * Other providers are tied to specific institutions the page does not
    * reliably identify, so they are left unmapped.
    */
   async #eligibleProgramIds(draft: ScholarshipDraft): Promise<string[]> {
     if (draft.provider !== ScholarshipProvider.GOVERNMENT) return []
-    return this.programRepository.findIdsByCountryAndDegrees(draft.countryCode, draft.degreeLevels)
+    return this.programRepository.findIdsByCountryAndDegrees(
+      draft.countryCode,
+      draft.degreeLevels,
+      draft.fieldsOfStudy,
+    )
   }
 }
 

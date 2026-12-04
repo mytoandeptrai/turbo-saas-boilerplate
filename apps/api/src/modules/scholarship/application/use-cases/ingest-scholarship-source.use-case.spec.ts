@@ -111,10 +111,26 @@ describe('ingestScholarshipSourceUseCase', () => {
   it('links government scholarships to programs of the same country and degrees', async () => {
     await useCase.execute(URL)
 
-    expect(mocks.programRepository.findIdsByCountryAndDegrees).toHaveBeenCalledWith('KR', [
-      'MASTER',
-      'PHD',
-    ])
+    expect(mocks.programRepository.findIdsByCountryAndDegrees).toHaveBeenCalledWith(
+      'KR',
+      ['MASTER', 'PHD'],
+      [],
+    )
+  })
+
+  it('links a field-restricted scholarship only to programs in its fields', async () => {
+    mocks.llmExtractor.extract.mockResolvedValue({
+      provider: 'GEMINI',
+      scholarships: [extracted({ fieldsOfStudy: ['IT', 'ENGINEERING'] })],
+    })
+
+    await useCase.execute(URL)
+
+    expect(mocks.programRepository.findIdsByCountryAndDegrees).toHaveBeenCalledWith(
+      'KR',
+      ['MASTER', 'PHD'],
+      ['IT', 'ENGINEERING'],
+    )
   })
 
   it('leaves non-government scholarships unmapped', async () => {

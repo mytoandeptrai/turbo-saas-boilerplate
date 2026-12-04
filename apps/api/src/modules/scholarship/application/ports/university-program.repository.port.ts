@@ -22,7 +22,12 @@ export interface UniversityProgramRepository {
   search(criteria: ProgramSearchCriteria): Promise<{ data: UniversityProgram[]; total: number }>
   findById(id: string): Promise<UniversityProgram | null>
   findByScholarshipId(scholarshipId: string): Promise<UniversityProgram[]>
-  findIdsByCountryAndDegrees(countryCode: string, degreeLevels: DegreeLevel[]): Promise<string[]>
+  /** An empty `degreeLevels` or `fieldsOfStudy` places no restriction. */
+  findIdsByCountryAndDegrees(
+    countryCode: string,
+    degreeLevels: DegreeLevel[],
+    fieldsOfStudy: FieldOfStudy[],
+  ): Promise<string[]>
 }
 
 export const UNIVERSITY_PROGRAM_REPOSITORY = Symbol('UNIVERSITY_PROGRAM_REPOSITORY')
