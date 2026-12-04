@@ -53,9 +53,9 @@ export function ScholarshipDetailPage({ slug }: { slug: string }) {
   const covered = [
     data.coversTuition &&
       `Học phí (${data.tuitionCoveragePercent}%${
-        data.annualTuitionWaiverCap === null
-          ? ''
-          : `, tối đa ${formatMoney(data.annualTuitionWaiverCap, data.currency)} / năm`
+        typeof data.annualTuitionWaiverCap === 'number'
+          ? `, tối đa ${formatMoney(data.annualTuitionWaiverCap, data.currency)} / năm`
+          : ''
       })`,
     data.coversAccommodation && 'Chỗ ở',
     data.coversHealthInsurance && 'Bảo hiểm y tế',
@@ -64,10 +64,13 @@ export function ScholarshipDetailPage({ slug }: { slug: string }) {
 
   // Degrees without their own rate are paid the standard stipend
   const stipendOverrides = data.monthlyStipendByDegree ?? {}
+  const overriddenLevels = (Object.keys(DEGREE_LABELS) as (keyof typeof DEGREE_LABELS)[]).filter(
+    (level) => stipendOverrides[level] !== undefined,
+  )
   const stipendsByDegree =
-    Object.keys(stipendOverrides).length === 0
+    overriddenLevels.length === 0
       ? []
-      : data.degreeLevels.flatMap((level) => {
+      : (data.degreeLevels.length > 0 ? data.degreeLevels : overriddenLevels).flatMap((level) => {
           const amount = stipendOverrides[level] ?? data.monthlyStipendAmount
           return amount === null
             ? []
