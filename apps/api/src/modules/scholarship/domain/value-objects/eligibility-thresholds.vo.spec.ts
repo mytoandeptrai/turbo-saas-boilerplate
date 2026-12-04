@@ -109,6 +109,26 @@ describe('eligibilityThresholds value object', () => {
     })
   })
 
+  describe('age limit', () => {
+    const limited = EligibilityThresholds.create({ maxAge: 35 })
+
+    it('accepts an applicant at the limit and rejects one above it', () => {
+      expect(limited.assess({ age: 35 })).toEqual({
+        category: 'SAFETY',
+        reasons: [{ criterion: 'AGE', status: 'MET', required: 35, actual: 35 }],
+      })
+      expect(limited.assess({ age: 36 })).toEqual({
+        category: 'REACH',
+        reasons: [{ criterion: 'AGE', status: 'MISSING', required: 35, actual: 36 }],
+      })
+    })
+
+    it('does not judge age without a limit or without the student age', () => {
+      expect(limited.assess({ ielts: 7 }).reasons).toEqual([])
+      expect(EligibilityThresholds.create({}).assess({ age: 40 }).category).toBeNull()
+    })
+  })
+
   describe('minGpaOnScale', () => {
     it('re-expresses the requirement on another scale', () => {
       expect(thresholds.minGpaOnScale(10)).toBe(7.5)

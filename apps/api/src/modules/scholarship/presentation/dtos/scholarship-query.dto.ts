@@ -4,6 +4,7 @@ import {
   IsArray,
   IsBoolean,
   IsIn,
+  IsInt,
   IsNumber,
   IsOptional,
   IsString,
@@ -65,6 +66,14 @@ export class StudentProfileQueryDto {
   @Min(0)
   @Max(50)
   workExpYears?: number
+
+  @ApiPropertyOptional({ example: 27, description: 'Student age in years' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(15)
+  @Max(80)
+  age?: number
 }
 
 class DirectoryQueryDto extends OffsetPaginationDto {
@@ -140,6 +149,14 @@ class DirectoryQueryDto extends OffsetPaginationDto {
   @Min(0)
   @Max(50)
   workExpYears?: number
+
+  @ApiPropertyOptional({ example: 27, description: 'Student age in years' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(15)
+  @Max(80)
+  age?: number
 
   @ApiPropertyOptional({
     description:

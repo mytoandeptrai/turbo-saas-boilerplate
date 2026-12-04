@@ -95,6 +95,7 @@ const extractedScholarshipSchema = z
     minToefl: z.number().int().min(0).max(120).nullable().default(null),
     minWorkExpYears: z.number().min(0).max(40).nullable().default(null),
     valuesWorkExperience: benefit,
+    maxAge: z.number().int().min(15).max(80).nullable().default(null),
   })
   .transform((value) => ({
     ...value,
@@ -153,6 +154,7 @@ Return ONLY a JSON object of the form {"scholarships": [...]}. Each item has exa
 - minToefl: number | null, minimum TOEFL iBT score
 - minWorkExpYears: number | null, years of work experience applicants must have; convert hours at 2,000 per year (3,000 hours is 1.5)
 - valuesWorkExperience: boolean, true when the page says work or professional experience is required, preferred or part of the selection criteria
+- maxAge: number | null, oldest age an applicant may be; null when the limit differs by degree level or the page states none
 
 Rules:
 - Use only facts stated on the page. Use null for anything the page does not state; never guess amounts or dates.

@@ -941,10 +941,12 @@ export interface components {
             minWorkExpYears: number | null;
             /** @description Selection weighs professional experience */
             valuesWorkExperience: boolean;
+            /** @example 35 */
+            maxAge: number | null;
         };
         MatchReasonDto: {
             /** @enum {string} */
-            criterion: "GPA" | "IELTS" | "TOEFL" | "WORK_EXPERIENCE";
+            criterion: "GPA" | "IELTS" | "TOEFL" | "WORK_EXPERIENCE" | "AGE";
             /**
              * @description ADVANTAGE: nothing is required, but the selection favours what the student has
              * @enum {string}
@@ -2666,6 +2668,8 @@ export interface operations {
                 toefl?: number;
                 /** @description Years of full-time work experience */
                 workExpYears?: number;
+                /** @description Student age in years */
+                age?: number;
                 /** @description Keep only results whose GPA, IELTS and work experience requirements the profile meets */
                 eligibleOnly?: boolean;
                 sortOrder?: "asc" | "desc";
@@ -2751,6 +2755,8 @@ export interface operations {
                 toefl?: number;
                 /** @description Years of full-time work experience */
                 workExpYears?: number;
+                /** @description Student age in years */
+                age?: number;
             };
             header?: never;
             path: {
@@ -2807,6 +2813,8 @@ export interface operations {
                 toefl?: number;
                 /** @description Years of full-time work experience */
                 workExpYears?: number;
+                /** @description Student age in years */
+                age?: number;
                 /** @description Keep only results whose GPA, IELTS and work experience requirements the profile meets */
                 eligibleOnly?: boolean;
                 sortOrder?: "asc" | "desc";
@@ -2850,6 +2858,8 @@ export interface operations {
                 toefl?: number;
                 /** @description Years of full-time work experience */
                 workExpYears?: number;
+                /** @description Student age in years */
+                age?: number;
             };
             header?: never;
             path: {

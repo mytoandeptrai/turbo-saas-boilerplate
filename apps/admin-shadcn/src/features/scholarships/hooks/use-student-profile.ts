@@ -12,6 +12,7 @@ export interface StudentProfile {
   ielts?: number
   toefl?: number
   workExpYears?: number
+  age?: number
   /** What the student is looking for; applied as directory filters on request */
   countryCodes: string[]
   degreeLevels: DegreeLevel[]
@@ -51,6 +52,7 @@ function parse(raw: string | null): StudentProfile {
       ielts: typeof value.ielts === 'number' ? value.ielts : undefined,
       toefl: typeof value.toefl === 'number' ? value.toefl : undefined,
       workExpYears: typeof value.workExpYears === 'number' ? value.workExpYears : undefined,
+      age: typeof value.age === 'number' ? value.age : undefined,
       countryCodes: known(value.countryCodes, DESTINATION_CODES),
       degreeLevels: known(value.degreeLevels, Object.keys(DEGREE_LABELS)),
       fieldsOfStudy: known(value.fieldsOfStudy, Object.keys(FIELD_LABELS)),
@@ -80,6 +82,7 @@ export function useStudentProfile() {
     ...(profile.ielts !== undefined && { ielts: profile.ielts }),
     ...(profile.toefl !== undefined && { toefl: profile.toefl }),
     ...(profile.workExpYears !== undefined && { workExpYears: profile.workExpYears }),
+    ...(profile.age !== undefined && { age: profile.age }),
   }
   const hasProfile = Object.keys(query).length > 0
   const hasPreferences =

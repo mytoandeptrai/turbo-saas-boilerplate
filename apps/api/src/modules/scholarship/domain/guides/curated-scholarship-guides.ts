@@ -842,6 +842,7 @@ interface CuratedEligibility {
   gpaScale?: number
   minIelts?: number
   minToefl?: number
+  maxAge?: number
 }
 
 function rule(
@@ -872,7 +873,7 @@ const CURATED_ELIGIBILITY: CuratedEligibility[] = [
   // 3 years of paid development-related work since the bachelor's degree
   rule(JJ_WBGSP, { minWorkExpYears: 3 }),
   // Two years of full-time professional work after a university degree
-  { countryCode: null, title: /ADB.*japan scholarship/i, minWorkExpYears: 2 },
+  { countryCode: null, title: /ADB.*japan scholarship/i, minWorkExpYears: 2, maxAge: 35 },
   // Two years of related professional work after the bachelor's degree
   { countryCode: 'DE', title: /\bEPOS\b|development-related postgraduate/i, minWorkExpYears: 2 },
 ]

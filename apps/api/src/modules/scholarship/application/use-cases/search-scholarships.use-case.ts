@@ -123,6 +123,7 @@ export function toProfile(input: StudentProfile): StudentProfile {
     ...(input.ielts !== undefined && { ielts: input.ielts }),
     ...(input.toefl !== undefined && { toefl: input.toefl }),
     ...(input.workExpYears !== undefined && { workExpYears: input.workExpYears }),
+    ...(input.age !== undefined && { age: input.age }),
   }
 }
 
@@ -135,6 +136,7 @@ export function eligibilityFilters(profile: StudentProfile) {
     ...(profile.ielts !== undefined && { maxRequiredIelts: profile.ielts }),
     ...(profile.toefl !== undefined && { maxRequiredToefl: profile.toefl }),
     ...(profile.workExpYears !== undefined && { maxRequiredWorkExpYears: profile.workExpYears }),
+    ...(profile.age !== undefined && { minAllowedAge: profile.age }),
   }
 }
 

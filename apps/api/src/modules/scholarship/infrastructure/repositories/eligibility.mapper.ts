@@ -10,6 +10,7 @@ interface EligibilityColumns {
   minToefl: number | null
   minWorkExpYears?: Prisma.Decimal | number | null
   valuesWorkExperience?: boolean
+  maxAge?: number | null
 }
 
 export function toEligibility(row: EligibilityColumns): EligibilityThresholds {
@@ -23,6 +24,7 @@ export function toEligibility(row: EligibilityColumns): EligibilityThresholds {
         ? null
         : Number(row.minWorkExpYears),
     valuesWorkExperience: row.valuesWorkExperience ?? false,
+    maxAge: row.maxAge ?? null,
   })
 }
 

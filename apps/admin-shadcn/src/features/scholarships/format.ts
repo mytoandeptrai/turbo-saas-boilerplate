@@ -115,10 +115,15 @@ const CRITERION_LABELS: Record<MatchReason['criterion'], string> = {
   IELTS: 'IELTS',
   TOEFL: 'TOEFL',
   WORK_EXPERIENCE: 'Kinh nghiệm',
+  AGE: 'Độ tuổi',
 }
 
 /** One line saying how the student's value compares with what a scholarship asks for. */
 export function formatMatchReason(reason: MatchReason): string {
+  if (reason.criterion === 'AGE') {
+    const verdict = reason.status === 'MET' ? 'đạt' : 'quá giới hạn'
+    return `Độ tuổi: ${verdict} (tối đa ${reason.required} tuổi, bạn ${reason.actual} tuổi)`
+  }
   const isExperience = reason.criterion === 'WORK_EXPERIENCE'
   const unit = isExperience ? ' năm' : ''
   const label = CRITERION_LABELS[reason.criterion]
@@ -143,5 +148,7 @@ export function formatRequirements(eligibility: Eligibility): string {
   if (eligibility.minToefl !== null) parts.push(`TOEFL ${eligibility.minToefl}`)
   if (eligibility.minWorkExpYears) parts.push(`${eligibility.minWorkExpYears} năm kinh nghiệm`)
   else if (eligibility.valuesWorkExperience) parts.push('Ưu tiên kinh nghiệm')
+  // An API deployed before the age limit existed omits the field
+  if (typeof eligibility.maxAge === 'number') parts.push(`Tối đa ${eligibility.maxAge} tuổi`)
   return parts.join(' · ')
 }

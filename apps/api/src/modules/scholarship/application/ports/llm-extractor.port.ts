@@ -59,6 +59,7 @@ export interface ExtractedScholarship {
   minToefl: number | null
   minWorkExpYears: number | null
   valuesWorkExperience: boolean
+  maxAge: number | null
 }
 
 export interface LlmExtractionResult {

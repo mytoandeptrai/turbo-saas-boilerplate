@@ -60,6 +60,9 @@ export class ScholarshipRepositoryImpl implements ScholarshipRepository {
       ...(criteria.fundingTypes && { fundingType: { in: criteria.fundingTypes } }),
       AND: [
         ...eligibilityWhere(criteria),
+        ...(criteria.minAllowedAge === undefined
+          ? []
+          : [{ OR: [{ maxAge: null }, { maxAge: { gte: criteria.minAllowedAge } }] }]),
         // A scholarship open to every field matches any field filter
         ...(criteria.fieldsOfStudy?.length
           ? [
@@ -206,6 +209,7 @@ function toRow(draft: ScholarshipDraft): Prisma.ScholarshipCreateInput {
     minToefl: eligibility.minToefl,
     minWorkExpYears: eligibility.minWorkExpYears,
     valuesWorkExperience: eligibility.valuesWorkExperience,
+    maxAge: eligibility.maxAge,
   }
 }
 

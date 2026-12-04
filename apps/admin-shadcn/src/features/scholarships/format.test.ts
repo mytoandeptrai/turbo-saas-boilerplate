@@ -19,8 +19,9 @@ describe('formatRequirements', () => {
         minToefl: 85,
         minWorkExpYears: 2,
         valuesWorkExperience: false,
+        maxAge: 35,
       }),
-    ).toBe('GPA 3.2/4 · IELTS 6.5 · TOEFL 85 · 2 năm kinh nghiệm')
+    ).toBe('GPA 3.2/4 · IELTS 6.5 · TOEFL 85 · 2 năm kinh nghiệm · Tối đa 35 tuổi')
   })
 
   it('is empty when the source states no requirement', () => {
@@ -32,6 +33,7 @@ describe('formatRequirements', () => {
         minToefl: null,
         minWorkExpYears: null,
         valuesWorkExperience: false,
+        maxAge: null,
       }),
     ).toBe('')
   })

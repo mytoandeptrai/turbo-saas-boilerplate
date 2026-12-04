@@ -51,6 +51,9 @@ export class EligibilityDto {
   @ApiProperty({ description: 'Selection weighs professional experience' })
   valuesWorkExperience: boolean
 
+  @ApiProperty({ type: Number, nullable: true, example: 35 })
+  maxAge: number | null
+
   static fromDomain(eligibility: EligibilityThresholds): EligibilityDto {
     return {
       minGpa: eligibility.minGpa,
@@ -59,6 +62,7 @@ export class EligibilityDto {
       minToefl: eligibility.minToefl,
       minWorkExpYears: eligibility.minWorkExpYears,
       valuesWorkExperience: eligibility.valuesWorkExperience,
+      maxAge: eligibility.maxAge,
     }
   }
 }

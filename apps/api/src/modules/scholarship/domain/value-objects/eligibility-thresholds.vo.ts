@@ -9,6 +9,7 @@ export interface StudentProfile {
   toefl?: number
   /** Years of full-time work after graduation */
   workExpYears?: number
+  age?: number
 }
 
 export const MatchCriterion = {
@@ -16,6 +17,7 @@ export const MatchCriterion = {
   IELTS: 'IELTS',
   TOEFL: 'TOEFL',
   WORK_EXPERIENCE: 'WORK_EXPERIENCE',
+  AGE: 'AGE',
 } as const
 
 export type MatchCriterion = (typeof MatchCriterion)[keyof typeof MatchCriterion]
@@ -56,6 +58,7 @@ export interface EligibilityThresholdsProps {
   minWorkExpYears?: number | null
   /** Selection weighs professional experience, with or without a stated minimum */
   valuesWorkExperience?: boolean
+  maxAge?: number | null
 }
 
 /** A gap of at most 5% of the GPA scale (0.2 on 4.0, 0.5 on 10) still counts as "close". */
@@ -82,6 +85,7 @@ export class EligibilityThresholds {
   readonly #minToefl: number | null
   readonly #minWorkExpYears: number | null
   readonly #valuesWorkExperience: boolean
+  readonly #maxAge: number | null
 
   private constructor(
     minGpa: number | null,
@@ -90,6 +94,7 @@ export class EligibilityThresholds {
     minToefl: number | null,
     minWorkExpYears: number | null,
     valuesWorkExperience: boolean,
+    maxAge: number | null,
   ) {
     this.#minGpa = minGpa
     this.#gpaScale = gpaScale
@@ -97,6 +102,7 @@ export class EligibilityThresholds {
     this.#minToefl = minToefl
     this.#minWorkExpYears = minWorkExpYears
     this.#valuesWorkExperience = valuesWorkExperience
+    this.#maxAge = maxAge
   }
 
   static create(props: EligibilityThresholdsProps): EligibilityThresholds {
@@ -122,6 +128,10 @@ export class EligibilityThresholds {
     if (minWorkExpYears !== null && minWorkExpYears < 0) {
       throw new Error('minWorkExpYears cannot be negative')
     }
+    const maxAge = props.maxAge ?? null
+    if (maxAge !== null && (!Number.isInteger(maxAge) || maxAge < 0)) {
+      throw new Error('maxAge must be a non-negative whole number')
+    }
     return new EligibilityThresholds(
       minGpa,
       minGpa === null ? null : (gpaScale as GpaScale),
@@ -129,6 +139,7 @@ export class EligibilityThresholds {
       minToefl,
       minWorkExpYears,
       props.valuesWorkExperience ?? false,
+      maxAge,
     )
   }
 
@@ -156,6 +167,10 @@ export class EligibilityThresholds {
     return this.#valuesWorkExperience
   }
 
+  get maxAge(): number | null {
+    return this.#maxAge
+  }
+
   /** The GPA requirement expressed on another scale, or null when there is none. */
   minGpaOnScale(scale: GpaScale): number | null {
     if (this.#minGpa === null || this.#gpaScale === null) return null
@@ -179,6 +194,7 @@ export class EligibilityThresholds {
       this.#assessGpa(profile),
       this.#assessLanguage(profile),
       this.#assessWorkExperience(profile),
+      this.#assessAge(profile),
     ].filter((reason) => reason !== null)
     const statuses = new Set(reasons.map((reason) => reason.status))
 
@@ -265,5 +281,16 @@ export class EligibilityThresholds {
       return { ...base, status: MatchReasonStatus.ADVANTAGE, required: null }
     }
     return null
+  }
+
+  /** An age limit is a hard condition: `required` is the oldest age accepted. */
+  #assessAge(profile: StudentProfile): MatchReason | null {
+    if (this.#maxAge === null || profile.age === undefined) return null
+    return {
+      criterion: MatchCriterion.AGE,
+      status: profile.age <= this.#maxAge ? MatchReasonStatus.MET : MatchReasonStatus.MISSING,
+      required: this.#maxAge,
+      actual: profile.age,
+    }
   }
 }

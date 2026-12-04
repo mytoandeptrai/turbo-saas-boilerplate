@@ -18,6 +18,8 @@ export interface ScholarshipSearchCriteria {
   maxRequiredIelts?: number
   maxRequiredToefl?: number
   maxRequiredWorkExpYears?: number
+  /** Keep only scholarships that accept applicants of this age */
+  minAllowedAge?: number
   sortBy: ScholarshipSortField
   sortOrder: 'asc' | 'desc'
   page: number

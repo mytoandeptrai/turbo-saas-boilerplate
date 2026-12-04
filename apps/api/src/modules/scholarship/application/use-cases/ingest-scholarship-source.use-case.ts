@@ -63,7 +63,7 @@ export interface IngestOptions {
  * content hash, so pages crawled under an older version are extracted again
  * instead of being skipped as unchanged.
  */
-const EXTRACTION_VERSION = 6
+const EXTRACTION_VERSION = 7
 
 type Outcome = Omit<IngestResult, 'targetUrl' | 'runDurationMs'> & { contentHash: string | null }
 
@@ -223,6 +223,7 @@ function toDraft(
       minIelts: item.minIelts,
       minToefl: item.minToefl,
       minWorkExpYears: item.minWorkExpYears,
+      maxAge: item.maxAge,
       // Rules checked by hand outrank what the model read off the page
       ...curated,
       valuesWorkExperience:

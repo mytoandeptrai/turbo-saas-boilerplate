@@ -31,6 +31,11 @@ function toNumber(value: string, max: number): number | undefined {
   return Number.isFinite(parsed) && parsed >= 0 && parsed <= max ? parsed : undefined
 }
 
+function toAge(value: string): number | undefined {
+  const parsed = Number.parseInt(value, 10)
+  return Number.isFinite(parsed) && parsed >= 15 && parsed <= 80 ? parsed : undefined
+}
+
 function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () => void }) {
   const { setProfile } = useStudentProfile()
   const [gpa, setGpa] = useState(initial.gpa?.toString() ?? '')
@@ -38,6 +43,7 @@ function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () 
   const [ielts, setIelts] = useState(initial.ielts?.toString() ?? '')
   const [toefl, setToefl] = useState(initial.toefl?.toString() ?? '')
   const [workExpYears, setWorkExpYears] = useState(initial.workExpYears?.toString() ?? '')
+  const [age, setAge] = useState(initial.age?.toString() ?? '')
   const [countryCodes, setCountryCodes] = useState(initial.countryCodes)
   const [degreeLevels, setDegreeLevels] = useState(initial.degreeLevels)
   const [fieldsOfStudy, setFieldsOfStudy] = useState(initial.fieldsOfStudy)
@@ -50,6 +56,7 @@ function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () 
       ielts: toNumber(ielts, 9),
       toefl: toNumber(toefl, 120),
       workExpYears: toNumber(workExpYears, 50),
+      age: toAge(age),
       countryCodes,
       degreeLevels,
       fieldsOfStudy,
@@ -149,6 +156,25 @@ function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () 
       </div>
 
       <div className="space-y-2">
+        <Label htmlFor="profile-age">Tuổi</Label>
+        <Input
+          id="profile-age"
+          type="number"
+          inputMode="numeric"
+          min={15}
+          max={80}
+          step="1"
+          placeholder="vd. 27"
+          value={age}
+          onChange={(event) => setAge(event.target.value)}
+        />
+        <p className="text-xs text-slate-500">
+          Dùng cho học bổng có giới hạn tuổi. Mỗi học bổng tính tuổi tại một mốc riêng, hãy xem
+          trang chính thức nếu bạn sát giới hạn.
+        </p>
+      </div>
+
+      <div className="space-y-2">
         <p className="text-sm font-medium">Bạn muốn học gì, ở đâu?</p>
         <div className="flex flex-wrap gap-2">
           <FacetFilter
@@ -216,6 +242,7 @@ export function ProfileMatcherSheet() {
     profile.ielts !== undefined && `IELTS ${profile.ielts}`,
     profile.toefl !== undefined && `TOEFL ${profile.toefl}`,
     profile.workExpYears !== undefined && `${profile.workExpYears} năm KN`,
+    profile.age !== undefined && `${profile.age} tuổi`,
   ]
     .filter(Boolean)
     .join(' · ')
