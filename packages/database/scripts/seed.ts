@@ -13,6 +13,7 @@ import bcrypt from 'bcrypt'
 import { config } from 'dotenv'
 
 import { createPrismaClient, UserRole } from '../src/index'
+import { seedGlobalPathways } from './global-pathways-seed'
 import { seedScholarships } from './scholarship-seed'
 
 config({ path: '.env' })
@@ -86,6 +87,7 @@ async function seed() {
     }
 
     await seedScholarships(prisma)
+    await seedGlobalPathways(prisma)
   } catch (error) {
     console.error('❌ Seed failed:', error)
     process.exit(1)

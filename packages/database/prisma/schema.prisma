@@ -357,3 +357,63 @@ model CrawlerLog {
   @@index([status], map: "crawler_logs_status_idx")
   @@map("crawler_logs")
 }
+
+// ============================================================
+// Visa pathways & exchange rates
+// ============================================================
+
+enum VisaCategory {
+  WORKING_HOLIDAY
+  SKILLED_WORKER
+  JOB_SEEKER
+  INVESTMENT
+  GRADUATE_WORK
+
+  @@map("visa_category")
+}
+
+enum VisaPathwayStatus {
+  OPEN
+  CLOSED
+  UPCOMING
+  BALLOT_SYSTEM
+
+  @@map("visa_pathway_status")
+}
+
+model ExchangeRate {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fromCurrency String   @map("from_currency") @db.VarChar(3)
+  toCurrency   String   @default("VND") @map("to_currency") @db.VarChar(3)
+  /// Units of `toCurrency` for one unit of `fromCurrency`
+  rate         Decimal  @db.Decimal(18, 6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([fromCurrency, toCurrency], map: "exchange_rates_from_to_key")
+  @@map("exchange_rates")
+}
+
+model VisaPathway {
+  id                   String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// ISO 3166-1 alpha-2 country code
+  country              String            @db.VarChar(2)
+  visaSubclass         String            @map("visa_subclass")
+  category             VisaCategory
+  minAge               Int?              @map("min_age")
+  maxAge               Int?              @map("max_age")
+  educationMin         String?           @map("education_min")
+  englishRequirement   String?           @map("english_requirement")
+  financialProofMinVnd Decimal           @map("financial_proof_min_vnd") @db.Decimal(18, 2)
+  quotaPerYear         Int?              @map("quota_per_year")
+  status               VisaPathwayStatus
+  officialUrl          String            @map("official_url")
+  summaryMd            String            @map("summary_md") @db.Text
+  rawMetadata          Json              @default("{}") @map("raw_metadata")
+  createdAt            DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([country, visaSubclass], map: "visa_pathways_country_visa_subclass_key")
+  @@index([category], map: "visa_pathways_category_idx")
+  @@index([status], map: "visa_pathways_status_idx")
+  @@map("visa_pathways")
+}

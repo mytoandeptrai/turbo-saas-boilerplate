@@ -9,6 +9,8 @@ export {
   DegreeLevel,
   CrawlStatus,
   LlmProvider,
+  VisaCategory,
+  VisaPathwayStatus,
 } from '@prisma/client'
 export type {
   User,
@@ -25,6 +27,8 @@ export type {
   UniversityProgram,
   ScholarshipProgramMapping,
   CrawlerLog,
+  ExchangeRate,
+  VisaPathway,
 } from '@prisma/client'
 
 export { createPrismaClient } from './client'
@@ -54,4 +58,5 @@ export type {
   InsertScholarship,
   InsertUniversityProgram,
   InsertCrawlerLog,
+  InsertVisaPathway,
 } from './types'
