@@ -68,6 +68,8 @@ export function formatDate(value: string | null): string {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
+    // Application dates are calendar dates stored at UTC midnight
+    timeZone: 'UTC',
   })
 }
 
