@@ -29,6 +29,7 @@ import { HealthModule } from '@/modules/health/health.module'
 import { IdentityModule } from '@/modules/identity/identity.module'
 import { OrderModule } from '@/modules/order/order.module'
 import { ScheduledTasksModule } from '@/modules/scheduled-tasks/scheduled-tasks.module'
+import { ScholarshipModule } from '@/modules/scholarship/scholarship.module'
 import { TodoModule } from '@/modules/todo/todo.module'
 import { UploadModule } from '@/modules/upload/upload.module'
 
@@ -89,6 +90,7 @@ import type { NestModule, MiddlewareConsumer } from '@nestjs/common'
     ArticleModule, // Article module (rich model DDD example)
     AuthModule, // Auth module (authentication + DDD example)
     IdentityModule, // Identity module (user identity shared subdomain, @Global)
+    ScholarshipModule, // Scholarship intelligence (search, net cost, LLM ingestion)
     OrderModule, // Order module (rich model DDD + 4 advanced HTTP features)
     ScheduledTasksModule, // Scheduled tasks (cron, interval, timeout examples)
     UploadModule, // File upload (Multer + local storage)

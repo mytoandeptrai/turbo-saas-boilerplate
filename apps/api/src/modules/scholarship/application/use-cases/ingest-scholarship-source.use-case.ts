@@ -1,0 +1,187 @@
+import { createHash } from 'node:crypto'
+
+import { Inject, Injectable } from '@nestjs/common'
+
+import {
+  CRAWLER_LOG_REPOSITORY,
+  CrawlStatus,
+} from '@/modules/scholarship/application/ports/crawler-log.repository.port'
+import {
+  LLM_EXTRACTOR,
+  LlmValidationError,
+} from '@/modules/scholarship/application/ports/llm-extractor.port'
+import { PAGE_FETCHER } from '@/modules/scholarship/application/ports/page-fetcher.port'
+import { SCHOLARSHIP_REPOSITORY } from '@/modules/scholarship/application/ports/scholarship.repository.port'
+import { SOURCE_CATALOG } from '@/modules/scholarship/application/ports/source-catalog.port'
+import { UNIVERSITY_PROGRAM_REPOSITORY } from '@/modules/scholarship/application/ports/university-program.repository.port'
+import { ScholarshipProvider } from '@/modules/scholarship/domain/enums/scholarship-provider.enum'
+import { slugify } from '@/modules/scholarship/domain/services/slugify'
+import { EligibilityThresholds } from '@/modules/scholarship/domain/value-objects/eligibility-thresholds.vo'
+
+import type {
+  CrawlerLog,
+  CrawlerLogRepository,
+} from '@/modules/scholarship/application/ports/crawler-log.repository.port'
+import type {
+  ExtractedScholarship,
+  ILlmExtractor,
+  LlmProviderName,
+} from '@/modules/scholarship/application/ports/llm-extractor.port'
+import type { PageFetcher } from '@/modules/scholarship/application/ports/page-fetcher.port'
+import type { ScholarshipRepository } from '@/modules/scholarship/application/ports/scholarship.repository.port'
+import type {
+  SourceCatalog,
+  SourceKind,
+} from '@/modules/scholarship/application/ports/source-catalog.port'
+import type { UniversityProgramRepository } from '@/modules/scholarship/application/ports/university-program.repository.port'
+import type { ScholarshipDraft } from '@/modules/scholarship/domain/models/scholarship'
+
+export interface IngestResult {
+  targetUrl: string
+  status: CrawlStatus
+  /** True when the page content hash matched the last successful crawl and the LLM was skipped */
+  unchanged: boolean
+  providerUsed: LlmProviderName | null
+  recordsIngested: number
+  errorDetails: string | null
+  runDurationMs: number
+}
+
+type Outcome = Omit<IngestResult, 'targetUrl' | 'runDurationMs'> & { contentHash: string | null }
+
+@Injectable()
+export class IngestScholarshipSourceUseCase {
+  constructor(
+    @Inject(PAGE_FETCHER) private readonly pageFetcher: PageFetcher,
+    @Inject(LLM_EXTRACTOR) private readonly llmExtractor: ILlmExtractor,
+    @Inject(SCHOLARSHIP_REPOSITORY) private readonly scholarshipRepository: ScholarshipRepository,
+    @Inject(UNIVERSITY_PROGRAM_REPOSITORY)
+    private readonly programRepository: UniversityProgramRepository,
+    @Inject(CRAWLER_LOG_REPOSITORY) private readonly crawlerLogRepository: CrawlerLogRepository,
+    @Inject(SOURCE_CATALOG) private readonly sourceCatalog: SourceCatalog,
+  ) {}
+
+  /** Ingest one source page. Never throws: every outcome is returned and logged. */
+  async execute(targetUrl: string): Promise<IngestResult> {
+    const startedAt = Date.now()
+    const outcome = await this.#ingest(targetUrl)
+    const runDurationMs = Date.now() - startedAt
+    const { contentHash, unchanged, ...logged } = outcome
+
+    await this.crawlerLogRepository.record({ targetUrl, contentHash, runDurationMs, ...logged })
+
+    return { targetUrl, unchanged, runDurationMs, ...logged }
+  }
+
+  /** Ingest every URL of a source, one page at a time to stay under provider rate limits. */
+  async executeForSource(source: SourceKind, limit: number): Promise<IngestResult[]> {
+    const urls = await this.sourceCatalog.listUrls(source, limit)
+    const results: IngestResult[] = []
+    for (const url of urls) {
+      results.push(await this.execute(url))
+    }
+    return results
+  }
+
+  findLogs(page: number, pageSize: number): Promise<{ data: CrawlerLog[]; total: number }> {
+    return this.crawlerLogRepository.findPaginated(page, pageSize)
+  }
+
+  async #ingest(targetUrl: string): Promise<Outcome> {
+    let contentHash: string | null = null
+    try {
+      const page = await this.pageFetcher.fetch(targetUrl)
+      contentHash = createHash('sha256').update(page.text).digest('hex')
+      const crawledAt = new Date()
+
+      const lastHash = await this.crawlerLogRepository.findLastSuccessfulHash(targetUrl)
+      if (lastHash === contentHash) {
+        await this.scholarshipRepository.touchSource(targetUrl, crawledAt)
+        return success({ contentHash, unchanged: true, providerUsed: null, recordsIngested: 0 })
+      }
+
+      const extraction = await this.llmExtractor.extract(page.text, targetUrl)
+      const drafts = await Promise.all(
+        dedupeBySlug(
+          extraction.scholarships.map((item) => toDraft(item, targetUrl, contentHash!, crawledAt)),
+        ).map(async (draft) => ({ draft, programIds: await this.#eligibleProgramIds(draft) })),
+      )
+      const recordsIngested = await this.scholarshipRepository.replaceForSource(targetUrl, drafts)
+
+      return success({
+        contentHash,
+        unchanged: false,
+        providerUsed: extraction.provider,
+        recordsIngested,
+      })
+    } catch (error) {
+      return {
+        status: error instanceof LlmValidationError ? CrawlStatus.PARSE_ERROR : CrawlStatus.FAILED,
+        unchanged: false,
+        providerUsed: null,
+        recordsIngested: 0,
+        contentHash,
+        errorDetails: error instanceof Error ? error.message : String(error),
+      }
+    }
+  }
+
+  /**
+   * Government scholarships are tenable at any program of the host country,
+   * so they are linked to every known program there with a matching degree.
+   * Other providers are tied to specific institutions the page does not
+   * reliably identify, so they are left unmapped.
+   */
+  async #eligibleProgramIds(draft: ScholarshipDraft): Promise<string[]> {
+    if (draft.provider !== ScholarshipProvider.GOVERNMENT) return []
+    return this.programRepository.findIdsByCountryAndDegrees(draft.countryCode, draft.degreeLevels)
+  }
+}
+
+function success(outcome: Omit<Outcome, 'status' | 'errorDetails'>): Outcome {
+  return { status: CrawlStatus.SUCCESS, errorDetails: null, ...outcome }
+}
+
+function dedupeBySlug(drafts: ScholarshipDraft[]): ScholarshipDraft[] {
+  return [...new Map(drafts.map((draft) => [draft.slug, draft])).values()]
+}
+
+function toDraft(
+  item: ExtractedScholarship,
+  sourceUrl: string,
+  sourceHash: string,
+  crawledAt: Date,
+): ScholarshipDraft {
+  return {
+    slug: slugify(item.title),
+    title: item.title,
+    provider: item.provider,
+    countryCode: item.countryCode,
+    description: item.description,
+    fundingType: item.fundingType,
+    currency: item.currency,
+    degreeLevels: item.degreeLevels,
+    coverage: {
+      coversTuition: item.coversTuition,
+      tuitionCoveragePercent: item.tuitionCoveragePercent,
+      coversAccommodation: item.coversAccommodation,
+      monthlyStipendAmount: item.monthlyStipendAmount,
+      coversHealthInsurance: item.coversHealthInsurance,
+      coversAirfare: item.coversAirfare,
+    },
+    applicationStart: item.applicationStart ? new Date(item.applicationStart) : null,
+    deadline: item.deadline ? new Date(item.deadline) : null,
+    intakeYear: item.intakeYear,
+    intakeSemester: item.intakeSemester,
+    requiresNomination: item.requiresNomination,
+    eligibility: EligibilityThresholds.create({
+      minGpa: item.minGpa,
+      gpaScale: item.gpaScale,
+      minIelts: item.minIelts,
+      minToefl: item.minToefl,
+    }),
+    sourceUrl,
+    sourceHash,
+    lastCrawledAt: crawledAt,
+  }
+}

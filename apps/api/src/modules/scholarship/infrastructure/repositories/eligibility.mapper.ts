@@ -1,0 +1,56 @@
+import { EligibilityThresholds } from '@/modules/scholarship/domain/value-objects/eligibility-thresholds.vo'
+
+import type { GpaScale } from '@/modules/scholarship/domain/value-objects/eligibility-thresholds.vo'
+import type { Prisma } from '@workspace/database'
+
+interface EligibilityColumns {
+  minGpa: Prisma.Decimal | null
+  gpaScale: number | null
+  minIelts: Prisma.Decimal | null
+  minToefl: number | null
+  minWorkExpYears?: number | null
+}
+
+export function toEligibility(row: EligibilityColumns): EligibilityThresholds {
+  return EligibilityThresholds.create({
+    minGpa: row.minGpa?.toNumber() ?? null,
+    gpaScale: row.gpaScale,
+    minIelts: row.minIelts?.toNumber() ?? null,
+    minToefl: row.minToefl,
+    minWorkExpYears: row.minWorkExpYears ?? null,
+  })
+}
+
+/**
+ * Rows a student with this GPA / IELTS band qualifies for. A row without a
+ * requirement always qualifies; GPAs are compared on the row's own scale.
+ */
+export function eligibilityWhere(criteria: {
+  maxRequiredGpa?: { gpa: number; scale: GpaScale }
+  maxRequiredIelts?: number
+}) {
+  const conditions: {
+    OR: (
+      | { minGpa: null }
+      | { gpaScale: number; minGpa: { lte: number } }
+      | { minIelts: null }
+      | { minIelts: { lte: number } }
+    )[]
+  }[] = []
+
+  if (criteria.maxRequiredGpa) {
+    const { gpa, scale } = criteria.maxRequiredGpa
+    const fraction = gpa / scale
+    conditions.push({
+      OR: [
+        { minGpa: null },
+        { gpaScale: 4, minGpa: { lte: fraction * 4 } },
+        { gpaScale: 10, minGpa: { lte: fraction * 10 } },
+      ],
+    })
+  }
+  if (criteria.maxRequiredIelts !== undefined) {
+    conditions.push({ OR: [{ minIelts: null }, { minIelts: { lte: criteria.maxRequiredIelts } }] })
+  }
+  return conditions
+}

@@ -1,0 +1,40 @@
+import type { DegreeLevel } from '@/modules/scholarship/domain/enums/degree-level.enum'
+import type { FundingType } from '@/modules/scholarship/domain/enums/funding-type.enum'
+import type { IntakeSemester } from '@/modules/scholarship/domain/enums/intake-semester.enum'
+import type { ScholarshipProvider } from '@/modules/scholarship/domain/enums/scholarship-provider.enum'
+import type { EligibilityThresholds } from '@/modules/scholarship/domain/value-objects/eligibility-thresholds.vo'
+
+export interface ScholarshipCoverage {
+  coversTuition: boolean
+  /** Share of tuition waived, 0-100 */
+  tuitionCoveragePercent: number
+  coversAccommodation: boolean
+  monthlyStipendAmount: number | null
+  coversHealthInsurance: boolean
+  coversAirfare: boolean
+}
+
+export interface Scholarship {
+  id: string
+  slug: string
+  title: string
+  provider: ScholarshipProvider
+  countryCode: string
+  description: string | null
+  fundingType: FundingType
+  currency: string
+  degreeLevels: DegreeLevel[]
+  coverage: ScholarshipCoverage
+  applicationStart: Date | null
+  deadline: Date | null
+  intakeYear: number | null
+  intakeSemester: IntakeSemester | null
+  requiresNomination: boolean
+  eligibility: EligibilityThresholds
+  sourceUrl: string
+  sourceHash: string
+  lastCrawledAt: Date
+}
+
+/** Everything about a scholarship that comes from its source page. */
+export type ScholarshipDraft = Omit<Scholarship, 'id'>

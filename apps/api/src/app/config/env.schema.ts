@@ -126,6 +126,47 @@ export const envSchema = z.object({
     .default('100000')
     .transform((value) => Number.parseInt(value, 10))
     .refine((value) => value > 0, { message: 'THROTTLE_LIMIT must be greater than 0' }),
+
+  // Scholarship ingestion: primary LLM provider (OpenAI-compatible endpoint)
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_BASE_URL: z.url().default('https://generativelanguage.googleapis.com/v1beta/openai'),
+  GEMINI_MODEL: z.string().default('gemini-3-flash-preview'),
+
+  // Scholarship ingestion: fallback LLM provider (DeepSeek via an OpenAI-compatible endpoint)
+  AGNES_API_KEY: z.string().optional(),
+  LLM_BASE_URL: z.url().default('https://opencode.ai/inference/go/openai/v1'),
+  LLM_MODEL: z.string().default('deepseek-v4.1-flash'),
+  LLM_TIMEOUT_MS: z
+    .string()
+    .default('250000')
+    .transform((value) => Number.parseInt(value, 10))
+    .refine((value) => value >= 1000, { message: 'LLM_TIMEOUT_MS must be at least 1000ms' }),
+
+  // VND per one unit of each currency, e.g. "USD:26000,EUR:30000"
+  EXCHANGE_RATES_VND: z
+    .string()
+    .default(
+      'USD:26000,EUR:30000,GBP:35000,AUD:17500,CAD:19000,JPY:170,KRW:18,TWD:820,HUF:78,CNY:3650,SGD:20000',
+    )
+    .transform((value) =>
+      Object.fromEntries(
+        value
+          .split(',')
+          .map((pair) => pair.trim())
+          .filter(Boolean)
+          .map((pair) => {
+            const [currency = '', rate = ''] = pair.split(':')
+            return [currency.trim().toUpperCase(), Number(rate)] as const
+          }),
+      ),
+    )
+    .refine(
+      (rates) =>
+        Object.entries(rates).every(
+          ([currency, rate]) => /^[A-Z]{3}$/.test(currency) && Number.isFinite(rate) && rate > 0,
+        ),
+      { message: 'EXCHANGE_RATES_VND must look like "USD:26000,EUR:30000"' },
+    ),
 })
 
 /**

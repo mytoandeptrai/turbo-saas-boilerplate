@@ -1,9 +1,3 @@
-/**
- * Domain object fixtures for unit tests
- *
- * Provides standard domain object builders using factory methods or reconstitute,
- * avoiding test-specific constructors.
- */
 import { Article } from '@/modules/article/domain/aggregates/article.aggregate'
 import { Content } from '@/modules/article/domain/value-objects/content.vo'
 import { Slug } from '@/modules/article/domain/value-objects/slug.vo'
@@ -14,6 +8,17 @@ import { Order } from '@/modules/order/domain/aggregates/order.aggregate'
 import { OrderStatus } from '@/modules/order/domain/enums/order-status.enum'
 import { Money } from '@/modules/order/domain/value-objects/money.vo'
 import { OrderItem } from '@/modules/order/domain/value-objects/order-item.vo'
+/**
+ * Domain object fixtures for unit tests
+ *
+ * Provides standard domain object builders using factory methods or reconstitute,
+ * avoiding test-specific constructors.
+ */
+import { EligibilityThresholds } from '@/modules/scholarship/domain/value-objects/eligibility-thresholds.vo'
+
+import type { Scholarship } from '@/modules/scholarship/domain/models/scholarship'
+import type { UniversityProgram } from '@/modules/scholarship/domain/models/university-program'
+
 // ============================================================
 // Auth fixtures
 // ============================================================
@@ -193,9 +198,7 @@ export const ArticleFixtures = {
 // ============================================================
 
 export const UserFixtures = {
-  user(
-    overrides?: Partial<{ id: string; name: string; email: string; role: 'ADMIN' | 'USER' }>,
-  ) {
+  user(overrides?: Partial<{ id: string; name: string; email: string; role: 'ADMIN' | 'USER' }>) {
     return {
       id: overrides?.id ?? 'user-id-1',
       name: overrides?.name ?? 'Test User',
@@ -213,5 +216,62 @@ export const UserFixtures = {
 
   admin(overrides?: Partial<{ id: string; email: string }>) {
     return UserFixtures.user({ ...overrides, role: 'ADMIN' })
+  },
+}
+
+// ============================================================
+// Scholarship fixtures
+// ============================================================
+
+export const ScholarshipFixtures = {
+  scholarship(overrides?: Partial<Scholarship>): Scholarship {
+    return {
+      id: 'scholarship-id-1',
+      slug: 'taiwan-moe-scholarship',
+      title: 'Taiwan MOE Scholarship',
+      provider: 'GOVERNMENT',
+      countryCode: 'TW',
+      description: null,
+      fundingType: 'FULL_RIDE',
+      currency: 'TWD',
+      degreeLevels: ['BACHELOR', 'MASTER', 'PHD'],
+      coverage: {
+        coversTuition: true,
+        tuitionCoveragePercent: 100,
+        coversAccommodation: false,
+        monthlyStipendAmount: 20_000,
+        coversHealthInsurance: false,
+        coversAirfare: false,
+      },
+      applicationStart: new Date('2027-02-01T00:00:00.000Z'),
+      deadline: new Date('2027-03-31T00:00:00.000Z'),
+      intakeYear: 2027,
+      intakeSemester: 'FALL',
+      requiresNomination: false,
+      eligibility: EligibilityThresholds.create({ minGpa: 3, gpaScale: 4, minIelts: 6 }),
+      sourceUrl: 'https://example.org/taiwan-moe',
+      sourceHash: 'a'.repeat(64),
+      lastCrawledAt: new Date('2027-01-01T00:00:00.000Z'),
+      ...overrides,
+    }
+  },
+
+  program(overrides?: Partial<UniversityProgram>): UniversityProgram {
+    return {
+      id: 'program-id-1',
+      slug: 'ntu-msc-computer-science',
+      universityName: 'National Taiwan University',
+      countryCode: 'TW',
+      city: 'Taipei',
+      programName: 'MSc Computer Science',
+      degreeLevel: 'MASTER',
+      durationMonths: 24,
+      annualTuition: 100_000,
+      tuitionCurrency: 'TWD',
+      estimatedAnnualLivingCost: 180_000,
+      livingCostCurrency: 'TWD',
+      eligibility: EligibilityThresholds.create({ minGpa: 3, gpaScale: 4, minIelts: 6.5 }),
+      ...overrides,
+    }
   },
 }
