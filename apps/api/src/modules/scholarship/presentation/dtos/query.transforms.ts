@@ -12,10 +12,15 @@ export function CsvArray(options: { upperCase?: boolean } = {}) {
   })
 }
 
+/**
+ * Reads the raw query value: implicit conversion has already turned any
+ * non-empty string, including "false", into `true` by the time `value` is set.
+ */
 export function QueryBoolean() {
-  return Transform(({ value }: { value: unknown }) => {
-    if (value === 'true' || value === true) return true
-    if (value === 'false' || value === false) return false
-    return value
+  return Transform(({ obj, key }: { obj: Record<string, unknown>; key: string }) => {
+    const raw = obj[key]
+    if (raw === 'true' || raw === true) return true
+    if (raw === 'false' || raw === false) return false
+    return raw
   })
 }
