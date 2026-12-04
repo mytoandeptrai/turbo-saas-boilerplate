@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   curatedScholarshipGuide,
-  curatedWorkExperience,
+  curatedEligibility,
 } from '@/modules/scholarship/domain/guides/curated-scholarship-guides'
 import { generalScholarshipGuide } from '@/modules/scholarship/domain/guides/general-scholarship-guide'
 import { programApplicationGuide } from '@/modules/scholarship/domain/guides/program-guides'
@@ -47,7 +47,25 @@ describe('curatedScholarshipGuide', () => {
 
     expect(curatedScholarshipGuide('GB', title)?.origin).toBe('CURATED')
     expect(curatedScholarshipGuide('JP', title)?.origin).toBe('CURATED')
-    expect(curatedWorkExperience('GB', title)?.minWorkExpYears).toBe(3)
+    expect(curatedEligibility('GB', title)?.minWorkExpYears).toBe(3)
+  })
+
+  it('carries the thresholds stated on the official eligibility page', () => {
+    expect(curatedEligibility('AU', 'Australia Awards Scholarships')).toEqual({
+      minWorkExpYears: 2,
+      minGpa: 7,
+      gpaScale: 10,
+      minIelts: 6,
+      minToefl: 73,
+    })
+    expect(curatedEligibility('US', 'Fulbright Foreign Student Program')).toMatchObject({
+      minGpa: null,
+      minIelts: 6.5,
+      minToefl: 80,
+    })
+    expect(curatedEligibility('JP', 'ADB-Japan Scholarship Program')?.minWorkExpYears).toBe(2)
+    expect(curatedEligibility('AU', 'Australia Awards Mekong-Australia Partnership')).toBeNull()
+    expect(curatedEligibility('DE', 'DAAD Research Grants')).toBeNull()
   })
 
   it('labels applicant blogs as unofficial sources', () => {

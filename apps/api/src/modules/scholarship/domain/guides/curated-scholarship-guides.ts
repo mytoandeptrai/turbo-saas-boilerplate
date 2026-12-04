@@ -818,7 +818,7 @@ const CURATED_GUIDES: CuratedGuide[] = [
   ...UNIVERSITY_CURATED_GUIDES,
 ]
 
-function matchesCountry(entry: CuratedGuide, countryCode: string): boolean {
+function matchesCountry(entry: Pick<CuratedGuide, 'countryCode'>, countryCode: string): boolean {
   return entry.countryCode === null || entry.countryCode === countryCode
 }
 
@@ -833,29 +833,64 @@ export function curatedScholarshipGuide(
   return match ? { ...match.guide, origin: GuideOrigin.CURATED, reviewedAt: REVIEWED_AT } : null
 }
 
+interface CuratedEligibility {
+  countryCode: string | null
+  title: RegExp
+  minWorkExpYears?: number
+  /** Null when the page says there is no minimum */
+  minGpa?: number | null
+  gpaScale?: number
+  minIelts?: number
+  minToefl?: number
+}
+
+function rule(
+  guide: Pick<CuratedGuide, 'countryCode' | 'title'>,
+  thresholds: Omit<CuratedEligibility, 'countryCode' | 'title'>,
+): CuratedEligibility {
+  return { countryCode: guide.countryCode, title: guide.title, ...thresholds }
+}
+
 /**
- * Work experience rules read off the official eligibility pages. Hour-based
- * rules are converted at 2,000 hours a year.
+ * Eligibility rules read off the official eligibility pages. Hour-based work
+ * rules are converted at 2,000 hours a year. Only what a page states as a
+ * condition to apply is listed; a rule that depends on the host university is
+ * left out.
  */
-const CURATED_WORK_EXPERIENCE: { guide: CuratedGuide; minWorkExpYears: number }[] = [
+const CURATED_ELIGIBILITY: CuratedEligibility[] = [
   // "Two years", defined as 2,800 hours
-  { guide: CHEVENING, minWorkExpYears: 1.4 },
-  { guide: FULBRIGHT, minWorkExpYears: 2 },
-  // 24 months of relevant full-time work in Vietnam
-  { guide: AUSTRALIA_AWARDS, minWorkExpYears: 2 },
+  rule(CHEVENING, { minWorkExpYears: 1.4 }),
+  // Two years after the bachelor's degree; TOEFL iBT 80 or IELTS 6.5; no minimum GPA
+  rule(FULBRIGHT, { minWorkExpYears: 2, minGpa: null, minIelts: 6.5, minToefl: 80 }),
+  // 24 months of relevant full-time work in Vietnam. GPA and English follow the
+  // private sector and Vietnamese NGO group; public sector applicants need 6.5
+  // and may apply without a test result.
+  rule(AUSTRALIA_AWARDS, {
+    minWorkExpYears: 2,
+    minGpa: 7,
+    gpaScale: 10,
+    minIelts: 6,
+    minToefl: 73,
+  }),
   // 3,000 hours for applicants from Vietnam
-  { guide: SWEDISH_INSTITUTE, minWorkExpYears: 1.5 },
+  rule(SWEDISH_INSTITUTE, { minWorkExpYears: 1.5 }),
   // 3 years of paid development-related work since the bachelor's degree
-  { guide: JJ_WBGSP, minWorkExpYears: 3 },
+  rule(JJ_WBGSP, { minWorkExpYears: 3 }),
+  // Two years of full-time professional work after a university degree
+  { countryCode: null, title: /ADB.*japan scholarship/i, minWorkExpYears: 2 },
+  // Two years of related professional work after the bachelor's degree
+  { countryCode: 'DE', title: /\bEPOS\b|development-related postgraduate/i, minWorkExpYears: 2 },
 ]
 
-/** The hand-checked work experience rule of a major scholarship, or null when there is none. */
-export function curatedWorkExperience(
+/** The hand-checked eligibility rules of a major scholarship, or null when there are none. */
+export function curatedEligibility(
   countryCode: string,
   title: string,
-): { minWorkExpYears: number; valuesWorkExperience: true } | null {
-  const match = CURATED_WORK_EXPERIENCE.find(
-    ({ guide }) => matchesCountry(guide, countryCode) && guide.title.test(title),
+): Omit<CuratedEligibility, 'countryCode' | 'title'> | null {
+  const match = CURATED_ELIGIBILITY.find(
+    (entry) => matchesCountry(entry, countryCode) && entry.title.test(title),
   )
-  return match ? { minWorkExpYears: match.minWorkExpYears, valuesWorkExperience: true } : null
+  if (!match) return null
+  const { countryCode: _country, title: _title, ...thresholds } = match
+  return thresholds
 }
