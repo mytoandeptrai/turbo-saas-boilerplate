@@ -10,6 +10,8 @@ describe('isPublicPath', () => {
     '/programs/3f0c',
     '/visa-pathways',
     '/visa-pathways/3f0c',
+    '/gioi-thieu',
+    '/lien-he',
     '/chinh-sach-bao-mat',
     '/dieu-khoan-su-dung',
     '/robots.txt',

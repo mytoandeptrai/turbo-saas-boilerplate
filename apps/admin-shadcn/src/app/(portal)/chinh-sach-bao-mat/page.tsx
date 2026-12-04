@@ -25,7 +25,7 @@ const SECTIONS: LegalSection[] = [
   {
     heading: 'Hồ sơ so khớp chỉ lưu trên trình duyệt của bạn',
     paragraphs: [
-      `Khi bạn nhập GPA, điểm IELTS, TOEFL hoặc số năm kinh nghiệm để so khớp, các giá trị này được lưu trong bộ nhớ của trình duyệt trên thiết bị của bạn, không gắn với tài khoản nào.`,
+      `Khi bạn nhập GPA, điểm IELTS, TOEFL, số năm kinh nghiệm, tuổi hoặc quốc gia, bậc học, ngành mong muốn để so khớp, các giá trị này được lưu trong bộ nhớ của trình duyệt trên thiết bị của bạn, không gắn với tài khoản nào.`,
       `Để xếp mức phù hợp, các giá trị đó được gửi kèm yêu cầu tra cứu tới máy chủ của chúng tôi và không được lưu vào cơ sở dữ liệu. Danh sách giấy tờ bạn đã đánh dấu trong các hướng dẫn cũng chỉ lưu trên trình duyệt.`,
       `Bạn có thể xoá hồ sơ bất cứ lúc nào bằng nút “Xoá hồ sơ”, hoặc xoá dữ liệu trang web trong trình duyệt.`,
     ],

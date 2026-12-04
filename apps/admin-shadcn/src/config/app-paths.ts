@@ -36,6 +36,14 @@ export const appPaths = {
     detail: { getHref: (slug: string) => `/visa-pathways/${slug}` },
     country: { getHref: (countrySlug: string) => `/visa-pathways/quoc-gia/${countrySlug}` },
   },
+  about: {
+    href: '/gioi-thieu',
+    label: 'Giới thiệu',
+  },
+  contact: {
+    href: '/lien-he',
+    label: 'Liên hệ',
+  },
   privacy: {
     href: '/chinh-sach-bao-mat',
     label: 'Chính sách bảo mật',

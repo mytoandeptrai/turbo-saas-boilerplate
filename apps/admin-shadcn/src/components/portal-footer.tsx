@@ -19,6 +19,12 @@ export function PortalFooter() {
           <Link href={appPaths.visaPathways.href} className={LINK}>
             {appPaths.visaPathways.label}
           </Link>
+          <Link href={appPaths.about.href} className={LINK}>
+            {appPaths.about.label}
+          </Link>
+          <Link href={appPaths.contact.href} className={LINK}>
+            {appPaths.contact.label}
+          </Link>
           <Link href={appPaths.privacy.href} className={LINK}>
             {appPaths.privacy.label}
           </Link>

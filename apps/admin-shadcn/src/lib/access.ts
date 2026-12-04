@@ -7,6 +7,8 @@ const PUBLIC_SECTIONS = [
   '/scholarships',
   '/programs',
   '/visa-pathways',
+  '/gioi-thieu',
+  '/lien-he',
   '/chinh-sach-bao-mat',
   '/dieu-khoan-su-dung',
 ]

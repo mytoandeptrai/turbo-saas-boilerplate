@@ -24,6 +24,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl(appPaths.home.href), changeFrequency: 'daily', priority: 1 },
     { url: absoluteUrl(appPaths.scholarships.href), changeFrequency: 'daily', priority: 0.9 },
     { url: absoluteUrl(appPaths.visaPathways.href), changeFrequency: 'weekly', priority: 0.9 },
+    { url: absoluteUrl(appPaths.about.href), changeFrequency: 'monthly', priority: 0.5 },
+    { url: absoluteUrl(appPaths.contact.href), changeFrequency: 'yearly', priority: 0.4 },
     { url: absoluteUrl(appPaths.privacy.href), changeFrequency: 'yearly', priority: 0.3 },
     { url: absoluteUrl(appPaths.terms.href), changeFrequency: 'yearly', priority: 0.3 },
     // Only countries that have content: an empty landing page is not worth indexing
