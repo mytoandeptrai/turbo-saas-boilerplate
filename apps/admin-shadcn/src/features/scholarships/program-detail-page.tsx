@@ -18,7 +18,10 @@ import {
   Fact,
 } from '@/features/scholarships/components/detail-layout'
 import { NetCostWidget } from '@/features/scholarships/components/net-cost-widget'
-import { MatchCategoryBadge } from '@/features/scholarships/components/scholarship-badges'
+import {
+  MatchCategoryBadge,
+  MatchReasons,
+} from '@/features/scholarships/components/scholarship-badges'
 import {
   countryName,
   DEGREE_LABELS,
@@ -73,6 +76,12 @@ export function ProgramDetailPage({ id, initialData }: ProgramDetailPageProps) {
       subtitle={`${data.universityName} · ${data.city}, ${countryName(data.countryCode)}`}
       badges={data.matchCategory && <MatchCategoryBadge category={data.matchCategory} />}
     >
+      {data.matchReasons.length > 0 && (
+        <section className="rounded-xl border border-stone-200 bg-white p-5">
+          <h2 className="mb-2 text-sm font-semibold text-slate-900">Vì sao xếp mức này</h2>
+          <MatchReasons reasons={data.matchReasons} />
+        </section>
+      )}
       <dl className="grid gap-4 rounded-xl border border-stone-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-5">
         <Fact label="Bậc học">{DEGREE_LABELS[data.degreeLevel]}</Fact>
         {data.fieldOfStudy && <Fact label="Ngành">{FIELD_LABELS[data.fieldOfStudy]}</Fact>}

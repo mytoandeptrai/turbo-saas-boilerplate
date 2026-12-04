@@ -55,6 +55,60 @@ describe('eligibilityThresholds value object', () => {
     })
   })
 
+  describe('assess', () => {
+    it('explains each judged criterion on the scale of the student', () => {
+      const { category, reasons } = thresholds.assess({ gpa: 6, gpaScale: 10, ielts: 7 })
+
+      expect(category).toBe('REACH')
+      expect(reasons).toEqual([
+        { criterion: 'GPA', status: 'MISSING', required: 7.5, actual: 6 },
+        { criterion: 'IELTS', status: 'MET', required: 6.5, actual: 7 },
+      ])
+    })
+
+    it('accepts either language test and reports the better result', () => {
+      const both = EligibilityThresholds.create({ minIelts: 6.5, minToefl: 90 })
+
+      expect(both.assess({ ielts: 5, toefl: 95 }).reasons).toEqual([
+        { criterion: 'TOEFL', status: 'MET', required: 90, actual: 95 },
+      ])
+      expect(both.match({ toefl: 86 })).toBe('TARGET')
+      expect(both.match({ toefl: 70 })).toBe('REACH')
+    })
+
+    it('treats a work experience minimum as a hard condition', () => {
+      const experienced = EligibilityThresholds.create({ minWorkExpYears: 2 })
+
+      expect(experienced.match({ workExpYears: 2 })).toBe('SAFETY')
+      expect(experienced.assess({ workExpYears: 1.5 })).toEqual({
+        category: 'REACH',
+        reasons: [{ criterion: 'WORK_EXPERIENCE', status: 'MISSING', required: 2, actual: 1.5 }],
+      })
+    })
+
+    it('does not let experience make up for a missed GPA requirement', () => {
+      const strict = EligibilityThresholds.create({
+        minGpa: 3,
+        gpaScale: 4,
+        minWorkExpYears: 2,
+        valuesWorkExperience: true,
+      })
+
+      expect(strict.match({ gpa: 2.2, gpaScale: 4, workExpYears: 10 })).toBe('REACH')
+    })
+
+    it('counts solid experience in favour where no minimum is stated but it is valued', () => {
+      const valued = EligibilityThresholds.create({ valuesWorkExperience: true })
+
+      expect(valued.assess({ gpa: 2.2, gpaScale: 4, workExpYears: 5 })).toEqual({
+        category: 'SAFETY',
+        reasons: [{ criterion: 'WORK_EXPERIENCE', status: 'ADVANTAGE', required: null, actual: 5 }],
+      })
+      expect(valued.match({ workExpYears: 1 })).toBeNull()
+      expect(EligibilityThresholds.create({}).match({ workExpYears: 5 })).toBeNull()
+    })
+  })
+
   describe('minGpaOnScale', () => {
     it('re-expresses the requirement on another scale', () => {
       expect(thresholds.minGpaOnScale(10)).toBe(7.5)

@@ -8,7 +8,8 @@ interface EligibilityColumns {
   gpaScale: number | null
   minIelts: Prisma.Decimal | null
   minToefl: number | null
-  minWorkExpYears?: number | null
+  minWorkExpYears?: Prisma.Decimal | number | null
+  valuesWorkExperience?: boolean
 }
 
 export function toEligibility(row: EligibilityColumns): EligibilityThresholds {
@@ -17,7 +18,11 @@ export function toEligibility(row: EligibilityColumns): EligibilityThresholds {
     gpaScale: row.gpaScale,
     minIelts: row.minIelts?.toNumber() ?? null,
     minToefl: row.minToefl,
-    minWorkExpYears: row.minWorkExpYears ?? null,
+    minWorkExpYears:
+      row.minWorkExpYears === null || row.minWorkExpYears === undefined
+        ? null
+        : Number(row.minWorkExpYears),
+    valuesWorkExperience: row.valuesWorkExperience ?? false,
   })
 }
 
@@ -27,12 +32,13 @@ function roundGpa(value: number): number {
 }
 
 /**
- * Rows a student with this GPA / IELTS band qualifies for. A row without a
+ * Rows a student with this GPA / IELTS band / work experience qualifies for. A row without a
  * requirement always qualifies; GPAs are compared on the row's own scale.
  */
 export function eligibilityWhere(criteria: {
   maxRequiredGpa?: { gpa: number; scale: GpaScale }
   maxRequiredIelts?: number
+  maxRequiredWorkExpYears?: number
 }) {
   const conditions: {
     OR: (
@@ -40,6 +46,8 @@ export function eligibilityWhere(criteria: {
       | { gpaScale: number; minGpa: { lte: number } }
       | { minIelts: null }
       | { minIelts: { lte: number } }
+      | { minWorkExpYears: null }
+      | { minWorkExpYears: { lte: number } }
     )[]
   }[] = []
 
@@ -56,6 +64,14 @@ export function eligibilityWhere(criteria: {
   }
   if (criteria.maxRequiredIelts !== undefined) {
     conditions.push({ OR: [{ minIelts: null }, { minIelts: { lte: criteria.maxRequiredIelts } }] })
+  }
+  if (criteria.maxRequiredWorkExpYears !== undefined) {
+    conditions.push({
+      OR: [
+        { minWorkExpYears: null },
+        { minWorkExpYears: { lte: criteria.maxRequiredWorkExpYears } },
+      ],
+    })
   }
   return conditions
 }

@@ -7,6 +7,10 @@ import { FundingType } from '@/modules/scholarship/domain/enums/funding-type.enu
 import { IntakeSemester } from '@/modules/scholarship/domain/enums/intake-semester.enum'
 import { MatchCategory } from '@/modules/scholarship/domain/enums/match-category.enum'
 import { ScholarshipProvider } from '@/modules/scholarship/domain/enums/scholarship-provider.enum'
+import {
+  MatchCriterion,
+  MatchReasonStatus,
+} from '@/modules/scholarship/domain/value-objects/eligibility-thresholds.vo'
 import { ApplicationGuideDto } from '@/modules/scholarship/presentation/dtos/application-guide.dto'
 import { OffsetListResponseDto } from '@/shared-kernel/infrastructure/dtos/list-response.dto'
 
@@ -44,6 +48,9 @@ export class EligibilityDto {
   @ApiProperty({ type: Number, nullable: true, example: 2 })
   minWorkExpYears: number | null
 
+  @ApiProperty({ description: 'Selection weighs professional experience' })
+  valuesWorkExperience: boolean
+
   static fromDomain(eligibility: EligibilityThresholds): EligibilityDto {
     return {
       minGpa: eligibility.minGpa,
@@ -51,8 +58,30 @@ export class EligibilityDto {
       minIelts: eligibility.minIelts,
       minToefl: eligibility.minToefl,
       minWorkExpYears: eligibility.minWorkExpYears,
+      valuesWorkExperience: eligibility.valuesWorkExperience,
     }
   }
+}
+
+export class MatchReasonDto {
+  @ApiProperty({ enum: MatchCriterion })
+  criterion: MatchCriterion
+
+  @ApiProperty({
+    enum: MatchReasonStatus,
+    description: 'ADVANTAGE: nothing is required, but the selection favours what the student has',
+  })
+  status: MatchReasonStatus
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'Threshold on the scale of the student value; null when nothing is required',
+  })
+  required: number | null
+
+  @ApiProperty({ description: 'The student value that was judged' })
+  actual: number
 }
 
 export class ScholarshipDto {
@@ -232,11 +261,15 @@ export class ScholarshipListItemDto extends ScholarshipDto {
   })
   matchCategory: MatchCategory | null
 
+  @ApiProperty({ type: () => MatchReasonDto, isArray: true })
+  matchReasons: MatchReasonDto[]
+
   static fromItem(item: ScholarshipSearchItem): ScholarshipListItemDto {
     return {
       ...ScholarshipDto.fromDomain(item.scholarship),
       applicationStatus: item.applicationStatus,
       matchCategory: item.matchCategory,
+      matchReasons: item.matchReasons,
     }
   }
 }
@@ -269,8 +302,15 @@ export class ProgramListItemDto extends ProgramDto {
   })
   matchCategory: MatchCategory | null
 
+  @ApiProperty({ type: () => MatchReasonDto, isArray: true })
+  matchReasons: MatchReasonDto[]
+
   static fromItem(item: ProgramSearchItem): ProgramListItemDto {
-    return { ...ProgramDto.fromDomain(item.program), matchCategory: item.matchCategory }
+    return {
+      ...ProgramDto.fromDomain(item.program),
+      matchCategory: item.matchCategory,
+      matchReasons: item.matchReasons,
+    }
   }
 }
 

@@ -204,6 +204,8 @@ function toRow(draft: ScholarshipDraft): Prisma.ScholarshipCreateInput {
     gpaScale: eligibility.gpaScale,
     minIelts: eligibility.minIelts,
     minToefl: eligibility.minToefl,
+    minWorkExpYears: eligibility.minWorkExpYears,
+    valuesWorkExperience: eligibility.valuesWorkExperience,
   }
 }
 

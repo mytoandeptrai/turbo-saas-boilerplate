@@ -30,10 +30,18 @@ function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () 
   const [gpa, setGpa] = useState(initial.gpa?.toString() ?? '')
   const [gpaScale, setGpaScale] = useState<4 | 10>(initial.gpaScale)
   const [ielts, setIelts] = useState(initial.ielts?.toString() ?? '')
+  const [toefl, setToefl] = useState(initial.toefl?.toString() ?? '')
+  const [workExpYears, setWorkExpYears] = useState(initial.workExpYears?.toString() ?? '')
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
-    setProfile({ gpa: toNumber(gpa, gpaScale), gpaScale, ielts: toNumber(ielts, 9) })
+    setProfile({
+      gpa: toNumber(gpa, gpaScale),
+      gpaScale,
+      ielts: toNumber(ielts, 9),
+      toefl: toNumber(toefl, 120),
+      workExpYears: toNumber(workExpYears, 50),
+    })
     onDone()
   }
 
@@ -75,19 +83,54 @@ function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () 
         </div>
       </div>
 
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-2">
+          <Label htmlFor="profile-ielts">Điểm IELTS tổng</Label>
+          <Input
+            id="profile-ielts"
+            type="number"
+            inputMode="decimal"
+            min={0}
+            max={9}
+            step="0.5"
+            placeholder="vd. 6.5"
+            value={ielts}
+            onChange={(event) => setIelts(event.target.value)}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="profile-toefl">Điểm TOEFL iBT</Label>
+          <Input
+            id="profile-toefl"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={120}
+            step="1"
+            placeholder="vd. 90"
+            value={toefl}
+            onChange={(event) => setToefl(event.target.value)}
+          />
+        </div>
+      </div>
+
       <div className="space-y-2">
-        <Label htmlFor="profile-ielts">Điểm IELTS tổng</Label>
+        <Label htmlFor="profile-work-exp">Số năm kinh nghiệm làm việc</Label>
         <Input
-          id="profile-ielts"
+          id="profile-work-exp"
           type="number"
           inputMode="decimal"
           min={0}
-          max={9}
+          max={50}
           step="0.5"
-          placeholder="vd. 6.5"
-          value={ielts}
-          onChange={(event) => setIelts(event.target.value)}
+          placeholder="vd. 3"
+          value={workExpYears}
+          onChange={(event) => setWorkExpYears(event.target.value)}
         />
+        <p className="text-xs text-slate-500">
+          Tính thời gian đi làm toàn thời gian. Học bổng yêu cầu kinh nghiệm tối thiểu sẽ được so
+          với số này; học bổng coi trọng kinh nghiệm sẽ ghi nhận đây là điểm cộng.
+        </p>
       </div>
 
       <dl className="space-y-3 rounded-lg border border-stone-200 bg-[#FAF9F6] p-4 text-sm text-slate-700">
@@ -95,7 +138,7 @@ function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () 
           <dt className="w-16 shrink-0">
             <MatchCategoryBadge category="SAFETY" />
           </dt>
-          <dd>Bạn đạt hoặc vượt mọi yêu cầu GPA và IELTS được nêu.</dd>
+          <dd>Bạn đạt hoặc vượt mọi yêu cầu về điểm, ngoại ngữ và kinh nghiệm được nêu.</dd>
         </div>
         <div className="flex items-start gap-3">
           <dt className="w-16 shrink-0">
@@ -107,7 +150,7 @@ function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () 
           <dt className="w-16 shrink-0">
             <MatchCategoryBadge category="REACH" />
           </dt>
-          <dd>Còn cách xa yêu cầu; nên cải thiện hồ sơ trước khi nộp.</dd>
+          <dd>Còn cách xa một yêu cầu, hoặc chưa đủ số năm kinh nghiệm bắt buộc.</dd>
         </div>
       </dl>
 
@@ -128,6 +171,8 @@ export function ProfileMatcherSheet() {
   const summary = [
     profile.gpa !== undefined && `GPA ${profile.gpa}/${profile.gpaScale}`,
     profile.ielts !== undefined && `IELTS ${profile.ielts}`,
+    profile.toefl !== undefined && `TOEFL ${profile.toefl}`,
+    profile.workExpYears !== undefined && `${profile.workExpYears} năm KN`,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -146,7 +191,8 @@ export function ProfileMatcherSheet() {
         <SheetHeader>
           <SheetTitle>Hồ sơ học sinh</SheetTitle>
           <SheetDescription>
-            Nhập GPA và điểm IELTS để xếp mỗi kết quả vào nhóm An toàn, Vừa sức hoặc Thử thách.
+            Nhập GPA, điểm ngoại ngữ và số năm kinh nghiệm để xếp mỗi kết quả vào nhóm An toàn, Vừa
+            sức hoặc Thử thách.
           </SheetDescription>
         </SheetHeader>
         {open && <ProfileForm initial={profile} onDone={() => setOpen(false)} />}

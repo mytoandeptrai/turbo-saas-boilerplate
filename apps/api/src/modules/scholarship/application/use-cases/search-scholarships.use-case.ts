@@ -20,7 +20,11 @@ import type { MatchCategory } from '@/modules/scholarship/domain/enums/match-cat
 import type { ApplicationGuide } from '@/modules/scholarship/domain/models/application-guide'
 import type { Scholarship } from '@/modules/scholarship/domain/models/scholarship'
 import type { UniversityProgram } from '@/modules/scholarship/domain/models/university-program'
-import type { StudentProfile } from '@/modules/scholarship/domain/value-objects/eligibility-thresholds.vo'
+import type {
+  EligibilityThresholds,
+  MatchReason,
+  StudentProfile,
+} from '@/modules/scholarship/domain/value-objects/eligibility-thresholds.vo'
 
 export interface SearchScholarshipsInput extends StudentProfile {
   q?: string
@@ -43,6 +47,8 @@ export interface ScholarshipSearchItem {
   applicationStatus: ApplicationStatus
   /** Null when no student profile was supplied */
   matchCategory: MatchCategory | null
+  /** Which criteria decided the category; empty without a profile */
+  matchReasons: MatchReason[]
 }
 
 export interface ScholarshipDetail extends ScholarshipSearchItem {
@@ -113,11 +119,9 @@ export function toProfile(input: StudentProfile): StudentProfile {
   return {
     ...(hasGpa && { gpa: input.gpa, gpaScale: input.gpaScale }),
     ...(input.ielts !== undefined && { ielts: input.ielts }),
+    ...(input.toefl !== undefined && { toefl: input.toefl }),
+    ...(input.workExpYears !== undefined && { workExpYears: input.workExpYears }),
   }
-}
-
-export function hasProfile(profile: StudentProfile): boolean {
-  return profile.gpa !== undefined || profile.ielts !== undefined
 }
 
 export function eligibilityFilters(profile: StudentProfile) {
@@ -127,7 +131,16 @@ export function eligibilityFilters(profile: StudentProfile) {
         maxRequiredGpa: { gpa: profile.gpa, scale: profile.gpaScale },
       }),
     ...(profile.ielts !== undefined && { maxRequiredIelts: profile.ielts }),
+    ...(profile.workExpYears !== undefined && { maxRequiredWorkExpYears: profile.workExpYears }),
   }
+}
+
+export function toMatch(
+  eligibility: EligibilityThresholds,
+  profile: StudentProfile,
+): { matchCategory: MatchCategory | null; matchReasons: MatchReason[] } {
+  const { category, reasons } = eligibility.assess(profile)
+  return { matchCategory: category, matchReasons: reasons }
 }
 
 function resolveFundingTypes(
@@ -147,6 +160,6 @@ function toItem(
   return {
     scholarship,
     applicationStatus: applicationStatusAt(scholarship, now),
-    matchCategory: hasProfile(profile) ? scholarship.eligibility.match(profile) : null,
+    ...toMatch(scholarship.eligibility, profile),
   }
 }

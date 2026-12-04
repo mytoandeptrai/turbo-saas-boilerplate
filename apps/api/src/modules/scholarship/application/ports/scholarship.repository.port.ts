@@ -16,6 +16,7 @@ export interface ScholarshipSearchCriteria {
   maxRequiredGpa?: { gpa: number; scale: GpaScale }
   /** Keep only scholarships whose IELTS requirement is at most this band */
   maxRequiredIelts?: number
+  maxRequiredWorkExpYears?: number
   sortBy: ScholarshipSortField
   sortOrder: 'asc' | 'desc'
   page: number

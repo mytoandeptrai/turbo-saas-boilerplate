@@ -1,9 +1,14 @@
 import { Badge } from '@workspace/ui/components/badge'
 import { cn } from '@workspace/ui/lib/utils'
 
-import { FUNDING_LABELS } from '@/features/scholarships/format'
+import { FUNDING_LABELS, formatMatchReason } from '@/features/scholarships/format'
 
-import type { FundingType, MatchCategory, Scholarship } from '@/features/scholarships/format'
+import type {
+  FundingType,
+  MatchCategory,
+  MatchReason,
+  Scholarship,
+} from '@/features/scholarships/format'
 
 const TONES = {
   positive: 'border-emerald-200 bg-emerald-50 text-emerald-800',
@@ -43,6 +48,27 @@ const MATCH: Record<MatchCategory, { label: string; tone: keyof typeof TONES }> 
 export function MatchCategoryBadge({ category }: { category: MatchCategory | null }) {
   if (!category) return <span className="text-muted-foreground">—</span>
   return <ToneBadge tone={MATCH[category].tone}>{MATCH[category].label}</ToneBadge>
+}
+
+const REASON_TONES: Record<MatchReason['status'], string> = {
+  MET: 'text-emerald-700',
+  ADVANTAGE: 'text-emerald-700',
+  CLOSE: 'text-amber-700',
+  MISSING: 'text-red-700',
+}
+
+/** Why a result landed in its match category, one line per judged criterion. */
+export function MatchReasons({ reasons }: { reasons: MatchReason[] | undefined }) {
+  if (!reasons?.length) return null
+  return (
+    <ul className="space-y-0.5 text-xs" aria-label="Lý do xếp hạng">
+      {reasons.map((reason) => (
+        <li key={reason.criterion} className={REASON_TONES[reason.status]}>
+          {formatMatchReason(reason)}
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 export function FundingTypeBadge({ fundingType }: { fundingType: FundingType }) {

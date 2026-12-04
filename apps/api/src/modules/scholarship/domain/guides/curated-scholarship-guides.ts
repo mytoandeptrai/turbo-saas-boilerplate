@@ -796,3 +796,28 @@ export function curatedScholarshipGuide(
   )
   return match ? { ...match.guide, origin: GuideOrigin.CURATED, reviewedAt: REVIEWED_AT } : null
 }
+
+/**
+ * Work experience rules read off the official eligibility pages. Hour-based
+ * rules are converted at 2,000 hours a year.
+ */
+const CURATED_WORK_EXPERIENCE: { guide: CuratedGuide; minWorkExpYears: number }[] = [
+  // 2,800 hours
+  { guide: CHEVENING, minWorkExpYears: 2 },
+  { guide: FULBRIGHT, minWorkExpYears: 2 },
+  // 24 months of relevant full-time work in Vietnam
+  { guide: AUSTRALIA_AWARDS, minWorkExpYears: 2 },
+  // 3,000 hours for applicants from Vietnam
+  { guide: SWEDISH_INSTITUTE, minWorkExpYears: 1.5 },
+]
+
+/** The hand-checked work experience rule of a major scholarship, or null when there is none. */
+export function curatedWorkExperience(
+  countryCode: string,
+  title: string,
+): { minWorkExpYears: number; valuesWorkExperience: true } | null {
+  const match = CURATED_WORK_EXPERIENCE.find(
+    ({ guide }) => guide.countryCode === countryCode && guide.title.test(title),
+  )
+  return match ? { minWorkExpYears: match.minWorkExpYears, valuesWorkExperience: true } : null
+}

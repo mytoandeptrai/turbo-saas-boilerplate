@@ -4,7 +4,7 @@ import { SCHOLARSHIP_REPOSITORY } from '@/modules/scholarship/application/ports/
 import { UNIVERSITY_PROGRAM_REPOSITORY } from '@/modules/scholarship/application/ports/university-program.repository.port'
 import {
   eligibilityFilters,
-  hasProfile,
+  toMatch,
   toProfile,
 } from '@/modules/scholarship/application/use-cases/search-scholarships.use-case'
 import { programApplicationGuide } from '@/modules/scholarship/domain/guides/program-guides'
@@ -21,7 +21,10 @@ import type { MatchCategory } from '@/modules/scholarship/domain/enums/match-cat
 import type { ApplicationGuide } from '@/modules/scholarship/domain/models/application-guide'
 import type { Scholarship } from '@/modules/scholarship/domain/models/scholarship'
 import type { UniversityProgram } from '@/modules/scholarship/domain/models/university-program'
-import type { StudentProfile } from '@/modules/scholarship/domain/value-objects/eligibility-thresholds.vo'
+import type {
+  MatchReason,
+  StudentProfile,
+} from '@/modules/scholarship/domain/value-objects/eligibility-thresholds.vo'
 
 export interface SearchProgramsInput extends StudentProfile {
   q?: string
@@ -39,6 +42,8 @@ export interface ProgramSearchItem {
   program: UniversityProgram
   /** Null when no student profile was supplied */
   matchCategory: MatchCategory | null
+  /** Which criteria decided the category; empty without a profile */
+  matchReasons: MatchReason[]
 }
 
 export interface ProgramDetail extends ProgramSearchItem {
@@ -96,6 +101,6 @@ export class SearchProgramsUseCase {
 function toItem(program: UniversityProgram, profile: StudentProfile): ProgramSearchItem {
   return {
     program,
-    matchCategory: hasProfile(profile) ? program.eligibility.match(profile) : null,
+    ...toMatch(program.eligibility, profile),
   }
 }

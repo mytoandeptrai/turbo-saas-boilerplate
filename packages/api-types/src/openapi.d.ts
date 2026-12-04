@@ -939,6 +939,21 @@ export interface components {
             minToefl: number | null;
             /** @example 2 */
             minWorkExpYears: number | null;
+            /** @description Selection weighs professional experience */
+            valuesWorkExperience: boolean;
+        };
+        MatchReasonDto: {
+            /** @enum {string} */
+            criterion: "GPA" | "IELTS" | "TOEFL" | "WORK_EXPERIENCE";
+            /**
+             * @description ADVANTAGE: nothing is required, but the selection favours what the student has
+             * @enum {string}
+             */
+            status: "MET" | "CLOSE" | "MISSING" | "ADVANTAGE";
+            /** @description Threshold on the scale of the student value; null when nothing is required */
+            required: number | null;
+            /** @description The student value that was judged */
+            actual: number;
         };
         ScholarshipListItemDto: {
             /** Format: uuid */
@@ -1004,6 +1019,7 @@ export interface components {
              * @enum {string|null}
              */
             matchCategory: "SAFETY" | "TARGET" | "REACH" | null;
+            matchReasons: components["schemas"]["MatchReasonDto"][];
         };
         ScholarshipListResponseDto: {
             /**
@@ -1188,6 +1204,7 @@ export interface components {
              * @enum {string|null}
              */
             matchCategory: "SAFETY" | "TARGET" | "REACH" | null;
+            matchReasons: components["schemas"]["MatchReasonDto"][];
             programs: components["schemas"]["ProgramDto"][];
             /** @description How to apply, step by step */
             guide: components["schemas"]["ApplicationGuideDto"] | null;
@@ -1219,6 +1236,7 @@ export interface components {
              * @enum {string|null}
              */
             matchCategory: "SAFETY" | "TARGET" | "REACH" | null;
+            matchReasons: components["schemas"]["MatchReasonDto"][];
         };
         ProgramListResponseDto: {
             /**
@@ -1335,6 +1353,7 @@ export interface components {
              * @enum {string|null}
              */
             matchCategory: "SAFETY" | "TARGET" | "REACH" | null;
+            matchReasons: components["schemas"]["MatchReasonDto"][];
             scholarships: components["schemas"]["ScholarshipDto"][];
             /** @description How to apply, step by step */
             guide: components["schemas"]["ApplicationGuideDto"] | null;
@@ -2643,7 +2662,11 @@ export interface operations {
                 gpaScale?: 4 | 10;
                 /** @description Student overall IELTS band */
                 ielts?: number;
-                /** @description Keep only results whose GPA / IELTS requirements the profile meets */
+                /** @description Student TOEFL iBT score */
+                toefl?: number;
+                /** @description Years of full-time work experience */
+                workExpYears?: number;
+                /** @description Keep only results whose GPA, IELTS and work experience requirements the profile meets */
                 eligibleOnly?: boolean;
                 sortOrder?: "asc" | "desc";
                 fundingTypes?: ("FULL_RIDE" | "FULL_TUITION" | "PARTIAL_TUITION" | "STIPEND_ONLY")[];
@@ -2724,6 +2747,10 @@ export interface operations {
                 gpaScale?: 4 | 10;
                 /** @description Student overall IELTS band */
                 ielts?: number;
+                /** @description Student TOEFL iBT score */
+                toefl?: number;
+                /** @description Years of full-time work experience */
+                workExpYears?: number;
             };
             header?: never;
             path: {
@@ -2776,7 +2803,11 @@ export interface operations {
                 gpaScale?: 4 | 10;
                 /** @description Student overall IELTS band */
                 ielts?: number;
-                /** @description Keep only results whose GPA / IELTS requirements the profile meets */
+                /** @description Student TOEFL iBT score */
+                toefl?: number;
+                /** @description Years of full-time work experience */
+                workExpYears?: number;
+                /** @description Keep only results whose GPA, IELTS and work experience requirements the profile meets */
                 eligibleOnly?: boolean;
                 sortOrder?: "asc" | "desc";
                 sortBy?: "universityName" | "programName" | "annualTuition";
@@ -2815,6 +2846,10 @@ export interface operations {
                 gpaScale?: 4 | 10;
                 /** @description Student overall IELTS band */
                 ielts?: number;
+                /** @description Student TOEFL iBT score */
+                toefl?: number;
+                /** @description Years of full-time work experience */
+                workExpYears?: number;
             };
             header?: never;
             path: {

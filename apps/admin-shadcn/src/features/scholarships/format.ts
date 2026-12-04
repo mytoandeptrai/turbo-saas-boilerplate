@@ -108,6 +108,32 @@ export function formatDate(value: string | null): string {
   })
 }
 
+export type MatchReason = Scholarship['matchReasons'][number]
+
+const CRITERION_LABELS: Record<MatchReason['criterion'], string> = {
+  GPA: 'GPA',
+  IELTS: 'IELTS',
+  TOEFL: 'TOEFL',
+  WORK_EXPERIENCE: 'Kinh nghiệm',
+}
+
+/** One line saying how the student's value compares with what a scholarship asks for. */
+export function formatMatchReason(reason: MatchReason): string {
+  const isExperience = reason.criterion === 'WORK_EXPERIENCE'
+  const unit = isExperience ? ' năm' : ''
+  const label = CRITERION_LABELS[reason.criterion]
+  if (reason.status === 'ADVANTAGE') {
+    return `${label}: học bổng coi trọng kinh nghiệm, bạn có ${reason.actual} năm`
+  }
+  const required = `${reason.required}${unit}`
+  const actual = `${reason.actual}${unit}`
+  if (reason.status === 'MET') return `${label}: đạt (cần ${required}, bạn có ${actual})`
+  if (reason.status === 'CLOSE') return `${label}: gần đạt (cần ${required}, bạn có ${actual})`
+  return isExperience
+    ? `${label}: chưa đủ (cần ${required}, bạn có ${actual})`
+    : `${label}: chưa đạt (cần ${required}, bạn có ${actual})`
+}
+
 export function formatRequirements(eligibility: Eligibility): string {
   const parts: string[] = []
   if (eligibility.minGpa !== null) {
@@ -116,5 +142,6 @@ export function formatRequirements(eligibility: Eligibility): string {
   if (eligibility.minIelts !== null) parts.push(`IELTS ${eligibility.minIelts}`)
   if (eligibility.minToefl !== null) parts.push(`TOEFL ${eligibility.minToefl}`)
   if (eligibility.minWorkExpYears) parts.push(`${eligibility.minWorkExpYears} năm kinh nghiệm`)
+  else if (eligibility.valuesWorkExperience) parts.push('Ưu tiên kinh nghiệm')
   return parts.join(' · ')
 }

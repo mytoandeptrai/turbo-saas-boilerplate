@@ -6,6 +6,46 @@ export interface StudentProfile {
   gpa?: number
   gpaScale?: GpaScale
   ielts?: number
+  toefl?: number
+  /** Years of full-time work after graduation */
+  workExpYears?: number
+}
+
+export const MatchCriterion = {
+  GPA: 'GPA',
+  IELTS: 'IELTS',
+  TOEFL: 'TOEFL',
+  WORK_EXPERIENCE: 'WORK_EXPERIENCE',
+} as const
+
+export type MatchCriterion = (typeof MatchCriterion)[keyof typeof MatchCriterion]
+
+export const MatchReasonStatus = {
+  /** The requirement is met */
+  MET: 'MET',
+  /** The requirement is missed, but only narrowly */
+  CLOSE: 'CLOSE',
+  /** The requirement is clearly missed */
+  MISSING: 'MISSING',
+  /** Nothing is required, but the selection favours what the student has */
+  ADVANTAGE: 'ADVANTAGE',
+} as const
+
+export type MatchReasonStatus = (typeof MatchReasonStatus)[keyof typeof MatchReasonStatus]
+
+/** Why one criterion pulled a match up or down */
+export interface MatchReason {
+  criterion: MatchCriterion
+  status: MatchReasonStatus
+  /** Threshold on the student's own scale; null when nothing is required */
+  required: number | null
+  actual: number
+}
+
+export interface MatchAssessment {
+  /** Null when no criterion could be judged */
+  category: MatchCategory | null
+  reasons: MatchReason[]
 }
 
 export interface EligibilityThresholdsProps {
@@ -14,12 +54,18 @@ export interface EligibilityThresholdsProps {
   minIelts?: number | null
   minToefl?: number | null
   minWorkExpYears?: number | null
+  /** Selection weighs professional experience, with or without a stated minimum */
+  valuesWorkExperience?: boolean
 }
 
 /** A gap of at most 5% of the GPA scale (0.2 on 4.0, 0.5 on 10) still counts as "close". */
 const GPA_TARGET_TOLERANCE = 0.05
 /** One IELTS half band below the requirement still counts as "close". */
 const IELTS_TARGET_TOLERANCE = 0.5
+/** Experience that counts as an asset where a selection favours it without a minimum. */
+const NOTABLE_WORK_EXP_YEARS = 2
+/** Five TOEFL iBT points below the requirement still count as "close". */
+const TOEFL_TARGET_TOLERANCE = 5
 /** Guards against floating-point noise when comparing normalized GPAs. */
 const EPSILON = 1e-9
 
@@ -35,6 +81,7 @@ export class EligibilityThresholds {
   readonly #minIelts: number | null
   readonly #minToefl: number | null
   readonly #minWorkExpYears: number | null
+  readonly #valuesWorkExperience: boolean
 
   private constructor(
     minGpa: number | null,
@@ -42,12 +89,14 @@ export class EligibilityThresholds {
     minIelts: number | null,
     minToefl: number | null,
     minWorkExpYears: number | null,
+    valuesWorkExperience: boolean,
   ) {
     this.#minGpa = minGpa
     this.#gpaScale = gpaScale
     this.#minIelts = minIelts
     this.#minToefl = minToefl
     this.#minWorkExpYears = minWorkExpYears
+    this.#valuesWorkExperience = valuesWorkExperience
   }
 
   static create(props: EligibilityThresholdsProps): EligibilityThresholds {
@@ -79,6 +128,7 @@ export class EligibilityThresholds {
       minIelts,
       minToefl,
       minWorkExpYears,
+      props.valuesWorkExperience ?? false,
     )
   }
 
@@ -102,38 +152,118 @@ export class EligibilityThresholds {
     return this.#minWorkExpYears
   }
 
+  get valuesWorkExperience(): boolean {
+    return this.#valuesWorkExperience
+  }
+
   /** The GPA requirement expressed on another scale, or null when there is none. */
   minGpaOnScale(scale: GpaScale): number | null {
     if (this.#minGpa === null || this.#gpaScale === null) return null
     return (this.#minGpa / this.#gpaScale) * scale
   }
 
+  /** The overall category of `assess`. */
+  match(profile: StudentProfile): MatchCategory | null {
+    return this.assess(profile).category
+  }
+
   /**
-   * Categorize a student profile against these thresholds.
+   * Judge a student profile against these thresholds, criterion by criterion.
    *
    * A criterion is only judged when both the threshold and the matching
    * profile value are known. The overall category is the worst one, or null
    * when nothing could be judged: an unstated requirement is not a match.
    */
-  match(profile: StudentProfile): MatchCategory | null {
-    const categories = new Set([this.#matchGpa(profile), this.#matchIelts(profile)])
-    if (categories.has(MatchCategory.REACH)) return MatchCategory.REACH
-    if (categories.has(MatchCategory.TARGET)) return MatchCategory.TARGET
-    return categories.has(MatchCategory.SAFETY) ? MatchCategory.SAFETY : null
+  assess(profile: StudentProfile): MatchAssessment {
+    const reasons = [
+      this.#assessGpa(profile),
+      this.#assessLanguage(profile),
+      this.#assessWorkExperience(profile),
+    ].filter((reason) => reason !== null)
+    const statuses = new Set(reasons.map((reason) => reason.status))
+
+    let category: MatchCategory | null = null
+    if (statuses.has(MatchReasonStatus.MISSING)) category = MatchCategory.REACH
+    else if (statuses.has(MatchReasonStatus.CLOSE)) category = MatchCategory.TARGET
+    else if (reasons.length > 0) category = MatchCategory.SAFETY
+    return { category, reasons }
   }
 
-  #matchGpa(profile: StudentProfile): MatchCategory | null {
+  #assessGpa(profile: StudentProfile): MatchReason | null {
     if (this.#minGpa === null || this.#gpaScale === null) return null
     if (profile.gpa === undefined || profile.gpaScale === undefined) return null
     const gap = this.#minGpa / this.#gpaScale - profile.gpa / profile.gpaScale
-    if (gap <= EPSILON) return MatchCategory.SAFETY
-    return gap <= GPA_TARGET_TOLERANCE + EPSILON ? MatchCategory.TARGET : MatchCategory.REACH
+    let status: MatchReasonStatus = MatchReasonStatus.MISSING
+    if (gap <= EPSILON) status = MatchReasonStatus.MET
+    else if (gap <= GPA_TARGET_TOLERANCE + EPSILON) status = MatchReasonStatus.CLOSE
+    return {
+      criterion: MatchCriterion.GPA,
+      status,
+      required: this.minGpaOnScale(profile.gpaScale),
+      actual: profile.gpa,
+    }
   }
 
-  #matchIelts(profile: StudentProfile): MatchCategory | null {
+  /** Either test satisfies the language requirement, so the better result counts. */
+  #assessLanguage(profile: StudentProfile): MatchReason | null {
+    const results = [this.#assessIelts(profile), this.#assessToefl(profile)].filter(
+      (reason) => reason !== null,
+    )
+    const order: MatchReasonStatus[] = [
+      MatchReasonStatus.MET,
+      MatchReasonStatus.CLOSE,
+      MatchReasonStatus.MISSING,
+    ]
+    return results.toSorted((a, b) => order.indexOf(a.status) - order.indexOf(b.status))[0] ?? null
+  }
+
+  #assessIelts(profile: StudentProfile): MatchReason | null {
     if (this.#minIelts === null || profile.ielts === undefined) return null
     const gap = this.#minIelts - profile.ielts
-    if (gap <= 0) return MatchCategory.SAFETY
-    return gap <= IELTS_TARGET_TOLERANCE ? MatchCategory.TARGET : MatchCategory.REACH
+    let status: MatchReasonStatus = MatchReasonStatus.MISSING
+    if (gap <= 0) status = MatchReasonStatus.MET
+    else if (gap <= IELTS_TARGET_TOLERANCE) status = MatchReasonStatus.CLOSE
+    return {
+      criterion: MatchCriterion.IELTS,
+      status,
+      required: this.#minIelts,
+      actual: profile.ielts,
+    }
+  }
+
+  #assessToefl(profile: StudentProfile): MatchReason | null {
+    if (this.#minToefl === null || profile.toefl === undefined) return null
+    const gap = this.#minToefl - profile.toefl
+    let status: MatchReasonStatus = MatchReasonStatus.MISSING
+    if (gap <= 0) status = MatchReasonStatus.MET
+    else if (gap <= TOEFL_TARGET_TOLERANCE) status = MatchReasonStatus.CLOSE
+    return {
+      criterion: MatchCriterion.TOEFL,
+      status,
+      required: this.#minToefl,
+      actual: profile.toefl,
+    }
+  }
+
+  /**
+   * A stated minimum is a hard condition: experience short of it cannot be
+   * made up elsewhere. Without a minimum, solid experience counts in the
+   * student's favour only where the selection weighs it.
+   */
+  #assessWorkExperience(profile: StudentProfile): MatchReason | null {
+    if (profile.workExpYears === undefined) return null
+    const base = { criterion: MatchCriterion.WORK_EXPERIENCE, actual: profile.workExpYears }
+    if (this.#minWorkExpYears !== null) {
+      const met = profile.workExpYears >= this.#minWorkExpYears
+      return {
+        ...base,
+        status: met ? MatchReasonStatus.MET : MatchReasonStatus.MISSING,
+        required: this.#minWorkExpYears,
+      }
+    }
+    if (this.#valuesWorkExperience && profile.workExpYears >= NOTABLE_WORK_EXP_YEARS) {
+      return { ...base, status: MatchReasonStatus.ADVANTAGE, required: null }
+    }
+    return null
   }
 }

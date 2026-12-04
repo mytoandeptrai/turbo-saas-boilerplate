@@ -4,7 +4,10 @@ import Link from 'next/link'
 
 import { appPaths } from '@/config/app-paths'
 import { DirectoryTable } from '@/features/scholarships/components/directory-table'
-import { MatchCategoryBadge } from '@/features/scholarships/components/scholarship-badges'
+import {
+  MatchCategoryBadge,
+  MatchReasons,
+} from '@/features/scholarships/components/scholarship-badges'
 import {
   countryName,
   DEGREE_LABELS,
@@ -90,7 +93,12 @@ const columns: ColumnDef<Program>[] = [
     id: 'match',
     header: 'Mức phù hợp',
     enableSorting: false,
-    cell: ({ row }) => <MatchCategoryBadge category={row.original.matchCategory} />,
+    cell: ({ row }) => (
+      <div className="space-y-1">
+        <MatchCategoryBadge category={row.original.matchCategory} />
+        <MatchReasons reasons={row.original.matchReasons} />
+      </div>
+    ),
   },
 ]
 

@@ -22,6 +22,7 @@ import {
   ApplicationStatusBadge,
   FundingTypeBadge,
   MatchCategoryBadge,
+  MatchReasons,
 } from '@/features/scholarships/components/scholarship-badges'
 import {
   countryName,
@@ -116,6 +117,12 @@ export function ScholarshipDetailPage({ slug, initialData }: ScholarshipDetailPa
         </>
       }
     >
+      {data.matchReasons.length > 0 && (
+        <section className="rounded-xl border border-stone-200 bg-white p-5">
+          <h2 className="mb-2 text-sm font-semibold text-slate-900">Vì sao xếp mức này</h2>
+          <MatchReasons reasons={data.matchReasons} />
+        </section>
+      )}
       <dl className="grid gap-4 rounded-xl border border-stone-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-4">
         <Fact label="Điểm đến">{countryName(data.countryCode)}</Fact>
         <Fact label="Đơn vị cấp">{PROVIDER_LABELS[data.provider]}</Fact>

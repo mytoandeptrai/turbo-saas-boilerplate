@@ -257,6 +257,10 @@ model Scholarship {
   gpaScale               Int?                @map("gpa_scale")
   minIelts               Decimal?            @map("min_ielts") @db.Decimal(3, 1)
   minToefl               Int?                @map("min_toefl")
+  /// Years of work required; fractional for hour-based rules (3,000 hours is 1.5)
+  minWorkExpYears        Decimal?            @map("min_work_exp_years") @db.Decimal(3, 1)
+  /// Selection weighs professional experience, with or without a stated minimum
+  valuesWorkExperience   Boolean             @default(false) @map("values_work_experience")
   sourceUrl              String              @map("source_url")
   /// SHA256 of the crawled content, used for change detection
   sourceHash             String              @map("source_hash") @db.Char(64)

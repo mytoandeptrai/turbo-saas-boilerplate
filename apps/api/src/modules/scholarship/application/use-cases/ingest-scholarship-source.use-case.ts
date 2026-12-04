@@ -15,6 +15,7 @@ import { SCHOLARSHIP_REPOSITORY } from '@/modules/scholarship/application/ports/
 import { SOURCE_CATALOG } from '@/modules/scholarship/application/ports/source-catalog.port'
 import { UNIVERSITY_PROGRAM_REPOSITORY } from '@/modules/scholarship/application/ports/university-program.repository.port'
 import { ScholarshipProvider } from '@/modules/scholarship/domain/enums/scholarship-provider.enum'
+import { curatedWorkExperience } from '@/modules/scholarship/domain/guides/curated-scholarship-guides'
 import { GuideOrigin } from '@/modules/scholarship/domain/models/application-guide'
 import { slugify } from '@/modules/scholarship/domain/services/slugify'
 import { EligibilityThresholds } from '@/modules/scholarship/domain/value-objects/eligibility-thresholds.vo'
@@ -61,7 +62,7 @@ export interface IngestOptions {
  * content hash, so pages crawled under an older version are extracted again
  * instead of being skipped as unchanged.
  */
-const EXTRACTION_VERSION = 3
+const EXTRACTION_VERSION = 4
 
 type Outcome = Omit<IngestResult, 'targetUrl' | 'runDurationMs'> & { contentHash: string | null }
 
@@ -218,6 +219,11 @@ function toDraft(
       gpaScale: item.gpaScale,
       minIelts: item.minIelts,
       minToefl: item.minToefl,
+      // Rules checked by hand outrank what the model read off the page
+      ...(curatedWorkExperience(item.countryCode, item.title) ?? {
+        minWorkExpYears: item.minWorkExpYears,
+        valuesWorkExperience: item.valuesWorkExperience || item.minWorkExpYears !== null,
+      }),
     }),
     sourceUrl,
     sourceHash,

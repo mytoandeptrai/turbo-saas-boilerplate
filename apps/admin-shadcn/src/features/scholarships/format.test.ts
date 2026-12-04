@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { countryName, formatDate, formatFields, formatMoney, formatRequirements } from './format'
+import {
+  countryName,
+  formatDate,
+  formatFields,
+  formatMatchReason,
+  formatMoney,
+  formatRequirements,
+} from './format'
 
 describe('formatRequirements', () => {
   it('lists every stated threshold with the GPA scale', () => {
@@ -11,6 +18,7 @@ describe('formatRequirements', () => {
         minIelts: 6.5,
         minToefl: 85,
         minWorkExpYears: 2,
+        valuesWorkExperience: false,
       }),
     ).toBe('GPA 3.2/4 · IELTS 6.5 · TOEFL 85 · 2 năm kinh nghiệm')
   })
@@ -23,6 +31,7 @@ describe('formatRequirements', () => {
         minIelts: null,
         minToefl: null,
         minWorkExpYears: null,
+        valuesWorkExperience: false,
       }),
     ).toBe('')
   })
@@ -58,5 +67,35 @@ describe('formatFields', () => {
 
   it('reads an empty list as open to every field', () => {
     expect(formatFields([])).toBe('Mọi ngành')
+  })
+})
+
+describe('formatMatchReason', () => {
+  it('says what a missed work experience requirement asks for', () => {
+    expect(
+      formatMatchReason({
+        criterion: 'WORK_EXPERIENCE',
+        status: 'MISSING',
+        required: 2,
+        actual: 1,
+      }),
+    ).toBe('Kinh nghiệm: chưa đủ (cần 2 năm, bạn có 1 năm)')
+  })
+
+  it('reports valued experience as an advantage', () => {
+    expect(
+      formatMatchReason({
+        criterion: 'WORK_EXPERIENCE',
+        status: 'ADVANTAGE',
+        required: null,
+        actual: 5,
+      }),
+    ).toBe('Kinh nghiệm: học bổng coi trọng kinh nghiệm, bạn có 5 năm')
+  })
+
+  it('compares a language score with the requirement', () => {
+    expect(
+      formatMatchReason({ criterion: 'TOEFL', status: 'CLOSE', required: 90, actual: 86 }),
+    ).toBe('TOEFL: gần đạt (cần 90, bạn có 86)')
   })
 })

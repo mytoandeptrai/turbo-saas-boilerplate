@@ -93,6 +93,8 @@ const extractedScholarshipSchema = z
       .default(null),
     minIelts: z.number().min(0).max(9).nullable().default(null),
     minToefl: z.number().int().min(0).max(120).nullable().default(null),
+    minWorkExpYears: z.number().min(0).max(40).nullable().default(null),
+    valuesWorkExperience: benefit,
   })
   .transform((value) => ({
     ...value,
@@ -149,6 +151,8 @@ Return ONLY a JSON object of the form {"scholarships": [...]}. Each item has exa
 - gpaScale: 4 | 10 | null, the scale minGpa is on; convert percentages to the 10-point scale (80% is minGpa 8, gpaScale 10); when several scales are given, report the 4-point one
 - minIelts: number | null, minimum overall IELTS band
 - minToefl: number | null, minimum TOEFL iBT score
+- minWorkExpYears: number | null, years of work experience applicants must have; convert hours at 2,000 per year (3,000 hours is 1.5)
+- valuesWorkExperience: boolean, true when the page says work or professional experience is required, preferred or part of the selection criteria
 
 Rules:
 - Use only facts stated on the page. Use null for anything the page does not state; never guess amounts or dates.

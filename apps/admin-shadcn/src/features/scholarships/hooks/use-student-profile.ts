@@ -6,6 +6,8 @@ export interface StudentProfile {
   gpa?: number
   gpaScale: 4 | 10
   ielts?: number
+  toefl?: number
+  workExpYears?: number
 }
 
 const STORAGE_KEY = 'scholarships.student-profile'
@@ -29,13 +31,15 @@ function parse(raw: string | null): StudentProfile {
       gpa: typeof value.gpa === 'number' ? value.gpa : undefined,
       gpaScale: value.gpaScale === 10 ? 10 : 4,
       ielts: typeof value.ielts === 'number' ? value.ielts : undefined,
+      toefl: typeof value.toefl === 'number' ? value.toefl : undefined,
+      workExpYears: typeof value.workExpYears === 'number' ? value.workExpYears : undefined,
     }
   } catch {
     return EMPTY_PROFILE
   }
 }
 
-/** The student's GPA and IELTS, kept in the browser so every scholarship view shares it. */
+/** The student's grades, language scores and work experience, kept in the browser so every scholarship view shares it. */
 export function useStudentProfile() {
   const raw = useSyncExternalStore(
     subscribe,
@@ -50,11 +54,13 @@ export function useStudentProfile() {
     for (const listener of listeners) listener()
   }
 
-  const hasProfile = profile.gpa !== undefined || profile.ielts !== undefined
   const query = {
     ...(profile.gpa !== undefined && { gpa: profile.gpa, gpaScale: profile.gpaScale }),
     ...(profile.ielts !== undefined && { ielts: profile.ielts }),
+    ...(profile.toefl !== undefined && { toefl: profile.toefl }),
+    ...(profile.workExpYears !== undefined && { workExpYears: profile.workExpYears }),
   }
+  const hasProfile = Object.keys(query).length > 0
 
   return { profile, hasProfile, query, setProfile }
 }

@@ -49,6 +49,22 @@ export class StudentProfileQueryDto {
   @Min(0)
   @Max(9)
   ielts?: number
+
+  @ApiPropertyOptional({ example: 90, description: 'Student TOEFL iBT score' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  @Max(120)
+  toefl?: number
+
+  @ApiPropertyOptional({ example: 3, description: 'Years of full-time work experience' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  @Max(50)
+  workExpYears?: number
 }
 
 class DirectoryQueryDto extends OffsetPaginationDto {
@@ -109,8 +125,25 @@ class DirectoryQueryDto extends OffsetPaginationDto {
   @Max(9)
   ielts?: number
 
+  @ApiPropertyOptional({ example: 90, description: 'Student TOEFL iBT score' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  @Max(120)
+  toefl?: number
+
+  @ApiPropertyOptional({ example: 3, description: 'Years of full-time work experience' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  @Max(50)
+  workExpYears?: number
+
   @ApiPropertyOptional({
-    description: 'Keep only results whose GPA / IELTS requirements the profile meets',
+    description:
+      'Keep only results whose GPA, IELTS and work experience requirements the profile meets',
   })
   @IsOptional()
   @QueryBoolean()

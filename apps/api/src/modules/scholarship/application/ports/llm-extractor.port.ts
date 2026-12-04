@@ -57,6 +57,8 @@ export interface ExtractedScholarship {
   gpaScale: 4 | 10 | null
   minIelts: number | null
   minToefl: number | null
+  minWorkExpYears: number | null
+  valuesWorkExperience: boolean
 }
 
 export interface LlmExtractionResult {

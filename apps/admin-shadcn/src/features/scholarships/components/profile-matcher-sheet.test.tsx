@@ -38,6 +38,26 @@ describe('profileMatcherSheet', () => {
     )
   })
 
+  it('stores TOEFL and work experience for matching', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(
+      <>
+        <ProfileMatcherSheet />
+        <ProfileQuery />
+      </>,
+    )
+
+    await user.click(screen.getByRole('button', { name: /so khớp hồ sơ của tôi/i }))
+    await user.type(await screen.findByLabelText(/toefl/i), '95')
+    await user.type(screen.getByLabelText(/kinh nghiệm/i), '3')
+    await user.click(screen.getByRole('button', { name: /^so khớp hồ sơ$/i }))
+
+    expect(await screen.findByRole('button', { name: /TOEFL 95 · 3 năm KN/ })).toBeVisible()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      JSON.stringify({ toefl: 95, workExpYears: 3 }),
+    )
+  })
+
   it('does not save a GPA above the chosen scale', async () => {
     const user = userEvent.setup()
     renderWithProviders(<ProfileMatcherSheet />)

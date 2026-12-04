@@ -8,6 +8,7 @@ import {
   ApplicationStatusBadge,
   FundingTypeBadge,
   MatchCategoryBadge,
+  MatchReasons,
 } from '@/features/scholarships/components/scholarship-badges'
 import {
   countryName,
@@ -92,7 +93,12 @@ const columns: ColumnDef<Scholarship>[] = [
     id: 'match',
     header: 'Mức phù hợp',
     enableSorting: false,
-    cell: ({ row }) => <MatchCategoryBadge category={row.original.matchCategory} />,
+    cell: ({ row }) => (
+      <div className="space-y-1">
+        <MatchCategoryBadge category={row.original.matchCategory} />
+        <MatchReasons reasons={row.original.matchReasons} />
+      </div>
+    ),
   },
 ]
 
