@@ -7,6 +7,7 @@ import { DetailLayout, Fact } from '@/features/scholarships/components/detail-la
 import { countryName, formatDate } from '@/features/scholarships/format'
 import { FinancialProof } from '@/features/visa-pathways/components/financial-proof'
 import { CategoryBadge, QuotaStatusBadge } from '@/features/visa-pathways/components/visa-badges'
+import { VisaGuide } from '@/features/visa-pathways/components/visa-guide'
 import { formatAgeRange, parseSummary } from '@/features/visa-pathways/format'
 import { $api } from '@/lib/api'
 
@@ -26,7 +27,10 @@ export function VisaPathwayDetailPage({ id }: { id: string }) {
     return <p className="p-4 pt-0 text-sm text-slate-600">Không tìm thấy lộ trình visa này.</p>
   }
 
-  const summary = parseSummary(data.summaryMd)
+  // The guide replaces the short steps written into the summary
+  const summary = parseSummary(data.summaryMd).filter(
+    (block) => !data.guide || block.kind === 'paragraph',
+  )
   const hasWrittenSteps = summary.some((block) => block.kind === 'steps')
 
   return (
@@ -78,7 +82,7 @@ export function VisaPathwayDetailPage({ id }: { id: string }) {
           }
           return <p key={key}>{block.text}</p>
         })}
-        {!hasWrittenSteps && data.processingSteps.length > 0 && (
+        {!data.guide && !hasWrittenSteps && data.processingSteps.length > 0 && (
           <>
             <h2 className="pt-2 font-semibold text-slate-900">Các bước thực tế</h2>
             <ol className="list-decimal space-y-1 pl-5">
@@ -89,6 +93,8 @@ export function VisaPathwayDetailPage({ id }: { id: string }) {
           </>
         )}
       </section>
+
+      {data.guide && <VisaGuide pathwayId={data.id} guide={data.guide} />}
 
       <section className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
         <h2 className="font-semibold">Trước khi trả tiền cho công ty tư vấn</h2>
