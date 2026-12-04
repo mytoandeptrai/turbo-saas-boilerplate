@@ -563,6 +563,131 @@ export interface paths {
         patch: operations["ProfileController_updateProfile"];
         trace?: never;
     };
+    "/api/scholarships": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search scholarships by destination, degree, funding tier and student profile */
+        get: operations["ScholarshipController_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scholarships/ingest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start crawling a source through the LLM extraction pipeline (ADMIN only)
+         * @description Extraction can take minutes per page, so the run continues in the background. Follow its outcome through GET /scholarships/crawler-logs.
+         */
+        post: operations["ScholarshipController_ingest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scholarships/crawler-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List ingestion runs, most recent first (ADMIN only) */
+        get: operations["ScholarshipController_crawlerLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scholarships/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a scholarship with the programs it applies to */
+        get: operations["ScholarshipController_findBySlug"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search university programs by destination, degree and student profile */
+        get: operations["ProgramController_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/programs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a program with the scholarships that apply to it */
+        get: operations["ProgramController_findById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/programs/{id}/net-cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Real out-of-pocket cost of a program, optionally with a scholarship applied
+         * @description Annual net cost = tuition × (1 − tuition coverage) + living cost − stipend, returned in the tuition currency, in VND and in the requested currency.
+         */
+        get: operations["ProgramController_netCost"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/orders": {
         parameters: {
             query?: never;
@@ -1249,6 +1374,394 @@ export interface components {
             bio?: string | null;
             /** @example https://example.com/avatar.png */
             avatarUrl?: string | null;
+        };
+        EligibilityDto: {
+            /** @example 3 */
+            minGpa: number | null;
+            /**
+             * @example 4
+             * @enum {number|null}
+             */
+            gpaScale: 4 | 10 | null;
+            /** @example 6.5 */
+            minIelts: number | null;
+            /** @example 80 */
+            minToefl: number | null;
+            /** @example 2 */
+            minWorkExpYears: number | null;
+        };
+        ScholarshipListItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example taiwan-moe-scholarship */
+            slug: string;
+            title: string;
+            /** @enum {string} */
+            provider: "GOVERNMENT" | "UNIVERSITY" | "NGO" | "PRIVATE";
+            /** @example TW */
+            countryCode: string;
+            description: string | null;
+            /** @enum {string} */
+            fundingType: "FULL_RIDE" | "FULL_TUITION" | "PARTIAL_TUITION" | "STIPEND_ONLY";
+            /** @example TWD */
+            currency: string;
+            degreeLevels: ("BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE")[];
+            coversTuition: boolean;
+            /**
+             * @description Share of tuition waived, 0-100
+             * @example 100
+             */
+            tuitionCoveragePercent: number;
+            coversAccommodation: boolean;
+            /** @example 20000 */
+            monthlyStipendAmount: number | null;
+            coversHealthInsurance: boolean;
+            coversAirfare: boolean;
+            /** Format: date */
+            applicationStart: string | null;
+            /** Format: date */
+            deadline: string | null;
+            /** @example 2027 */
+            intakeYear: number | null;
+            /** @enum {string|null} */
+            intakeSemester: "FALL" | "SPRING" | null;
+            requiresNomination: boolean;
+            eligibility: components["schemas"]["EligibilityDto"];
+            sourceUrl: string;
+            /** Format: date-time */
+            lastCrawledAt: string;
+            /** @enum {string} */
+            applicationStatus: "OPEN" | "APPROACHING_DEADLINE" | "CLOSED";
+            /**
+             * @description Null when no student profile was supplied
+             * @enum {string|null}
+             */
+            matchCategory: "SAFETY" | "TARGET" | "REACH" | null;
+        };
+        ScholarshipListResponseDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["ScholarshipListItemDto"][];
+            /**
+             * @description Current page number (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total number of items
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Whether there are more items
+             * @example true
+             */
+            hasMore: boolean;
+        };
+        IngestRequestDto: {
+            /**
+             * @description Ingest every URL of a known source; ignored when "url" is given
+             * @enum {string}
+             */
+            source?: "SEEDS" | "SCHOLARS4DEV";
+            /**
+             * @description Ingest this single page
+             * @example https://stipendiumhungaricum.hu/apply/
+             */
+            url?: string;
+            /**
+             * @description Maximum pages to ingest for a source
+             * @example 5
+             */
+            limit?: number;
+        };
+        IngestResponseDto: {
+            /** @description URLs queued for ingestion, in processing order */
+            accepted: string[];
+        };
+        CrawlerLogDto: {
+            /** Format: uuid */
+            id: string;
+            targetUrl: string;
+            /** @enum {string} */
+            status: "SUCCESS" | "FAILED" | "PARSE_ERROR";
+            /** @enum {string|null} */
+            providerUsed: "GEMINI" | "DEEPSEEK" | null;
+            recordsIngested: number;
+            errorDetails: string | null;
+            runDurationMs: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CrawlerLogListResponseDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["CrawlerLogDto"][];
+            /**
+             * @description Current page number (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total number of items
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Whether there are more items
+             * @example true
+             */
+            hasMore: boolean;
+        };
+        ProgramDto: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            universityName: string;
+            /** @example TW */
+            countryCode: string;
+            city: string;
+            programName: string;
+            /** @enum {string} */
+            degreeLevel: "BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE";
+            /** @example 24 */
+            durationMonths: number;
+            annualTuition: number;
+            /** @example TWD */
+            tuitionCurrency: string;
+            estimatedAnnualLivingCost: number;
+            /** @example TWD */
+            livingCostCurrency: string;
+            eligibility: components["schemas"]["EligibilityDto"];
+        };
+        ScholarshipDetailDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example taiwan-moe-scholarship */
+            slug: string;
+            title: string;
+            /** @enum {string} */
+            provider: "GOVERNMENT" | "UNIVERSITY" | "NGO" | "PRIVATE";
+            /** @example TW */
+            countryCode: string;
+            description: string | null;
+            /** @enum {string} */
+            fundingType: "FULL_RIDE" | "FULL_TUITION" | "PARTIAL_TUITION" | "STIPEND_ONLY";
+            /** @example TWD */
+            currency: string;
+            degreeLevels: ("BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE")[];
+            coversTuition: boolean;
+            /**
+             * @description Share of tuition waived, 0-100
+             * @example 100
+             */
+            tuitionCoveragePercent: number;
+            coversAccommodation: boolean;
+            /** @example 20000 */
+            monthlyStipendAmount: number | null;
+            coversHealthInsurance: boolean;
+            coversAirfare: boolean;
+            /** Format: date */
+            applicationStart: string | null;
+            /** Format: date */
+            deadline: string | null;
+            /** @example 2027 */
+            intakeYear: number | null;
+            /** @enum {string|null} */
+            intakeSemester: "FALL" | "SPRING" | null;
+            requiresNomination: boolean;
+            eligibility: components["schemas"]["EligibilityDto"];
+            sourceUrl: string;
+            /** Format: date-time */
+            lastCrawledAt: string;
+            /** @enum {string} */
+            applicationStatus: "OPEN" | "APPROACHING_DEADLINE" | "CLOSED";
+            /**
+             * @description Null when no student profile was supplied
+             * @enum {string|null}
+             */
+            matchCategory: "SAFETY" | "TARGET" | "REACH" | null;
+            programs: components["schemas"]["ProgramDto"][];
+        };
+        ProgramListItemDto: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            universityName: string;
+            /** @example TW */
+            countryCode: string;
+            city: string;
+            programName: string;
+            /** @enum {string} */
+            degreeLevel: "BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE";
+            /** @example 24 */
+            durationMonths: number;
+            annualTuition: number;
+            /** @example TWD */
+            tuitionCurrency: string;
+            estimatedAnnualLivingCost: number;
+            /** @example TWD */
+            livingCostCurrency: string;
+            eligibility: components["schemas"]["EligibilityDto"];
+            /**
+             * @description Null when no student profile was supplied
+             * @enum {string|null}
+             */
+            matchCategory: "SAFETY" | "TARGET" | "REACH" | null;
+        };
+        ProgramListResponseDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["ProgramListItemDto"][];
+            /**
+             * @description Current page number (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total number of items
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Whether there are more items
+             * @example true
+             */
+            hasMore: boolean;
+        };
+        ScholarshipDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example taiwan-moe-scholarship */
+            slug: string;
+            title: string;
+            /** @enum {string} */
+            provider: "GOVERNMENT" | "UNIVERSITY" | "NGO" | "PRIVATE";
+            /** @example TW */
+            countryCode: string;
+            description: string | null;
+            /** @enum {string} */
+            fundingType: "FULL_RIDE" | "FULL_TUITION" | "PARTIAL_TUITION" | "STIPEND_ONLY";
+            /** @example TWD */
+            currency: string;
+            degreeLevels: ("BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE")[];
+            coversTuition: boolean;
+            /**
+             * @description Share of tuition waived, 0-100
+             * @example 100
+             */
+            tuitionCoveragePercent: number;
+            coversAccommodation: boolean;
+            /** @example 20000 */
+            monthlyStipendAmount: number | null;
+            coversHealthInsurance: boolean;
+            coversAirfare: boolean;
+            /** Format: date */
+            applicationStart: string | null;
+            /** Format: date */
+            deadline: string | null;
+            /** @example 2027 */
+            intakeYear: number | null;
+            /** @enum {string|null} */
+            intakeSemester: "FALL" | "SPRING" | null;
+            requiresNomination: boolean;
+            eligibility: components["schemas"]["EligibilityDto"];
+            sourceUrl: string;
+            /** Format: date-time */
+            lastCrawledAt: string;
+        };
+        ProgramDetailDto: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            universityName: string;
+            /** @example TW */
+            countryCode: string;
+            city: string;
+            programName: string;
+            /** @enum {string} */
+            degreeLevel: "BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE";
+            /** @example 24 */
+            durationMonths: number;
+            annualTuition: number;
+            /** @example TWD */
+            tuitionCurrency: string;
+            estimatedAnnualLivingCost: number;
+            /** @example TWD */
+            livingCostCurrency: string;
+            eligibility: components["schemas"]["EligibilityDto"];
+            /**
+             * @description Null when no student profile was supplied
+             * @enum {string|null}
+             */
+            matchCategory: "SAFETY" | "TARGET" | "REACH" | null;
+            scholarships: components["schemas"]["ScholarshipDto"][];
+        };
+        NetCostBreakdownDto: {
+            /** @example VND */
+            currency: string;
+            annualTuition: number;
+            /** @description Tuition waived by the scholarship per year */
+            annualTuitionWaiver: number;
+            annualLivingCost: number;
+            annualStipend: number;
+            /** @description Tuition waiver plus stipend */
+            annualTotalAid: number;
+            /** @description Tuition + living cost - total aid; negative when aid exceeds costs */
+            annualNetCost: number;
+            /** @description What the student pays per year, never below zero */
+            annualOutOfPocket: number;
+            /** @description Aid left over after all costs per year */
+            annualSurplus: number;
+            /** @description Net cost over the full program duration */
+            totalNetCost: number;
+        };
+        NetCostResponseDto: {
+            program: components["schemas"]["ProgramDto"];
+            scholarship: components["schemas"]["ScholarshipDto"] | null;
+            /** @description In the tuition currency */
+            local: components["schemas"]["NetCostBreakdownDto"];
+            vnd: components["schemas"]["NetCostBreakdownDto"];
+            /** @description In the requested currency */
+            selected: components["schemas"]["NetCostBreakdownDto"];
+            /**
+             * @example [
+             *       "EUR",
+             *       "USD",
+             *       "VND"
+             *     ]
+             */
+            supportedCurrencies: string[];
         };
         OrderItemDto: {
             /** @example prod_01HXYZ */
@@ -3030,6 +3543,313 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ProfileResponseDto"];
                 };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    ScholarshipController_search: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                /** @description Destination ISO 3166-1 alpha-2 codes (comma separated) */
+                countryCodes?: string[];
+                degreeLevels?: ("BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE")[];
+                /** @description Student GPA; requires gpaScale */
+                gpa?: number;
+                /** @description Scale the GPA is on */
+                gpaScale?: 4 | 10;
+                /** @description Student overall IELTS band */
+                ielts?: number;
+                /** @description Keep only results whose GPA / IELTS requirements the profile meets */
+                eligibleOnly?: boolean;
+                sortOrder?: "asc" | "desc";
+                fundingTypes?: ("FULL_RIDE" | "FULL_TUITION" | "PARTIAL_TUITION" | "STIPEND_ONLY")[];
+                /** @description Least generous funding tier to include (FULL_RIDE is the most generous) */
+                minFundingTier?: "FULL_RIDE" | "FULL_TUITION" | "PARTIAL_TUITION" | "STIPEND_ONLY";
+                sortBy?: "deadline" | "title" | "monthlyStipendAmount" | "lastCrawledAt";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScholarshipListResponseDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    ScholarshipController_ingest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IngestRequestDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestResponseDto"];
+                };
+            };
+            /** @description Neither "url" nor "source" was given */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    ScholarshipController_crawlerLogs: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrawlerLogListResponseDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    ScholarshipController_findBySlug: {
+        parameters: {
+            query?: {
+                /** @description Student GPA; requires gpaScale */
+                gpa?: number;
+                /** @description Scale the GPA is on */
+                gpaScale?: 4 | 10;
+                /** @description Student overall IELTS band */
+                ielts?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScholarshipDetailDto"];
+                };
+            };
+            /** @description Scholarship not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    ProgramController_search: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                /** @description Destination ISO 3166-1 alpha-2 codes (comma separated) */
+                countryCodes?: string[];
+                degreeLevels?: ("BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE")[];
+                /** @description Student GPA; requires gpaScale */
+                gpa?: number;
+                /** @description Scale the GPA is on */
+                gpaScale?: 4 | 10;
+                /** @description Student overall IELTS band */
+                ielts?: number;
+                /** @description Keep only results whose GPA / IELTS requirements the profile meets */
+                eligibleOnly?: boolean;
+                sortOrder?: "asc" | "desc";
+                sortBy?: "universityName" | "programName" | "annualTuition";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgramListResponseDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    ProgramController_findById: {
+        parameters: {
+            query?: {
+                /** @description Student GPA; requires gpaScale */
+                gpa?: number;
+                /** @description Scale the GPA is on */
+                gpaScale?: 4 | 10;
+                /** @description Student overall IELTS band */
+                ielts?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgramDetailDto"];
+                };
+            };
+            /** @description Program not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    ProgramController_netCost: {
+        parameters: {
+            query?: {
+                /** @description Scholarship to apply; omit for the self-funded cost */
+                scholarshipId?: string;
+                /** @description Currency of the "selected" breakdown */
+                currency?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetCostResponseDto"];
+                };
+            };
+            /** @description Unsupported target currency */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Program or scholarship not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Scholarship does not apply to this program */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
             default: {
