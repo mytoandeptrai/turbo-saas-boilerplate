@@ -30,7 +30,7 @@ describe('formatRequirements', () => {
 
 describe('formatMoney', () => {
   it('formats whole amounts in the given currency', () => {
-    expect(formatMoney(15000, 'TWD')).toBe('NT$15,000')
+    expect(formatMoney(15_000, 'TWD')).toBe('NT$15,000')
   })
 
   it('falls back to the raw code for an unknown currency', () => {
