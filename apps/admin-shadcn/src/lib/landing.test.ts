@@ -18,6 +18,11 @@ describe('landingPath', () => {
     expect(landingPath('USER', '/settings/general')).toBe('/settings/general')
   })
 
+  it('does not send an account to an admin page it cannot open', () => {
+    expect(landingPath('USER', '/crawlers')).toBe('/scholarships')
+    expect(landingPath('USER', '/users?page=2')).toBe('/scholarships')
+  })
+
   it('keeps the query and hash of the requested page', () => {
     expect(landingPath('USER', '/scholarships?view=programs#top')).toBe(
       '/scholarships?view=programs#top',

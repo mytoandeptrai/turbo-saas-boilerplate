@@ -1,0 +1,26 @@
+import { hasRequiredRole, ROLES } from '@/lib/rbac'
+
+import type { RoleType } from '@/lib/rbac'
+
+/** Portal sections open to visitors */
+const PUBLIC_SECTIONS = ['/scholarships', '/programs', '/visa-pathways']
+
+/** Sections open to any signed-in account; everything else is the admin console */
+const ACCOUNT_SECTIONS = ['/settings']
+
+function isWithin(pathname: string, sections: string[]): boolean {
+  return sections.some((section) => pathname === section || pathname.startsWith(`${section}/`))
+}
+
+export function isPublicPath(pathname: string): boolean {
+  return pathname === '/' || isWithin(pathname, PUBLIC_SECTIONS)
+}
+
+/** Whether an account with `role` can open `pathname` without hitting a 404. */
+export function canOpen(role: RoleType | null | undefined, pathname: string): boolean {
+  return (
+    hasRequiredRole(role, ROLES.ADMIN) ||
+    isPublicPath(pathname) ||
+    isWithin(pathname, ACCOUNT_SECTIONS)
+  )
+}

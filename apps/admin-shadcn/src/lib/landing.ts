@@ -1,4 +1,5 @@
 import { appPaths } from '@/config/app-paths'
+import { canOpen } from '@/lib/access'
 import { hasRequiredRole, ROLES } from '@/lib/rbac'
 
 import type { RoleType } from '@/lib/rbac'
@@ -26,7 +27,8 @@ function localPath(target: string): string | null {
  */
 export function landingPath(role: RoleType | null | undefined, redirectTo?: string | null): string {
   const requested = redirectTo ? localPath(redirectTo) : null
-  if (requested) return requested
+  // A page the account cannot open would only show it a 404
+  if (requested && canOpen(role, new URL(requested, PLACEHOLDER_ORIGIN).pathname)) return requested
   return hasRequiredRole(role, ROLES.ADMIN) ? appPaths.dashboard.href : appPaths.scholarships.href
 }
 

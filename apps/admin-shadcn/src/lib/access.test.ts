@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest'
+
+import { canOpen, isPublicPath } from '@/lib/access'
+
+describe('isPublicPath', () => {
+  it.each([
+    '/',
+    '/scholarships',
+    '/scholarships/taiwan-moe-scholarship',
+    '/programs/3f0c',
+    '/visa-pathways',
+    '/visa-pathways/3f0c',
+  ])('lets visitors open %s', (pathname) => {
+    expect(isPublicPath(pathname)).toBe(true)
+  })
+
+  it.each([
+    '/crawlers',
+    '/dashboards/analytics',
+    '/users',
+    '/roles',
+    '/audit-logs',
+    '/login-logs',
+    '/articles',
+    '/settings/general',
+    '/scholarships-admin',
+    '/programsx',
+  ])('requires a session for %s', (pathname) => {
+    expect(isPublicPath(pathname)).toBe(false)
+  })
+})
+
+describe('canOpen', () => {
+  it('lets admins open every page', () => {
+    expect(canOpen('ADMIN', '/crawlers')).toBe(true)
+    expect(canOpen('ADMIN', '/settings/general')).toBe(true)
+  })
+
+  it('keeps other accounts out of the admin console', () => {
+    expect(canOpen('USER', '/crawlers')).toBe(false)
+    expect(canOpen('USER', '/dashboards/analytics')).toBe(false)
+    expect(canOpen(null, '/users')).toBe(false)
+  })
+
+  it('lets other accounts open the portal and their settings', () => {
+    expect(canOpen('USER', '/scholarships/taiwan')).toBe(true)
+    expect(canOpen('USER', '/settings/general')).toBe(true)
+  })
+})
