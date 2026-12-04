@@ -1,4 +1,15 @@
-export { PrismaClient, Prisma, UserRole, LoginStatus } from '@prisma/client'
+export {
+  PrismaClient,
+  Prisma,
+  UserRole,
+  LoginStatus,
+  ScholarshipProvider,
+  FundingType,
+  IntakeSemester,
+  DegreeLevel,
+  CrawlStatus,
+  LlmProvider,
+} from '@prisma/client'
 export type {
   User,
   Account,
@@ -10,6 +21,10 @@ export type {
   Order,
   Job,
   AuditLog,
+  Scholarship,
+  UniversityProgram,
+  ScholarshipProgramMapping,
+  CrawlerLog,
 } from '@prisma/client'
 
 export { createPrismaClient } from './client'
@@ -36,4 +51,7 @@ export type {
   JobDatabase,
   InsertJobDatabase,
   InsertAuditLog,
+  InsertScholarship,
+  InsertUniversityProgram,
+  InsertCrawlerLog,
 } from './types'

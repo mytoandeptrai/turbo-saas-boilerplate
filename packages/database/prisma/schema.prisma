@@ -22,22 +22,22 @@ enum LoginStatus {
 }
 
 model User {
-  id              String     @id
+  id              String    @id
   name            String
   email           String
-  emailVerified   Boolean    @default(false) @map("email_verified")
+  emailVerified   Boolean   @default(false) @map("email_verified")
   image           String?
-  role            UserRole   @default(USER)
-  banned          Boolean?   @default(false)
-  banReason       String?    @map("ban_reason")
-  banExpires      DateTime?  @map("ban_expires") @db.Timestamp(6)
-  username        String     @default("")
-  displayUsername String     @default("") @map("display_username")
-  displayName     String?    @map("display_name") @db.VarChar(50)
-  bio             String?    @db.VarChar(500)
-  preferences     Json       @default("{}")
-  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  role            UserRole  @default(USER)
+  banned          Boolean?  @default(false)
+  banReason       String?   @map("ban_reason")
+  banExpires      DateTime? @map("ban_expires") @db.Timestamp(6)
+  username        String    @default("")
+  displayUsername String    @default("") @map("display_username")
+  displayName     String?   @map("display_name") @db.VarChar(50)
+  bio             String?   @db.VarChar(500)
+  preferences     Json      @default("{}")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   accounts  Account[]
   sessions  Session[]
@@ -130,19 +130,19 @@ model Todo {
 }
 
 model Article {
-  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id           String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   title        String
   content      String
-  slug         String    @unique
-  status       String    @default("draft")
-  tags         Json      @default("[]")
-  category     String    @default("other")
-  author       String    @default("")
-  viewCount    Int       @default(0) @map("view_count")
-  isPinned     Boolean   @default(false) @map("is_pinned")
-  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  publishedAt  DateTime? @map("published_at") @db.Timestamptz(6)
+  slug         String                  @unique
+  status       String                  @default("draft")
+  tags         Json                    @default("[]")
+  category     String                  @default("other")
+  author       String                  @default("")
+  viewCount    Int                     @default(0) @map("view_count")
+  isPinned     Boolean                 @default(false) @map("is_pinned")
+  createdAt    DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime                @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  publishedAt  DateTime?               @map("published_at") @db.Timestamptz(6)
   /// Full-text search vector; maintained via raw SQL on write
   searchVector Unsupported("tsvector") @default(dbgenerated("''::tsvector")) @map("search_vector")
 
@@ -205,4 +205,155 @@ model AuditLog {
   @@index([occurredAt], map: "audit_logs_occurred_at_idx")
   @@index([createdAt], map: "audit_logs_created_at_idx")
   @@map("audit_logs")
+}
+
+enum ScholarshipProvider {
+  GOVERNMENT
+  UNIVERSITY
+  NGO
+  PRIVATE
+
+  @@map("scholarship_provider")
+}
+
+enum FundingType {
+  FULL_RIDE
+  FULL_TUITION
+  PARTIAL_TUITION
+  STIPEND_ONLY
+
+  @@map("funding_type")
+}
+
+enum IntakeSemester {
+  FALL
+  SPRING
+
+  @@map("intake_semester")
+}
+
+enum DegreeLevel {
+  BACHELOR
+  MASTER
+  PHD
+  NON_DEGREE
+
+  @@map("degree_level")
+}
+
+enum CrawlStatus {
+  SUCCESS
+  FAILED
+  PARSE_ERROR
+
+  @@map("crawl_status")
+}
+
+enum LlmProvider {
+  GEMINI
+  DEEPSEEK
+
+  @@map("llm_provider")
+}
+
+model Scholarship {
+  id                     String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug                   String              @unique
+  title                  String
+  provider               ScholarshipProvider
+  countryCode            String              @map("country_code") @db.Char(2)
+  description            String?
+  fundingType            FundingType         @map("funding_type")
+  currency               String              @db.VarChar(3)
+  degreeLevels           DegreeLevel[]       @map("degree_levels")
+  coversTuition          Boolean             @default(false) @map("covers_tuition")
+  /// Share of tuition waived, 0-100
+  tuitionCoveragePercent Decimal             @default(0) @map("tuition_coverage_percent") @db.Decimal(5, 2)
+  coversAccommodation    Boolean             @default(false) @map("covers_accommodation")
+  monthlyStipendAmount   Decimal?            @map("monthly_stipend_amount") @db.Decimal(14, 2)
+  coversHealthInsurance  Boolean             @default(false) @map("covers_health_insurance")
+  coversAirfare          Boolean             @default(false) @map("covers_airfare")
+  applicationStart       DateTime?           @map("application_start") @db.Date
+  deadline               DateTime?           @db.Date
+  intakeYear             Int?                @map("intake_year")
+  intakeSemester         IntakeSemester?     @map("intake_semester")
+  requiresNomination     Boolean             @default(false) @map("requires_nomination")
+  minGpa                 Decimal?            @map("min_gpa") @db.Decimal(4, 2)
+  /// Scale minGpa is expressed on (4 or 10)
+  gpaScale               Int?                @map("gpa_scale")
+  minIelts               Decimal?            @map("min_ielts") @db.Decimal(3, 1)
+  minToefl               Int?                @map("min_toefl")
+  sourceUrl              String              @map("source_url")
+  /// SHA256 of the crawled content, used for change detection
+  sourceHash             String              @map("source_hash") @db.Char(64)
+  lastCrawledAt          DateTime            @map("last_crawled_at") @db.Timestamptz(6)
+  createdAt              DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  programs ScholarshipProgramMapping[]
+
+  @@index([countryCode], map: "scholarships_country_code_idx")
+  @@index([fundingType], map: "scholarships_funding_type_idx")
+  @@index([deadline], map: "scholarships_deadline_idx")
+  @@index([sourceUrl], map: "scholarships_source_url_idx")
+  @@map("scholarships")
+}
+
+model UniversityProgram {
+  id                        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug                      String      @unique
+  universityName            String      @map("university_name")
+  countryCode               String      @map("country_code") @db.Char(2)
+  city                      String
+  programName               String      @map("program_name")
+  degreeLevel               DegreeLevel @map("degree_level")
+  durationMonths            Int         @map("duration_months")
+  annualTuition             Decimal     @map("annual_tuition") @db.Decimal(14, 2)
+  tuitionCurrency           String      @map("tuition_currency") @db.VarChar(3)
+  estimatedAnnualLivingCost Decimal     @map("estimated_annual_living_cost") @db.Decimal(14, 2)
+  livingCostCurrency        String      @map("living_cost_currency") @db.VarChar(3)
+  minGpa                    Decimal?    @map("min_gpa") @db.Decimal(4, 2)
+  /// Scale minGpa is expressed on (4 or 10)
+  gpaScale                  Int?        @map("gpa_scale")
+  minIelts                  Decimal?    @map("min_ielts") @db.Decimal(3, 1)
+  minToefl                  Int?        @map("min_toefl")
+  minWorkExpYears           Int?        @map("min_work_exp_years")
+  createdAt                 DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  scholarships ScholarshipProgramMapping[]
+
+  @@index([countryCode], map: "university_programs_country_code_idx")
+  @@index([degreeLevel], map: "university_programs_degree_level_idx")
+  @@map("university_programs")
+}
+
+model ScholarshipProgramMapping {
+  scholarshipId String   @map("scholarship_id") @db.Uuid
+  programId     String   @map("program_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  scholarship Scholarship       @relation(fields: [scholarshipId], references: [id], onDelete: Cascade)
+  program     UniversityProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@id([scholarshipId, programId])
+  @@index([programId], map: "scholarship_program_mappings_program_id_idx")
+  @@map("scholarship_program_mappings")
+}
+
+model CrawlerLog {
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  targetUrl       String       @map("target_url")
+  status          CrawlStatus
+  providerUsed    LlmProvider? @map("provider_used")
+  recordsIngested Int          @default(0) @map("records_ingested")
+  /// SHA256 of the fetched content; lets unchanged pages skip the LLM
+  contentHash     String?      @map("content_hash") @db.Char(64)
+  errorDetails    String?      @map("error_details")
+  runDurationMs   Int          @map("run_duration_ms")
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([targetUrl, createdAt], map: "crawler_logs_target_url_created_at_idx")
+  @@index([status], map: "crawler_logs_status_idx")
+  @@map("crawler_logs")
 }

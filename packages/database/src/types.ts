@@ -57,3 +57,7 @@ export type InsertJobDatabase = Prisma.JobUncheckedCreateInput
 
 export type { AuditLog }
 export type InsertAuditLog = Prisma.AuditLogUncheckedCreateInput
+
+export type InsertScholarship = Prisma.ScholarshipUncheckedCreateInput
+export type InsertUniversityProgram = Prisma.UniversityProgramUncheckedCreateInput
+export type InsertCrawlerLog = Prisma.CrawlerLogUncheckedCreateInput
