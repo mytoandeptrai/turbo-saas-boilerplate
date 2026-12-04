@@ -175,6 +175,9 @@ export function ScholarshipsPage({ initialView = 'scholarships' }: { initialView
         </div>
       </div>
 
+      {(view === 'scholarships' ? scholarships.isError : programs.isError) && (
+        <p className="text-sm text-rose-700">Không tải được dữ liệu. Hãy thử lại sau ít phút.</p>
+      )}
       {view === 'scholarships' ? (
         <ScholarshipsTable
           data={scholarships.data?.data ?? []}
