@@ -1,16 +1,14 @@
-import { Injectable } from '@nestjs/common'
+import { Inject, Injectable } from '@nestjs/common'
 
 import { PrismaService } from '@/app/database/prisma.service'
+import { EXCHANGE_RATE_PROVIDER } from '@/modules/scholarship/application/ports/exchange-rate-provider.port'
 import {
   eligibilityWhere,
   toEligibility,
 } from '@/modules/scholarship/infrastructure/repositories/eligibility.mapper'
-import {
-  inIdOrder,
-  loadRatesToVnd,
-  sortIdsByVnd,
-} from '@/modules/scholarship/infrastructure/repositories/vnd-sort'
+import { inIdOrder, sortIdsByVnd } from '@/modules/scholarship/infrastructure/repositories/vnd-sort'
 
+import type { ExchangeRateProvider } from '@/modules/scholarship/application/ports/exchange-rate-provider.port'
 import type {
   ProgramSearchCriteria,
   UniversityProgramRepository,
@@ -21,7 +19,10 @@ import type { Prisma, UniversityProgram as UniversityProgramRow } from '@workspa
 
 @Injectable()
 export class UniversityProgramRepositoryImpl implements UniversityProgramRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(EXCHANGE_RATE_PROVIDER) private readonly exchangeRates: ExchangeRateProvider,
+  ) {}
 
   async search(
     criteria: ProgramSearchCriteria,
@@ -45,7 +46,7 @@ export class UniversityProgramRepositoryImpl implements UniversityProgramReposit
           where,
           select: { id: true, annualTuition: true, tuitionCurrency: true },
         }),
-        loadRatesToVnd(this.prisma),
+        this.exchangeRates.getRates(),
       ])
       const ids = sortIdsByVnd(
         candidates.map((row) => ({

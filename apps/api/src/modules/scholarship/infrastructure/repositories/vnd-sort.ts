@@ -1,4 +1,4 @@
-import type { PrismaService } from '@/app/database/prisma.service'
+import type { ExchangeRates } from '@/modules/scholarship/domain/value-objects/exchange-rates.vo'
 
 export interface MoneyRow {
   id: string
@@ -13,13 +13,13 @@ export interface MoneyRow {
  */
 export function sortIdsByVnd(
   rows: MoneyRow[],
-  ratesToVnd: ReadonlyMap<string, number>,
+  rates: ExchangeRates,
   sortOrder: 'asc' | 'desc',
 ): string[] {
   const direction = sortOrder === 'asc' ? 1 : -1
   const valued = rows.map(({ id, amount, currency }) => {
-    const rate = currency === 'VND' ? 1 : ratesToVnd.get(currency)
-    return { id, vnd: amount === null || rate === undefined ? null : amount * rate }
+    const convertible = amount !== null && rates.supports(currency)
+    return { id, vnd: convertible ? rates.convert(amount, currency, 'VND') : null }
   })
   return valued
     .toSorted((a, b) => {
@@ -31,11 +31,6 @@ export function sortIdsByVnd(
       return a.id < b.id ? -1 : 1
     })
     .map(({ id }) => id)
-}
-
-export async function loadRatesToVnd(prisma: PrismaService): Promise<Map<string, number>> {
-  const rates = await prisma.exchangeRate.findMany({ where: { toCurrency: 'VND' } })
-  return new Map(rates.map(({ fromCurrency, rate }) => [fromCurrency, rate.toNumber()]))
 }
 
 /** Restores the order of `ids` on rows fetched with an `in` filter. */

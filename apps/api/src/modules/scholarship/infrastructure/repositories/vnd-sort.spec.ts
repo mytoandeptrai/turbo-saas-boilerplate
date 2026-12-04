@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
+import { ExchangeRates } from '@/modules/scholarship/domain/value-objects/exchange-rates.vo'
 import { sortIdsByVnd } from '@/modules/scholarship/infrastructure/repositories/vnd-sort'
 
-const rates = new Map([
-  ['USD', 25_000],
-  ['TWD', 800],
-])
+const rates = ExchangeRates.create({ USD: 25_000, TWD: 800 })
 
 const rows = [
   { id: 'a-twd', amount: 100_000, currency: 'TWD' }, // 80m VND
