@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common'
 
 import { PrismaService } from '@/app/database/prisma.service'
+import { visaPathwaySlug } from '@/modules/visa-pathways/domain/services/visa-pathway-slug'
 import { AgeRange } from '@/modules/visa-pathways/domain/value-objects/age-range.vo'
 import { parseVisaGuide } from '@/modules/visa-pathways/infrastructure/repositories/visa-guide.schema'
 
@@ -34,6 +35,7 @@ function toDomain(row: VisaPathwayRow): VisaPathway {
   const steps = metadata.processingSteps
   return {
     id: row.id,
+    slug: visaPathwaySlug(row.country, row.visaSubclass),
     country: row.country,
     visaSubclass: row.visaSubclass,
     category: row.category,
@@ -74,6 +76,15 @@ export class VisaPathwayRepositoryImpl implements VisaPathwayRepository {
 
   async findById(id: string): Promise<VisaPathway | null> {
     const row = await this.prisma.visaPathway.findUnique({ where: { id } })
+    return row ? toDomain(row) : null
+  }
+
+  async findBySlug(slug: string): Promise<VisaPathway | null> {
+    // The slug is derived, not stored, and the table holds a few dozen rows
+    const rows = await this.prisma.visaPathway.findMany()
+    const row = rows.find(
+      (candidate) => visaPathwaySlug(candidate.country, candidate.visaSubclass) === slug,
+    )
     return row ? toDomain(row) : null
   }
 

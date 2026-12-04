@@ -5,6 +5,7 @@ import type { VisaPathway } from '@/modules/visa-pathways/domain/models/visa-pat
 export function visaPathway(overrides: Partial<VisaPathway> = {}): VisaPathway {
   return {
     id: '00000000-0000-4000-8000-000000000001',
+    slug: 'au-462-work-and-holiday',
     country: 'AU',
     visaSubclass: '462 - Work and Holiday',
     category: 'WORKING_HOLIDAY',

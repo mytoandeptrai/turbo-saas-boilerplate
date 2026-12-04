@@ -33,7 +33,7 @@ function extracted(overrides: Partial<ExtractedVisaPathway> = {}): ExtractedVisa
 
 describe('ingestVisaSourcesUseCase', () => {
   const task: VisaExtractionTask = { systemPrompt: 'prompt', parse: vi.fn() }
-  const repository = { findAll: vi.fn(), findById: vi.fn(), upsert: vi.fn() }
+  const repository = { findAll: vi.fn(), findById: vi.fn(), findBySlug: vi.fn(), upsert: vi.fn() }
   const currencyConverter = { toVnd: vi.fn() }
   let page: ExtractedVisaPathway
   const pageExtraction: PageExtractionPort = {

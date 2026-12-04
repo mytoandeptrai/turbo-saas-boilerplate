@@ -44,6 +44,8 @@ export function toProfile(input: ApplicantProfile): ApplicantProfile {
  * so the applicant filters are judged in the domain rather than in SQL; the
  * catalogue is a few dozen rows.
  */
+const UUID_PATTERN = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+
 @Injectable()
 export class SearchVisaPathwaysUseCase {
   constructor(
@@ -71,8 +73,11 @@ export class SearchVisaPathwaysUseCase {
     return { data: items.slice(start, start + pageSize), total: items.length }
   }
 
+  /** Looks a pathway up by its UUID or by its slug. */
   async findById(id: string, profile: ApplicantProfile = {}): Promise<VisaPathwayItem> {
-    const pathway = await this.repository.findById(id)
+    const pathway = UUID_PATTERN.test(id)
+      ? await this.repository.findById(id)
+      : await this.repository.findBySlug(id)
     if (!pathway) {
       throw new NotFoundException({
         code: ErrorCode.VISA_PATHWAY_NOT_FOUND,

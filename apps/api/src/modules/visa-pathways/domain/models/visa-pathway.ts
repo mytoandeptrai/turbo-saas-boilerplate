@@ -12,6 +12,8 @@ export interface FinancialProof {
 
 export interface VisaPathway {
   id: string
+  /** Stable URL name derived from the country and the visa name */
+  slug: string
   /** ISO 3166-1 alpha-2 */
   country: string
   visaSubclass: string

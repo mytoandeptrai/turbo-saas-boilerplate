@@ -150,6 +150,9 @@ export class VisaPathwayDto {
   @ApiProperty({ format: 'uuid' })
   id: string
 
+  @ApiProperty({ example: 'au-462-work-and-holiday' })
+  slug: string
+
   @ApiProperty({ example: 'AU', description: 'ISO 3166-1 alpha-2' })
   country: string
 

@@ -13,6 +13,7 @@ export interface VisaPathwayRepository {
   /** Every pathway matching the filter, ordered by country then subclass. */
   findAll(filter: VisaPathwayFilter): Promise<VisaPathway[]>
   findById(id: string): Promise<VisaPathway | null>
+  findBySlug(slug: string): Promise<VisaPathway | null>
   /**
    * Creates or updates the pathway identified by country + visa subclass.
    * Values the draft leaves null keep what is already stored.

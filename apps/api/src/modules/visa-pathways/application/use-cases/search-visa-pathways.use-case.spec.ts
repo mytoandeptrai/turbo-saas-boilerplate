@@ -24,6 +24,7 @@ describe('searchVisaPathwaysUseCase', () => {
   const repository = {
     findAll: vi.fn(),
     findById: vi.fn(),
+    findBySlug: vi.fn(),
     upsert: vi.fn(),
   } satisfies VisaPathwayRepository
   const useCase = new SearchVisaPathwaysUseCase(repository)

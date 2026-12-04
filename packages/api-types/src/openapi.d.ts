@@ -1397,6 +1397,8 @@ export interface components {
         VisaPathwayDto: {
             /** Format: uuid */
             id: string;
+            /** @example au-462-work-and-holiday */
+            slug: string;
             /**
              * @description ISO 3166-1 alpha-2
              * @example AU
@@ -2947,6 +2949,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
+                /** @description UUID or slug, e.g. au-462-work-and-holiday */
                 id: string;
             };
             cookie?: never;

@@ -1,15 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Header,
-  HttpCode,
-  Logger,
-  Param,
-  ParseUUIDPipe,
-  Post,
-  Query,
-} from '@nestjs/common'
+import { Body, Controller, Get, Header, HttpCode, Logger, Param, Post, Query } from '@nestjs/common'
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger'
 
 import { IngestVisaSourcesUseCase } from '@/modules/visa-pathways/application/use-cases/ingest-visa-sources.use-case'
@@ -110,10 +99,10 @@ export class VisaPathwayController {
   @Header('Cache-Control', 'no-cache')
   @Public()
   @ApiOperation({ summary: 'Get one visa pathway' })
-  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiParam({ name: 'id', description: 'UUID or slug, e.g. au-462-work-and-holiday' })
   @ApiResponse({ status: 200, type: VisaPathwayDto })
   @ApiResponse({ status: 404, description: 'Visa pathway not found' })
-  async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<VisaPathwayDto> {
+  async findOne(@Param('id') id: string): Promise<VisaPathwayDto> {
     const { pathway, assessment } = await this.searchPathways.findById(id)
     return VisaPathwayDto.from(pathway, assessment)
   }
