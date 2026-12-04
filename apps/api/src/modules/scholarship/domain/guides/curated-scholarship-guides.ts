@@ -802,8 +802,8 @@ export function curatedScholarshipGuide(
  * rules are converted at 2,000 hours a year.
  */
 const CURATED_WORK_EXPERIENCE: { guide: CuratedGuide; minWorkExpYears: number }[] = [
-  // 2,800 hours
-  { guide: CHEVENING, minWorkExpYears: 2 },
+  // "Two years", defined as 2,800 hours
+  { guide: CHEVENING, minWorkExpYears: 1.4 },
   { guide: FULBRIGHT, minWorkExpYears: 2 },
   // 24 months of relevant full-time work in Vietnam
   { guide: AUSTRALIA_AWARDS, minWorkExpYears: 2 },
