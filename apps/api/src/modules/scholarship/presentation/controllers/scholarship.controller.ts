@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   HttpCode,
   Logger,
   Param,
@@ -96,6 +97,7 @@ export class ScholarshipController {
   }
 
   @Get('crawler-logs')
+  @Header('Cache-Control', 'no-store')
   @UseEnvelope()
   @Roles('ADMIN')
   @ApiOperation({ summary: 'List ingestion runs, most recent first (ADMIN only)' })
