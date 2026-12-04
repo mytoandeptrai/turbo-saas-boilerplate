@@ -1,3 +1,5 @@
+import { Analytics } from '@vercel/analytics/next'
+
 import { env } from '@/config/env'
 import { JsonLd, siteJsonLd } from '@/lib/seo/json-ld'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/seo/site'
@@ -48,6 +50,7 @@ export default function RootLayout({
         </a>
         <JsonLd data={siteJsonLd()} />
         <AppProvider>{children}</AppProvider>
+        <Analytics />
       </body>
     </html>
   )

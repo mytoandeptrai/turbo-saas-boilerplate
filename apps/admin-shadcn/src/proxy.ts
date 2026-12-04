@@ -17,5 +17,5 @@ export const proxy: NextProxy = (request: NextRequest) => {
 }
 
 export const config: ProxyConfig = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|login|register).*)'],
+  matcher: ['/((?!_next/static|_next/image|_vercel|favicon.ico|login|register).*)'],
 }
