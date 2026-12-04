@@ -50,4 +50,10 @@ describe('languageLevel value object', () => {
     expect(level.evaluate({ ielts: 5 })).toBe('UNKNOWN')
     expect(level.evaluate({ ielts: 6 })).toBe('MET')
   })
+
+  it('still rules out a low score when another language is required as well', () => {
+    const level = LanguageLevel.fromRequirement('IELTS 6.0 and French B1')
+
+    expect(level.evaluate({ ielts: 5 })).toBe('NOT_MET')
+  })
 })

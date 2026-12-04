@@ -6,9 +6,12 @@ export interface LanguageScores {
 }
 
 const IELTS_PATTERN = /IELTS[^\d]{0,20}(\d(?:\.\d)?)/i
-/** Another language the visa accepts instead of English, which a test score cannot judge */
-const OTHER_LANGUAGE_PATTERN =
-  /\b(German|French|Spanish|Italian|Dutch|Japanese|Korean|Mandarin|Chinese)\b/i
+const OTHER_LANGUAGES = '(?:German|French|Spanish|Italian|Dutch|Japanese|Korean|Mandarin|Chinese)'
+/** Another language offered with "or", which a test score cannot judge */
+const ALTERNATIVE_LANGUAGE_PATTERN = new RegExp(
+  String.raw`\bor\b[^.;]*\b${OTHER_LANGUAGES}\b|\b${OTHER_LANGUAGES}\b[^.;]*\bor\b`,
+  'i',
+)
 const PTE_PATTERN = /PTE[^\d]{0,20}(\d{2})/i
 
 /**
@@ -39,7 +42,7 @@ export class LanguageLevel {
       minIelts,
       minPte,
       minIelts === null && minPte === null,
-      OTHER_LANGUAGE_PATTERN.test(text),
+      ALTERNATIVE_LANGUAGE_PATTERN.test(text),
     )
   }
 
