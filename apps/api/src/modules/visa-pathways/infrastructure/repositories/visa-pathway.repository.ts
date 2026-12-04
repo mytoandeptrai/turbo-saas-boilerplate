@@ -74,8 +74,10 @@ export class VisaPathwayRepositoryImpl implements VisaPathwayRepository {
     const identity = { country: draft.country, visaSubclass: draft.visaSubclass }
     const existing = await this.prisma.visaPathway.findUnique({
       where: { country_visaSubclass: identity },
-      select: { rawMetadata: true },
+      select: { rawMetadata: true, minAge: true, maxAge: true },
     })
+    // Reject limits the domain cannot load, counting the bounds the crawl leaves untouched
+    AgeRange.create(draft.minAge ?? existing?.minAge, draft.maxAge ?? existing?.maxAge)
     const stored = existing ? toMetadata(existing.rawMetadata) : {}
     // A hand-written summary carries the caveats an official page leaves out,
     // so a crawl stores its own summary beside it instead of replacing it.
