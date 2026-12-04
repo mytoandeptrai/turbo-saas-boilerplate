@@ -23,8 +23,10 @@ function extracted(overrides?: Partial<ExtractedScholarship>): ExtractedScholars
     degreeLevels: ['MASTER', 'PHD'],
     coversTuition: true,
     tuitionCoveragePercent: 100,
+    annualTuitionWaiverCap: null,
     coversAccommodation: false,
     monthlyStipendAmount: 1_000_000,
+    monthlyStipendByDegree: {},
     coversHealthInsurance: true,
     coversAirfare: true,
     applicationStart: '2027-02-01',
@@ -161,6 +163,15 @@ describe('ingestScholarshipSourceUseCase', () => {
     expect(mocks.llmExtractor.extract).not.toHaveBeenCalled()
     expect(mocks.scholarshipRepository.replaceForSource).not.toHaveBeenCalled()
     expect(mocks.scholarshipRepository.touchSource).toHaveBeenCalledWith(URL, expect.any(Date))
+  })
+
+  it('re-extracts an unchanged page when forced', async () => {
+    mocks.crawlerLogRepository.findLastSuccessfulHash.mockResolvedValue(PAGE_HASH)
+
+    const result = await useCase.execute(URL, { force: true })
+
+    expect(result.unchanged).toBe(false)
+    expect(mocks.llmExtractor.extract).toHaveBeenCalled()
   })
 
   it('re-extracts when the content hash changed', async () => {

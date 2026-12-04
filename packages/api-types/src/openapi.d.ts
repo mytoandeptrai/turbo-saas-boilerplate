@@ -696,8 +696,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Search visa pathways by country, category and applicant details
-         * @description Applicant details are optional. When any is given, pathways the applicant cannot qualify for are left out and the rest carry an assessment.
+         * Search visa pathways by country and category
+         * @description Applicant details (age, education, English, funds) are personal data and are accepted only in the body of POST /match.
          */
         get: operations["VisaPathwayController_search"];
         put?: never;
@@ -755,7 +755,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get one visa pathway, assessed when applicant details are given */
+        /** Get one visa pathway */
         get: operations["VisaPathwayController_findOne"];
         put?: never;
         post?: never;
@@ -1489,9 +1489,24 @@ export interface components {
              * @example 100
              */
             tuitionCoveragePercent: number;
+            /**
+             * @description Most tuition waived per year, in the scholarship currency
+             * @example 80000
+             */
+            annualTuitionWaiverCap: number | null;
             coversAccommodation: boolean;
             /** @example 20000 */
             monthlyStipendAmount: number | null;
+            /**
+             * @description Monthly stipend for the degree levels where it differs
+             * @example {
+             *       "BACHELOR": 15000,
+             *       "MASTER": 20000
+             *     }
+             */
+            monthlyStipendByDegree: {
+                [key: string]: number;
+            };
             coversHealthInsurance: boolean;
             coversAirfare: boolean;
             /** Format: date */
@@ -1561,6 +1576,11 @@ export interface components {
              * @example 5
              */
             limit?: number;
+            /**
+             * @description Extract again even when the page content has not changed
+             * @example false
+             */
+            force?: boolean;
         };
         IngestResponseDto: {
             /** @description URLs queued for ingestion, in processing order */
@@ -1653,9 +1673,24 @@ export interface components {
              * @example 100
              */
             tuitionCoveragePercent: number;
+            /**
+             * @description Most tuition waived per year, in the scholarship currency
+             * @example 80000
+             */
+            annualTuitionWaiverCap: number | null;
             coversAccommodation: boolean;
             /** @example 20000 */
             monthlyStipendAmount: number | null;
+            /**
+             * @description Monthly stipend for the degree levels where it differs
+             * @example {
+             *       "BACHELOR": 15000,
+             *       "MASTER": 20000
+             *     }
+             */
+            monthlyStipendByDegree: {
+                [key: string]: number;
+            };
             coversHealthInsurance: boolean;
             coversAirfare: boolean;
             /** Format: date */
@@ -1758,9 +1793,24 @@ export interface components {
              * @example 100
              */
             tuitionCoveragePercent: number;
+            /**
+             * @description Most tuition waived per year, in the scholarship currency
+             * @example 80000
+             */
+            annualTuitionWaiverCap: number | null;
             coversAccommodation: boolean;
             /** @example 20000 */
             monthlyStipendAmount: number | null;
+            /**
+             * @description Monthly stipend for the degree levels where it differs
+             * @example {
+             *       "BACHELOR": 15000,
+             *       "MASTER": 20000
+             *     }
+             */
+            monthlyStipendByDegree: {
+                [key: string]: number;
+            };
             coversHealthInsurance: boolean;
             coversAirfare: boolean;
             /** Format: date */
@@ -1899,6 +1949,11 @@ export interface components {
             financialProofMinVnd: number;
             /** @description Proof of funds in the currency the authority states it in */
             financialProof: components["schemas"]["FinancialProofDto"] | null;
+            /**
+             * @description What the authority accepts instead of own funds
+             * @example Declaration of commitment from a sponsor in Germany
+             */
+            financialProofAlternative: string | null;
             /** @example 1500 */
             quotaPerYear: number | null;
             /** @enum {string} */
@@ -4095,16 +4150,6 @@ export interface operations {
     VisaPathwayController_search: {
         parameters: {
             query?: {
-                /** @description Applicant age in years */
-                age?: number;
-                /** @description Highest completed education */
-                educationLevel?: "HIGH_SCHOOL" | "VOCATIONAL" | "BACHELOR" | "MASTER" | "PHD";
-                /** @description Overall IELTS band */
-                ielts?: number;
-                /** @description PTE Academic overall score */
-                pte?: number;
-                /** @description Available funds in VND */
-                availableFundsVnd?: number;
                 page?: number;
                 pageSize?: number;
                 /** @description Target countries (ISO 3166-1 alpha-2), comma-separated or repeated */
@@ -4202,18 +4247,7 @@ export interface operations {
     };
     VisaPathwayController_findOne: {
         parameters: {
-            query?: {
-                /** @description Applicant age in years */
-                age?: number;
-                /** @description Highest completed education */
-                educationLevel?: "HIGH_SCHOOL" | "VOCATIONAL" | "BACHELOR" | "MASTER" | "PHD";
-                /** @description Overall IELTS band */
-                ielts?: number;
-                /** @description PTE Academic overall score */
-                pte?: number;
-                /** @description Available funds in VND */
-                availableFundsVnd?: number;
-            };
+            query?: never;
             header?: never;
             path: {
                 id: string;

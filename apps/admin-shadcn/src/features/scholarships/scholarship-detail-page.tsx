@@ -49,11 +49,25 @@ export function ScholarshipDetailPage({ slug }: { slug: string }) {
     label: `${program.programName} — ${program.universityName}`,
   }))
   const covered = [
-    data.coversTuition && `Tuition (${data.tuitionCoveragePercent}%)`,
+    data.coversTuition &&
+      `Tuition (${data.tuitionCoveragePercent}%${
+        data.annualTuitionWaiverCap === null
+          ? ''
+          : `, up to ${formatMoney(data.annualTuitionWaiverCap, data.currency)} a year`
+      })`,
     data.coversAccommodation && 'Accommodation',
     data.coversHealthInsurance && 'Health insurance',
     data.coversAirfare && 'Airfare',
   ].filter(Boolean)
+
+  const stipendsByDegree = (Object.keys(DEGREE_LABELS) as (keyof typeof DEGREE_LABELS)[]).flatMap(
+    (level) => {
+      const amount = data.monthlyStipendByDegree[level]
+      return amount === undefined
+        ? []
+        : `${DEGREE_LABELS[level]}: ${formatMoney(amount, data.currency)}`
+    },
+  )
 
   return (
     <DetailLayout
@@ -78,9 +92,11 @@ export function ScholarshipDetailPage({ slug }: { slug: string }) {
           {data.degreeLevels.map((level) => DEGREE_LABELS[level]).join(', ') || 'Not stated'}
         </Fact>
         <Fact label="Monthly stipend">
-          {data.monthlyStipendAmount === null
-            ? 'Not stated'
-            : formatMoney(data.monthlyStipendAmount, data.currency)}
+          {stipendsByDegree.length > 0
+            ? stipendsByDegree.join(' · ')
+            : data.monthlyStipendAmount === null
+              ? 'Not stated'
+              : formatMoney(data.monthlyStipendAmount, data.currency)}
         </Fact>
         <Fact label="Covers">{covered.join(', ') || 'Not stated'}</Fact>
         <Fact label="Application window">

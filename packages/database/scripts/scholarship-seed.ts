@@ -280,7 +280,10 @@ const SCHOLARSHIPS = [
     degreeLevels: ['BACHELOR', 'MASTER', 'PHD'],
     coversTuition: true,
     tuitionCoveragePercent: 100,
+    // NT$40,000 per semester, two semesters a year
+    annualTuitionWaiverCap: 80_000,
     monthlyStipendAmount: 15_000,
+    monthlyStipendByDegree: { BACHELOR: 15_000, MASTER: 20_000, PHD: 20_000 },
     applicationStart: new Date('2027-02-01'),
     deadline: new Date('2027-03-31'),
     intakeYear: 2027,

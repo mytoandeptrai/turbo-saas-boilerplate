@@ -8,8 +8,12 @@ export interface ScholarshipCoverage {
   coversTuition: boolean
   /** Share of tuition waived, 0-100 */
   tuitionCoveragePercent: number
+  /** Most tuition waived per year, in the scholarship currency; null when uncapped */
+  annualTuitionWaiverCap: number | null
   coversAccommodation: boolean
   monthlyStipendAmount: number | null
+  /** Stipend for the degree levels where it differs from `monthlyStipendAmount` */
+  monthlyStipendByDegree: Partial<Record<DegreeLevel, number>>
   coversHealthInsurance: boolean
   coversAirfare: boolean
 }

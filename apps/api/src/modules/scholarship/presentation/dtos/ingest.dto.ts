@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
-import { IsIn, IsInt, IsOptional, IsUrl, Max, Min } from 'class-validator'
+import { IsBoolean, IsIn, IsInt, IsOptional, IsUrl, Max, Min } from 'class-validator'
 
 import { CrawlStatus } from '@/modules/scholarship/application/ports/crawler-log.repository.port'
 import { LlmProviderName } from '@/modules/scholarship/application/ports/llm-extractor.port'
@@ -29,6 +29,14 @@ export class IngestRequestDto {
   @Min(1)
   @Max(50)
   limit?: number
+
+  @ApiPropertyOptional({
+    example: false,
+    description: 'Extract again even when the page content has not changed',
+  })
+  @IsOptional()
+  @IsBoolean()
+  force?: boolean
 }
 
 export class IngestResponseDto {

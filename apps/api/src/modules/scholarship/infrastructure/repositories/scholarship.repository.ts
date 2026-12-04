@@ -18,6 +18,7 @@ import type {
   ScholarshipRepository,
   ScholarshipSearchCriteria,
 } from '@/modules/scholarship/application/ports/scholarship.repository.port'
+import type { DegreeLevel } from '@/modules/scholarship/domain/enums/degree-level.enum'
 import type { Scholarship, ScholarshipDraft } from '@/modules/scholarship/domain/models/scholarship'
 import type { Prisma, Scholarship as ScholarshipRow } from '@workspace/database'
 
@@ -26,6 +27,15 @@ const NULLABLE_SORT_FIELDS: ReadonlySet<string> = new Set(['deadline'])
 /** Keeps a slug unique when another source page already owns it. */
 function sourceScopedSlug(slug: string, sourceUrl: string): string {
   return `${slug}-${createHash('sha256').update(sourceUrl).digest('hex').slice(0, 6)}`
+}
+
+function toStipendByDegree(value: Prisma.JsonValue): Partial<Record<DegreeLevel, number>> {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return {}
+  const stipends: Partial<Record<DegreeLevel, number>> = {}
+  for (const [level, amount] of Object.entries(value)) {
+    if (typeof amount === 'number') stipends[level as DegreeLevel] = amount
+  }
+  return stipends
 }
 
 @Injectable()
@@ -192,8 +202,10 @@ function toDomain(row: ScholarshipRow): Scholarship {
     coverage: {
       coversTuition: row.coversTuition,
       tuitionCoveragePercent: row.tuitionCoveragePercent.toNumber(),
+      annualTuitionWaiverCap: row.annualTuitionWaiverCap?.toNumber() ?? null,
       coversAccommodation: row.coversAccommodation,
       monthlyStipendAmount: row.monthlyStipendAmount?.toNumber() ?? null,
+      monthlyStipendByDegree: toStipendByDegree(row.monthlyStipendByDegree),
       coversHealthInsurance: row.coversHealthInsurance,
       coversAirfare: row.coversAirfare,
     },

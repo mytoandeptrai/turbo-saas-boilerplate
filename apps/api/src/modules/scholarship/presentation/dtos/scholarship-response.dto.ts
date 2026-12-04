@@ -87,11 +87,27 @@ export class ScholarshipDto {
   @ApiProperty({ example: 100, description: 'Share of tuition waived, 0-100' })
   tuitionCoveragePercent: number
 
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: 80_000,
+    description: 'Most tuition waived per year, in the scholarship currency',
+  })
+  annualTuitionWaiverCap: number | null
+
   @ApiProperty()
   coversAccommodation: boolean
 
   @ApiProperty({ type: Number, nullable: true, example: 20_000 })
   monthlyStipendAmount: number | null
+
+  @ApiProperty({
+    type: 'object',
+    additionalProperties: { type: 'number' },
+    example: { BACHELOR: 15_000, MASTER: 20_000 },
+    description: 'Monthly stipend for the degree levels where it differs',
+  })
+  monthlyStipendByDegree: Partial<Record<DegreeLevel, number>>
 
   @ApiProperty()
   coversHealthInsurance: boolean

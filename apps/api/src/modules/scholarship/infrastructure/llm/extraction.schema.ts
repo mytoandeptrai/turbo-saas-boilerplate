@@ -35,8 +35,13 @@ const extractedScholarshipSchema = z
     degreeLevels: z.array(z.enum(DegreeLevel)).default([]),
     coversTuition: benefit,
     tuitionCoveragePercent: z.number().min(0).max(100).nullish(),
+    annualTuitionWaiverCap: z.number().positive().nullable().default(null),
     coversAccommodation: benefit,
     monthlyStipendAmount: z.number().nonnegative().nullable().default(null),
+    monthlyStipendByDegree: z
+      .partialRecord(z.enum(DegreeLevel), z.number().nonnegative())
+      .nullish()
+      .transform((value) => value ?? {}),
     coversHealthInsurance: benefit,
     coversAirfare: benefit,
     applicationStart: isoDate.nullable().default(null),
@@ -85,9 +90,11 @@ Return ONLY a JSON object of the form {"scholarships": [...]}. Each item has exa
 - currency: ISO 4217 code of the monetary amounts, e.g. "TWD"; never null, use the host country's currency when the page states no amounts
 - degreeLevels: array of "BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE"
 - coversTuition: boolean
-- tuitionCoveragePercent: number 0-100, share of tuition waived (100 when fully waived or waived up to a fixed cap, 0 when not covered); mention any cap in description
+- tuitionCoveragePercent: number 0-100, share of tuition waived (100 when fully waived or waived up to a fixed cap, 0 when not covered)
+- annualTuitionWaiverCap: number | null, the most tuition waived per year in "currency" when the page states a cap; a cap per semester counts twice (two semesters a year); null when there is no cap
 - coversAccommodation: boolean
 - monthlyStipendAmount: number | null, monthly living allowance in "currency"; convert yearly amounts to monthly
+- monthlyStipendByDegree: object keyed by "BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE" with the monthly allowance in "currency" for each degree level the page gives a separate amount for; {} when the allowance is the same for all; when amounts differ, monthlyStipendAmount is the lowest of them
 - coversHealthInsurance: boolean
 - coversAirfare: boolean
 - applicationStart: "YYYY-MM-DD" | null

@@ -11,6 +11,7 @@ type ProgramFinancials = Pick<
   | 'estimatedAnnualLivingCost'
   | 'livingCostCurrency'
   | 'durationMonths'
+  | 'degreeLevel'
 >
 
 type ScholarshipFunding = Pick<Scholarship, 'currency' | 'coverage'>
@@ -20,6 +21,9 @@ type ScholarshipFunding = Pick<Scholarship, 'currency' | 'coverage'>
  *
  * Annual Net Cost = (Annual Tuition × (1 − TuitionCoveragePercent)) + Annual Living Cost − Annual Stipend
  *
+ * The waiver never exceeds the scholarship's annual cap, and the stipend is the
+ * one paid at the program's degree level when the scholarship states one.
+ *
  * Pass `null` as the scholarship to get the self-funded cost.
  */
 export function calculateNetCost(
@@ -28,14 +32,16 @@ export function calculateNetCost(
   rates: ExchangeRates,
 ): NetCost {
   const currency = program.tuitionCurrency
-  const coveragePercent = scholarship ? tuitionCoveragePercent(scholarship) : 0
-  const monthlyStipend = scholarship?.coverage.monthlyStipendAmount ?? 0
+  const monthlyStipend =
+    scholarship?.coverage.monthlyStipendByDegree[program.degreeLevel] ??
+    scholarship?.coverage.monthlyStipendAmount ??
+    0
 
   return NetCost.create(
     currency,
     {
       annualTuition: program.annualTuition,
-      annualTuitionWaiver: (program.annualTuition * coveragePercent) / 100,
+      annualTuitionWaiver: scholarship ? annualTuitionWaiver(program, scholarship, rates) : 0,
       annualLivingCost: rates.convert(
         program.estimatedAnnualLivingCost,
         program.livingCostCurrency,
@@ -49,7 +55,16 @@ export function calculateNetCost(
   )
 }
 
-function tuitionCoveragePercent(scholarship: ScholarshipFunding): number {
-  if (!scholarship.coverage.coversTuition) return 0
-  return Math.min(100, Math.max(0, scholarship.coverage.tuitionCoveragePercent))
+function annualTuitionWaiver(
+  program: ProgramFinancials,
+  scholarship: ScholarshipFunding,
+  rates: ExchangeRates,
+): number {
+  const { coversTuition, tuitionCoveragePercent, annualTuitionWaiverCap } = scholarship.coverage
+  if (!coversTuition) return 0
+  const percent = Math.min(100, Math.max(0, tuitionCoveragePercent))
+  const waiver = (program.annualTuition * percent) / 100
+  if (annualTuitionWaiverCap === null) return waiver
+  const cap = rates.convert(annualTuitionWaiverCap, scholarship.currency, program.tuitionCurrency)
+  return Math.min(waiver, cap)
 }

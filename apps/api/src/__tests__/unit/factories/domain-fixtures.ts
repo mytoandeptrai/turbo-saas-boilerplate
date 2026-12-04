@@ -238,8 +238,10 @@ export const ScholarshipFixtures = {
       coverage: {
         coversTuition: true,
         tuitionCoveragePercent: 100,
+        annualTuitionWaiverCap: null,
         coversAccommodation: false,
         monthlyStipendAmount: 20_000,
+        monthlyStipendByDegree: {},
         coversHealthInsurance: false,
         coversAirfare: false,
       },

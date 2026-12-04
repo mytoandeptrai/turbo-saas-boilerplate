@@ -47,6 +47,11 @@ export interface IngestResult {
   runDurationMs: number
 }
 
+export interface IngestOptions {
+  /** Extract again even when the page is unchanged, e.g. after the extraction schema grew */
+  force?: boolean
+}
+
 type Outcome = Omit<IngestResult, 'targetUrl' | 'runDurationMs'> & { contentHash: string | null }
 
 @Injectable()
@@ -62,9 +67,9 @@ export class IngestScholarshipSourceUseCase {
   ) {}
 
   /** Ingest one source page. Never throws: every outcome is returned and logged. */
-  async execute(targetUrl: string): Promise<IngestResult> {
+  async execute(targetUrl: string, options: IngestOptions = {}): Promise<IngestResult> {
     const startedAt = Date.now()
-    const outcome = await this.#ingest(targetUrl)
+    const outcome = await this.#ingest(targetUrl, options.force ?? false)
     const runDurationMs = Date.now() - startedAt
     const { contentHash, unchanged, ...logged } = outcome
 
@@ -82,10 +87,10 @@ export class IngestScholarshipSourceUseCase {
     return this.sourceCatalog.listUrls(source, limit)
   }
 
-  async executeMany(urls: string[]): Promise<IngestResult[]> {
+  async executeMany(urls: string[], options: IngestOptions = {}): Promise<IngestResult[]> {
     const results: IngestResult[] = []
     for (const url of urls) {
-      results.push(await this.execute(url))
+      results.push(await this.execute(url, options))
     }
     return results
   }
@@ -94,7 +99,7 @@ export class IngestScholarshipSourceUseCase {
     return this.crawlerLogRepository.findPaginated(page, pageSize)
   }
 
-  async #ingest(targetUrl: string): Promise<Outcome> {
+  async #ingest(targetUrl: string, force: boolean): Promise<Outcome> {
     let contentHash: string | null = null
     try {
       const page = await this.pageFetcher.fetch(targetUrl)
@@ -102,7 +107,7 @@ export class IngestScholarshipSourceUseCase {
       const crawledAt = new Date()
 
       const lastHash = await this.crawlerLogRepository.findLastSuccessfulHash(targetUrl)
-      if (lastHash === contentHash) {
+      if (!force && lastHash === contentHash) {
         await this.scholarshipRepository.touchSource(targetUrl, crawledAt)
         return success({ contentHash, unchanged: true, providerUsed: null, recordsIngested: 0 })
       }
@@ -174,8 +179,10 @@ function toDraft(
     coverage: {
       coversTuition: item.coversTuition,
       tuitionCoveragePercent: item.tuitionCoveragePercent,
+      annualTuitionWaiverCap: item.annualTuitionWaiverCap,
       coversAccommodation: item.coversAccommodation,
       monthlyStipendAmount: item.monthlyStipendAmount,
+      monthlyStipendByDegree: item.monthlyStipendByDegree,
       coversHealthInsurance: item.coversHealthInsurance,
       coversAirfare: item.coversAirfare,
     },

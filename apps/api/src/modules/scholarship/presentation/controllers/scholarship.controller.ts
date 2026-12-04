@@ -96,7 +96,7 @@ export class ScholarshipController {
           dto.limit ?? (dto.source === SourceKind.SEEDS ? MAX_INGEST_LIMIT : DEFAULT_INGEST_LIMIT),
         )
 
-    this.ingestSource.executeMany(accepted).catch((error: unknown) => {
+    this.ingestSource.executeMany(accepted, { force: dto.force }).catch((error: unknown) => {
       this.logger.error('Ingestion run aborted', error)
     })
 

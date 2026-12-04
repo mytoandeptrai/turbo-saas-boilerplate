@@ -269,8 +269,12 @@ model Scholarship {
   coversTuition          Boolean             @default(false) @map("covers_tuition")
   /// Share of tuition waived, 0-100
   tuitionCoveragePercent Decimal             @default(0) @map("tuition_coverage_percent") @db.Decimal(5, 2)
+  /// Most tuition waived per year, in `currency`; null when the waiver has no cap
+  annualTuitionWaiverCap Decimal?            @map("annual_tuition_waiver_cap") @db.Decimal(14, 2)
   coversAccommodation    Boolean             @default(false) @map("covers_accommodation")
   monthlyStipendAmount   Decimal?            @map("monthly_stipend_amount") @db.Decimal(14, 2)
+  /// Monthly stipend per degree level where it differs, e.g. {"MASTER": 20000}
+  monthlyStipendByDegree Json                @default("{}") @map("monthly_stipend_by_degree")
   coversHealthInsurance  Boolean             @default(false) @map("covers_health_insurance")
   coversAirfare          Boolean             @default(false) @map("covers_airfare")
   applicationStart       DateTime?           @map("application_start") @db.Date

@@ -24,8 +24,11 @@ export interface ExtractedScholarship {
   coversTuition: boolean
   /** 0-100 */
   tuitionCoveragePercent: number
+  /** Per year, in `currency` */
+  annualTuitionWaiverCap: number | null
   coversAccommodation: boolean
   monthlyStipendAmount: number | null
+  monthlyStipendByDegree: Partial<Record<DegreeLevel, number>>
   coversHealthInsurance: boolean
   coversAirfare: boolean
   /** ISO date (YYYY-MM-DD) */

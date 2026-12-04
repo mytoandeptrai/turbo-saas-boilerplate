@@ -11,20 +11,25 @@ const program = {
   estimatedAnnualLivingCost: 180_000,
   livingCostCurrency: 'TWD',
   durationMonths: 24,
+  degreeLevel: 'MASTER' as const,
 }
 
 function scholarship(coverage: {
   coversTuition?: boolean
   tuitionCoveragePercent?: number
   monthlyStipendAmount?: number | null
+  annualTuitionWaiverCap?: number | null
+  monthlyStipendByDegree?: { BACHELOR?: number; MASTER?: number; PHD?: number }
 }) {
   return {
     currency: 'TWD',
     coverage: {
       coversTuition: false,
       tuitionCoveragePercent: 0,
+      annualTuitionWaiverCap: null,
       coversAccommodation: false,
       monthlyStipendAmount: null,
+      monthlyStipendByDegree: {},
       coversHealthInsurance: false,
       coversAirfare: false,
       ...coverage,
@@ -99,6 +104,7 @@ describe('calculateNetCost', () => {
   it('converts living cost and stipend into the tuition currency', () => {
     const netCost = calculateNetCost(
       {
+        ...program,
         annualTuition: 2000,
         tuitionCurrency: 'EUR',
         estimatedAnnualLivingCost: 11_000,
@@ -118,5 +124,46 @@ describe('calculateNetCost', () => {
     const netCost = calculateNetCost(program, null, rates).convertTo('VND', rates)
 
     expect(netCost.annualNetCost).toBe(224_000_000)
+  })
+
+  it('limits the tuition waiver to the annual cap', () => {
+    const netCost = calculateNetCost(
+      program,
+      scholarship({
+        coversTuition: true,
+        tuitionCoveragePercent: 100,
+        annualTuitionWaiverCap: 80_000,
+      }),
+      rates,
+    )
+
+    expect(netCost.toBreakdown().annualTuitionWaiver).toBe(80_000)
+  })
+
+  it('leaves a waiver below the cap untouched', () => {
+    const netCost = calculateNetCost(
+      program,
+      scholarship({
+        coversTuition: true,
+        tuitionCoveragePercent: 50,
+        annualTuitionWaiverCap: 500_000,
+      }),
+      rates,
+    )
+
+    expect(netCost.toBreakdown().annualTuitionWaiver).toBe(program.annualTuition / 2)
+  })
+
+  it('pays the stipend of the program degree level when one is stated', () => {
+    const funding = scholarship({
+      monthlyStipendAmount: 15_000,
+      monthlyStipendByDegree: { MASTER: 20_000 },
+    })
+
+    const master = calculateNetCost({ ...program, degreeLevel: 'MASTER' }, funding, rates)
+    const bachelor = calculateNetCost({ ...program, degreeLevel: 'BACHELOR' }, funding, rates)
+
+    expect(master.toBreakdown().annualStipend).toBe(240_000)
+    expect(bachelor.toBreakdown().annualStipend).toBe(180_000)
   })
 })
