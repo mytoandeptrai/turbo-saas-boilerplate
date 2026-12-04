@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+
 import { Injectable } from '@nestjs/common'
 
 import { PrismaService } from '@/app/database/prisma.service'
@@ -12,6 +14,14 @@ import type {
 } from '@/modules/scholarship/application/ports/scholarship.repository.port'
 import type { Scholarship, ScholarshipDraft } from '@/modules/scholarship/domain/models/scholarship'
 import type { Prisma, Scholarship as ScholarshipRow } from '@workspace/database'
+
+/** Prisma only accepts a `nulls` ordering on optional columns. */
+const NULLABLE_SORT_FIELDS: ReadonlySet<string> = new Set(['deadline', 'monthlyStipendAmount'])
+
+/** Keeps a slug unique when another source page already owns it. */
+function sourceScopedSlug(slug: string, sourceUrl: string): string {
+  return `${slug}-${createHash('sha256').update(sourceUrl).digest('hex').slice(0, 6)}`
+}
 
 @Injectable()
 export class ScholarshipRepositoryImpl implements ScholarshipRepository {
@@ -37,7 +47,9 @@ export class ScholarshipRepositoryImpl implements ScholarshipRepository {
       this.prisma.scholarship.findMany({
         where,
         orderBy: [
-          { [criteria.sortBy]: { sort: criteria.sortOrder, nulls: 'last' } },
+          NULLABLE_SORT_FIELDS.has(criteria.sortBy)
+            ? { [criteria.sortBy]: { sort: criteria.sortOrder, nulls: 'last' } }
+            : { [criteria.sortBy]: criteria.sortOrder },
           { id: 'asc' },
         ],
         skip: (criteria.page - 1) * criteria.pageSize,
@@ -79,13 +91,29 @@ export class ScholarshipRepositoryImpl implements ScholarshipRepository {
     drafts: { draft: ScholarshipDraft; programIds: string[] }[],
   ): Promise<number> {
     await this.prisma.$transaction(async (tx) => {
-      await tx.scholarship.deleteMany({
-        where: { sourceUrl, slug: { notIn: drafts.map(({ draft }) => draft.slug) } },
+      const taken = await tx.scholarship.findMany({
+        where: {
+          slug: { in: drafts.map(({ draft }) => draft.slug) },
+          sourceUrl: { not: sourceUrl },
+        },
+        select: { slug: true },
       })
-      for (const { draft, programIds } of drafts) {
-        const data = toRow(draft)
+      const takenSlugs = new Set(taken.map(({ slug }) => slug))
+      const owned = drafts.map(({ draft, programIds }) => ({
+        programIds,
+        data: toRow(
+          takenSlugs.has(draft.slug)
+            ? { ...draft, slug: sourceScopedSlug(draft.slug, sourceUrl) }
+            : draft,
+        ),
+      }))
+
+      await tx.scholarship.deleteMany({
+        where: { sourceUrl, slug: { notIn: owned.map(({ data }) => data.slug) } },
+      })
+      for (const { data, programIds } of owned) {
         const { id } = await tx.scholarship.upsert({
-          where: { slug: draft.slug },
+          where: { slug: data.slug },
           create: data,
           update: data,
           select: { id: true },
