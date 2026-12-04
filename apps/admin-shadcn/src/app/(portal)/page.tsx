@@ -21,6 +21,8 @@ export const metadata: Metadata = {
   title: { absolute: `${SITE_NAME}: học bổng, chi phí thực và lộ trình visa` },
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000
+
 const FAQ = [
   {
     question: `${SITE_NAME} lấy dữ liệu từ đâu?`,
@@ -47,7 +49,8 @@ export default async function Page() {
   // The list is sorted by deadline, oldest first, so expired awards would otherwise lead it
   const now = Date.now()
   const upcoming = (scholarships ?? [])
-    .filter((item) => item.deadline && Date.parse(item.deadline) >= now)
+    // The deadline day itself is still open, as in the API's application status
+    .filter((item) => item.deadline && Date.parse(item.deadline) + DAY_MS > now)
     .slice(0, 6)
 
   return (
