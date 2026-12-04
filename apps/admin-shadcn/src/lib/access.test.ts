@@ -16,12 +16,10 @@ describe('isPublicPath', () => {
 
   it.each([
     '/crawlers',
-    '/dashboards/analytics',
     '/users',
     '/roles',
     '/audit-logs',
     '/login-logs',
-    '/articles',
     '/settings/general',
     '/scholarships-admin',
     '/programsx',
@@ -38,7 +36,7 @@ describe('canOpen', () => {
 
   it('keeps other accounts out of the admin console', () => {
     expect(canOpen('USER', '/crawlers')).toBe(false)
-    expect(canOpen('USER', '/dashboards/analytics')).toBe(false)
+    expect(canOpen('USER', '/audit-logs')).toBe(false)
     expect(canOpen(null, '/users')).toBe(false)
   })
 

@@ -23,13 +23,13 @@ function localPath(target: string): string | null {
 
 /**
  * Where to send an account after it signs in: the page it was heading to,
- * else the admin dashboard for admins and the public portal for everyone else.
+ * else the admin console for admins and the public portal for everyone else.
  */
 export function landingPath(role: RoleType | null | undefined, redirectTo?: string | null): string {
   const requested = redirectTo ? localPath(redirectTo) : null
   // A page the account cannot open would only show it a 404
   if (requested && canOpen(role, new URL(requested, PLACEHOLDER_ORIGIN).pathname)) return requested
-  return hasRequiredRole(role, ROLES.ADMIN) ? appPaths.dashboard.href : appPaths.scholarships.href
+  return hasRequiredRole(role, ROLES.ADMIN) ? appPaths.crawlers.href : appPaths.scholarships.href
 }
 
 /** `redirectTo` of the current page URL, set by the proxy when it sent a visitor to log in. */

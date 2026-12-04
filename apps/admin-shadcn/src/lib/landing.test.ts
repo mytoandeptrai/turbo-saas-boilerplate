@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { landingPath } from '@/lib/landing'
 
 describe('landingPath', () => {
-  it('sends admins to the dashboard', () => {
-    expect(landingPath('ADMIN')).toBe('/dashboards/analytics')
+  it('sends admins to the admin console', () => {
+    expect(landingPath('ADMIN')).toBe('/crawlers')
   })
 
   it('sends other accounts to the public portal, not an admin page', () => {
@@ -14,7 +14,7 @@ describe('landingPath', () => {
   })
 
   it('returns to the page the visitor was heading to', () => {
-    expect(landingPath('ADMIN', '/crawlers')).toBe('/crawlers')
+    expect(landingPath('ADMIN', '/users')).toBe('/users')
     expect(landingPath('USER', '/settings/general')).toBe('/settings/general')
   })
 
@@ -39,6 +39,6 @@ describe('landingPath', () => {
     'crawlers',
     '',
   ])('ignores the non-local target %j', (target) => {
-    expect(landingPath('ADMIN', target)).toBe('/dashboards/analytics')
+    expect(landingPath('ADMIN', target)).toBe('/crawlers')
   })
 })

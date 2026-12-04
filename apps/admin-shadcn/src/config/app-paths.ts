@@ -1,8 +1,6 @@
 // Single source of truth for all Next.js route paths
 
 import {
-  BarChart2Icon,
-  FileTextIcon,
   BotIcon,
   GraduationCapIcon,
   UsersIcon,
@@ -20,17 +18,6 @@ import type { LucideIcon } from 'lucide-react'
 export const appPaths = {
   home: {
     href: '/',
-  },
-  dashboard: {
-    href: '/dashboards/analytics',
-    label: 'Dashboard',
-  },
-  dashboards: {
-    analytics: { href: '/dashboards/analytics', label: 'Dashboard' },
-  },
-  articles: {
-    href: '/articles',
-    label: 'Articles',
   },
   scholarships: {
     href: '/scholarships',
@@ -82,7 +69,6 @@ export const appPaths = {
     label: 'Settings',
     general: { href: '/settings/general', label: 'General' },
     sessions: { href: '/settings/sessions', label: 'Sessions' },
-    uploadDemo: { href: '/settings/upload-demo', label: 'Upload Demo' },
   },
 } as const
 
@@ -96,18 +82,6 @@ export type NavItem = {
 }
 
 export const managementNavItems: NavItem[] = [
-  {
-    title: 'Dashboard',
-    url: appPaths.dashboards.analytics.href,
-    icon: BarChart2Icon,
-    requiredRole: 'ADMIN',
-  },
-  {
-    title: 'Articles',
-    url: appPaths.articles.href,
-    icon: FileTextIcon,
-    requiredRole: 'ADMIN',
-  },
   {
     title: 'Crawlers',
     url: appPaths.crawlers.href,
@@ -153,7 +127,6 @@ export const settingsNavItems: NavItem[] = [
     items: [
       { title: 'General', url: appPaths.settings.general.href },
       { title: 'Sessions', url: appPaths.settings.sessions.href },
-      { title: 'Upload Demo', url: appPaths.settings.uploadDemo.href },
     ],
   },
 ]
