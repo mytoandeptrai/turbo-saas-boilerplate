@@ -216,7 +216,7 @@ export function ScholarshipsPage({
             onCheckedChange={resetPage((checked: boolean) => setEligibleOnly(checked))}
           />
           <Label htmlFor="eligible-only" className="text-sm font-normal text-slate-700">
-            Chỉ hiện mục GPA / IELTS của tôi đủ điều kiện
+            Chỉ hiện mục hồ sơ của tôi đủ điều kiện
           </Label>
         </div>
       </div>

@@ -138,19 +138,19 @@ function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () 
 
       <dl className="space-y-3 rounded-lg border border-stone-200 bg-[#FAF9F6] p-4 text-sm text-slate-700">
         <div className="flex items-start gap-3">
-          <dt className="w-16 shrink-0">
+          <dt className="w-20 shrink-0">
             <MatchCategoryBadge category="SAFETY" />
           </dt>
           <dd>Bạn đạt hoặc vượt mọi yêu cầu về điểm, ngoại ngữ và kinh nghiệm được nêu.</dd>
         </div>
         <div className="flex items-start gap-3">
-          <dt className="w-16 shrink-0">
+          <dt className="w-20 shrink-0">
             <MatchCategoryBadge category="TARGET" />
           </dt>
           <dd>Bạn chỉ thiếu một chút so với ngưỡng; hồ sơ mạnh có thể bù lại.</dd>
         </div>
         <div className="flex items-start gap-3">
-          <dt className="w-16 shrink-0">
+          <dt className="w-20 shrink-0">
             <MatchCategoryBadge category="REACH" />
           </dt>
           <dd>Còn cách xa một yêu cầu, hoặc chưa đủ số năm kinh nghiệm bắt buộc.</dd>
