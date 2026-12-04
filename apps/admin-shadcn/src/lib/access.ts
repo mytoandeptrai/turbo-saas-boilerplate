@@ -21,7 +21,8 @@ function isWithin(pathname: string, sections: string[]): boolean {
 }
 
 /** Files crawlers and link previews fetch without a session */
-const PUBLIC_FILES = /^\/(?:robots\.txt|sitemap\.xml|opengraph-image(?:-[\w-]+)?)$/
+const PUBLIC_FILES =
+  /^\/(?:robots\.txt|sitemap\.xml|manifest\.webmanifest|icon\.svg|apple-icon\.png|logo\.png|icon-(?:192|512|maskable-512)\.png|opengraph-image(?:-[\w-]+)?)$/
 
 export function isPublicPath(pathname: string): boolean {
   return pathname === '/' || PUBLIC_FILES.test(pathname) || isWithin(pathname, PUBLIC_SECTIONS)

@@ -11,12 +11,12 @@ import {
 } from '@workspace/ui/components/field'
 import { Input } from '@workspace/ui/components/input'
 import { cn } from '@workspace/ui/lib/utils'
-import { GraduationCapIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Controller, useForm } from 'react-hook-form'
 import * as z from 'zod'
 
+import { BrandLogo } from '@/components/brand-logo'
 import { appPaths } from '@/config/app-paths'
 import { useRedirectTo } from '@/hooks/use-redirect-to'
 import { $api } from '@/lib/api'
@@ -67,9 +67,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
               href={appPaths.home.href}
               className="flex flex-col items-center gap-2 font-medium"
             >
-              <div className="flex size-8 items-center justify-center rounded-md">
-                <GraduationCapIcon className="size-6" aria-hidden />
-              </div>
+              <BrandLogo className="size-10" />
               <span className="sr-only">{SITE_NAME}</span>
             </Link>
             <h1 className="text-xl font-bold">Welcome to {SITE_NAME}</h1>

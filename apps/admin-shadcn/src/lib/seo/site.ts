@@ -8,6 +8,9 @@ export const SITE_URL = env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')
 export const SITE_DESCRIPTION =
   'Tra cứu học bổng du học, so sánh chi phí thực sau học bổng và xem hướng dẫn từng bước xin visa làm việc, working holiday tại Úc, New Zealand, Đức. Dữ liệu lấy từ nguồn chính thức.'
 
+/** Square site logo, referenced by structured data. */
+export const LOGO_PATH = '/logo.png'
+
 export function absoluteUrl(path: string): string {
   return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`
 }

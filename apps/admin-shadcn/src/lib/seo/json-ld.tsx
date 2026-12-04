@@ -1,4 +1,4 @@
-import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/seo/site'
+import { absoluteUrl, LOGO_PATH, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/seo/site'
 
 type JsonLdObject = Record<string, unknown>
 
@@ -17,8 +17,16 @@ export function siteJsonLd(): JsonLdObject[] {
     {
       '@context': 'https://schema.org',
       '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
       'name': SITE_NAME,
       'url': SITE_URL,
+      'logo': {
+        '@type': 'ImageObject',
+        'url': absoluteUrl(LOGO_PATH),
+        'width': 512,
+        'height': 512,
+      },
+      'image': absoluteUrl(LOGO_PATH),
       'description': SITE_DESCRIPTION,
     },
     {
@@ -27,6 +35,7 @@ export function siteJsonLd(): JsonLdObject[] {
       'name': SITE_NAME,
       'url': SITE_URL,
       'inLanguage': 'vi',
+      'publisher': { '@id': `${SITE_URL}/#organization` },
     },
   ]
 }

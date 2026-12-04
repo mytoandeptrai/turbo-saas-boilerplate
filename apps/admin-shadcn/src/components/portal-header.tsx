@@ -1,7 +1,7 @@
 import { Button } from '@workspace/ui/components/button'
-import { GraduationCapIcon } from 'lucide-react'
 import Link from 'next/link'
 
+import { BrandLogo } from '@/components/brand-logo'
 import { appPaths } from '@/config/app-paths'
 import { SITE_NAME } from '@/lib/seo/site'
 
@@ -24,7 +24,7 @@ export function PortalHeader({ isAdmin, isSignedIn }: PortalHeaderProps) {
           href={appPaths.home.href}
           className="flex items-center gap-2 text-sm font-semibold text-slate-900"
         >
-          <GraduationCapIcon className="size-5" aria-hidden />
+          <BrandLogo className="size-6" />
           {SITE_NAME}
         </Link>
         <nav aria-label="Điều hướng chính" className="mr-auto ml-4 flex items-center gap-4 text-sm">

@@ -17,6 +17,12 @@ describe('isPublicPath', () => {
     '/robots.txt',
     '/sitemap.xml',
     '/opengraph-image',
+    '/manifest.webmanifest',
+    '/icon.svg',
+    '/apple-icon.png',
+    '/logo.png',
+    '/icon-192.png',
+    '/icon-maskable-512.png',
     '/opengraph-image-16t1j6',
   ])('lets visitors open %s', (pathname) => {
     expect(isPublicPath(pathname)).toBe(true)

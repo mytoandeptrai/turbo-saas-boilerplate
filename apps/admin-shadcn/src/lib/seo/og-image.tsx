@@ -75,7 +75,24 @@ export async function renderOgImage({
         </div>
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 30 }}>
-        <div style={{ fontWeight: 700 }}>{SITE_NAME}</div>
+        <div style={{ display: 'flex', alignItems: 'center', fontWeight: 700 }}>
+          <svg width="52" height="52" viewBox="0 0 64 64" style={{ marginRight: 16 }}>
+            <rect width="64" height="64" rx="14" fill="#0f172a" />
+            <g
+              transform="translate(10 10) scale(1.8333)"
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+              <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+              <path d="M22 10v6" stroke="#f59e0b" />
+            </g>
+          </svg>
+          {SITE_NAME}
+        </div>
         <div style={{ color: '#57534e' }}>{new URL(SITE_URL).host}</div>
       </div>
     </div>,
