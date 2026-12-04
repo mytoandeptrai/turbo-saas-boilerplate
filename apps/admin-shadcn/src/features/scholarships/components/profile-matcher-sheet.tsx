@@ -95,7 +95,7 @@ function ProfileForm({ initial, onDone }: { initial: StudentProfile; onDone: () 
           <dt className="w-16 shrink-0">
             <MatchCategoryBadge category="SAFETY" />
           </dt>
-          <dd>You meet or exceed every stated requirement.</dd>
+          <dd>You meet or exceed every stated GPA and IELTS requirement.</dd>
         </div>
         <div className="flex items-start gap-3">
           <dt className="w-16 shrink-0">

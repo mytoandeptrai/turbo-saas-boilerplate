@@ -90,8 +90,9 @@ export function VisaPathwaysPage() {
           </div>
           {pathways.length === 0 && !active.isError && (
             <p className="rounded-lg border border-dashed border-stone-300 p-8 text-center text-sm text-slate-600">
-              No pathway fits these filters. Tick “Also show pathways out of my reach” to see what
-              is missing.
+              {hasProfile
+                ? 'No pathway fits these filters. Tick “Also show pathways out of my reach” to see what is missing.'
+                : 'No pathway is listed for these countries yet. Pick another country or clear the filters.'}
             </p>
           )}
         </>
