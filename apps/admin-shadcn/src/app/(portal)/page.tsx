@@ -6,7 +6,7 @@ import { countryName, formatDate, FUNDING_LABELS } from '@/features/scholarships
 import { CATEGORY_LABELS, quotaStatus } from '@/features/visa-pathways/format'
 import { SCHOLARSHIP_COUNTRIES, VISA_COUNTRIES } from '@/lib/seo/countries'
 import { faqJsonLd, JsonLd } from '@/lib/seo/json-ld'
-import { getScholarships, getVisaPathways } from '@/lib/seo/portal-data'
+import { getAllScholarships, getVisaPathways } from '@/lib/seo/portal-data'
 import { pageMetadata, SITE_DESCRIPTION, SITE_NAME } from '@/lib/seo/site'
 
 import type { Metadata } from 'next'
@@ -43,7 +43,12 @@ const SECTION_LINK = 'text-sm text-slate-600 underline underline-offset-4 hover:
 const CARD = 'rounded-lg border border-stone-200 p-4 hover:border-stone-400'
 
 export default async function Page() {
-  const [scholarships, pathways] = await Promise.all([getScholarships(), getVisaPathways()])
+  const [scholarships, pathways] = await Promise.all([getAllScholarships(), getVisaPathways()])
+  // The list is sorted by deadline, oldest first, so expired awards would otherwise lead it
+  const now = Date.now()
+  const upcoming = (scholarships ?? [])
+    .filter((item) => item.deadline && Date.parse(item.deadline) >= now)
+    .slice(0, 6)
 
   return (
     <div className="flex flex-col gap-12 p-4 pt-6 pb-12 text-slate-900">
@@ -68,16 +73,16 @@ export default async function Page() {
         </div>
       </section>
 
-      {scholarships && scholarships.data.length > 0 && (
+      {scholarships && upcoming.length > 0 && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-xl font-semibold">Học bổng sắp đến hạn nộp</h2>
             <Link href={appPaths.scholarships.href} className={SECTION_LINK}>
-              Xem tất cả {scholarships.total} học bổng
+              Xem tất cả {scholarships.length} học bổng
             </Link>
           </div>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {scholarships.data.slice(0, 6).map((scholarship) => (
+            {upcoming.map((scholarship) => (
               <li key={scholarship.id}>
                 <Link
                   href={appPaths.scholarships.detail.getHref(scholarship.slug)}
