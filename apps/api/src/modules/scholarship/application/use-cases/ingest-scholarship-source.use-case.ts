@@ -53,6 +53,13 @@ export interface IngestOptions {
   force?: boolean
 }
 
+/**
+ * Bump whenever extraction starts returning a new field. It is part of the
+ * content hash, so pages crawled under an older version are extracted again
+ * instead of being skipped as unchanged.
+ */
+const EXTRACTION_VERSION = 2
+
 type Outcome = Omit<IngestResult, 'targetUrl' | 'runDurationMs'> & { contentHash: string | null }
 
 @Injectable()
@@ -108,7 +115,9 @@ export class IngestScholarshipSourceUseCase {
     let contentHash: string | null = null
     try {
       const page = await this.pageFetcher.fetch(targetUrl)
-      contentHash = createHash('sha256').update(page.text).digest('hex')
+      contentHash = createHash('sha256')
+        .update(`${EXTRACTION_VERSION}\n${page.text}`)
+        .digest('hex')
       const crawledAt = new Date()
 
       const lastHash = await this.crawlerLogRepository.findLastSuccessfulHash(targetUrl)

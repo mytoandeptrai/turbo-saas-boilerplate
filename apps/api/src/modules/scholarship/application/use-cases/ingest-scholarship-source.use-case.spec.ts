@@ -10,7 +10,7 @@ import type { ExtractedScholarship } from '@/modules/scholarship/application/por
 
 const URL = 'https://example.org/gks'
 const PAGE_TEXT = 'Global Korea Scholarship 2027 application guidelines'
-const PAGE_HASH = createHash('sha256').update(PAGE_TEXT).digest('hex')
+const PAGE_HASH = createHash('sha256').update(`2\n${PAGE_TEXT}`).digest('hex')
 
 function extracted(overrides?: Partial<ExtractedScholarship>): ExtractedScholarship {
   return {
@@ -186,6 +186,17 @@ describe('ingestScholarshipSourceUseCase', () => {
     mocks.crawlerLogRepository.findLastSuccessfulHash.mockResolvedValue(PAGE_HASH)
 
     const result = await useCase.execute(URL, { force: true })
+
+    expect(result.unchanged).toBe(false)
+    expect(mocks.llmExtractor.extract).toHaveBeenCalled()
+  })
+
+  it('re-extracts an unchanged page last crawled by an older extraction version', async () => {
+    mocks.crawlerLogRepository.findLastSuccessfulHash.mockResolvedValue(
+      createHash('sha256').update(PAGE_TEXT).digest('hex'),
+    )
+
+    const result = await useCase.execute(URL)
 
     expect(result.unchanged).toBe(false)
     expect(mocks.llmExtractor.extract).toHaveBeenCalled()
