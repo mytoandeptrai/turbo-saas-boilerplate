@@ -16,13 +16,14 @@ import {
   countryName,
   DEGREE_LABELS,
   DESTINATION_CODES,
+  FIELD_LABELS,
   FUNDING_LABELS,
 } from '@/features/scholarships/format'
 import { useStudentProfile } from '@/features/scholarships/hooks/use-student-profile'
 import { HubSwitcher } from '@/features/study-abroad-hub/hub-switcher'
 import { $api } from '@/lib/api'
 
-import type { DegreeLevel, FundingType } from '@/features/scholarships/format'
+import type { DegreeLevel, FieldOfStudy, FundingType } from '@/features/scholarships/format'
 import type { paths } from '@/lib/api'
 import type { SortingState } from '@tanstack/react-table'
 
@@ -46,6 +47,10 @@ const COUNTRY_OPTIONS = DESTINATION_CODES.map((code) => ({ value: code, label: c
 const DEGREE_OPTIONS = (Object.keys(DEGREE_LABELS) as DegreeLevel[]).map((value) => ({
   value,
   label: DEGREE_LABELS[value],
+}))
+const FIELD_OPTIONS = (Object.keys(FIELD_LABELS) as FieldOfStudy[]).map((value) => ({
+  value,
+  label: FIELD_LABELS[value],
 }))
 const FUNDING_OPTIONS = (Object.keys(FUNDING_LABELS) as FundingType[]).map((value) => ({
   value,
@@ -80,6 +85,7 @@ export function ScholarshipsPage({
   const [search, setSearch] = useState('')
   const [countryCodes, setCountryCodes] = useState<string[]>(initialCountryCodes)
   const [degreeLevels, setDegreeLevels] = useState<DegreeLevel[]>([])
+  const [fieldsOfStudy, setFieldsOfStudy] = useState<FieldOfStudy[]>([])
   const [fundingTypes, setFundingTypes] = useState<FundingType[]>([])
   const [eligibleOnly, setEligibleOnly] = useState(false)
   const [sorting, setSorting] = useState(DEFAULT_SORTING)
@@ -93,6 +99,7 @@ export function ScholarshipsPage({
     countryCodes.length === initialCountryCodes.length &&
     countryCodes.every((code) => initialCountryCodes.includes(code)) &&
     degreeLevels.length === 0 &&
+    fieldsOfStudy.length === 0 &&
     fundingTypes.length === 0 &&
     Object.keys(profileQuery).length === 0 &&
     sort === DEFAULT_SORTING[view][0]
@@ -102,6 +109,7 @@ export function ScholarshipsPage({
     ...(search.trim() && { q: search.trim() }),
     ...(countryCodes.length > 0 && { countryCodes }),
     ...(degreeLevels.length > 0 && { degreeLevels }),
+    ...(fieldsOfStudy.length > 0 && { fieldsOfStudy }),
     ...(hasProfile && eligibleOnly && { eligibleOnly: true }),
     ...profileQuery,
     sortOrder: sort?.desc ? ('desc' as const) : ('asc' as const),
@@ -185,6 +193,12 @@ export function ScholarshipsPage({
           options={DEGREE_OPTIONS}
           selected={degreeLevels}
           onChange={resetPage(setDegreeLevels)}
+        />
+        <FacetFilter
+          label="Ngành học"
+          options={FIELD_OPTIONS}
+          selected={fieldsOfStudy}
+          onChange={resetPage(setFieldsOfStudy)}
         />
         {view === 'scholarships' && (
           <FacetFilter

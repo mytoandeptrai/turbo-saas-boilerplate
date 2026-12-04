@@ -5,6 +5,7 @@ export type Program = components['schemas']['ProgramListItemDto']
 export type Eligibility = components['schemas']['EligibilityDto']
 export type DegreeLevel = Program['degreeLevel']
 export type FundingType = Scholarship['fundingType']
+export type FieldOfStudy = NonNullable<Program['fieldOfStudy']>
 export type MatchCategory = NonNullable<Scholarship['matchCategory']>
 
 export const DEGREE_LABELS: Record<DegreeLevel, string> = {
@@ -12,6 +13,24 @@ export const DEGREE_LABELS: Record<DegreeLevel, string> = {
   MASTER: 'Thạc sĩ',
   PHD: 'Tiến sĩ',
   NON_DEGREE: 'Không cấp bằng',
+}
+
+export const FIELD_LABELS: Record<FieldOfStudy, string> = {
+  IT: 'Công nghệ thông tin',
+  ENGINEERING: 'Kỹ thuật',
+  BUSINESS: 'Kinh doanh, kinh tế',
+  NATURAL_SCIENCES: 'Khoa học tự nhiên',
+  HEALTH: 'Y dược, sức khoẻ',
+  SOCIAL_SCIENCES: 'Xã hội, nhân văn',
+  ARTS: 'Nghệ thuật, thiết kế',
+  LAW: 'Luật',
+  EDUCATION: 'Giáo dục',
+  AGRICULTURE_ENVIRONMENT: 'Nông nghiệp, môi trường',
+}
+
+/** A scholarship with no listed field is open to every field. */
+export function formatFields(fields: FieldOfStudy[]): string {
+  return fields.length > 0 ? fields.map((field) => FIELD_LABELS[field]).join(', ') : 'Mọi ngành'
 }
 
 export const FUNDING_LABELS: Record<FundingType, string> = {

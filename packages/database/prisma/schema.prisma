@@ -168,6 +168,21 @@ enum IntakeSemester {
   @@map("intake_semester")
 }
 
+enum FieldOfStudy {
+  IT
+  ENGINEERING
+  BUSINESS
+  NATURAL_SCIENCES
+  HEALTH
+  SOCIAL_SCIENCES
+  ARTS
+  LAW
+  EDUCATION
+  AGRICULTURE_ENVIRONMENT
+
+  @@map("field_of_study")
+}
+
 enum DegreeLevel {
   BACHELOR
   MASTER
@@ -217,6 +232,8 @@ model Scholarship {
   fundingType            FundingType         @map("funding_type")
   currency               String              @db.VarChar(3)
   degreeLevels           DegreeLevel[]       @map("degree_levels")
+  /// Fields the scholarship is limited to; empty when it is open to every field
+  fieldsOfStudy          FieldOfStudy[]      @default([]) @map("fields_of_study")
   coversTuition          Boolean             @default(false) @map("covers_tuition")
   /// Share of tuition waived, 0-100
   tuitionCoveragePercent Decimal             @default(0) @map("tuition_coverage_percent") @db.Decimal(5, 2)
@@ -262,6 +279,7 @@ model UniversityProgram {
   city                      String
   programName               String      @map("program_name")
   degreeLevel               DegreeLevel @map("degree_level")
+  fieldOfStudy              FieldOfStudy? @map("field_of_study")
   durationMonths            Int         @map("duration_months")
   annualTuition             Decimal     @map("annual_tuition") @db.Decimal(14, 2)
   tuitionCurrency           String      @map("tuition_currency") @db.VarChar(3)

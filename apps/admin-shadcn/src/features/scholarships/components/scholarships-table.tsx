@@ -12,6 +12,7 @@ import {
 import {
   countryName,
   formatDate,
+  formatFields,
   formatMoney,
   formatRequirements,
   PROVIDER_LABELS,
@@ -41,6 +42,14 @@ const columns: ColumnDef<Scholarship>[] = [
     header: 'Điểm đến',
     enableSorting: false,
     cell: ({ row }) => countryName(row.original.countryCode),
+  },
+  {
+    id: 'fields',
+    header: 'Ngành',
+    enableSorting: false,
+    cell: ({ row }) => (
+      <div className="max-w-40 whitespace-normal">{formatFields(row.original.fieldsOfStudy)}</div>
+    ),
   },
   {
     id: 'funding',

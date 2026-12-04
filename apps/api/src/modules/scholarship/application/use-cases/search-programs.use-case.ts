@@ -15,6 +15,7 @@ import type {
   UniversityProgramRepository,
 } from '@/modules/scholarship/application/ports/university-program.repository.port'
 import type { DegreeLevel } from '@/modules/scholarship/domain/enums/degree-level.enum'
+import type { FieldOfStudy } from '@/modules/scholarship/domain/enums/field-of-study.enum'
 import type { MatchCategory } from '@/modules/scholarship/domain/enums/match-category.enum'
 import type { Scholarship } from '@/modules/scholarship/domain/models/scholarship'
 import type { UniversityProgram } from '@/modules/scholarship/domain/models/university-program'
@@ -24,6 +25,7 @@ export interface SearchProgramsInput extends StudentProfile {
   q?: string
   countryCodes?: string[]
   degreeLevels?: DegreeLevel[]
+  fieldsOfStudy?: FieldOfStudy[]
   eligibleOnly?: boolean
   sortBy?: ProgramSortField
   sortOrder?: 'asc' | 'desc'
@@ -56,6 +58,7 @@ export class SearchProgramsUseCase {
       q: input.q,
       countryCodes: input.countryCodes,
       degreeLevels: input.degreeLevels,
+      fieldsOfStudy: input.fieldsOfStudy,
       ...(input.eligibleOnly && eligibilityFilters(profile)),
       sortBy: input.sortBy ?? 'universityName',
       sortOrder: input.sortOrder ?? 'asc',

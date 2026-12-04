@@ -956,6 +956,8 @@ export interface components {
             /** @example TWD */
             currency: string;
             degreeLevels: ("BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE")[];
+            /** @description Empty when the scholarship is open to every field */
+            fieldsOfStudy: ("IT" | "ENGINEERING" | "BUSINESS" | "NATURAL_SCIENCES" | "HEALTH" | "SOCIAL_SCIENCES" | "ARTS" | "LAW" | "EDUCATION" | "AGRICULTURE_ENVIRONMENT")[];
             coversTuition: boolean;
             /**
              * @description Share of tuition waived, 0-100
@@ -1070,6 +1072,8 @@ export interface components {
             programName: string;
             /** @enum {string} */
             degreeLevel: "BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE";
+            /** @enum {string|null} */
+            fieldOfStudy: "IT" | "ENGINEERING" | "BUSINESS" | "NATURAL_SCIENCES" | "HEALTH" | "SOCIAL_SCIENCES" | "ARTS" | "LAW" | "EDUCATION" | "AGRICULTURE_ENVIRONMENT" | null;
             /** @example 24 */
             durationMonths: number;
             annualTuition: number;
@@ -1096,6 +1100,8 @@ export interface components {
             /** @example TWD */
             currency: string;
             degreeLevels: ("BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE")[];
+            /** @description Empty when the scholarship is open to every field */
+            fieldsOfStudy: ("IT" | "ENGINEERING" | "BUSINESS" | "NATURAL_SCIENCES" | "HEALTH" | "SOCIAL_SCIENCES" | "ARTS" | "LAW" | "EDUCATION" | "AGRICULTURE_ENVIRONMENT")[];
             coversTuition: boolean;
             /**
              * @description Share of tuition waived, 0-100
@@ -1155,6 +1161,8 @@ export interface components {
             programName: string;
             /** @enum {string} */
             degreeLevel: "BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE";
+            /** @enum {string|null} */
+            fieldOfStudy: "IT" | "ENGINEERING" | "BUSINESS" | "NATURAL_SCIENCES" | "HEALTH" | "SOCIAL_SCIENCES" | "ARTS" | "LAW" | "EDUCATION" | "AGRICULTURE_ENVIRONMENT" | null;
             /** @example 24 */
             durationMonths: number;
             annualTuition: number;
@@ -1216,6 +1224,8 @@ export interface components {
             /** @example TWD */
             currency: string;
             degreeLevels: ("BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE")[];
+            /** @description Empty when the scholarship is open to every field */
+            fieldsOfStudy: ("IT" | "ENGINEERING" | "BUSINESS" | "NATURAL_SCIENCES" | "HEALTH" | "SOCIAL_SCIENCES" | "ARTS" | "LAW" | "EDUCATION" | "AGRICULTURE_ENVIRONMENT")[];
             coversTuition: boolean;
             /**
              * @description Share of tuition waived, 0-100
@@ -1267,6 +1277,8 @@ export interface components {
             programName: string;
             /** @enum {string} */
             degreeLevel: "BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE";
+            /** @enum {string|null} */
+            fieldOfStudy: "IT" | "ENGINEERING" | "BUSINESS" | "NATURAL_SCIENCES" | "HEALTH" | "SOCIAL_SCIENCES" | "ARTS" | "LAW" | "EDUCATION" | "AGRICULTURE_ENVIRONMENT" | null;
             /** @example 24 */
             durationMonths: number;
             annualTuition: number;
@@ -2579,6 +2591,8 @@ export interface operations {
                 /** @description Destination ISO 3166-1 alpha-2 codes (comma separated) */
                 countryCodes?: string[];
                 degreeLevels?: ("BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE")[];
+                /** @description Scholarships open to every field always match */
+                fieldsOfStudy?: ("IT" | "ENGINEERING" | "BUSINESS" | "NATURAL_SCIENCES" | "HEALTH" | "SOCIAL_SCIENCES" | "ARTS" | "LAW" | "EDUCATION" | "AGRICULTURE_ENVIRONMENT")[];
                 /** @description Student GPA; requires gpaScale */
                 gpa?: number;
                 /** @description Scale the GPA is on */
@@ -2710,6 +2724,8 @@ export interface operations {
                 /** @description Destination ISO 3166-1 alpha-2 codes (comma separated) */
                 countryCodes?: string[];
                 degreeLevels?: ("BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE")[];
+                /** @description Scholarships open to every field always match */
+                fieldsOfStudy?: ("IT" | "ENGINEERING" | "BUSINESS" | "NATURAL_SCIENCES" | "HEALTH" | "SOCIAL_SCIENCES" | "ARTS" | "LAW" | "EDUCATION" | "AGRICULTURE_ENVIRONMENT")[];
                 /** @description Student GPA; requires gpaScale */
                 gpa?: number;
                 /** @description Scale the GPA is on */

@@ -181,6 +181,7 @@ function toDraft(
     fundingType: item.fundingType,
     currency: item.currency,
     degreeLevels: item.degreeLevels,
+    fieldsOfStudy: item.fieldsOfStudy,
     coverage: {
       coversTuition: item.coversTuition,
       tuitionCoveragePercent: item.tuitionCoveragePercent,

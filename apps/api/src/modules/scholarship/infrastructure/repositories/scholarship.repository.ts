@@ -56,7 +56,20 @@ export class ScholarshipRepositoryImpl implements ScholarshipRepository {
       ...(criteria.countryCodes?.length && { countryCode: { in: criteria.countryCodes } }),
       ...(criteria.degreeLevels?.length && { degreeLevels: { hasSome: criteria.degreeLevels } }),
       ...(criteria.fundingTypes && { fundingType: { in: criteria.fundingTypes } }),
-      AND: eligibilityWhere(criteria),
+      AND: [
+        ...eligibilityWhere(criteria),
+        // A scholarship open to every field matches any field filter
+        ...(criteria.fieldsOfStudy?.length
+          ? [
+              {
+                OR: [
+                  { fieldsOfStudy: { isEmpty: true } },
+                  { fieldsOfStudy: { hasSome: criteria.fieldsOfStudy } },
+                ],
+              },
+            ]
+          : []),
+      ],
     }
 
     if (criteria.sortBy === 'monthlyStipendAmount') {
@@ -200,6 +213,7 @@ function toDomain(row: ScholarshipRow): Scholarship {
     fundingType: row.fundingType,
     currency: row.currency,
     degreeLevels: row.degreeLevels,
+    fieldsOfStudy: row.fieldsOfStudy,
     coverage: {
       coversTuition: row.coversTuition,
       tuitionCoveragePercent: row.tuitionCoveragePercent.toNumber(),

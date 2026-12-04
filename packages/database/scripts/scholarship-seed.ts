@@ -7,7 +7,7 @@
  */
 import { createHash } from 'node:crypto'
 
-import type { DegreeLevel, PrismaClient } from '../src/index'
+import type { DegreeLevel, FieldOfStudy, PrismaClient } from '../src/index'
 
 const SEED_HASH = createHash('sha256').update('seed').digest('hex')
 
@@ -17,6 +17,7 @@ interface ProgramSeed {
   countryCode: string
   city: string
   programName: string
+  fieldOfStudy: FieldOfStudy
   degreeLevel: DegreeLevel
   durationMonths: number
   annualTuition: number
@@ -37,6 +38,7 @@ const PROGRAMS: ProgramSeed[] = [
     countryCode: 'TW',
     city: 'Taipei',
     programName: 'MSc Computer Science and Information Engineering',
+    fieldOfStudy: 'IT',
     degreeLevel: 'MASTER',
     durationMonths: 24,
     annualTuition: 110_000,
@@ -53,6 +55,7 @@ const PROGRAMS: ProgramSeed[] = [
     countryCode: 'TW',
     city: 'Taipei',
     programName: 'BBA Business Administration',
+    fieldOfStudy: 'BUSINESS',
     degreeLevel: 'BACHELOR',
     durationMonths: 48,
     annualTuition: 100_000,
@@ -68,6 +71,7 @@ const PROGRAMS: ProgramSeed[] = [
     countryCode: 'TW',
     city: 'Hsinchu',
     programName: 'MSc Electrical Engineering',
+    fieldOfStudy: 'ENGINEERING',
     degreeLevel: 'MASTER',
     durationMonths: 24,
     annualTuition: 105_000,
@@ -83,6 +87,7 @@ const PROGRAMS: ProgramSeed[] = [
     countryCode: 'TW',
     city: 'Tainan',
     programName: 'PhD Materials Science and Engineering',
+    fieldOfStudy: 'ENGINEERING',
     degreeLevel: 'PHD',
     durationMonths: 48,
     annualTuition: 98_000,
@@ -98,6 +103,7 @@ const PROGRAMS: ProgramSeed[] = [
     countryCode: 'TW',
     city: 'Taipei',
     programName: 'International MBA',
+    fieldOfStudy: 'BUSINESS',
     degreeLevel: 'MASTER',
     durationMonths: 24,
     annualTuition: 250_000,
@@ -115,6 +121,7 @@ const PROGRAMS: ProgramSeed[] = [
     countryCode: 'HU',
     city: 'Budapest',
     programName: 'MSc Computer Science',
+    fieldOfStudy: 'IT',
     degreeLevel: 'MASTER',
     durationMonths: 24,
     annualTuition: 2_400_000,
@@ -130,6 +137,7 @@ const PROGRAMS: ProgramSeed[] = [
     countryCode: 'HU',
     city: 'Budapest',
     programName: 'BSc Mechanical Engineering',
+    fieldOfStudy: 'ENGINEERING',
     degreeLevel: 'BACHELOR',
     durationMonths: 42,
     annualTuition: 2_500_000,
@@ -145,6 +153,7 @@ const PROGRAMS: ProgramSeed[] = [
     countryCode: 'HU',
     city: 'Debrecen',
     programName: 'MSc Public Health',
+    fieldOfStudy: 'HEALTH',
     degreeLevel: 'MASTER',
     durationMonths: 18,
     annualTuition: 2_300_000,
@@ -160,6 +169,7 @@ const PROGRAMS: ProgramSeed[] = [
     countryCode: 'HU',
     city: 'Szeged',
     programName: 'PhD Biology',
+    fieldOfStudy: 'NATURAL_SCIENCES',
     degreeLevel: 'PHD',
     durationMonths: 48,
     annualTuition: 2_800_000,
@@ -176,6 +186,7 @@ const PROGRAMS: ProgramSeed[] = [
     countryCode: 'KR',
     city: 'Seoul',
     programName: 'MSc Data Science',
+    fieldOfStudy: 'IT',
     degreeLevel: 'MASTER',
     durationMonths: 24,
     annualTuition: 8_000_000,
@@ -192,6 +203,7 @@ const PROGRAMS: ProgramSeed[] = [
     countryCode: 'KR',
     city: 'Daejeon',
     programName: 'MS Electrical Engineering',
+    fieldOfStudy: 'ENGINEERING',
     degreeLevel: 'MASTER',
     durationMonths: 24,
     annualTuition: 9_000_000,
@@ -208,6 +220,7 @@ const PROGRAMS: ProgramSeed[] = [
     countryCode: 'KR',
     city: 'Seoul',
     programName: 'BA International Studies',
+    fieldOfStudy: 'SOCIAL_SCIENCES',
     degreeLevel: 'BACHELOR',
     durationMonths: 48,
     annualTuition: 14_500_000,
@@ -223,6 +236,7 @@ const PROGRAMS: ProgramSeed[] = [
     countryCode: 'KR',
     city: 'Busan',
     programName: 'PhD Mechanical Engineering',
+    fieldOfStudy: 'ENGINEERING',
     degreeLevel: 'PHD',
     durationMonths: 48,
     annualTuition: 6_000_000,
@@ -239,6 +253,7 @@ const PROGRAMS: ProgramSeed[] = [
     countryCode: 'DE',
     city: 'Munich',
     programName: 'MSc Informatics',
+    fieldOfStudy: 'IT',
     degreeLevel: 'MASTER',
     durationMonths: 24,
     annualTuition: 8000,
@@ -255,6 +270,7 @@ const PROGRAMS: ProgramSeed[] = [
     countryCode: 'AU',
     city: 'Melbourne',
     programName: 'Master of Information Technology',
+    fieldOfStudy: 'IT',
     degreeLevel: 'MASTER',
     durationMonths: 24,
     annualTuition: 52_000,

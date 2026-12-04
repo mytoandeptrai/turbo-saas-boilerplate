@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger'
 
 import { ApplicationStatus } from '@/modules/scholarship/domain/enums/application-status.enum'
 import { DegreeLevel } from '@/modules/scholarship/domain/enums/degree-level.enum'
+import { FieldOfStudy } from '@/modules/scholarship/domain/enums/field-of-study.enum'
 import { FundingType } from '@/modules/scholarship/domain/enums/funding-type.enum'
 import { IntakeSemester } from '@/modules/scholarship/domain/enums/intake-semester.enum'
 import { MatchCategory } from '@/modules/scholarship/domain/enums/match-category.enum'
@@ -81,6 +82,13 @@ export class ScholarshipDto {
   @ApiProperty({ enum: DegreeLevel, isArray: true })
   degreeLevels: DegreeLevel[]
 
+  @ApiProperty({
+    enum: FieldOfStudy,
+    isArray: true,
+    description: 'Empty when the scholarship is open to every field',
+  })
+  fieldsOfStudy: FieldOfStudy[]
+
   @ApiProperty()
   coversTuition: boolean
 
@@ -150,6 +158,7 @@ export class ScholarshipDto {
       fundingType: scholarship.fundingType,
       currency: scholarship.currency,
       degreeLevels: scholarship.degreeLevels,
+      fieldsOfStudy: scholarship.fieldsOfStudy,
       ...scholarship.coverage,
       applicationStart: toDateOnly(scholarship.applicationStart),
       deadline: toDateOnly(scholarship.deadline),
@@ -184,6 +193,9 @@ export class ProgramDto {
 
   @ApiProperty({ enum: DegreeLevel })
   degreeLevel: DegreeLevel
+
+  @ApiProperty({ enum: FieldOfStudy, nullable: true })
+  fieldOfStudy: FieldOfStudy | null
 
   @ApiProperty({ example: 24 })
   durationMonths: number

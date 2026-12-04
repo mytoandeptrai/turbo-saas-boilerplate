@@ -1,4 +1,5 @@
 import type { DegreeLevel } from '@/modules/scholarship/domain/enums/degree-level.enum'
+import type { FieldOfStudy } from '@/modules/scholarship/domain/enums/field-of-study.enum'
 import type { FundingType } from '@/modules/scholarship/domain/enums/funding-type.enum'
 import type { Scholarship, ScholarshipDraft } from '@/modules/scholarship/domain/models/scholarship'
 import type { GpaScale } from '@/modules/scholarship/domain/value-objects/eligibility-thresholds.vo'
@@ -9,6 +10,7 @@ export interface ScholarshipSearchCriteria {
   q?: string
   countryCodes?: string[]
   degreeLevels?: DegreeLevel[]
+  fieldsOfStudy?: FieldOfStudy[]
   fundingTypes?: FundingType[]
   /** Keep only scholarships whose GPA requirement is at most this GPA */
   maxRequiredGpa?: { gpa: number; scale: GpaScale }

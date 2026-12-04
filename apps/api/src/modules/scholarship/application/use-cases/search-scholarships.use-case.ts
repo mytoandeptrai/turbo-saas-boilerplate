@@ -13,6 +13,7 @@ import type {
 import type { UniversityProgramRepository } from '@/modules/scholarship/application/ports/university-program.repository.port'
 import type { ApplicationStatus } from '@/modules/scholarship/domain/enums/application-status.enum'
 import type { DegreeLevel } from '@/modules/scholarship/domain/enums/degree-level.enum'
+import type { FieldOfStudy } from '@/modules/scholarship/domain/enums/field-of-study.enum'
 import type { FundingType } from '@/modules/scholarship/domain/enums/funding-type.enum'
 import type { MatchCategory } from '@/modules/scholarship/domain/enums/match-category.enum'
 import type { Scholarship } from '@/modules/scholarship/domain/models/scholarship'
@@ -23,6 +24,7 @@ export interface SearchScholarshipsInput extends StudentProfile {
   q?: string
   countryCodes?: string[]
   degreeLevels?: DegreeLevel[]
+  fieldsOfStudy?: FieldOfStudy[]
   fundingTypes?: FundingType[]
   /** Keep scholarships at least this generous */
   minFundingTier?: FundingType
@@ -63,6 +65,7 @@ export class SearchScholarshipsUseCase {
       q: input.q,
       countryCodes: input.countryCodes,
       degreeLevels: input.degreeLevels,
+      fieldsOfStudy: input.fieldsOfStudy,
       fundingTypes: resolveFundingTypes(input.fundingTypes, input.minFundingTier),
       ...(input.eligibleOnly && eligibilityFilters(profile)),
       sortBy: input.sortBy ?? 'deadline',

@@ -7,6 +7,7 @@ export {
   FundingType,
   IntakeSemester,
   DegreeLevel,
+  FieldOfStudy,
   CrawlStatus,
   CrawlSource,
   LlmProvider,

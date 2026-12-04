@@ -133,6 +133,7 @@ export const ScholarshipFixtures = {
       fundingType: 'FULL_RIDE',
       currency: 'TWD',
       degreeLevels: ['BACHELOR', 'MASTER', 'PHD'],
+      fieldsOfStudy: [],
       coverage: {
         coversTuition: true,
         tuitionCoveragePercent: 100,
@@ -165,6 +166,7 @@ export const ScholarshipFixtures = {
       city: 'Taipei',
       programName: 'MSc Computer Science',
       degreeLevel: 'MASTER',
+      fieldOfStudy: 'IT',
       durationMonths: 24,
       annualTuition: 100_000,
       tuitionCurrency: 'TWD',

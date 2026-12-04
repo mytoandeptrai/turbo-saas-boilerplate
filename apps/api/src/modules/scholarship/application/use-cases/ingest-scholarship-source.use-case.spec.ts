@@ -21,6 +21,7 @@ function extracted(overrides?: Partial<ExtractedScholarship>): ExtractedScholars
     fundingType: 'FULL_RIDE',
     currency: 'KRW',
     degreeLevels: ['MASTER', 'PHD'],
+    fieldsOfStudy: [],
     coversTuition: true,
     tuitionCoveragePercent: 100,
     annualTuitionWaiverCap: null,

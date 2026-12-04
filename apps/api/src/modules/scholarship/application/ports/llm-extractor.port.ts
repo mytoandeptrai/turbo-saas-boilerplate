@@ -1,4 +1,5 @@
 import type { DegreeLevel } from '@/modules/scholarship/domain/enums/degree-level.enum'
+import type { FieldOfStudy } from '@/modules/scholarship/domain/enums/field-of-study.enum'
 import type { FundingType } from '@/modules/scholarship/domain/enums/funding-type.enum'
 import type { IntakeSemester } from '@/modules/scholarship/domain/enums/intake-semester.enum'
 import type { ScholarshipProvider } from '@/modules/scholarship/domain/enums/scholarship-provider.enum'
@@ -24,6 +25,8 @@ export interface ExtractedScholarship {
   /** ISO 4217, upper case */
   currency: string
   degreeLevels: DegreeLevel[]
+  /** Empty when the scholarship is open to every field */
+  fieldsOfStudy: FieldOfStudy[]
   coversTuition: boolean
   /** 0-100 */
   tuitionCoveragePercent: number

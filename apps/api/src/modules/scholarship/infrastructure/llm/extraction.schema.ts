@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { DegreeLevel } from '@/modules/scholarship/domain/enums/degree-level.enum'
+import { FieldOfStudy } from '@/modules/scholarship/domain/enums/field-of-study.enum'
 import { FundingType } from '@/modules/scholarship/domain/enums/funding-type.enum'
 import { IntakeSemester } from '@/modules/scholarship/domain/enums/intake-semester.enum'
 import { ScholarshipProvider } from '@/modules/scholarship/domain/enums/scholarship-provider.enum'
@@ -33,6 +34,10 @@ const extractedScholarshipSchema = z
       .toUpperCase()
       .regex(/^[A-Z]{3}$/, 'must be an ISO 4217 code'),
     degreeLevels: z.array(z.enum(DegreeLevel)).default([]),
+    fieldsOfStudy: z
+      .array(z.enum(FieldOfStudy))
+      .nullish()
+      .transform((value) => [...new Set(value ?? [])]),
     coversTuition: benefit,
     tuitionCoveragePercent: z.number().min(0).max(100).nullish(),
     annualTuitionWaiverCap: z.number().positive().nullable().default(null),
@@ -89,6 +94,7 @@ Return ONLY a JSON object of the form {"scholarships": [...]}. Each item has exa
 - fundingType: "FULL_RIDE" (tuition and living costs) | "FULL_TUITION" (all tuition, no living costs) | "PARTIAL_TUITION" | "STIPEND_ONLY" (living allowance, no tuition)
 - currency: ISO 4217 code of the monetary amounts, e.g. "TWD"; never null, use the host country's currency when the page states no amounts
 - degreeLevels: array of "BACHELOR" | "MASTER" | "PHD" | "NON_DEGREE"
+- fieldsOfStudy: array of "IT" (computing, data, AI) | "ENGINEERING" | "BUSINESS" (management, economics, finance) | "NATURAL_SCIENCES" (physics, chemistry, biology, mathematics) | "HEALTH" (medicine, pharmacy, nursing, public health) | "SOCIAL_SCIENCES" (humanities, languages, politics, development studies) | "ARTS" (art, design, music, architecture) | "LAW" | "EDUCATION" | "AGRICULTURE_ENVIRONMENT"; the fields the scholarship is limited to; [] when it is open to all or most fields or the page does not say
 - coversTuition: boolean
 - tuitionCoveragePercent: number 0-100, share of tuition waived (100 when fully waived or waived up to a fixed cap, 0 when not covered)
 - annualTuitionWaiverCap: number | null, the most tuition waived per year in "currency" when the page states a cap; a cap per semester counts twice (two semesters a year); null when there is no cap

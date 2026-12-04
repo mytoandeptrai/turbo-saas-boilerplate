@@ -14,6 +14,7 @@ import {
 } from 'class-validator'
 
 import { DegreeLevel } from '@/modules/scholarship/domain/enums/degree-level.enum'
+import { FieldOfStudy } from '@/modules/scholarship/domain/enums/field-of-study.enum'
 import { FundingType } from '@/modules/scholarship/domain/enums/funding-type.enum'
 import { CsvArray, QueryBoolean } from '@/modules/scholarship/presentation/dtos/query.transforms'
 import { OffsetPaginationDto } from '@/shared-kernel/infrastructure/dtos/offset-pagination.dto'
@@ -74,6 +75,17 @@ class DirectoryQueryDto extends OffsetPaginationDto {
   @IsArray()
   @IsIn(Object.values(DegreeLevel), { each: true })
   degreeLevels?: DegreeLevel[]
+
+  @ApiPropertyOptional({
+    enum: FieldOfStudy,
+    isArray: true,
+    description: 'Scholarships open to every field always match',
+  })
+  @IsOptional()
+  @CsvArray({ upperCase: true })
+  @IsArray()
+  @IsIn(Object.values(FieldOfStudy), { each: true })
+  fieldsOfStudy?: FieldOfStudy[]
 
   @ApiPropertyOptional({ example: 8.2, description: 'Student GPA; requires gpaScale' })
   @IsOptional()

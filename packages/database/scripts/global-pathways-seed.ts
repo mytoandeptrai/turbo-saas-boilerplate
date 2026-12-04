@@ -12,6 +12,7 @@ import { VISA_GUIDES } from './visa-guides'
 
 import type {
   DegreeLevel,
+  FieldOfStudy,
   Prisma,
   PrismaClient,
   VisaCategory,
@@ -182,6 +183,7 @@ interface InstitutionSeed {
   countryCode: string
   city: string
   programName: string
+  fieldOfStudy: FieldOfStudy
   degreeLevel: DegreeLevel
   durationMonths: number
   /** Published international tuition range per year */
@@ -201,6 +203,7 @@ const INSTITUTIONS: InstitutionSeed[] = [
     countryCode: 'US',
     city: 'Tempe',
     programName: 'MS Computer Science',
+    fieldOfStudy: 'IT',
     degreeLevel: 'MASTER',
     durationMonths: 24,
     tuitionRange: [32_000, 36_000],
@@ -220,6 +223,7 @@ const INSTITUTIONS: InstitutionSeed[] = [
     countryCode: 'US',
     city: 'Tampa',
     programName: 'BS Business Analytics',
+    fieldOfStudy: 'BUSINESS',
     degreeLevel: 'BACHELOR',
     durationMonths: 48,
     tuitionRange: [17_000, 19_000],
@@ -239,6 +243,7 @@ const INSTITUTIONS: InstitutionSeed[] = [
     countryCode: 'GB',
     city: 'Sheffield',
     programName: 'MSc Data Science',
+    fieldOfStudy: 'IT',
     degreeLevel: 'MASTER',
     durationMonths: 12,
     tuitionRange: [28_000, 32_000],
@@ -258,6 +263,7 @@ const INSTITUTIONS: InstitutionSeed[] = [
     countryCode: 'GB',
     city: 'Nottingham',
     programName: 'BSc Economics',
+    fieldOfStudy: 'BUSINESS',
     degreeLevel: 'BACHELOR',
     durationMonths: 36,
     tuitionRange: [22_000, 26_000],
@@ -278,6 +284,7 @@ const INSTITUTIONS: InstitutionSeed[] = [
     countryCode: 'CA',
     city: 'Edmonton',
     programName: 'MSc Computing Science',
+    fieldOfStudy: 'IT',
     degreeLevel: 'MASTER',
     durationMonths: 24,
     tuitionRange: [9000, 13_000],
@@ -297,6 +304,7 @@ const INSTITUTIONS: InstitutionSeed[] = [
     countryCode: 'CA',
     city: 'Toronto',
     programName: 'BBA Business Administration',
+    fieldOfStudy: 'BUSINESS',
     degreeLevel: 'BACHELOR',
     durationMonths: 48,
     tuitionRange: [36_000, 40_000],
@@ -316,6 +324,7 @@ const INSTITUTIONS: InstitutionSeed[] = [
     countryCode: 'AU',
     city: 'Melbourne',
     programName: 'Master of Information Technology',
+    fieldOfStudy: 'IT',
     degreeLevel: 'MASTER',
     durationMonths: 24,
     tuitionRange: [38_000, 42_000],
@@ -335,6 +344,7 @@ const INSTITUTIONS: InstitutionSeed[] = [
     countryCode: 'AU',
     city: 'Sydney',
     programName: 'Bachelor of Engineering (Honours)',
+    fieldOfStudy: 'ENGINEERING',
     degreeLevel: 'BACHELOR',
     durationMonths: 48,
     tuitionRange: [44_000, 50_000],

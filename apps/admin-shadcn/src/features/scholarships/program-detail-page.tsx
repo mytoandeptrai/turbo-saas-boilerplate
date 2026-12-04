@@ -21,6 +21,7 @@ import { MatchCategoryBadge } from '@/features/scholarships/components/scholarsh
 import {
   countryName,
   DEGREE_LABELS,
+  FIELD_LABELS,
   formatMoney,
   formatRequirements,
 } from '@/features/scholarships/format'
@@ -73,6 +74,7 @@ export function ProgramDetailPage({ id, initialData }: ProgramDetailPageProps) {
     >
       <dl className="grid gap-4 rounded-xl border border-stone-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-5">
         <Fact label="Bậc học">{DEGREE_LABELS[data.degreeLevel]}</Fact>
+        {data.fieldOfStudy && <Fact label="Ngành">{FIELD_LABELS[data.fieldOfStudy]}</Fact>}
         <Fact label="Thời lượng">{data.durationMonths} tháng</Fact>
         <Fact label="Học phí / năm">{formatMoney(data.annualTuition, data.tuitionCurrency)}</Fact>
         <Fact label="Sinh hoạt phí / năm">

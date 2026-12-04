@@ -8,6 +8,7 @@ import { MatchCategoryBadge } from '@/features/scholarships/components/scholarsh
 import {
   countryName,
   DEGREE_LABELS,
+  FIELD_LABELS,
   formatMoney,
   formatRequirements,
 } from '@/features/scholarships/format'
@@ -45,6 +46,17 @@ const columns: ColumnDef<Program>[] = [
     header: 'Bậc học',
     enableSorting: false,
     cell: ({ row }) => DEGREE_LABELS[row.original.degreeLevel],
+  },
+  {
+    id: 'field',
+    header: 'Ngành',
+    enableSorting: false,
+    cell: ({ row }) =>
+      row.original.fieldOfStudy ? (
+        FIELD_LABELS[row.original.fieldOfStudy]
+      ) : (
+        <span className="text-muted-foreground">—</span>
+      ),
   },
   {
     accessorKey: 'annualTuition',

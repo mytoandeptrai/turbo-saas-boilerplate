@@ -25,6 +25,7 @@ import {
 import {
   countryName,
   DEGREE_LABELS,
+  formatFields,
   formatDate,
   formatMoney,
   formatRequirements,
@@ -120,6 +121,7 @@ export function ScholarshipDetailPage({ slug, initialData }: ScholarshipDetailPa
         <Fact label="Bậc học">
           {data.degreeLevels.map((level) => DEGREE_LABELS[level]).join(', ') || 'Không nêu'}
         </Fact>
+        <Fact label="Ngành học">{formatFields(data.fieldsOfStudy)}</Fact>
         <Fact label="Sinh hoạt phí / tháng">
           {stipendsByDegree.length > 0
             ? stipendsByDegree.join(' · ')

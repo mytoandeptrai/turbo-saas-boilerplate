@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { countryName, formatDate, formatMoney, formatRequirements } from './format'
+import { countryName, formatDate, formatFields, formatMoney, formatRequirements } from './format'
 
 describe('formatRequirements', () => {
   it('lists every stated threshold with the GPA scale', () => {
@@ -48,5 +48,15 @@ describe('countryName', () => {
   it('resolves ISO codes and keeps unknown input as is', () => {
     expect(countryName('TW')).toBe('Đài Loan')
     expect(countryName('not a code')).toBe('not a code')
+  })
+})
+
+describe('formatFields', () => {
+  it('names each field the scholarship is limited to', () => {
+    expect(formatFields(['IT', 'LAW'])).toBe('Công nghệ thông tin, Luật')
+  })
+
+  it('reads an empty list as open to every field', () => {
+    expect(formatFields([])).toBe('Mọi ngành')
   })
 })

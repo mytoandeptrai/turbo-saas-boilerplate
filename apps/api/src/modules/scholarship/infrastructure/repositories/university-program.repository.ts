@@ -37,6 +37,7 @@ export class UniversityProgramRepositoryImpl implements UniversityProgramReposit
       }),
       ...(criteria.countryCodes?.length && { countryCode: { in: criteria.countryCodes } }),
       ...(criteria.degreeLevels?.length && { degreeLevel: { in: criteria.degreeLevels } }),
+      ...(criteria.fieldsOfStudy?.length && { fieldOfStudy: { in: criteria.fieldsOfStudy } }),
       AND: eligibilityWhere(criteria),
     }
 
@@ -115,6 +116,7 @@ function toDomain(row: UniversityProgramRow): UniversityProgram {
     city: row.city,
     programName: row.programName,
     degreeLevel: row.degreeLevel,
+    fieldOfStudy: row.fieldOfStudy,
     durationMonths: row.durationMonths,
     annualTuition: row.annualTuition.toNumber(),
     tuitionCurrency: row.tuitionCurrency,
