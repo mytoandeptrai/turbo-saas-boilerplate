@@ -862,16 +862,11 @@ const CURATED_ELIGIBILITY: CuratedEligibility[] = [
   rule(CHEVENING, { minWorkExpYears: 1.4 }),
   // Two years after the bachelor's degree; TOEFL iBT 80 or IELTS 6.5; no minimum GPA
   rule(FULBRIGHT, { minWorkExpYears: 2, minGpa: null, minIelts: 6.5, minToefl: 80 }),
-  // 24 months of relevant full-time work in Vietnam. GPA and English follow the
-  // private sector and Vietnamese NGO group; public sector applicants need 6.5
-  // and may apply without a test result.
-  rule(AUSTRALIA_AWARDS, {
-    minWorkExpYears: 2,
-    minGpa: 7,
-    gpaScale: 10,
-    minIelts: 6,
-    minToefl: 73,
-  }),
+  // 24 months of relevant full-time work in Vietnam. GPA and English depend on
+  // the employment group, which the profile does not capture: 6.5 is the lowest
+  // GPA any standard group may apply with, and the English cutoff runs from an
+  // optional test (public sector) to IELTS 6.5 (international NGOs), so none is set.
+  rule(AUSTRALIA_AWARDS, { minWorkExpYears: 2, minGpa: 6.5, gpaScale: 10 }),
   // 3,000 hours for applicants from Vietnam
   rule(SWEDISH_INSTITUTE, { minWorkExpYears: 1.5 }),
   // 3 years of paid development-related work since the bachelor's degree

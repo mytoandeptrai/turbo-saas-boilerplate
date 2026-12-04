@@ -53,10 +53,8 @@ describe('curatedScholarshipGuide', () => {
   it('carries the thresholds stated on the official eligibility page', () => {
     expect(curatedEligibility('AU', 'Australia Awards Scholarships')).toEqual({
       minWorkExpYears: 2,
-      minGpa: 7,
+      minGpa: 6.5,
       gpaScale: 10,
-      minIelts: 6,
-      minToefl: 73,
     })
     expect(curatedEligibility('US', 'Fulbright Foreign Student Program')).toMatchObject({
       minGpa: null,

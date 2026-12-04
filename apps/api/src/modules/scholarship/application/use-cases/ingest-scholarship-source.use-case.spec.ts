@@ -10,7 +10,7 @@ import type { ExtractedScholarship } from '@/modules/scholarship/application/por
 
 const URL = 'https://example.org/gks'
 const PAGE_TEXT = 'Global Korea Scholarship 2027 application guidelines'
-const PAGE_HASH = createHash('sha256').update(`5\n${PAGE_TEXT}`).digest('hex')
+const PAGE_HASH = createHash('sha256').update(`6\n${PAGE_TEXT}`).digest('hex')
 
 function extracted(overrides?: Partial<ExtractedScholarship>): ExtractedScholarship {
   return {
