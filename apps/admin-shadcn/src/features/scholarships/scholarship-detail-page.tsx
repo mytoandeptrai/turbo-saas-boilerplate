@@ -34,13 +34,28 @@ import {
 import { useStudentProfile } from '@/features/scholarships/hooks/use-student-profile'
 import { $api } from '@/lib/api'
 
-export function ScholarshipDetailPage({ slug }: { slug: string }) {
+import type { paths } from '@/lib/api'
+
+type ScholarshipDetail =
+  paths['/api/scholarships/{slug}']['get']['responses']['200']['content']['application/json']
+
+interface ScholarshipDetailPageProps {
+  slug: string
+  /** Rendered on the server, without a student profile */
+  initialData?: ScholarshipDetail
+}
+
+export function ScholarshipDetailPage({ slug, initialData }: ScholarshipDetailPageProps) {
   const { query } = useStudentProfile()
   const [selectedProgramId, setSelectedProgramId] = useState<string | null>(null)
 
-  const { data, isLoading } = $api.useQuery('get', '/api/scholarships/{slug}', {
-    params: { path: { slug }, query },
-  })
+  const { data, isLoading } = $api.useQuery(
+    'get',
+    '/api/scholarships/{slug}',
+    { params: { path: { slug }, query } },
+    // A profile changes the match category, so the server copy only fits without one
+    { ...(Object.keys(query).length === 0 && { initialData }) },
+  )
 
   if (isLoading) return <Skeleton className="m-4 h-96" />
   if (!data) return <DetailNotFound what="học bổng" />

@@ -26,9 +26,7 @@ const columns: ColumnDef<CrawlerLog>[] = [
         return (
           <span className="font-medium">
             Lượt crawl: {SOURCE_LABELS[source]}{' '}
-            <span className="font-normal text-muted-foreground">
-              ({formatPages(row.original)})
-            </span>
+            <span className="font-normal text-muted-foreground">({formatPages(row.original)})</span>
           </span>
         )
       }

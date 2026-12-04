@@ -10,6 +10,7 @@ import { EMPTY_FILTERS, VisaFiltersPanel } from '@/features/visa-pathways/compon
 import { $api } from '@/lib/api'
 
 import type { VisaFilters } from '@/features/visa-pathways/components/visa-filters'
+import type { paths } from '@/lib/api'
 
 const PAGE_SIZE = 100
 
@@ -24,8 +25,29 @@ function toProfile(filters: VisaFilters) {
   }
 }
 
-export function VisaPathwaysPage() {
-  const [filters, setFilters] = useState(EMPTY_FILTERS)
+type VisaPathwayList =
+  paths['/api/v1/visa-pathways']['get']['responses']['200']['content']['application/json']
+
+interface VisaPathwaysPageProps {
+  /** The unfiltered list, rendered on the server */
+  initialData?: VisaPathwayList
+  /** Countries preselected by a country landing page */
+  initialCountries?: string[]
+  title?: string
+  description?: string
+}
+
+export function VisaPathwaysPage({
+  initialData,
+  initialCountries = [],
+  title = 'Lộ trình visa & working holiday',
+  description = 'Điều kiện chính thức, số suất và mức chứng minh tài chính, đối chiếu với hồ sơ của bạn. Không visa nào ở đây được bảo đảm.',
+}: VisaPathwaysPageProps) {
+  const [filters, setFilters] = useState({ ...EMPTY_FILTERS, countries: initialCountries })
+  // The server rendered the list for the countries the page opened with
+  const isInitialList =
+    filters.countries.length === initialCountries.length &&
+    filters.countries.every((country) => initialCountries.includes(country))
   const profile = toProfile(filters)
   const hasProfile = Object.keys(profile).length > 0
   // A profile is personal data: it goes in the body of POST /match, never in a URL
@@ -42,7 +64,7 @@ export function VisaPathwaysPage() {
         },
       },
     },
-    { enabled: !useMatch },
+    { enabled: !useMatch, ...(isInitialList && { initialData }) },
   )
   const match = $api.useQuery(
     'post',
@@ -66,10 +88,7 @@ export function VisaPathwaysPage() {
   return (
     <div className="flex flex-col gap-4 p-4 pt-0 text-slate-900">
       <HubSwitcher active="visa-pathways" />
-      <TablePageHeader
-        title="Lộ trình visa & working holiday"
-        description="Điều kiện chính thức, số suất và mức chứng minh tài chính, đối chiếu với hồ sơ của bạn. Không visa nào ở đây được bảo đảm."
-      />
+      <TablePageHeader title={title} description={description} />
       <VisaFiltersPanel filters={filters} onChange={setFilters} />
 
       {active.isError && (

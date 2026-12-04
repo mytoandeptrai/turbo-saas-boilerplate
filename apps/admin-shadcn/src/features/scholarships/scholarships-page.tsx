@@ -23,6 +23,7 @@ import { HubSwitcher } from '@/features/study-abroad-hub/hub-switcher'
 import { $api } from '@/lib/api'
 
 import type { DegreeLevel, FundingType } from '@/features/scholarships/format'
+import type { paths } from '@/lib/api'
 import type { SortingState } from '@tanstack/react-table'
 
 const PAGE_SIZE = 10
@@ -51,11 +52,33 @@ const FUNDING_OPTIONS = (Object.keys(FUNDING_LABELS) as FundingType[]).map((valu
   label: FUNDING_LABELS[value],
 }))
 
-export function ScholarshipsPage({ initialView = 'scholarships' }: { initialView?: View }) {
+type ScholarshipList =
+  paths['/api/scholarships']['get']['responses']['200']['content']['application/json']
+type ProgramList = paths['/api/programs']['get']['responses']['200']['content']['application/json']
+
+interface ScholarshipsPageProps {
+  initialView?: View
+  /** First page of each list in its default order, rendered on the server */
+  initialScholarships?: ScholarshipList
+  initialPrograms?: ProgramList
+  /** Countries preselected by a country landing page */
+  initialCountryCodes?: string[]
+  title?: string
+  description?: string
+}
+
+export function ScholarshipsPage({
+  initialView = 'scholarships',
+  initialScholarships,
+  initialPrograms,
+  initialCountryCodes = [],
+  title = 'Tra cứu học bổng',
+  description = 'So sánh học bổng và chương trình theo chi phí thực, không theo quảng cáo.',
+}: ScholarshipsPageProps) {
   const [view, setView] = useState<View>(initialView)
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
-  const [countryCodes, setCountryCodes] = useState<string[]>([])
+  const [countryCodes, setCountryCodes] = useState<string[]>(initialCountryCodes)
   const [degreeLevels, setDegreeLevels] = useState<DegreeLevel[]>([])
   const [fundingTypes, setFundingTypes] = useState<FundingType[]>([])
   const [eligibleOnly, setEligibleOnly] = useState(false)
@@ -63,6 +86,16 @@ export function ScholarshipsPage({ initialView = 'scholarships' }: { initialView
   const { query: profileQuery, hasProfile } = useStudentProfile()
 
   const sort = sorting[view][0]
+  // The server rendered page one in the default order for the countries the page opened with
+  const isInitialList =
+    page === 1 &&
+    !search.trim() &&
+    countryCodes.length === initialCountryCodes.length &&
+    countryCodes.every((code) => initialCountryCodes.includes(code)) &&
+    degreeLevels.length === 0 &&
+    fundingTypes.length === 0 &&
+    Object.keys(profileQuery).length === 0 &&
+    sort === DEFAULT_SORTING[view][0]
   const sharedQuery = {
     page,
     pageSize: PAGE_SIZE,
@@ -86,13 +119,16 @@ export function ScholarshipsPage({ initialView = 'scholarships' }: { initialView
         },
       },
     },
-    { enabled: view === 'scholarships' },
+    {
+      enabled: view === 'scholarships',
+      ...(isInitialList && { initialData: initialScholarships }),
+    },
   )
   const programs = $api.useQuery(
     'get',
     '/api/programs',
     { params: { query: { ...sharedQuery, sortBy: sort?.id as ProgramSort } } },
-    { enabled: view === 'programs' },
+    { enabled: view === 'programs', ...(isInitialList && { initialData: initialPrograms }) },
   )
 
   const total = (view === 'scholarships' ? scholarships.data?.total : programs.data?.total) ?? 0
@@ -111,11 +147,7 @@ export function ScholarshipsPage({ initialView = 'scholarships' }: { initialView
   return (
     <div className="flex flex-col gap-4 p-4 pt-0 text-slate-900">
       <HubSwitcher active="scholarships" />
-      <TablePageHeader
-        title="Tra cứu học bổng"
-        description="So sánh học bổng và chương trình theo chi phí thực, không theo quảng cáo."
-        actions={<ProfileMatcherSheet />}
-      />
+      <TablePageHeader title={title} description={description} actions={<ProfileMatcherSheet />} />
 
       <div className="flex flex-wrap items-center gap-2 rounded-lg border border-stone-200 bg-[#FAF9F6] p-3">
         <div className="flex rounded-md border border-stone-200 bg-white p-0.5" role="tablist">

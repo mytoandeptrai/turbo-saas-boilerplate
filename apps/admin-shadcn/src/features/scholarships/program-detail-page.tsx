@@ -27,15 +27,29 @@ import {
 import { useStudentProfile } from '@/features/scholarships/hooks/use-student-profile'
 import { $api } from '@/lib/api'
 
+import type { paths } from '@/lib/api'
+
+type ProgramDetail =
+  paths['/api/programs/{id}']['get']['responses']['200']['content']['application/json']
+
 const SELF_FUNDED = 'self-funded'
 
-export function ProgramDetailPage({ id }: { id: string }) {
+interface ProgramDetailPageProps {
+  id: string
+  /** Rendered on the server, without a student profile */
+  initialData?: ProgramDetail
+}
+
+export function ProgramDetailPage({ id, initialData }: ProgramDetailPageProps) {
   const { query } = useStudentProfile()
   const [selected, setSelected] = useState<string | null>(null)
 
-  const { data, isLoading } = $api.useQuery('get', '/api/programs/{id}', {
-    params: { path: { id }, query },
-  })
+  const { data, isLoading } = $api.useQuery(
+    'get',
+    '/api/programs/{id}',
+    { params: { path: { id }, query } },
+    { ...(Object.keys(query).length === 0 && { initialData }) },
+  )
 
   if (isLoading) return <Skeleton className="m-4 h-96" />
   if (!data) return <DetailNotFound what="chương trình" />

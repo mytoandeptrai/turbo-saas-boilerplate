@@ -29,9 +29,7 @@ export function CrawlersPage() {
     <div className="flex flex-col gap-4 p-4 pt-0">
       <TablePageHeader
         title="Crawlers"
-        description={
-          total > 0 ? `${total} dòng nhật ký, tự làm mới` : 'Nhật ký crawl, tự làm mới'
-        }
+        description={total > 0 ? `${total} dòng nhật ký, tự làm mới` : 'Nhật ký crawl, tự làm mới'}
         actions={
           <TriggerCrawlButton
             isRunning={running > 0}

@@ -23,6 +23,7 @@ export const appPaths = {
     href: '/scholarships',
     label: 'Học bổng',
     detail: { getHref: (slug: string) => `/scholarships/${encodeURIComponent(slug)}` },
+    country: { getHref: (countrySlug: string) => `/scholarships/quoc-gia/${countrySlug}` },
   },
   programs: {
     href: '/scholarships?view=programs',
@@ -32,7 +33,8 @@ export const appPaths = {
   visaPathways: {
     href: '/visa-pathways',
     label: 'Lộ trình visa',
-    detail: { getHref: (id: string) => `/visa-pathways/${id}` },
+    detail: { getHref: (slug: string) => `/visa-pathways/${slug}` },
+    country: { getHref: (countrySlug: string) => `/visa-pathways/quoc-gia/${countrySlug}` },
   },
   crawlers: {
     href: '/crawlers',

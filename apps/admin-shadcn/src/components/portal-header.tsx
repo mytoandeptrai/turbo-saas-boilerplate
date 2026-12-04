@@ -3,6 +3,7 @@ import { GraduationCapIcon } from 'lucide-react'
 import Link from 'next/link'
 
 import { appPaths } from '@/config/app-paths'
+import { SITE_NAME } from '@/lib/seo/site'
 
 interface PortalHeaderProps {
   isAdmin: boolean
@@ -20,12 +21,20 @@ export function PortalHeader({ isAdmin, isSignedIn }: PortalHeaderProps) {
     <header className="border-b border-stone-200 bg-[#FAF9F6]">
       <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-4 px-4">
         <Link
-          href={appPaths.scholarships.href}
+          href={appPaths.home.href}
           className="flex items-center gap-2 text-sm font-semibold text-slate-900"
         >
           <GraduationCapIcon className="size-5" aria-hidden />
-          Du học minh bạch
+          {SITE_NAME}
         </Link>
+        <nav aria-label="Điều hướng chính" className="mr-auto ml-4 flex items-center gap-4 text-sm">
+          <Link href={appPaths.scholarships.href} className="text-slate-600 hover:text-slate-900">
+            Học bổng
+          </Link>
+          <Link href={appPaths.visaPathways.href} className="text-slate-600 hover:text-slate-900">
+            Lộ trình visa
+          </Link>
+        </nav>
         <Button
           render={<Link href={link.href} />}
           nativeButton={false}

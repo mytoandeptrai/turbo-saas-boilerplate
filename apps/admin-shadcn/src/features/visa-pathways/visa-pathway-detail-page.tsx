@@ -11,16 +11,27 @@ import { VisaGuide } from '@/features/visa-pathways/components/visa-guide'
 import { formatAgeRange, parseSummary } from '@/features/visa-pathways/format'
 import { $api } from '@/lib/api'
 
+import type { VisaPathway } from '@/features/visa-pathways/format'
+
 const HYPE_CHECKS = [
   'Không công ty tư vấn nào bảo đảm được visa, suất bốc thăm hay lời mời làm việc: quyền quyết định thuộc về chính phủ.',
   'Tiền chứng minh tài chính phải là tiền của chính bạn, giữ đúng cách cơ quan yêu cầu. Tiền vay để “làm đẹp sổ” là căn cứ để bị từ chối.',
   'Lệ phí chính phủ được công bố trên trang chính thức. Mọi khoản cao hơn là phí dịch vụ mà bạn có quyền từ chối.',
 ]
 
-export function VisaPathwayDetailPage({ id }: { id: string }) {
-  const { data, isLoading } = $api.useQuery('get', '/api/v1/visa-pathways/{id}', {
-    params: { path: { id } },
-  })
+interface VisaPathwayDetailPageProps {
+  id: string
+  /** Rendered on the server so the guide is in the HTML search engines read */
+  initialData?: VisaPathway
+}
+
+export function VisaPathwayDetailPage({ id, initialData }: VisaPathwayDetailPageProps) {
+  const { data, isLoading } = $api.useQuery(
+    'get',
+    '/api/v1/visa-pathways/{id}',
+    { params: { path: { id } } },
+    { initialData },
+  )
 
   if (isLoading) return <Skeleton className="m-4 h-96" />
   if (!data) {

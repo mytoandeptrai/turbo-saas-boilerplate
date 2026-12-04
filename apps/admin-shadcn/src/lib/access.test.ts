@@ -10,6 +10,10 @@ describe('isPublicPath', () => {
     '/programs/3f0c',
     '/visa-pathways',
     '/visa-pathways/3f0c',
+    '/robots.txt',
+    '/sitemap.xml',
+    '/opengraph-image',
+    '/opengraph-image-16t1j6',
   ])('lets visitors open %s', (pathname) => {
     expect(isPublicPath(pathname)).toBe(true)
   })
@@ -23,6 +27,7 @@ describe('isPublicPath', () => {
     '/settings/general',
     '/scholarships-admin',
     '/programsx',
+    '/sitemap.xml/users',
   ])('requires a session for %s', (pathname) => {
     expect(isPublicPath(pathname)).toBe(false)
   })

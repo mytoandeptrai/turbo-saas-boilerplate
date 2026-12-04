@@ -32,7 +32,7 @@ export function VisaCard({ pathway }: { pathway: VisaPathway }) {
         </p>
         <h2 className="text-lg leading-snug font-semibold text-slate-900">
           <Link
-            href={appPaths.visaPathways.detail.getHref(pathway.id)}
+            href={appPaths.visaPathways.detail.getHref(pathway.slug)}
             className="after:absolute after:inset-0 hover:underline hover:underline-offset-4"
           >
             {pathway.visaSubclass}

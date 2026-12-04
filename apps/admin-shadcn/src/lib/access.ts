@@ -12,8 +12,11 @@ function isWithin(pathname: string, sections: string[]): boolean {
   return sections.some((section) => pathname === section || pathname.startsWith(`${section}/`))
 }
 
+/** Files crawlers and link previews fetch without a session */
+const PUBLIC_FILES = /^\/(?:robots\.txt|sitemap\.xml|opengraph-image(?:-[\w-]+)?)$/
+
 export function isPublicPath(pathname: string): boolean {
-  return pathname === '/' || isWithin(pathname, PUBLIC_SECTIONS)
+  return pathname === '/' || PUBLIC_FILES.test(pathname) || isWithin(pathname, PUBLIC_SECTIONS)
 }
 
 /** Whether an account with `role` can open `pathname` without hitting a 404. */
