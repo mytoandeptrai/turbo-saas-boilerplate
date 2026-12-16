@@ -9,6 +9,9 @@ export const SOURCE_LABELS: Record<CrawlSource, string> = {
   SCHOLARS4DEV: 'Scholars4dev',
   AGGREGATORS: 'Trang tổng hợp học bổng khác',
   VISA_FEEDS: 'Trang visa chính thức',
+  LABOR_PROGRAMS: 'Chương trình lao động ngoài nước',
+  LABOR_JOB_ORDERS: 'Đơn hàng lao động',
+  LABOR_AGENCIES: 'Danh sách tổ chức phái cử (OTIT)',
 }
 
 export const SOURCE_ITEMS = (Object.keys(SOURCE_LABELS) as CrawlSource[]).map((value) => ({

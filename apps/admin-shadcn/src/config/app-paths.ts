@@ -36,6 +36,22 @@ export const appPaths = {
     detail: { getHref: (slug: string) => `/visa-pathways/${slug}` },
     country: { getHref: (countrySlug: string) => `/visa-pathways/quoc-gia/${countrySlug}` },
   },
+  laborExport: {
+    href: '/xuat-khau-lao-dong',
+    label: 'Xuất khẩu lao động',
+    programs: {
+      getHref: (slug: string) => `/xuat-khau-lao-dong/chuong-trinh/${slug}`,
+    },
+    jobOrders: {
+      href: '/xuat-khau-lao-dong/don-hang',
+      label: 'Đơn hàng',
+      getHref: (id: string) => `/xuat-khau-lao-dong/don-hang/${id}`,
+    },
+    agencies: {
+      href: '/xuat-khau-lao-dong/tra-cuu-cong-ty',
+      label: 'Tra cứu công ty phái cử',
+    },
+  },
   about: {
     href: '/gioi-thieu',
     label: 'Giới thiệu',

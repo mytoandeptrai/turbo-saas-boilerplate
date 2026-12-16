@@ -1,6 +1,12 @@
 import { appPaths } from '@/config/app-paths'
 import { SCHOLARSHIP_COUNTRIES, VISA_COUNTRIES } from '@/lib/seo/countries'
-import { getAllPrograms, getAllScholarships, getVisaPathways } from '@/lib/seo/portal-data'
+import {
+  getAllLaborJobOrders,
+  getAllPrograms,
+  getAllScholarships,
+  getLaborPrograms,
+  getVisaPathways,
+} from '@/lib/seo/portal-data'
 import { absoluteUrl } from '@/lib/seo/site'
 
 import type { MetadataRoute } from 'next'
@@ -12,10 +18,12 @@ import type { MetadataRoute } from 'next'
 export const revalidate = 300
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [scholarships, programs, pathways] = await Promise.all([
+  const [scholarships, programs, pathways, laborPrograms, jobOrders] = await Promise.all([
     getAllScholarships(),
     getAllPrograms(),
     getVisaPathways(),
+    getLaborPrograms(),
+    getAllLaborJobOrders(),
   ])
   const scholarshipCountries = new Set(scholarships?.map((item) => item.countryCode))
   const visaCountries = new Set(pathways?.data.map((item) => item.country))
@@ -24,6 +32,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl(appPaths.home.href), changeFrequency: 'daily', priority: 1 },
     { url: absoluteUrl(appPaths.scholarships.href), changeFrequency: 'daily', priority: 0.9 },
     { url: absoluteUrl(appPaths.visaPathways.href), changeFrequency: 'weekly', priority: 0.9 },
+    { url: absoluteUrl(appPaths.laborExport.href), changeFrequency: 'daily', priority: 0.9 },
+    {
+      url: absoluteUrl(appPaths.laborExport.jobOrders.href),
+      changeFrequency: 'daily',
+      priority: 0.8,
+    },
+    {
+      url: absoluteUrl(appPaths.laborExport.agencies.href),
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    },
     { url: absoluteUrl(appPaths.about.href), changeFrequency: 'monthly', priority: 0.5 },
     { url: absoluteUrl(appPaths.contact.href), changeFrequency: 'yearly', priority: 0.4 },
     { url: absoluteUrl(appPaths.privacy.href), changeFrequency: 'yearly', priority: 0.3 },
@@ -46,6 +65,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(pathway.updatedAt),
       changeFrequency: 'weekly' as const,
       priority: 0.8,
+    })),
+    ...(laborPrograms?.data ?? []).map((program) => ({
+      url: absoluteUrl(appPaths.laborExport.programs.getHref(program.slug)),
+      lastModified: program.lastCrawledAt ? new Date(program.lastCrawledAt) : undefined,
+      changeFrequency: 'weekly' as const,
+      priority: 0.8,
+    })),
+    // Open orders only: the API leaves expired ones out
+    ...(jobOrders ?? []).map((order) => ({
+      url: absoluteUrl(appPaths.laborExport.jobOrders.getHref(order.id)),
+      lastModified: new Date(order.lastCrawledAt),
+      changeFrequency: 'daily' as const,
+      priority: 0.5,
     })),
     ...(scholarships ?? []).map((scholarship) => ({
       url: absoluteUrl(appPaths.scholarships.detail.getHref(scholarship.slug)),

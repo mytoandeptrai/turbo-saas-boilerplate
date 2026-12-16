@@ -34,6 +34,9 @@ export function PortalHeader({ isAdmin, isSignedIn }: PortalHeaderProps) {
           <Link href={appPaths.visaPathways.href} className="text-slate-600 hover:text-slate-900">
             Lộ trình visa
           </Link>
+          <Link href={appPaths.laborExport.href} className="text-slate-600 hover:text-slate-900">
+            Xuất khẩu lao động
+          </Link>
         </nav>
         <Button
           render={<Link href={link.href} />}

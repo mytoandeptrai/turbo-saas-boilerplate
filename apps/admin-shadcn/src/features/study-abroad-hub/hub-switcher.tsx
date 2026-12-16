@@ -16,14 +16,20 @@ const HUBS = [
     title: 'Visa & Lộ trình Working Holiday',
     caption: '462, tìm việc, định cư, đầu tư',
   },
+  {
+    key: 'labor-export',
+    href: appPaths.laborExport.href,
+    title: 'Xuất khẩu lao động',
+    caption: 'Chương trình, đơn hàng, tra cứu công ty',
+  },
 ] as const
 
 export type Hub = (typeof HUBS)[number]['key']
 
-/** Top-level switch between the two study-abroad hubs. */
+/** Top-level switch between the portal's hubs. */
 export function HubSwitcher({ active }: { active: Hub }) {
   return (
-    <nav aria-label="Chuyên mục" className="grid gap-2 sm:grid-cols-2">
+    <nav aria-label="Chuyên mục" className="grid gap-2 sm:grid-cols-3">
       {HUBS.map((hub) => (
         <Link
           key={hub.key}

@@ -112,3 +112,38 @@ export const getVisaPathways = cache((countries: string[] = []) =>
 export const getVisaPathway = cache((idOrSlug: string) =>
   fetchDetail(serverApi.GET('/api/v1/visa-pathways/{id}', { params: { path: { id: idOrSlug } } })),
 )
+
+export const getLaborPrograms = cache(() => fetchOrNull(serverApi.GET('/api/v1/labor/programs')))
+
+export const getLaborProgram = cache((slug: string) =>
+  fetchDetail(serverApi.GET('/api/v1/labor/programs/{slug}', { params: { path: { slug } } })),
+)
+
+export interface JobOrderQuery {
+  page?: number
+  pageSize?: number
+  countries?: string[]
+  search?: string
+}
+
+export function getLaborJobOrders(query: JobOrderQuery = {}) {
+  return fetchOrNull(serverApi.GET('/api/v1/labor/job-orders', { params: { query } }))
+}
+
+export const getAllLaborJobOrders = cache(() =>
+  fetchAllPages((page) => getLaborJobOrders({ page, pageSize: MAX_PAGE_SIZE })),
+)
+
+export const getLaborJobOrder = cache((id: string) =>
+  fetchDetail(serverApi.GET('/api/v1/labor/job-orders/{id}', { params: { path: { id } } })),
+)
+
+export interface AgencyQuery {
+  page?: number
+  search?: string
+  status?: 'LISTED' | 'REMOVED'
+}
+
+export function getLaborAgencies(query: AgencyQuery = {}) {
+  return fetchOrNull(serverApi.GET('/api/v1/labor/agencies', { params: { query } }))
+}
