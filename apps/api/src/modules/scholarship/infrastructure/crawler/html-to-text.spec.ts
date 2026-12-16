@@ -42,4 +42,19 @@ describe('htmlToText', () => {
 
     expect(text).toHaveLength(MAX_PAGE_TEXT_LENGTH)
   })
+
+  it('keeps the content of a page wrapped in a single form', () => {
+    const html = `<body><form id="aspnetForm">
+      <div><p>Applicants must be aged 18 to 39.</p><p>${'Details. '.repeat(30)}</p></div>
+      </form></body>`
+
+    expect(htmlToText(html)).toContain('Applicants must be aged 18 to 39.')
+  })
+
+  it('drops a form that is a small part of the page', () => {
+    const html = `<body><p>${'Programme details. '.repeat(30)}</p>
+      <form><label>Subscribe to our newsletter</label></form></body>`
+
+    expect(htmlToText(html)).not.toContain('Subscribe')
+  })
 })

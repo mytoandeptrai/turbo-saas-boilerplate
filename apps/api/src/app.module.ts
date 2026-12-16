@@ -26,6 +26,7 @@ import { CacheModule } from '@/modules/cache/cache.module'
 import { CrawlersModule } from '@/modules/crawlers/crawlers.module'
 import { HealthModule } from '@/modules/health/health.module'
 import { IdentityModule } from '@/modules/identity/identity.module'
+import { LaborExportModule } from '@/modules/labor-export/labor-export.module'
 import { ScheduledTasksModule } from '@/modules/scheduled-tasks/scheduled-tasks.module'
 import { ScholarshipModule } from '@/modules/scholarship/scholarship.module'
 import { UploadModule } from '@/modules/upload/upload.module'
@@ -88,6 +89,7 @@ import type { NestModule, MiddlewareConsumer } from '@nestjs/common'
     IdentityModule, // Identity module (user identity shared subdomain, @Global)
     ScholarshipModule, // Scholarship intelligence (search, net cost, LLM ingestion)
     VisaPathwayModule, // Visa pathways (public search, profile matching, LLM ingestion)
+    LaborExportModule, // Overseas employment info (programmes, job orders, agency registry)
     CrawlersModule, // Background crawl runs over the scholarship and visa feeds
     ScheduledTasksModule, // Hourly cleanup of expired sessions
     UploadModule, // File upload (Multer + local storage)

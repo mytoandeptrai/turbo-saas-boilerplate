@@ -15,6 +15,7 @@ describe('trigger crawl use case', () => {
   let scholars4dev: ReturnType<typeof createMock<CrawlFeed>>
   let visa: ReturnType<typeof createMock<CrawlFeed>>
   let aggregators: ReturnType<typeof createMock<CrawlFeed>>
+  let labor: ReturnType<typeof createMock<CrawlFeed>>[]
   let useCase: TriggerCrawlUseCase
 
   const lastUpdate = () => runLog.update.mock.calls.at(-1)![1]
@@ -33,7 +34,22 @@ describe('trigger crawl use case', () => {
     visa.listUrls.mockResolvedValue(['https://visa/a'])
     for (const feed of [govSeeds, scholars4dev, visa, aggregators])
       feed.ingest.mockResolvedValue(ok)
-    useCase = new TriggerCrawlUseCase(runLog, govSeeds, scholars4dev, visa, aggregators)
+    // The labor feeds are empty unless a test fills them
+    labor = [createMock<CrawlFeed>(), createMock<CrawlFeed>(), createMock<CrawlFeed>()]
+    for (const feed of labor) {
+      feed.listUrls.mockResolvedValue([])
+      feed.ingest.mockResolvedValue(ok)
+    }
+    useCase = new TriggerCrawlUseCase(
+      runLog,
+      govSeeds,
+      scholars4dev,
+      visa,
+      aggregators,
+      labor[0]!,
+      labor[1]!,
+      labor[2]!,
+    )
   })
 
   it('returns the run id before any page is crawled', async () => {
@@ -266,5 +282,24 @@ describe('trigger crawl use case', () => {
     await useCase.onApplicationBootstrap()
 
     expect(runLog.failUnfinished).toHaveBeenCalledWith('Interrupted by a server restart')
+  })
+
+  it('runs the labor feeds, capping only the open-ended job-order feed', async () => {
+    const [programs, jobOrders, agencies] = labor
+    programs!.listUrls.mockResolvedValue(['https://labor/program'])
+    jobOrders!.listUrls.mockResolvedValue(['https://labor/order'])
+    agencies!.listUrls.mockResolvedValue(['https://labor/registry'])
+
+    for (const source of ['LABOR_PROGRAMS', 'LABOR_JOB_ORDERS', 'LABOR_AGENCIES'] as const) {
+      await useCase.execute({ source, limit: 3 })
+      await useCase.whenIdle()
+    }
+
+    expect(programs!.listUrls).toHaveBeenCalledWith(undefined)
+    expect(jobOrders!.listUrls).toHaveBeenCalledWith(3)
+    expect(agencies!.listUrls).toHaveBeenCalledWith(undefined)
+    expect(programs!.ingest).toHaveBeenCalledWith('https://labor/program')
+    expect(jobOrders!.ingest).toHaveBeenCalledWith('https://labor/order')
+    expect(agencies!.ingest).toHaveBeenCalledWith('https://labor/registry')
   })
 })

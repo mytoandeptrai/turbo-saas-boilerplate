@@ -22,6 +22,7 @@ const APPROVED_GLOBAL_MODULES = new Set([
   'src/modules/identity/identity.module.ts',
   'src/modules/scholarship/scholarship.module.ts',
   'src/modules/visa-pathways/visa-pathways.module.ts',
+  'src/modules/labor-export/labor-export.module.ts',
 ])
 
 const SRC_ROOT = path.resolve(import.meta.dirname, '../../../')

@@ -539,6 +539,97 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/labor/programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List overseas employment programmes */
+        get: operations["LaborExportController_programs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labor/programs/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one overseas employment programme */
+        get: operations["LaborExportController_program"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labor/job-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search job orders
+         * @description Each order is a short summary linking to the page it was taken from. Orders from third-party sites are not verified by any authority; `agencyCheck` reports whether the sending organisation appears in a stored registry.
+         */
+        get: operations["LaborExportController_jobOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labor/job-orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one job order */
+        get: operations["LaborExportController_jobOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labor/agencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Look up sending organisations in the stored registries
+         * @description Currently the list of Vietnamese sending organisations approved for technical intern training in Japan, published by OTIT. It is not the Vietnamese licence list of DOLAB.
+         */
+        get: operations["LaborExportController_agencies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/crawlers/trigger": {
         parameters: {
             query?: never;
@@ -1600,12 +1691,177 @@ export interface components {
             /** @description URLs queued for ingestion, in processing order */
             accepted: string[];
         };
+        /** @enum {string} */
+        LaborProgramType: "GOVERNMENT" | "PRIVATE";
+        /** @enum {string} */
+        LaborSourceType: "OFFICIAL" | "THIRD_PARTY";
+        LaborProgramDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example kr-eps */
+            slug: string;
+            /**
+             * @description ISO 3166-1 alpha-2
+             * @example KR
+             */
+            country: string;
+            name: string;
+            programType: components["schemas"]["LaborProgramType"];
+            industries: string[];
+            minAge: number | null;
+            maxAge: number | null;
+            educationMin: string | null;
+            languageRequirement: string | null;
+            salary: string | null;
+            cost: string | null;
+            contractDuration: string | null;
+            operator: string | null;
+            sourceUrl: string;
+            sourceType: components["schemas"]["LaborSourceType"];
+            summaryMd: string;
+            steps: string[];
+            /** Format: date-time */
+            lastCrawledAt: string | null;
+        };
+        LaborProgramListResponseDto: {
+            data: components["schemas"]["LaborProgramDto"][];
+        };
+        /** @enum {string} */
+        AgencyCheck: "STATE_BODY" | "LISTED" | "REMOVED" | "NOT_FOUND" | "UNAVAILABLE";
+        /** @enum {string} */
+        LaborAgencyStatus: "LISTED" | "REMOVED";
+        LaborAgencyDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example VNM000004 */
+            registryNumber: string;
+            /**
+             * @description Registry the entry comes from
+             * @example OTIT
+             */
+            registry: string;
+            /**
+             * @description Country the organisation may send workers to
+             * @example JP
+             */
+            country: string;
+            name: string;
+            address: string | null;
+            website: string | null;
+            status: components["schemas"]["LaborAgencyStatus"];
+            /** Format: date */
+            approvedOn: string | null;
+            /** Format: date */
+            removedOn: string | null;
+            sourceUrl: string;
+            /** Format: date-time */
+            lastVerifiedAt: string;
+        };
+        AgencyCheckDto: {
+            check: components["schemas"]["AgencyCheck"];
+            agency: components["schemas"]["LaborAgencyDto"] | null;
+        };
+        LaborJobOrderDto: {
+            /** Format: uuid */
+            id: string;
+            sourceUrl: string;
+            sourceName: string;
+            sourceType: components["schemas"]["LaborSourceType"];
+            title: string;
+            /** @example JP */
+            country: string;
+            industry: string | null;
+            location: string | null;
+            openings: number | null;
+            salary: string | null;
+            minAge: number | null;
+            maxAge: number | null;
+            gender: string | null;
+            contractDuration: string | null;
+            employer: string | null;
+            agencyName: string | null;
+            /** Format: date */
+            deadline: string | null;
+            /** Format: date */
+            interviewDate: string | null;
+            summary: string;
+            /** Format: date-time */
+            lastCrawledAt: string;
+            /** @description Past its deadline, or no longer shown by its source */
+            expired: boolean;
+            agencyCheck: components["schemas"]["AgencyCheckDto"];
+        };
+        LaborJobOrderListResponseDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["LaborJobOrderDto"][];
+            /**
+             * @description Current page number (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total number of items
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Whether there are more items
+             * @example true
+             */
+            hasMore: boolean;
+        };
+        LaborAgencyListResponseDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["LaborAgencyDto"][];
+            /**
+             * @description Current page number (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total number of items
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Whether there are more items
+             * @example true
+             */
+            hasMore: boolean;
+            /**
+             * Format: date-time
+             * @description When the registries were last copied from their source
+             */
+            lastVerifiedAt: string | null;
+        };
         TriggerCrawlRequestDto: {
             /**
              * @example GOV_SEEDS
              * @enum {string}
              */
-            source: "SCHOLARS4DEV" | "AGGREGATORS" | "GOV_SEEDS" | "VISA_FEEDS" | "ALL";
+            source: "SCHOLARS4DEV" | "AGGREGATORS" | "GOV_SEEDS" | "VISA_FEEDS" | "LABOR_PROGRAMS" | "LABOR_JOB_ORDERS" | "LABOR_AGENCIES" | "ALL";
             /**
              * @description Posts to take from the scholars4dev sitemap, newest first (default 5). Government seeds and visa feeds always run in full.
              * @example 5
@@ -1635,7 +1891,7 @@ export interface components {
              * @description Set on the row of a background run; null on per-page rows
              * @enum {string|null}
              */
-            source: "SCHOLARS4DEV" | "AGGREGATORS" | "GOV_SEEDS" | "VISA_FEEDS" | "ALL" | null;
+            source: "SCHOLARS4DEV" | "AGGREGATORS" | "GOV_SEEDS" | "VISA_FEEDS" | "LABOR_PROGRAMS" | "LABOR_JOB_ORDERS" | "LABOR_AGENCIES" | "ALL" | null;
             /** @description Pages the run will crawl; null until its feeds are listed */
             pagesTotal: number | null;
             pagesProcessed: number | null;
@@ -3075,6 +3331,168 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    LaborExportController_programs: {
+        parameters: {
+            query?: {
+                countries?: string[];
+                programType?: "GOVERNMENT" | "PRIVATE";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaborProgramListResponseDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    LaborExportController_program: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaborProgramDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    LaborExportController_jobOrders: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                countries?: string[];
+                sourceType?: "OFFICIAL" | "THIRD_PARTY";
+                /** @description Matches the title, industry, location and employer */
+                search?: string;
+                /** @description Also return orders past their deadline */
+                includeExpired?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaborJobOrderListResponseDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    LaborExportController_jobOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaborJobOrderDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    LaborExportController_agencies: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Matches the name, registry number and address */
+                search?: string;
+                status?: "LISTED" | "REMOVED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaborAgencyListResponseDto"];
+                };
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
             default: {

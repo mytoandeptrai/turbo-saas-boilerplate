@@ -1,4 +1,12 @@
-export type CrawlRunSource = 'SCHOLARS4DEV' | 'AGGREGATORS' | 'GOV_SEEDS' | 'VISA_FEEDS' | 'ALL'
+export type CrawlRunSource =
+  | 'SCHOLARS4DEV'
+  | 'AGGREGATORS'
+  | 'GOV_SEEDS'
+  | 'VISA_FEEDS'
+  | 'LABOR_PROGRAMS'
+  | 'LABOR_JOB_ORDERS'
+  | 'LABOR_AGENCIES'
+  | 'ALL'
 
 export type CrawlLogStatus = 'RUNNING' | 'SUCCESS' | 'FAILED' | 'PARSE_ERROR'
 

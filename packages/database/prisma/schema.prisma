@@ -207,6 +207,9 @@ enum CrawlSource {
   AGGREGATORS
   GOV_SEEDS
   VISA_FEEDS
+  LABOR_PROGRAMS
+  LABOR_JOB_ORDERS
+  LABOR_AGENCIES
   ALL
 
   @@map("crawl_source")
@@ -401,4 +404,116 @@ model VisaPathway {
   @@index([category], map: "visa_pathways_category_idx")
   @@index([status], map: "visa_pathways_status_idx")
   @@map("visa_pathways")
+}
+
+// ============================================================
+// Overseas employment (labor export): information only
+// ============================================================
+
+enum LaborProgramType {
+  /// Non-profit programme run by a state body
+  GOVERNMENT
+  /// Route served by licensed sending companies or direct hiring
+  PRIVATE
+
+  @@map("labor_program_type")
+}
+
+enum LaborSourceType {
+  /// A government body or its agency
+  OFFICIAL
+  /// A company or aggregator site; not verified by an authority
+  THIRD_PARTY
+
+  @@map("labor_source_type")
+}
+
+enum LaborAgencyStatus {
+  LISTED
+  REMOVED
+
+  @@map("labor_agency_status")
+}
+
+model LaborProgram {
+  id                  String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug                String           @unique(map: "labor_programs_slug_key")
+  /// ISO 3166-1 alpha-2 destination country
+  country             String           @db.VarChar(2)
+  name                String
+  programType         LaborProgramType @map("program_type")
+  industries          String[]         @default([])
+  minAge              Int?             @map("min_age")
+  maxAge              Int?             @map("max_age")
+  educationMin        String?          @map("education_min")
+  languageRequirement String?          @map("language_requirement")
+  salary              String?
+  cost                String?
+  contractDuration    String?          @map("contract_duration")
+  operator            String?
+  sourceUrl           String           @map("source_url")
+  sourceType          LaborSourceType  @map("source_type")
+  summaryMd           String           @default("") @map("summary_md") @db.Text
+  steps               String[]         @default([])
+  lastCrawledAt       DateTime?        @map("last_crawled_at") @db.Timestamptz(6)
+  createdAt           DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([country], map: "labor_programs_country_idx")
+  @@map("labor_programs")
+}
+
+model LaborJobOrder {
+  id               String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// The listing page; one job order per page
+  sourceUrl        String          @unique(map: "labor_job_orders_source_url_key") @map("source_url")
+  sourceName       String          @map("source_name")
+  sourceType       LaborSourceType @map("source_type")
+  title            String
+  /// ISO 3166-1 alpha-2 destination country
+  country          String          @db.VarChar(2)
+  industry         String?
+  location         String?
+  openings         Int?
+  salary           String?
+  minAge           Int?            @map("min_age")
+  maxAge           Int?            @map("max_age")
+  gender           String?
+  contractDuration String?         @map("contract_duration")
+  employer         String?
+  /// Vietnamese organisation sending the workers, as the page names it
+  agencyName       String?         @map("agency_name")
+  deadline         DateTime?       @db.Date
+  interviewDate    DateTime?       @map("interview_date") @db.Date
+  summary          String          @default("") @db.Text
+  lastCrawledAt    DateTime        @map("last_crawled_at") @db.Timestamptz(6)
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([country], map: "labor_job_orders_country_idx")
+  @@index([deadline], map: "labor_job_orders_deadline_idx")
+  @@map("labor_job_orders")
+}
+
+model LaborAgency {
+  id             String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Number the registry gives the organisation, e.g. OTIT "VNM000004"
+  registryNumber String            @unique(map: "labor_agencies_registry_number_key") @map("registry_number")
+  /// Registry the entry comes from, e.g. "OTIT"
+  registry       String
+  /// ISO 3166-1 alpha-2 country the organisation may send workers to
+  country        String            @db.VarChar(2)
+  name           String
+  address        String?
+  website        String?
+  status         LaborAgencyStatus
+  approvedOn     DateTime?         @map("approved_on") @db.Date
+  removedOn      DateTime?         @map("removed_on") @db.Date
+  sourceUrl      String            @map("source_url")
+  lastVerifiedAt DateTime          @map("last_verified_at") @db.Timestamptz(6)
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([status], map: "labor_agencies_status_idx")
+  @@map("labor_agencies")
 }

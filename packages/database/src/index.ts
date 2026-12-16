@@ -13,6 +13,9 @@ export {
   LlmProvider,
   VisaCategory,
   VisaPathwayStatus,
+  LaborProgramType,
+  LaborSourceType,
+  LaborAgencyStatus,
 } from '@prisma/client'
 export type {
   User,
@@ -27,6 +30,9 @@ export type {
   CrawlerLog,
   ExchangeRate,
   VisaPathway,
+  LaborProgram,
+  LaborJobOrder,
+  LaborAgency,
 } from '@prisma/client'
 
 export { createPrismaClient } from './client'

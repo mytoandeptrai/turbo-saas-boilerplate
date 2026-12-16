@@ -7,6 +7,9 @@ export const CrawlSource = {
   GOV_SEEDS: 'GOV_SEEDS',
   /** Official visa pathway pages */
   VISA_FEEDS: 'VISA_FEEDS',
+  LABOR_PROGRAMS: 'LABOR_PROGRAMS',
+  LABOR_JOB_ORDERS: 'LABOR_JOB_ORDERS',
+  LABOR_AGENCIES: 'LABOR_AGENCIES',
   /** Every feed above, in that priority order */
   ALL: 'ALL',
 } as const
@@ -21,8 +24,11 @@ export function feedsOf(source: CrawlSource): CrawlFeedName[] {
     ? [
         CrawlSource.GOV_SEEDS,
         CrawlSource.VISA_FEEDS,
+        CrawlSource.LABOR_PROGRAMS,
+        CrawlSource.LABOR_AGENCIES,
         CrawlSource.SCHOLARS4DEV,
         CrawlSource.AGGREGATORS,
+        CrawlSource.LABOR_JOB_ORDERS,
       ]
     : [source]
 }

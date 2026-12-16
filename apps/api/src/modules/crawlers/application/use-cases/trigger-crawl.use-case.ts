@@ -5,6 +5,9 @@ import { CrawlSource, feedsOf } from '@/modules/crawlers/domain/enums/crawl-sour
 import {
   AGGREGATORS_FEED,
   GOV_SEEDS_FEED,
+  LABOR_AGENCIES_FEED,
+  LABOR_JOB_ORDERS_FEED,
+  LABOR_PROGRAMS_FEED,
   SCHOLARS4DEV_FEED,
   VISA_FEED,
 } from '@/shared-kernel/application/ports/crawl-feed.port'
@@ -25,6 +28,7 @@ export const DEFAULT_SITEMAP_PAGES = 5
 const SITEMAP_FEEDS: ReadonlySet<CrawlFeedName> = new Set([
   CrawlSource.SCHOLARS4DEV,
   CrawlSource.AGGREGATORS,
+  CrawlSource.LABOR_JOB_ORDERS,
 ])
 
 export interface TriggerCrawlInput {
@@ -52,12 +56,18 @@ export class TriggerCrawlUseCase implements OnApplicationBootstrap {
     @Inject(SCHOLARS4DEV_FEED) scholars4dev: CrawlFeed,
     @Inject(VISA_FEED) visa: CrawlFeed,
     @Inject(AGGREGATORS_FEED) aggregators: CrawlFeed,
+    @Inject(LABOR_PROGRAMS_FEED) laborPrograms: CrawlFeed,
+    @Inject(LABOR_JOB_ORDERS_FEED) laborJobOrders: CrawlFeed,
+    @Inject(LABOR_AGENCIES_FEED) laborAgencies: CrawlFeed,
   ) {
     this.#feeds = {
       GOV_SEEDS: govSeeds,
       SCHOLARS4DEV: scholars4dev,
       AGGREGATORS: aggregators,
       VISA_FEEDS: visa,
+      LABOR_PROGRAMS: laborPrograms,
+      LABOR_JOB_ORDERS: laborJobOrders,
+      LABOR_AGENCIES: laborAgencies,
     }
   }
 
