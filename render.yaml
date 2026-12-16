@@ -4,8 +4,9 @@ services:
     runtime: node
     plan: free
     region: singapore
+    # No `corepack enable`: Render's /usr/bin is read-only and already ships pnpm,
+    # which switches to the version in package.json `packageManager`.
     buildCommand: >-
-      corepack enable &&
       pnpm install --frozen-lockfile &&
       pnpm turbo run build --filter=api... &&
       pnpm --filter @workspace/database db:migrate:deploy
