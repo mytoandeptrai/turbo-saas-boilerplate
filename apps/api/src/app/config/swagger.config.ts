@@ -83,8 +83,6 @@ export function setupSwagger(app: INestApplication): void {
     .addServer('/', 'Current host')
     .addTag('health', 'Health check endpoints')
     .addTag('auth', 'Authentication endpoints')
-    .addTag('todos', 'Todo management endpoints')
-    .addTag('articles', 'Article management endpoints')
     .addBearerAuth()
     .build()
 

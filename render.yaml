@@ -4,8 +4,9 @@ services:
     runtime: node
     plan: free
     region: singapore
+    # No `corepack enable`: Render's /usr/bin is read-only and already ships pnpm,
+    # which switches to the version in package.json `packageManager`.
     buildCommand: >-
-      corepack enable &&
       pnpm install --frozen-lockfile &&
       pnpm turbo run build --filter=api... &&
       pnpm --filter @workspace/database db:migrate:deploy
@@ -27,9 +28,10 @@ services:
       # ...?sslmode=require&sslcert=/etc/secrets/aiven-ca.pem
       - key: DATABASE_URL
         sync: false
-      - key: REDIS_URL
-        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: ALLOWED_ORIGINS
+        sync: false
+      # Public URL of this service, e.g. https://turbo-saas-api.onrender.com
+      - key: API_BASE_URL
         sync: false

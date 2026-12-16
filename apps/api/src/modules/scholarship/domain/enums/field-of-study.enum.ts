@@ -1,0 +1,14 @@
+export const FieldOfStudy = {
+  IT: 'IT',
+  ENGINEERING: 'ENGINEERING',
+  BUSINESS: 'BUSINESS',
+  NATURAL_SCIENCES: 'NATURAL_SCIENCES',
+  HEALTH: 'HEALTH',
+  SOCIAL_SCIENCES: 'SOCIAL_SCIENCES',
+  ARTS: 'ARTS',
+  LAW: 'LAW',
+  EDUCATION: 'EDUCATION',
+  AGRICULTURE_ENVIRONMENT: 'AGRICULTURE_ENVIRONMENT',
+} as const
+
+export type FieldOfStudy = (typeof FieldOfStudy)[keyof typeof FieldOfStudy]

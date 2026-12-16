@@ -1,8 +1,8 @@
 // Single source of truth for all Next.js route paths
 
 import {
-  BarChart2Icon,
-  FileTextIcon,
+  BotIcon,
+  GraduationCapIcon,
   UsersIcon,
   ShieldCheckIcon,
   ListChecksIcon,
@@ -10,23 +10,67 @@ import {
   SettingsIcon,
 } from 'lucide-react'
 
-import type { LucideIcon } from 'lucide-react'
+import { ROLES } from '@/lib/rbac'
+
 import type { RoleType } from '@/lib/rbac'
+import type { LucideIcon } from 'lucide-react'
 
 export const appPaths = {
   home: {
     href: '/',
   },
-  dashboard: {
-    href: '/dashboards/analytics',
-    label: 'Dashboard',
+  scholarships: {
+    href: '/scholarships',
+    label: 'Học bổng',
+    detail: { getHref: (slug: string) => `/scholarships/${encodeURIComponent(slug)}` },
+    country: { getHref: (countrySlug: string) => `/scholarships/quoc-gia/${countrySlug}` },
   },
-  dashboards: {
-    analytics: { href: '/dashboards/analytics', label: 'Dashboard' },
+  programs: {
+    href: '/scholarships?view=programs',
+    label: 'Chương trình',
+    detail: { getHref: (id: string) => `/programs/${id}` },
   },
-  articles: {
-    href: '/articles',
-    label: 'Articles',
+  visaPathways: {
+    href: '/visa-pathways',
+    label: 'Lộ trình visa',
+    detail: { getHref: (slug: string) => `/visa-pathways/${slug}` },
+    country: { getHref: (countrySlug: string) => `/visa-pathways/quoc-gia/${countrySlug}` },
+  },
+  laborExport: {
+    href: '/xuat-khau-lao-dong',
+    label: 'Xuất khẩu lao động',
+    programs: {
+      getHref: (slug: string) => `/xuat-khau-lao-dong/chuong-trinh/${slug}`,
+    },
+    jobOrders: {
+      href: '/xuat-khau-lao-dong/don-hang',
+      label: 'Đơn hàng',
+      getHref: (id: string) => `/xuat-khau-lao-dong/don-hang/${id}`,
+    },
+    agencies: {
+      href: '/xuat-khau-lao-dong/tra-cuu-cong-ty',
+      label: 'Tra cứu công ty phái cử',
+    },
+  },
+  about: {
+    href: '/gioi-thieu',
+    label: 'Giới thiệu',
+  },
+  contact: {
+    href: '/lien-he',
+    label: 'Liên hệ',
+  },
+  privacy: {
+    href: '/chinh-sach-bao-mat',
+    label: 'Chính sách bảo mật',
+  },
+  terms: {
+    href: '/dieu-khoan-su-dung',
+    label: 'Điều khoản sử dụng',
+  },
+  crawlers: {
+    href: '/crawlers',
+    label: 'Crawlers',
   },
   auth: {
     register: {
@@ -59,7 +103,6 @@ export const appPaths = {
     label: 'Settings',
     general: { href: '/settings/general', label: 'General' },
     sessions: { href: '/settings/sessions', label: 'Sessions' },
-    uploadDemo: { href: '/settings/upload-demo', label: 'Upload Demo' },
   },
 } as const
 
@@ -74,16 +117,15 @@ export type NavItem = {
 
 export const managementNavItems: NavItem[] = [
   {
-    title: 'Dashboard',
-    url: appPaths.dashboards.analytics.href,
-    icon: BarChart2Icon,
-    requiredRole: 'ADMIN',
+    title: 'Crawlers',
+    url: appPaths.crawlers.href,
+    icon: BotIcon,
+    requiredRole: ROLES.ADMIN,
   },
   {
-    title: 'Articles',
-    url: appPaths.articles.href,
-    icon: FileTextIcon,
-    requiredRole: 'ADMIN',
+    title: 'Cổng du học',
+    url: appPaths.scholarships.href,
+    icon: GraduationCapIcon,
   },
   {
     title: 'Users',
@@ -119,7 +161,6 @@ export const settingsNavItems: NavItem[] = [
     items: [
       { title: 'General', url: appPaths.settings.general.href },
       { title: 'Sessions', url: appPaths.settings.sessions.href },
-      { title: 'Upload Demo', url: appPaths.settings.uploadDemo.href },
     ],
   },
 ]

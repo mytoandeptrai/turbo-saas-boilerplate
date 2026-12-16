@@ -44,7 +44,6 @@ src/
 │   │   ├── users/
 │   │   ├── audit-logs/
 │   │   ├── login-logs/
-│   │   ├── articles/
 │   │   └── settings/
 │   └── (example)/             # Tech demo pages
 ├── features/                  # Business logic organized by domain
@@ -76,8 +75,7 @@ src/
 | `user-management` | `/users`                                                         | User list, ban/unban (DataTable) |
 | `audit-logs`      | `/audit-logs`                                                    | Audit log table                  |
 | `login-logs`      | `/login-logs`                                                    | Login log table                  |
-| `articles`        | `/articles`                                                      | Article management               |
-| `settings`        | `/settings/general` `/settings/sessions` `/settings/upload-demo` | Personal settings                |
+| `settings`        | `/settings/general` `/settings/sessions`                        | Personal settings                |
 | `example`         | `/(example)/*`                                                   | Tech demo pages                  |
 
 ## Two HTTP Clients (Never Mix)

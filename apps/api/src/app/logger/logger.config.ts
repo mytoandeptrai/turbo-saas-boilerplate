@@ -1,6 +1,6 @@
 import { RequestMethod } from '@nestjs/common'
 
-import { redactCensor, redactPaths } from './redaction.config.js'
+import { redactCensor, redactPaths, redactQuery, redactUrl } from './redaction.config.js'
 
 import type { Env } from '@/app/config/env.schema'
 import type { ConfigService } from '@nestjs/config'
@@ -43,8 +43,8 @@ export function createLoggerConfig(config: ConfigService<Env, true>): Params {
         req: (req: IncomingMessage & { id?: string; query?: unknown; params?: unknown }) => ({
           id: req.id,
           method: req.method,
-          url: req.url,
-          query: req.query,
+          url: redactUrl(req.url),
+          query: redactQuery(req.query),
           params: req.params,
           remoteAddress: req.socket?.remoteAddress,
           remotePort: req.socket?.remotePort,
@@ -67,11 +67,11 @@ export function createLoggerConfig(config: ConfigService<Env, true>): Params {
 
       // Custom log messages
       customSuccessMessage: (req: IncomingMessage, res: ServerResponse) => {
-        return `${req.method} ${req.url} ${res.statusCode}`
+        return `${req.method} ${redactUrl(req.url)} ${res.statusCode}`
       },
 
       customErrorMessage: (req: IncomingMessage, res: ServerResponse, error: Error) => {
-        return `${req.method} ${req.url} ${res.statusCode} - ${error.message}`
+        return `${req.method} ${redactUrl(req.url)} ${res.statusCode} - ${error.message}`
       },
 
       // Use pino-pretty for human-readable output in development

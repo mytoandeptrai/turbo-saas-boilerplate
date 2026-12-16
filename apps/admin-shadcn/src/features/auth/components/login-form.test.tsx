@@ -22,7 +22,7 @@ describe('loginForm', () => {
     await waitFor(
       () => {
         expect(vi.mocked(useRouter().push)).toHaveBeenCalledWith(
-          expect.stringContaining('/dashboards/analytics'),
+          expect.stringContaining('/crawlers'),
         )
       },
       { timeout: 10_000 },

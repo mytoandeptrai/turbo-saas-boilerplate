@@ -27,30 +27,41 @@ const queryConfig: DefaultOptions = {
   },
 }
 
-export const queryClient = new QueryClient({
-  defaultOptions: queryConfig,
-  queryCache: new QueryCache({
-    // Silently ignore background refetch failures when cached data exists; toast only on cold misses
-    onError: (error, query) => {
-      if (query.state.data !== undefined) return
-      if (error instanceof ApiClientError && error.errors.length === 0) {
-        toast.error(error.userMessage)
-      } else if (!(error instanceof ApiClientError)) {
-        toast.error('Request failed')
-      }
-    },
-  }),
-  mutationCache: new MutationCache({
-    // Global mutation error handler.
-    // MutationCache.onError always runs and is never overridden by per-mutation onError.
-    // Strategy: if errors[] is present (field validation errors), each mutation's onError
-    // handles them via setError; otherwise (business/server errors) toast the user.
-    onError: (error) => {
-      if (error instanceof ApiClientError && error.errors.length === 0) {
-        toast.error(error.userMessage)
-      } else if (!(error instanceof ApiClientError)) {
-        toast.error('Request failed')
-      }
-    },
-  }),
-})
+function createQueryClient() {
+  return new QueryClient({
+    defaultOptions: queryConfig,
+    queryCache: new QueryCache({
+      // Silently ignore background refetch failures when cached data exists; toast only on cold misses
+      onError: (error, query) => {
+        if (query.state.data !== undefined) return
+        if (error instanceof ApiClientError && error.errors.length === 0) {
+          toast.error(error.userMessage)
+        } else if (!(error instanceof ApiClientError)) {
+          toast.error('Request failed')
+        }
+      },
+    }),
+    mutationCache: new MutationCache({
+      // Global mutation error handler.
+      // MutationCache.onError always runs and is never overridden by per-mutation onError.
+      // Strategy: if errors[] is present (field validation errors), each mutation's onError
+      // handles them via setError; otherwise (business/server errors) toast the user.
+      onError: (error) => {
+        if (error instanceof ApiClientError && error.errors.length === 0) {
+          toast.error(error.userMessage)
+        } else if (!(error instanceof ApiClientError)) {
+          toast.error('Request failed')
+        }
+      },
+    }),
+  })
+}
+
+let browserQueryClient: QueryClient | undefined
+
+/** One client per browser tab, a fresh one per server request so renders never share a cache. */
+export function getQueryClient(): QueryClient {
+  if (globalThis.window === undefined) return createQueryClient()
+  browserQueryClient ??= createQueryClient()
+  return browserQueryClient
+}

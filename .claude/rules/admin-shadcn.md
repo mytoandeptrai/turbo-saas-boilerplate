@@ -64,7 +64,7 @@ When ≥ 2 features need the same component, promote it to `src/components/` rat
 ### Feature naming
 
 - Directories use `kebab-case` (see the global `Conventions` table)
-- Collections use plural (`articles`, `audit-logs`); workflows use singular (`auth`, `settings`)
+- Collections use plural (`scholarships`, `audit-logs`); workflows use singular (`auth`, `settings`)
 
 ## UI Library (`@workspace/ui`)
 
