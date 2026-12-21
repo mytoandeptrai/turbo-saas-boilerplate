@@ -7,6 +7,7 @@ import { TablePageHeader } from '@/components/table-page-header'
 import { TablePagination } from '@/components/table-pagination'
 import { TransactionsTable } from '@/components/transactions-table'
 import { useSeller } from '@/features/seller/components/seller-provider'
+import { useClampPage } from '@/hooks/use-clamp-page'
 import { $api } from '@/lib/api'
 
 const PAGE_SIZE = 20
@@ -26,6 +27,7 @@ export function SellerTransactionsPage() {
   const transactions = data?.data ?? []
   const total = data?.total ?? 0
   const totalPages = Math.ceil(total / PAGE_SIZE)
+  useClampPage(page, totalPages, setPage, data !== undefined)
 
   return (
     <div className="flex flex-col gap-4">

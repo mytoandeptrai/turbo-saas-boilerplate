@@ -30,6 +30,7 @@ import { CsvImportDialog } from '@/features/seller/components/csv-import-dialog'
 import { ProductFormDialog } from '@/features/seller/components/product-form-dialog'
 import { useSeller } from '@/features/seller/components/seller-provider'
 import { useDeleteProduct } from '@/features/seller/hooks/use-delete-product'
+import { useClampPage } from '@/hooks/use-clamp-page'
 import { $api } from '@/lib/api'
 
 import type { Schemas } from '@/lib/api'
@@ -78,6 +79,7 @@ export function SellerProductsPage() {
   const products = data?.data ?? []
   const total = data?.total ?? 0
   const totalPages = Math.ceil(total / PAGE_SIZE)
+  useClampPage(page, totalPages, setPage, data !== undefined)
   const typeItems: { label: string; value: TypeFilter }[] = [
     { label: tt('allTypes'), value: 'all' },
     ...TYPES.map((value) => ({ label: tt(`typeLabel.${value}`), value })),

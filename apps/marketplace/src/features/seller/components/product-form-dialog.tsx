@@ -35,12 +35,10 @@ import type { Schemas } from '@/lib/api'
 type Product = Schemas['ManagedProductDto']
 
 const AMOUNT_PATTERN = /^\d+(\.\d{1,6})?$/
-const optionalAmount = z.union([z.literal(''), z.string().regex(AMOUNT_PATTERN)])
-const optionalCount = (min: number) =>
-  z.string().refine((value) => value === '' || (/^\d+$/.test(value) && Number(value) >= min))
-const optionalPercent = z
-  .string()
-  .refine((value) => value === '' || (Number(value) >= 0 && Number(value) <= 100))
+const isAmount = (value: string) => value === '' || AMOUNT_PATTERN.test(value)
+const isCount = (value: string, min: number) =>
+  value === '' || (/^\d+$/.test(value) && Number(value) >= min)
+const isPercent = (value: string) => value === '' || (Number(value) >= 0 && Number(value) <= 100)
 
 const productSchema = z
   .object({
@@ -53,15 +51,15 @@ const productSchema = z
     description: z.string().max(2000),
     category: z.string().max(60),
     price: z.string().regex(AMOUNT_PATTERN),
-    imageUrl: z.union([z.literal(''), z.url()]),
-    stock: optionalCount(0),
-    credits: optionalCount(1),
+    imageUrl: z.string(),
+    stock: z.string(),
+    credits: z.string(),
     source: z.enum(['A', 'B', 'C']),
     upstreamUrl: z.string(),
     providerName: z.string(),
-    sharePercent: optionalPercent,
-    cost: optionalAmount,
-    cacheTtl: optionalCount(0),
+    sharePercent: z.string(),
+    cost: z.string(),
+    cacheTtl: z.string(),
     status: z.enum(['active', 'draft']),
   })
   .superRefine((values, context) => {
@@ -70,11 +68,24 @@ const productSchema = z
         context.addIssue({ code: 'custom', path: [path], message: 'Required' })
       }
     }
-    if (values.productType === 'ecommerce') required('stock')
+    // Only the fields shown for the chosen type are checked: a hidden one cannot block saving
+    const valid = (path: keyof typeof values, ok: boolean) => {
+      if (!ok) context.addIssue({ code: 'custom', path: [path], message: 'Invalid value' })
+    }
+    if (values.productType === 'ecommerce') {
+      required('stock')
+      valid('stock', isCount(values.stock, 0))
+      valid('imageUrl', values.imageUrl === '' || z.url().safeParse(values.imageUrl).success)
+    } else {
+      valid('credits', isCount(values.credits, 1))
+    }
     if (values.productType === 'prepaid_package') required('credits')
     if (values.productType === 'api') {
       required('upstreamUrl')
+      valid('cacheTtl', isCount(values.cacheTtl, 0))
       if (values.source !== 'A') required('providerName')
+      if (values.source === 'C') valid('sharePercent', isPercent(values.sharePercent))
+      else valid('cost', isAmount(values.cost))
     }
   })
 
