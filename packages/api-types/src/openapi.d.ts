@@ -2899,9 +2899,21 @@ export interface components {
              */
             hasMore: boolean;
         };
+        PayProviderDto: {
+            /**
+             * @description Amount the operator confirmed, in base units. A different owed amount is a 409.
+             * @example 1250000
+             */
+            expectedAmount?: string;
+        };
         TopUpDto: {
             /** @description Slug of a prepaid_package product */
             slug: string;
+            /**
+             * @description Price the buyer confirmed, in base units. A different current price is a 409.
+             * @example 5000000
+             */
+            expectedPrice?: string;
         };
         TopUpResultDto: {
             businessId: string;
@@ -6284,7 +6296,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayProviderDto"];
+            };
+        };
         responses: {
             201: {
                 headers: {
@@ -6294,7 +6310,7 @@ export interface operations {
                     "application/json": components["schemas"]["PayoutDto"];
                 };
             };
-            /** @description Nothing is owed */
+            /** @description Nothing is owed, or the amount changed */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6332,6 +6348,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TopUpResultDto"];
                 };
+            };
+            /** @description The price differs from expectedPrice */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
             default: {

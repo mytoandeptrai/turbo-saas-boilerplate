@@ -24,8 +24,9 @@ export class CreditController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Buy a prepaid credit package' })
   @ApiResponse({ status: 200, type: TopUpResultDto })
+  @ApiResponse({ status: 409, description: 'The price differs from expectedPrice' })
   topUp(@User() user: AuthUser, @Body() dto: TopUpDto): Promise<TopUpResultDto> {
-    return this.credits.topUp(user, dto.slug)
+    return this.credits.topUp(user, dto.slug, dto.expectedPrice)
   }
 
   @Get()

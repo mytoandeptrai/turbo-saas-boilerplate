@@ -54,7 +54,7 @@ export class PayoutService {
   }
 
   /** Settles everything owed to one provider in a single transfer */
-  async payProvider(providerId: string) {
+  async payProvider(providerId: string, expectedAmount?: string) {
     const [provider] = await this.sourcing.findProvidersByIds([providerId])
     const shares = provider ? await this.payouts.findUnpaidShares(providerId) : []
     if (!provider || shares.length === 0) {
@@ -63,10 +63,14 @@ export class PayoutService {
     if (!provider.payoutAddress) {
       throw new BadRequestException('The provider has no payout address')
     }
+    const amount = shares.reduce((sum, share) => sum + share.amount, 0n)
+    if (expectedAmount !== undefined && BigInt(expectedAmount) !== amount) {
+      throw new ConflictException('The amount owed to this provider has changed')
+    }
     const settlement = await this.facilitator.transfer({
       from: TREASURY,
       to: provider.payoutAddress,
-      value: shares.reduce((sum, share) => sum + share.amount, 0n),
+      value: amount,
       network: PAYOUT_NETWORK,
     })
     const payout = await this.payouts.create(

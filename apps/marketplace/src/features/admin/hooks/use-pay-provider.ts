@@ -13,5 +13,7 @@ export function usePayProvider() {
       toast.success(t('paid', { amount: formatUsdc(payout.amount), provider: payout.providerName }))
       void invalidateByPath('/api/marketplace/admin')
     },
+    // A rejected payout may mean the amount owed moved: reload it
+    onError: () => void invalidateByPath('/api/marketplace/admin'),
   })
 }

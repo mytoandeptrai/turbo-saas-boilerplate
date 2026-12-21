@@ -89,8 +89,11 @@ export function OutstandingSharesTable({
                 confirmLabel: t('pay'),
                 onConfirm: (close) =>
                   pay.mutate(
-                    { params: { path: { id: row.original.providerId } } },
-                    { onSuccess: close },
+                    {
+                      params: { path: { id: row.original.providerId } },
+                      body: { expectedAmount: row.original.amount },
+                    },
+                    { onSuccess: close, onError: close },
                   ),
               })
             }

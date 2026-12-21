@@ -6,5 +6,7 @@ export function useTopUp() {
   return $api.useMutation('post', '/api/marketplace/credits/top-up', {
     onSuccess: () =>
       void invalidateByPath('/api/marketplace/credits', '/api/marketplace/transactions'),
+    // A rejected purchase may mean the price moved: reload the packages
+    onError: () => void invalidateByPath('/api/marketplace/products'),
   })
 }

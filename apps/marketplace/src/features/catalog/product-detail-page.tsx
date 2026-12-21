@@ -75,13 +75,17 @@ function Purchase({ product }: Readonly<{ product: Schemas['CatalogProductDto'] 
         confirmLabel: tf('buyCredits.confirm'),
         onConfirm: (close) =>
           topUp.mutate(
-            { body: { slug: product.slug } },
+            { body: { slug: product.slug, expectedPrice: product.price } },
             {
               onSuccess: (result) => {
                 close()
                 toast.success(
                   t('creditsAdded', { count: result.creditsAdded, balance: result.balance }),
                 )
+              },
+              onError: () => {
+                close()
+                router.refresh()
               },
             },
           ),

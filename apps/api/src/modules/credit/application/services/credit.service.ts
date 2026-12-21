@@ -1,6 +1,12 @@
 import { randomUUID } from 'node:crypto'
 
-import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common'
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common'
 
 import { CREDIT_REPOSITORY } from '@/modules/credit/application/ports/credit.repository.port'
 import { CATALOG_PORT } from '@/shared-kernel/application/ports/catalog.port'
@@ -32,7 +38,7 @@ export class CreditService implements CreditPort {
   ) {}
 
   /** Buys a prepaid package and deposits its credits into the merchant's pool */
-  async topUp(user: AuthUser, slug: string) {
+  async topUp(user: AuthUser, slug: string, expectedPrice?: string) {
     const product = await this.catalog.findBySlug(slug)
     const business = product ? await this.merchants.findById(product.businessId) : null
     if (
@@ -43,6 +49,9 @@ export class CreditService implements CreditPort {
       !product.credits
     ) {
       throw new NotFoundException('Credit package not found')
+    }
+    if (expectedPrice !== undefined && BigInt(expectedPrice) !== product.price) {
+      throw new ConflictException('The package price has changed')
     }
     const credits = product.credits
     const payer = this.facilitator.walletOf(user.id)

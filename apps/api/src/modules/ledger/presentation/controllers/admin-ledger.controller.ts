@@ -16,6 +16,7 @@ import { PayoutService } from '@/modules/ledger/application/services/payout.serv
 import { ReportService } from '@/modules/ledger/application/services/report.service'
 import {
   OutstandingShareQueryDto,
+  PayProviderDto,
   PayoutQueryDto,
   ReportQueryDto,
   TransactionQueryDto,
@@ -95,8 +96,11 @@ export class AdminLedgerController {
   @Post('providers/:id/payouts')
   @ApiOperation({ summary: 'Pay a provider everything that is owed' })
   @ApiResponse({ status: 201, type: PayoutDto })
-  @ApiResponse({ status: 409, description: 'Nothing is owed' })
-  payProvider(@Param('id', ParseUUIDPipe) id: string): Promise<PayoutDto> {
-    return this.payouts.payProvider(id)
+  @ApiResponse({ status: 409, description: 'Nothing is owed, or the amount changed' })
+  payProvider(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: PayProviderDto,
+  ): Promise<PayoutDto> {
+    return this.payouts.payProvider(id, dto.expectedAmount)
   }
 }

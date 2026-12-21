@@ -1,12 +1,13 @@
 import { ApiPropertyOptional } from '@nestjs/swagger'
 import { Type } from 'class-transformer'
-import { IsISO8601, IsOptional } from 'class-validator'
+import { IsISO8601, IsOptional, Matches } from 'class-validator'
 
 import {
   IsInField,
   IsIntField,
   IsStringField,
   IsUUIDField,
+  MatchesField,
   MaxField,
   MaxLengthField,
   MinField,
@@ -15,6 +16,9 @@ import {
   OffsetPaginationDto,
   OptionalOffsetPaginationDto,
 } from '@/shared-kernel/infrastructure/dtos/offset-pagination.dto'
+
+/** Calendar dates only: `new Date` cannot read ISO week or ordinal dates */
+const CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}/
 
 export class TransactionQueryDto extends OffsetPaginationDto {
   @ApiPropertyOptional({ enum: ['settled', 'not_charged', 'failed'] })
@@ -37,17 +41,29 @@ export class TransactionQueryDto extends OffsetPaginationDto {
 
   @ApiPropertyOptional({ format: 'date-time', description: 'Created at or after' })
   @IsOptional()
-  @IsISO8601()
+  @IsISO8601({ strict: true })
+  @Matches(CALENDAR_DATE)
   from?: string
 
   @ApiPropertyOptional({ format: 'date-time', description: 'Created before' })
   @IsOptional()
-  @IsISO8601()
+  @IsISO8601({ strict: true })
+  @Matches(CALENDAR_DATE)
   to?: string
 }
 
 export class PayoutQueryDto extends OptionalOffsetPaginationDto {
   @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUIDField() providerId?: string
+}
+
+export class PayProviderDto {
+  @ApiPropertyOptional({
+    description: 'Amount the operator confirmed, in base units. A different owed amount is a 409.',
+    example: '1250000',
+  })
+  @IsOptional()
+  @MatchesField(/^\d{1,30}$/)
+  expectedAmount?: string
 }
 
 export class OutstandingShareQueryDto {

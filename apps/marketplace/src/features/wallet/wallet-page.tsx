@@ -89,12 +89,13 @@ function Wallet() {
                         confirmLabel: tf('buyCredits.confirm'),
                         onConfirm: (close) =>
                           topUp.mutate(
-                            { body: { slug: pack.slug } },
+                            { body: { slug: pack.slug, expectedPrice: pack.price } },
                             {
                               onSuccess: (result) => {
                                 close()
                                 toast.success(t('toppedUp', { count: result.creditsAdded }))
                               },
+                              onError: close,
                             },
                           ),
                       })
