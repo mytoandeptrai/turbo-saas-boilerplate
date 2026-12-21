@@ -119,10 +119,7 @@ export class SourcingService implements SourcingPort {
     if (!isUsdcAmount(input.acquisitionCost)) {
       throw new UnprocessableEntityException('acquisitionCost is not a valid USDC amount')
     }
-    // A malformed id would be rejected by the uuid column instead of matching nothing
-    const [provider] = isUUID(input.providerId)
-      ? await this.repository.findProvidersByIds([input.providerId])
-      : []
+    const [provider] = await this.findProvidersByIds([input.providerId])
     if (!provider) throw new UnprocessableEntityException('Provider not found')
     return toDatasetView(
       await this.repository.createDataset({
@@ -150,7 +147,9 @@ export class SourcingService implements SourcingPort {
   }
 
   async findProvidersByIds(ids: string[]): Promise<ProviderSnapshot[]> {
-    return (await this.repository.findProvidersByIds([...new Set(ids)])).map(toSnapshot)
+    // A malformed id would be rejected by the uuid column instead of matching nothing
+    const valid = [...new Set(ids)].filter((id) => isUUID(id))
+    return (await this.repository.findProvidersByIds(valid)).map(toSnapshot)
   }
 
   async findApprovedDatasetId(providerId: string): Promise<string | null> {
