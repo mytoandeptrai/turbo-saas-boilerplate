@@ -3,7 +3,7 @@
 /**
  * Database seed script
  *
- * Creates fixed test accounts: admin (administrator) and user (regular user)
+ * Creates fixed test accounts (admin, user, merchant) and the marketplace demo data
  *
  * Usage: pnpm run db:seed
  */
@@ -12,6 +12,7 @@ import bcrypt from 'bcrypt'
 import { config } from 'dotenv'
 
 import { createPrismaClient, UserRole } from '../src/index'
+import { seedMarketplace } from './seed-marketplace'
 
 config({ path: '.env' })
 
@@ -27,6 +28,13 @@ const TEST_ACCOUNTS = [
     email: 'user@example.com',
     username: 'user',
     name: 'User',
+    role: UserRole.USER,
+    password: '12345678',
+  },
+  {
+    email: 'merchant@example.com',
+    username: 'merchant',
+    name: 'Merchant',
     role: UserRole.USER,
     password: '12345678',
   },
@@ -82,6 +90,14 @@ async function seed() {
 
       console.log(`✅ ${account.email} (role: ${account.role}) created successfully`)
     }
+
+    const idOf = async (email: string) =>
+      (await prisma.user.findFirstOrThrow({ where: { email }, select: { id: true } })).id
+    await seedMarketplace(prisma, {
+      adminId: await idOf('admin@example.com'),
+      merchantId: await idOf('merchant@example.com'),
+      userId: await idOf('user@example.com'),
+    })
   } catch (error) {
     console.error('❌ Seed failed:', error)
     process.exit(1)

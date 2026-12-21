@@ -206,3 +206,274 @@ model AuditLog {
   @@index([createdAt], map: "audit_logs_created_at_idx")
   @@map("audit_logs")
 }
+
+// ───────────────────────── AI Agent Data Marketplace ─────────────────────────
+// Money is stored in base units (USDC, 6 decimals) as BigInt; never float.
+
+/// Local copy of a Signet business and its smart accounts (pay-to addresses)
+model MpBusiness {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerId          String   @map("owner_id")
+  signetBusinessId String   @unique @map("signet_business_id")
+  merchantId       String   @map("merchant_id")
+  name             String
+  slug             String   @unique
+  description      String   @default("")
+  category         String   @default("general")
+  /// true for the company-owned merchant that sells data models A/B/C
+  isCompany        Boolean  @default(false) @map("is_company")
+  /// pending | active | suspended
+  status           String   @default("pending")
+  /// { "<network>": "<smart account address>" }
+  smartAccounts    Json     @default("{}") @map("smart_accounts")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  products       MpProduct[]
+  orders         MpOrder[]
+  transactions   MpTransaction[]
+  creditAccounts MpCreditAccount[]
+
+  @@index([ownerId], map: "mp_businesses_owner_id_idx")
+  @@index([status], map: "mp_businesses_status_idx")
+  @@map("mp_businesses")
+}
+
+/// External data provider (model B datasets, model C brokered APIs)
+model MpProvider {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String   @unique
+  contractRef   String   @default("") @map("contract_ref")
+  /// Provider revenue share in basis points (9000 = 90%)
+  shareBps      Int      @default(0) @map("share_bps")
+  payoutAddress String   @default("") @map("payout_address")
+  /// active | suspended
+  status        String   @default("active")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  datasets   MpDataset[]
+  apiSources MpApiSource[]
+  payouts    MpPayout[]
+
+  @@map("mp_providers")
+}
+
+/// Purchased dataset (model B) with redistribution rights
+model MpDataset {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  providerId      String   @map("provider_id") @db.Uuid
+  name            String
+  acquisitionCost BigInt   @map("acquisition_cost")
+  rights          String   @default("")
+  /// pending | approved | rejected
+  rightsStatus    String   @default("pending") @map("rights_status")
+  storageRef      String   @map("storage_ref")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  provider   MpProvider    @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  apiSources MpApiSource[]
+
+  @@index([providerId], map: "mp_datasets_provider_id_idx")
+  @@map("mp_datasets")
+}
+
+model MpProduct {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  businessId  String   @map("business_id") @db.Uuid
+  /// Public product id used in /api/<slug> and /dp/<slug>
+  slug        String   @unique
+  /// ecommerce | api | prepaid_package
+  productType String   @map("product_type")
+  name        String
+  description String   @default("")
+  category    String   @default("general")
+  price       BigInt
+  currency    String   @default("USDC") @db.VarChar(8)
+  network     String   @default("base-sepolia")
+  /// Copied from the business smart account; never typed by the merchant
+  payTo       String   @map("pay_to")
+  /// Data source model for api products: A | B | C
+  source      String?  @db.VarChar(1)
+  dynamic     Boolean  @default(false)
+  /// active | hidden | draft
+  status      String   @default("active")
+  /// ecommerce only
+  stock       Int?
+  imageUrl    String?  @map("image_url")
+  /// prepaid_package: credits granted; api: credits charged per call
+  credits     Int?
+  sample      Json?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  business     MpBusiness      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  apiSource    MpApiSource?
+  transactions MpTransaction[]
+
+  @@index([businessId], map: "mp_products_business_id_idx")
+  @@index([productType, status], map: "mp_products_type_status_idx")
+  @@map("mp_products")
+}
+
+/// Secret upstream configuration of an api product; never exposed through discovery
+model MpApiSource {
+  productId   String  @id @map("product_id") @db.Uuid
+  upstreamUrl String  @map("upstream_url")
+  providerId  String? @map("provider_id") @db.Uuid
+  datasetId   String? @map("dataset_id") @db.Uuid
+  /// Provider share override in basis points (model C)
+  shareBps    Int?    @map("share_bps")
+  /// Cost per call in base units: production (A) or allocated acquisition (B)
+  unitCost    BigInt  @default(0) @map("unit_cost")
+  cacheTtl    Int     @default(60) @map("cache_ttl")
+  timeoutMs   Int     @default(10000) @map("timeout_ms")
+
+  product  MpProduct   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  provider MpProvider? @relation(fields: [providerId], references: [id], onDelete: SetNull)
+  dataset  MpDataset?  @relation(fields: [datasetId], references: [id], onDelete: SetNull)
+
+  @@map("mp_api_sources")
+}
+
+model MpOrder {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderNo         String   @unique @map("order_no")
+  businessId      String   @map("business_id") @db.Uuid
+  payer           String
+  customerName    String   @map("customer_name")
+  customerEmail   String   @map("customer_email")
+  shippingAddress String   @map("shipping_address")
+  /// init | payment_pending | paid_tobeshipped | shipped | completed | cancelled
+  status          String   @default("init")
+  /// [{ productId, slug, name, quantity, unitPrice }]
+  items           Json     @default("[]")
+  total           BigInt
+  txHash          String?  @map("tx_hash")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  business MpBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, status], map: "mp_orders_business_status_idx")
+  @@index([payer], map: "mp_orders_payer_idx")
+  @@map("mp_orders")
+}
+
+/// Prepaid credit balance of a payer within one business pool
+model MpCreditAccount {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  businessId String   @map("business_id") @db.Uuid
+  payer      String
+  balance    Int      @default(0)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  business MpBusiness       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  ledger   MpCreditLedger[]
+
+  @@unique([businessId, payer], map: "mp_credit_accounts_business_payer_idx")
+  @@map("mp_credit_accounts")
+}
+
+model MpCreditLedger {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId String   @map("account_id") @db.Uuid
+  /// deposit | settle
+  kind      String
+  /// Signed credit delta
+  amount    Int
+  reference String   @default("")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  account MpCreditAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, createdAt], map: "mp_credit_ledger_account_idx")
+  @@map("mp_credit_ledger")
+}
+
+/// One row per settlement attempt
+model MpTransaction {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bizTxId         String   @unique @map("biz_tx_id")
+  idempotencyKey  String   @unique @map("idempotency_key")
+  businessId      String   @map("business_id") @db.Uuid
+  productId       String?  @map("product_id") @db.Uuid
+  orderId         String?  @map("order_id") @db.Uuid
+  /// api_call | credit_call | credit_topup | order
+  kind            String
+  /// A | B | C for data products
+  source          String?  @db.VarChar(1)
+  payer           String
+  payTo           String   @map("pay_to")
+  /// GMV of the transaction (0 for credit calls: paid upfront by the top-up)
+  amount          BigInt
+  creditsUsed     Int      @default(0) @map("credits_used")
+  /// Revenue recognised by the marketplace operator
+  revenue         BigInt   @default(0)
+  signetFee       BigInt   @default(0) @map("signet_fee")
+  /// settled | not_charged | failed
+  status          String
+  cacheHit        Boolean  @default(false) @map("cache_hit")
+  txHash          String?  @map("tx_hash")
+  failureReason   String?  @map("failure_reason")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  business    MpBusiness    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  product     MpProduct?    @relation(fields: [productId], references: [id], onDelete: SetNull)
+  costEntries MpCostEntry[]
+
+  @@index([businessId, createdAt], map: "mp_transactions_business_idx")
+  @@index([createdAt], map: "mp_transactions_created_at_idx")
+  @@index([payer], map: "mp_transactions_payer_idx")
+  @@map("mp_transactions")
+}
+
+model MpCostEntry {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  transactionId String   @map("transaction_id") @db.Uuid
+  /// production | acquisition | provider_share
+  kind          String
+  amount        BigInt
+  providerId    String?  @map("provider_id") @db.Uuid
+  payoutId      String?  @map("payout_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  transaction MpTransaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  payout      MpPayout?     @relation(fields: [payoutId], references: [id], onDelete: SetNull)
+
+  @@index([transactionId], map: "mp_cost_entries_transaction_idx")
+  @@index([providerId, payoutId], map: "mp_cost_entries_provider_payout_idx")
+  @@map("mp_cost_entries")
+}
+
+/// Provider payout produced by a reconciliation run (model C revenue share)
+model MpPayout {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  providerId  String   @map("provider_id") @db.Uuid
+  periodStart DateTime @map("period_start") @db.Timestamptz(6)
+  periodEnd   DateTime @map("period_end") @db.Timestamptz(6)
+  amount      BigInt
+  entryCount  Int      @map("entry_count")
+  txHash      String   @map("tx_hash")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  provider    MpProvider    @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  costEntries MpCostEntry[]
+
+  @@index([providerId], map: "mp_payouts_provider_id_idx")
+  @@map("mp_payouts")
+}
+
+/// Platform-wide settings (single row, id = "default")
+model MpSettings {
+  id             String   @id @default("default")
+  /// Fee charged on other merchants' sales, in basis points
+  platformFeeBps Int      @default(200) @map("platform_fee_bps")
+  /// Signet transaction fee, in basis points
+  signetFeeBps   Int      @default(50) @map("signet_fee_bps")
+  /// Default commission on brokered (model C) sales, in basis points
+  commissionBps  Int      @default(1000) @map("commission_bps")
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("mp_settings")
+}

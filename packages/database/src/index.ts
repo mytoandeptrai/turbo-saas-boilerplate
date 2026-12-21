@@ -10,6 +10,18 @@ export type {
   Order,
   Job,
   AuditLog,
+  MpBusiness,
+  MpProvider,
+  MpDataset,
+  MpProduct,
+  MpApiSource,
+  MpOrder,
+  MpCreditAccount,
+  MpCreditLedger,
+  MpTransaction,
+  MpCostEntry,
+  MpPayout,
+  MpSettings,
 } from '@prisma/client'
 
 export { createPrismaClient } from './client'
