@@ -40,7 +40,7 @@ export interface SalesStatsPort {
   ): Promise<{ productId: string; day: string; calls: number }[]>
   /** Settled payments per product, to rank by popularity */
   settledCounts(productIds: string[], from: Date): Promise<Map<string, number>>
-  marketActivity(from: Date): Promise<MarketActivity>
+  marketActivity(from: Date, kind?: string): Promise<MarketActivity>
   /** Latest settled data calls of publicly visible products, newest first */
   listRecentCalls(filter: { productId?: string; limit: number }): Promise<RecentCall[]>
 }

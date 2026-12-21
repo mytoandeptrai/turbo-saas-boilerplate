@@ -7,6 +7,7 @@ import { ProductViewAssembler } from '@/modules/catalog/application/services/pro
 import { ProductRepositoryImpl } from '@/modules/catalog/infrastructure/repositories/product.repository'
 import { AdminProductController } from '@/modules/catalog/presentation/controllers/admin-product.controller'
 import { CatalogController } from '@/modules/catalog/presentation/controllers/catalog.controller'
+import { DiscoveryController } from '@/modules/catalog/presentation/controllers/discovery.controller'
 import { SellerProductController } from '@/modules/catalog/presentation/controllers/seller-product.controller'
 import { CATALOG_PORT } from '@/shared-kernel/application/ports/catalog.port'
 
@@ -16,7 +17,12 @@ import { CATALOG_PORT } from '@/shared-kernel/application/ports/catalog.port'
  */
 @Global() // @global-approved: CATALOG_PORT is consumed by gateway, commerce and credit
 @Module({
-  controllers: [CatalogController, SellerProductController, AdminProductController],
+  controllers: [
+    CatalogController,
+    DiscoveryController,
+    SellerProductController,
+    AdminProductController,
+  ],
   providers: [
     CatalogService,
     ProductManagementService,

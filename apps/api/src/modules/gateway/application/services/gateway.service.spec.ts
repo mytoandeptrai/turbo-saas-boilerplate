@@ -1,10 +1,14 @@
-import { BadGatewayException, ConflictException } from '@nestjs/common'
+import { ServiceUnavailableException, ConflictException } from '@nestjs/common'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { GatewayService } from '@/modules/gateway/application/services/gateway.service'
+import { X402Service } from '@/modules/gateway/application/services/x402.service'
 import { InsufficientCreditsError } from '@/shared-kernel/application/ports/credit.port'
 import { DuplicateTransactionError } from '@/shared-kernel/application/ports/ledger.port'
+import { MOCK_SETTLE_FAIL_PAYER } from '@/shared-kernel/application/ports/signet-client.port'
 
+import type { Env } from '@/app/config/env.schema'
+import type { FeatureFlags } from '@/app/features/feature-flags.service'
 import type { DataSourcePort } from '@/modules/gateway/application/ports/data-source.port'
 import type { CachePort } from '@/shared-kernel/application/ports/cache.port'
 import type { CatalogPort, ProductSnapshot } from '@/shared-kernel/application/ports/catalog.port'
@@ -20,8 +24,10 @@ import type {
   UnpaidAttempt,
 } from '@/shared-kernel/application/ports/ledger.port'
 import type { MerchantPort } from '@/shared-kernel/application/ports/merchant.port'
+import type { SignetClient } from '@/shared-kernel/application/ports/signet-client.port'
 import type { SourcingPort } from '@/shared-kernel/application/ports/sourcing.port'
 import type { UnitOfWork } from '@/shared-kernel/application/ports/unit-of-work.port'
+import type { ConfigService } from '@nestjs/config'
 
 const PAYER = '0xagent'
 
@@ -33,15 +39,18 @@ const product: ProductSnapshot = {
   name: 'Weather',
   price: 20_000n,
   currency: 'USDC',
-  network: 'base-sepolia',
+  network: 'base',
   payTo: '0xmerchant',
   source: 'C',
+  dynamic: false,
   status: 'active',
   stock: null,
   credits: 2,
   sample: { tempC: 27 },
   apiSource: {
     upstreamUrl: 'https://secret.example/v1',
+    authHeader: 'x-api-key',
+    authValueEnc: 'enc:upstream-secret',
     providerId: 'prov1',
     shareBps: null,
     unitCost: 0n,
@@ -98,12 +107,15 @@ function setup() {
   }
   const ledger = {
     findByIdempotencyKey: vi.fn().mockResolvedValue(null),
+    findByBizTxId: vi.fn().mockResolvedValue(null),
     recordSale: vi.fn((sale: SettledSale) => {
       sales.push(sale)
       return Promise.resolve({
         bizTxId: sale.bizTxId,
+        idempotencyKey: sale.idempotencyKey,
         productId: sale.productId,
         kind: sale.kind,
+        status: 'settled',
         payer: sale.payer,
         amount: sale.creditsUsed > 0 ? 0n : sale.price,
         creditsUsed: sale.creditsUsed,
@@ -126,6 +138,33 @@ function setup() {
   }
   const dataSource = { fetch: vi.fn().mockResolvedValue({ tempC: 27 }) }
   const facilitator = fakeFacilitator()
+  // Signet checks the payment against the terms the gateway read from the database
+  const signet: SignetClient = {
+    getBusinessByApiKey: vi.fn(),
+    listSaTransactions: vi.fn(),
+    verify: async ({ payment, amount, payTo }) => {
+      const signed = payment as SignedPayment
+      if (signed.to !== payTo) return { isValid: false, reason: 'pay_to_mismatch' }
+      if (BigInt(signed.value) < amount) return { isValid: false, reason: 'insufficient_amount' }
+      const { isValid, invalidReason } = await facilitator.verify(signed)
+      return { isValid, reason: invalidReason }
+    },
+    settle: ({ payment }) =>
+      Promise.resolve(
+        (payment as SignedPayment).from === MOCK_SETTLE_FAIL_PAYER
+          ? { success: false, reason: 'mock_settlement_failed' }
+          : { success: true, txHash: '0xhash' },
+      ),
+  }
+  const settle = vi.spyOn(signet, 'settle')
+  const cipher = {
+    encrypt: (plain: string) => `enc:${plain}`,
+    decrypt: (enc: string) => enc.slice(4),
+  }
+  const features = {
+    isEnabled: vi.fn().mockReturnValue(true),
+    hiddenProducts: vi.fn().mockReturnValue({ excludeTypes: [], excludeSources: [] }),
+  }
   const service = new GatewayService(
     catalog as unknown as CatalogPort,
     merchants as unknown as MerchantPort,
@@ -136,10 +175,27 @@ function setup() {
     facilitator as unknown as FacilitatorPort,
     dataSource as DataSourcePort,
     cache as unknown as CachePort,
+    signet,
+    cipher,
+    { get: () => 'mock' } as unknown as ConfigService<Env, true>,
+    new X402Service(),
+    features as unknown as FeatureFlags,
   )
   const sign = async (scheme: 'exact' | 'credit' = 'exact') =>
     (await service.sign({ slug: 'weather', scheme, payer: PAYER })).header
-  return { service, ledger, credits, dataSource, facilitator, sales, attempts, sign }
+  return {
+    service,
+    ledger,
+    credits,
+    dataSource,
+    facilitator,
+    settle,
+    features,
+    catalog,
+    sales,
+    attempts,
+    sign,
+  }
 }
 
 describe('gatewayService', () => {
@@ -200,11 +256,11 @@ describe('gatewayService', () => {
   it('does not charge when the upstream fails, and keeps the key reusable', async () => {
     context.dataSource.fetch.mockRejectedValueOnce(new Error('Upstream data source unavailable'))
     const paymentHeader = await context.sign()
-    const { settle } = context.facilitator
+    const { settle } = context
 
     await expect(
       context.service.call({ slug: 'weather', paymentHeader, idempotencyKey: 'k1', query: {} }),
-    ).rejects.toBeInstanceOf(BadGatewayException)
+    ).rejects.toBeInstanceOf(ServiceUnavailableException)
 
     expect(settle).not.toHaveBeenCalled()
     expect(context.sales).toHaveLength(0)
@@ -228,6 +284,7 @@ describe('gatewayService', () => {
       bizTxId: context.sales[0]!.bizTxId,
       productId: 'p1',
       kind: 'api_call',
+      status: 'settled',
       payer: PAYER,
       amount: 20_000n,
       creditsUsed: 0,
@@ -244,7 +301,7 @@ describe('gatewayService', () => {
 
     expect(replay).toMatchObject({ kind: 'ok', receipt: { replayed: true } })
     expect(context.sales).toHaveLength(1)
-    expect(context.facilitator.settle).toHaveBeenCalledTimes(1)
+    expect(context.settle).toHaveBeenCalledTimes(1)
   })
 
   it('refuses a payment authorization that was already spent', async () => {
@@ -255,6 +312,126 @@ describe('gatewayService', () => {
     ).rejects.toBeInstanceOf(ConflictException)
   })
 
+  it('never replays an attempt that was not paid for', async () => {
+    const paymentHeader = await context.sign()
+    context.ledger.findByIdempotencyKey.mockResolvedValue({
+      bizTxId: 'x402-unpaid:failed',
+      idempotencyKey: 'k1:failed:nonce',
+      productId: 'p1',
+      kind: 'api_call',
+      status: 'failed',
+      payer: PAYER,
+      amount: 20_000n,
+      creditsUsed: 0,
+      txHash: null,
+      cacheHit: false,
+    })
+
+    await expect(
+      context.service.call({
+        slug: 'weather',
+        paymentHeader,
+        idempotencyKey: 'k1:failed:nonce',
+        query: {},
+      }),
+    ).rejects.toThrow('Idempotency-Key was already used')
+    expect(context.dataSource.fetch).not.toHaveBeenCalled()
+  })
+
+  it('never settles the same payment twice, whatever idempotency key carries it', async () => {
+    const paymentHeader = await context.sign()
+    await context.service.call({ slug: 'weather', paymentHeader, idempotencyKey: 'k1', query: {} })
+    context.ledger.findByBizTxId.mockResolvedValue({
+      bizTxId: context.sales[0]!.bizTxId,
+      idempotencyKey: 'k1',
+      productId: 'p1',
+      kind: 'api_call',
+      status: 'settled',
+      payer: PAYER,
+      amount: 20_000n,
+      creditsUsed: 0,
+      txHash: '0xhash',
+      cacheHit: false,
+    })
+
+    const again = await context.service.call({
+      slug: 'weather',
+      paymentHeader,
+      idempotencyKey: 'k2',
+      query: {},
+    })
+
+    expect(again).toMatchObject({ kind: 'ok', receipt: { replayed: true } })
+    expect(context.sales).toHaveLength(1)
+    expect(context.settle).toHaveBeenCalledTimes(1)
+  })
+
+  it('charges the price and wallet of the product, not what the payment claims', async () => {
+    const header = await context.sign()
+    context.catalog.findBySlug.mockResolvedValue({ ...product, price: 50_000n })
+
+    const result = await context.service.call({ slug: 'weather', paymentHeader: header, query: {} })
+
+    expect(result).toMatchObject({
+      kind: 'payment_required',
+      body: {
+        error: 'insufficient_amount',
+        accepts: expect.arrayContaining([expect.objectContaining({ maxAmountRequired: '50000' })]),
+      },
+    })
+    expect(context.dataSource.fetch).not.toHaveBeenCalled()
+  })
+
+  it('does not record a sale when Signet fails to settle', async () => {
+    const header = (
+      await context.service.sign({
+        slug: 'weather',
+        scheme: 'exact',
+        payer: MOCK_SETTLE_FAIL_PAYER,
+      })
+    ).header
+
+    const result = await context.service.call({ slug: 'weather', paymentHeader: header, query: {} })
+
+    expect(result).toMatchObject({ body: { error: 'mock_settlement_failed' } })
+    expect(context.sales).toHaveLength(0)
+    expect(context.attempts[0]).toMatchObject({ status: 'failed' })
+  })
+
+  it('sends the decrypted upstream credential and fills the dynamic value', async () => {
+    context.catalog.findBySlug.mockResolvedValue({
+      ...product,
+      dynamic: true,
+      apiSource: { ...product.apiSource!, upstreamUrl: 'https://secret.example/v1/<CITY>' },
+    })
+
+    await context.service.call({
+      slug: 'weather',
+      value: 'da nang',
+      paymentHeader: await context.sign(),
+      query: {},
+    })
+
+    expect(context.dataSource.fetch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        upstreamUrl: 'https://secret.example/v1/da%20nang',
+        headers: { 'x-api-key': 'upstream-secret' },
+        timeoutMs: 1000,
+      }),
+    )
+  })
+
+  it('offers only the exact scheme while credits are switched off', async () => {
+    context.features.isEnabled.mockReturnValue(false)
+
+    const result = await context.service.call({ slug: 'weather', query: {} })
+
+    expect(result).toMatchObject({
+      body: { accepts: [expect.objectContaining({ scheme: 'exact', network: 'base' })] },
+    })
+    expect(JSON.stringify(result)).not.toContain('credit')
+  })
+
   it('pays with credits: no money moves, credits are deducted', async () => {
     const result = await context.service.call({
       slug: 'weather',
@@ -263,7 +440,7 @@ describe('gatewayService', () => {
     })
 
     expect(result).toMatchObject({ kind: 'ok', receipt: { creditsUsed: 2, amount: '0' } })
-    expect(context.facilitator.settle).not.toHaveBeenCalled()
+    expect(context.settle).not.toHaveBeenCalled()
     expect(context.credits.debit).toHaveBeenCalledWith(
       expect.objectContaining({ businessId: 'b1', payer: PAYER, credits: 2 }),
     )

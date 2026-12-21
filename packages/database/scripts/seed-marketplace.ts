@@ -10,19 +10,29 @@ import { In, LessThan } from 'typeorm'
 import {
   MpApiSource,
   MpBusiness,
+  MpBusinessWallet,
   MpCostEntry,
   MpDataset,
+  MpMerchant,
+  MpMerchantMember,
   MpOrder,
   MpPayout,
   MpProduct,
   MpProvider,
   MpSettings,
+  MpSaTransaction,
   MpTransaction,
 } from '../src/index'
 
 import type { DataSource, DeepPartial, EntityTarget, ObjectLiteral } from 'typeorm'
 
-const NETWORK = 'base-sepolia'
+/** Phase 1 sells on Base only */
+const NETWORK = 'base'
+/** Wallets the mock Signet client reports for the business behind `sk_test_signet_data_0001` */
+const COMPANY_WALLETS = [
+  '0x1111111111111111111111111111111111111111',
+  '0x2222222222222222222222222222222222222222',
+]
 const DAY_MS = 24 * 60 * 60 * 1000
 const FEES = { platformFeeBps: 200, signetFeeBps: 50, commissionBps: 1000 }
 
@@ -36,7 +46,7 @@ const bps = (amount: bigint, basisPoints: number) => (amount * BigInt(basisPoint
 function mulberry32(seed: number) {
   let state = seed
   return () => {
-    state = (state + 0x6D_2B_79_F5) | 0
+    state = (state + 0x6d_2b_79_f5) | 0
     let t = Math.imul(state ^ (state >>> 15), 1 | state)
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
     return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296
@@ -175,10 +185,52 @@ interface ApiSeed {
   cost?: number
   cacheTtl: number
   credits?: number
+  tags?: string[]
+  /** The upstream URL has one <NAME> placeholder filled by the caller */
+  dynamicExamples?: string[]
   sample: Record<string, unknown>
 }
 
 const API_PRODUCTS: ApiSeed[] = [
+  {
+    slug: 'token-price',
+    name: 'Token Spot Price',
+    description: 'Latest USD price of a token by its symbol. Call /token-price/{symbol}.',
+    category: 'crypto',
+    price: 0.002,
+    source: 'A',
+    upstreamUrl: 'https://data.signet.example/v1/price/<SYMBOL>',
+    cacheTtl: 0,
+    tags: ['price', 'token', 'defi'],
+    dynamicExamples: ['ETH', 'BTC', 'USDC'],
+    sample: { symbol: 'ETH', priceUsd: 3412.55, asOf: '2026-12-21T04:00:00Z' },
+  },
+  {
+    slug: 'wallet-score',
+    name: 'Wallet Risk Score',
+    description: 'Risk score and labels of a wallet address. Call /wallet-score/{address}.',
+    category: 'crypto',
+    price: 0.03,
+    source: 'A',
+    upstreamUrl: 'https://data.signet.example/v1/wallets/<ADDRESS>/score',
+    cacheTtl: 0,
+    tags: ['risk', 'wallet', 'compliance'],
+    dynamicExamples: ['0x28c6c06298d514db089934071355e5743bf21d60'],
+    sample: { score: 12, level: 'low', labels: ['exchange'] },
+  },
+  {
+    slug: 'flaky-feed',
+    name: 'Flaky Feed (always fails)',
+    description:
+      'Demo product whose upstream always errors: the call answers 503 and is not charged.',
+    category: 'demo',
+    price: 0.01,
+    source: 'A',
+    upstreamUrl: 'https://data.signet.example/v1/fail',
+    cacheTtl: 0,
+    tags: ['demo'],
+    sample: {},
+  },
   {
     slug: 'whale-top',
     name: 'Top Whale Wallets',
@@ -399,19 +451,34 @@ export async function seedMarketplace(
     ),
   )
 
+  /** Tenant of a business: one merchant per Signet merchant id */
+  const merchantOf = async (signetMerchantId: string, name: string, userId?: string) => {
+    const merchant = await create(MpMerchant, { signetMerchantId, name })
+    if (userId) await create(MpMerchantMember, { userId, merchantId: merchant.id })
+    return merchant
+  }
+
+  // The company account. Its business is known but not connected: connecting it
+  // with the fake key `sk_test_signet_data_0001` is the first step of the demo.
+  const companyMerchant = await merchantOf('mer_signetdata', 'Signet Data', owners.merchantId)
   const company = await create(MpBusiness, {
-    ownerId: owners.adminId,
+    ownerId: owners.merchantId,
     signetBusinessId: 'biz_signetdata0001',
-    merchantId: 'mer_signetdata',
+    signetMerchantId: 'mer_signetdata',
+    merchantId: companyMerchant.id,
     name: 'Signet Data',
     slug: 'signet-data',
-    description: 'First-party data APIs operated by the marketplace: models A, B and C.',
+    description: 'First-party data APIs sold per call over x402.',
     category: 'data',
     isCompany: true,
     status: 'active',
-    smartAccounts: { [NETWORK]: address('sa:signet-data'), base: address('sa:signet-data:base') },
+    smartAccounts: { [NETWORK]: COMPANY_WALLETS[0]! },
   })
-  const companyPayTo = address('sa:signet-data')
+  for (const wallet of COMPANY_WALLETS) {
+    await create(MpBusinessWallet, { businessId: company.id, network: NETWORK, address: wallet })
+  }
+  const companyPayTo = COMPANY_WALLETS[0]!
+  const merchantIdOf = new Map<string, string>([[company.id, companyMerchant.id]])
 
   interface Sellable {
     id: string
@@ -433,7 +500,11 @@ export async function seedMarketplace(
   for (const [index, api] of API_PRODUCTS.entries()) {
     const provider = api.provider ? providers.get(api.provider)! : null
     const product = await create(MpProduct, {
+      merchantId: companyMerchant.id,
       businessId: company.id,
+      tags: api.tags ?? [api.category],
+      dynamic: Boolean(api.dynamicExamples),
+      dynamicExamples: api.dynamicExamples ?? [],
       slug: api.slug,
       productType: 'api',
       name: api.name,
@@ -474,6 +545,7 @@ export async function seedMarketplace(
 
   for (const pack of CREDIT_PACKAGES) {
     const product = await create(MpProduct, {
+      merchantId: companyMerchant.id,
       businessId: company.id,
       slug: pack.slug,
       productType: 'prepaid_package',
@@ -505,11 +577,14 @@ export async function seedMarketplace(
 
   for (const [index, shop] of SHOPS.entries()) {
     const payTo = address(`sa:${shop.slug}`)
+    const signetMerchantId = `mer_${hex(`m:${shop.slug}`, 12)}`
+    const merchant = await merchantOf(signetMerchantId, shop.name)
     const business = await create(MpBusiness, {
-      // The first three shops belong to the demo merchant account
-      ownerId: index < 3 ? owners.merchantId : `seed-owner-${index}`,
+      // Other merchants of the marketplace (Phase 2): nobody signs in as them
+      ownerId: `seed-owner-${index}`,
       signetBusinessId: `biz_${hex(shop.slug, 16)}`,
-      merchantId: `mer_${hex(`m:${shop.slug}`, 12)}`,
+      signetMerchantId,
+      merchantId: merchant.id,
       name: shop.name,
       slug: shop.slug,
       description: shop.description,
@@ -518,9 +593,12 @@ export async function seedMarketplace(
       smartAccounts: { [NETWORK]: payTo },
       createdAt: new Date(now - (45 - index) * DAY_MS),
     })
+    merchantIdOf.set(business.id, merchant.id)
+    await create(MpBusinessWallet, { businessId: business.id, network: NETWORK, address: payTo })
     for (const [name, price, stock] of shop.products) {
       const slug = slugOf(name)
       const product = await create(MpProduct, {
+        merchantId: merchant.id,
         businessId: business.id,
         slug,
         productType: 'ecommerce',
@@ -552,10 +630,13 @@ export async function seedMarketplace(
     }
   }
 
+  const surfMerchantId = `mer_${hex('m:quy-nhon-surf', 12)}`
+  const surfMerchant = await merchantOf(surfMerchantId, 'Quy Nhon Surf Shack', owners.userId)
   await create(MpBusiness, {
     ownerId: owners.userId,
     signetBusinessId: `biz_${hex('quy-nhon-surf', 16)}`,
-    merchantId: `mer_${hex('m:quy-nhon-surf', 12)}`,
+    signetMerchantId: surfMerchantId,
+    merchantId: surfMerchant.id,
     name: 'Quy Nhon Surf Shack',
     slug: 'quy-nhon-surf',
     description: 'Surfboards and rash guards. Waiting for marketplace approval.',
@@ -585,6 +666,7 @@ export async function seedMarketplace(
         await create(MpTransaction, {
           bizTxId,
           idempotencyKey: bizTxId,
+          merchantId: merchantIdOf.get(item.businessId)!,
           businessId: item.businessId,
           productId: item.id,
           kind: 'api_call',
@@ -651,9 +733,13 @@ export async function seedMarketplace(
         orderId = order.id
       }
 
+      // Seeded SA sync: the company's payments are on chain, except a few left to show as missing
+      const onChain = item.isCompany && sequence % 23 !== 0
       const transaction = await create(MpTransaction, {
+        reconcileStatus: onChain ? 'matched' : item.isCompany ? 'missing_onchain' : null,
         bizTxId,
         idempotencyKey: bizTxId,
+        merchantId: merchantIdOf.get(item.businessId)!,
         businessId: item.businessId,
         productId: item.id,
         orderId,
@@ -669,12 +755,40 @@ export async function seedMarketplace(
         txHash,
         createdAt,
       })
+      if (onChain) {
+        await create(MpSaTransaction, {
+          businessId: item.businessId,
+          saAddress: item.payTo,
+          txHash,
+          logIndex: 0,
+          fromAddress: payer,
+          amount,
+          asset: 'USDC',
+          blockNumber: BigInt(20_000_000 + sequence),
+          blockTimestamp: createdAt,
+          matchedTransactionId: transaction.id,
+        })
+      }
       if (costs.length > 0) {
         for (const cost of costs) cost.transactionId = transaction.id
         await manager.insert(MpCostEntry, costs)
       }
     }
   }
+
+  // Money that reached a company wallet without a marketplace sale
+  await create(MpSaTransaction, {
+    businessId: company.id,
+    saAddress: COMPANY_WALLETS[0]!,
+    txHash: `0x${hex('tx:unknown-incoming', 64)}`,
+    logIndex: 0,
+    fromAddress: address('agent:outside'),
+    amount: 2_500_000n,
+    asset: 'USDC',
+    blockNumber: 19_999_999n,
+    blockTimestamp: new Date(now - 2 * DAY_MS),
+    matchedTransactionId: null,
+  })
 
   // One historic payout: provider shares older than two weeks are already paid
   const cutoff = new Date(now - 14 * DAY_MS)

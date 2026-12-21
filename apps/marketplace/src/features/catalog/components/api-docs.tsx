@@ -28,8 +28,22 @@ import type { Schemas } from '@/lib/api'
 
 type Product = Schemas['CatalogProductDto']
 
+/** The example is the seller's text: nothing in it may end a quoted string or reach a shell */
+const pathSegment = (value: string) =>
+  encodeURIComponent(value).replaceAll(
+    /[!'()*]/g,
+    (char) => `%${char.codePointAt(0)!.toString(16).toUpperCase()}`,
+  )
+
+/** Callable URL; a dynamic product shows its first example value in the path */
+function endpointOf(product: Product): string {
+  const example = product.dynamic ? product.dynamicExamples[0] : undefined
+  const segment = product.dynamic ? `/${example ? pathSegment(example) : '{value}'}` : ''
+  return `${env.NEXT_PUBLIC_API_URL}${product.endpoint ?? ''}${segment}`
+}
+
 function codeSamples(product: Product) {
-  const url = `${env.NEXT_PUBLIC_API_URL}${product.endpoint ?? ''}`
+  const url = endpointOf(product)
   const sign = `${env.NEXT_PUBLIC_API_URL}/api/marketplace/agent/sign`
   return {
     curl: `# 1. Ask for the price: answers 402 with the payment requirements
@@ -173,7 +187,7 @@ export function ApiDocs({ product }: Readonly<{ product: Product }>) {
         <p className="text-muted-foreground">{t('howToCallHint')}</p>
         <div className="flex items-center gap-2 rounded-md border px-3 py-2 font-mono text-xs">
           <span className="font-semibold text-signal">GET</span>
-          <CopyableText value={`${env.NEXT_PUBLIC_API_URL}${product.endpoint ?? ''}`} full />
+          <CopyableText value={endpointOf(product)} full />
         </div>
         <div>
           <div role="tablist" aria-label={t('codeSamples')} className="flex gap-1 border-b">
@@ -202,7 +216,7 @@ export function ApiDocs({ product }: Readonly<{ product: Product }>) {
           <CopyBox
             value={t('agentPrompt', {
               name: product.name,
-              url: `${env.NEXT_PUBLIC_API_URL}${product.endpoint ?? ''}`,
+              url: endpointOf(product),
             })}
           />
         </div>

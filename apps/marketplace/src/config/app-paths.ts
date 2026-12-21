@@ -46,6 +46,7 @@ export const appPaths = {
     orders: { href: '/seller/orders' },
     transactions: { href: '/seller/transactions' },
     business: { href: '/seller/business' },
+    settings: { href: '/seller/settings' },
   },
   admin: {
     href: '/admin',

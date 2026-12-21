@@ -26,6 +26,13 @@ export class TransactionDto {
   @ApiProperty({ enum: ['settled', 'not_charged', 'failed'] }) status: string
   @ApiProperty() cacheHit: boolean
   @ApiProperty({ type: String, nullable: true }) txHash: string | null
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    enum: ['pending', 'matched', 'missing_onchain'],
+    description: 'Null when nothing was settled on chain',
+  })
+  reconcileStatus: string | null
   @ApiProperty({ type: String, nullable: true }) failureReason: string | null
   @ApiProperty() businessName: string
   @ApiProperty({ type: String, nullable: true }) productName: string | null
@@ -142,4 +149,53 @@ export class SellerSummaryDto {
   @ApiProperty() creditsUsed: number
   @ApiProperty({ type: () => SellerDailyDto, isArray: true }) daily: SellerDailyDto[]
   @ApiProperty({ type: () => TopProductDto, isArray: true }) topProducts: TopProductDto[]
+}
+
+export class SaRevenueDto {
+  @ApiProperty() payTo: string
+  @ApiProperty(AMOUNT) revenue: string
+  @ApiProperty() settled: number
+}
+
+export class BusinessRevenueDto {
+  @ApiProperty() businessId: string
+  @ApiProperty({ enum: ['USDC'] }) currency: string
+  @ApiProperty({ ...AMOUNT, description: 'Sum of settled payments, in base units' })
+  revenue: string
+  @ApiProperty({ description: 'Number of settled payments' }) settled: number
+  @ApiProperty({
+    type: () => SaRevenueDto,
+    isArray: true,
+    description: 'Split by receiving wallet',
+  })
+  bySa: SaRevenueDto[]
+}
+
+export class SaSyncStatusDto {
+  @ApiProperty() businessId: string
+  @ApiProperty({ description: 'False when the business never had a Signet key' }) hasKey: boolean
+  @ApiProperty({ description: 'A "Sync now" is queued or running' }) syncing: boolean
+  @ApiProperty({ type: Date, nullable: true }) lastSyncedAt: Date | null
+  @ApiProperty({ type: String, nullable: true, description: 'Why the latest sync failed' })
+  syncError: string | null
+}
+
+export class UnknownIncomingDto {
+  @ApiProperty() id: string
+  @ApiProperty({ enum: ['unknown_incoming'] }) status: string
+  @ApiProperty() saAddress: string
+  @ApiProperty() txHash: string
+  @ApiProperty() logIndex: number
+  @ApiProperty() from: string
+  @ApiProperty(AMOUNT) amount: string
+  @ApiProperty({ enum: ['USDC'] }) asset: string
+  @ApiProperty() blockNumber: string
+  @ApiProperty() blockTimestamp: Date
+}
+
+export class UnknownIncomingListDto extends OffsetListResponseDto<UnknownIncomingDto> {
+  @ApiProperty({ type: () => UnknownIncomingDto, isArray: true })
+  declare data: UnknownIncomingDto[]
+  @ApiProperty({ ...AMOUNT, description: 'Sum of every unknown incoming transfer, in base units' })
+  amount: string
 }

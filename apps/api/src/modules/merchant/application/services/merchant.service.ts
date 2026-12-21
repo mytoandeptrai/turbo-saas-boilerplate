@@ -10,6 +10,7 @@ import {
 
 import { DomainEventPublisher } from '@/app/events/domain-event-publisher'
 import { BUSINESS_REPOSITORY } from '@/modules/merchant/application/ports/business.repository.port'
+import { MERCHANT_ACCOUNT_REPOSITORY } from '@/modules/merchant/application/ports/merchant-account.repository.port'
 import { Business } from '@/modules/merchant/domain/aggregates/business.aggregate'
 import { BusinessStatus } from '@/modules/merchant/domain/enums/business-status.enum'
 import { OperatorSuspensionError, SmartAccountExistsError } from '@/modules/merchant/domain/errors'
@@ -22,6 +23,7 @@ import type {
   BusinessListing,
   BusinessRepository,
 } from '@/modules/merchant/application/ports/business.repository.port'
+import type { MerchantAccountRepository } from '@/modules/merchant/application/ports/merchant-account.repository.port'
 import type { Page, PageRequest } from '@/shared-kernel/application/pagination'
 import type { FacilitatorPort } from '@/shared-kernel/application/ports/facilitator.port'
 import type {
@@ -31,8 +33,8 @@ import type {
 import type { UnitOfWork } from '@/shared-kernel/application/ports/unit-of-work.port'
 import type { AuthUser } from '@/shared-kernel/infrastructure/types/auth-user'
 
-export const NETWORKS = ['base-sepolia', 'base'] as const
-const DEFAULT_NETWORK = 'base-sepolia'
+export const NETWORKS = ['base', 'base-sepolia'] as const
+const DEFAULT_NETWORK = 'base'
 
 export interface BusinessInput {
   name: string
@@ -40,7 +42,7 @@ export interface BusinessInput {
   category?: string
 }
 
-const slugify = (value: string) =>
+export const slugify = (value: string) =>
   value
     .toLowerCase()
     .normalize('NFD')
@@ -52,8 +54,9 @@ const slugify = (value: string) =>
 /** Sandbox stand-in for deploying a Signet smart account */
 const newSmartAccount = () => `0x${randomBytes(20).toString('hex')}`
 
-const toSnapshot = (business: Business): MerchantSnapshot => ({
+export const toSnapshot = (business: Business): MerchantSnapshot => ({
   id: business.id,
+  merchantId: business.merchantId,
   ownerId: business.ownerId,
   slug: business.slug,
   name: business.name,
@@ -62,6 +65,8 @@ const toSnapshot = (business: Business): MerchantSnapshot => ({
   isCompany: business.isCompany,
   status: business.status,
   smartAccounts: business.smartAccounts,
+  wallets: business.wallets,
+  connected: business.isConnected,
 })
 
 /** Business registration and lifecycle; also answers other contexts through MERCHANT_PORT */
@@ -69,18 +74,25 @@ const toSnapshot = (business: Business): MerchantSnapshot => ({
 export class MerchantService implements MerchantPort {
   constructor(
     @Inject(BUSINESS_REPOSITORY) private readonly businesses: BusinessRepository,
+    @Inject(MERCHANT_ACCOUNT_REPOSITORY) private readonly accounts: MerchantAccountRepository,
     @Inject(FACILITATOR_PORT) private readonly facilitator: FacilitatorPort,
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
     private readonly eventPublisher: DomainEventPublisher,
   ) {}
 
   async me(user: AuthUser) {
+    const merchant = await this.accounts.findByUserId(user.id)
     return {
       email: user.email,
       wallet: this.facilitator.walletOf(user.id),
       isAdmin: isAdmin(user),
-      businesses: await this.businesses.list({ ownerId: user.id }),
+      merchant,
+      businesses: await this.#listManaged(user.id, merchant?.id ?? null),
     }
+  }
+
+  #listManaged(userId: string, merchantId: string | null): Promise<BusinessListing[]> {
+    return this.businesses.list({ managedBy: { userId, merchantId } })
   }
 
   /** Public directory: active merchants only */
@@ -94,8 +106,9 @@ export class MerchantService implements MerchantPort {
     return listing
   }
 
-  listOwned(user: AuthUser): Promise<BusinessListing[]> {
-    return this.businesses.list({ ownerId: user.id })
+  async listOwned(user: AuthUser): Promise<BusinessListing[]> {
+    const merchant = await this.accounts.findByUserId(user.id)
+    return this.#listManaged(user.id, merchant?.id ?? null)
   }
 
   listAll(query: { status?: string; q?: string; page?: number; pageSize?: number }) {
@@ -118,11 +131,16 @@ export class MerchantService implements MerchantPort {
   async register(user: AuthUser, input: BusinessInput): Promise<Business> {
     const base = slugify(input.name) || 'shop'
     const taken = await this.businesses.findBySlug(base)
+    const merchant =
+      (await this.accounts.findByUserId(user.id)) ??
+      (await this.accounts.createFor(user.id, input.name))
     const business = Business.register({
       id: randomUUID(),
       ownerId: user.id,
       signetBusinessId: `biz_${randomUUID().replaceAll('-', '').slice(0, 16)}`,
-      merchantId: `mer_${randomUUID().replaceAll('-', '').slice(0, 12)}`,
+      merchantId: merchant.id,
+      signetMerchantId:
+        merchant.signetMerchantId ?? `mer_${randomUUID().replaceAll('-', '').slice(0, 12)}`,
       name: input.name,
       slug: taken ? `${base}-${randomBytes(3).toString('hex')}` : base,
       description: input.description ?? '',
@@ -189,14 +207,28 @@ export class MerchantService implements MerchantPort {
     return toSnapshot(await this.#requireManaged(user, businessId))
   }
 
+  async requireConnected(user: AuthUser): Promise<MerchantSnapshot> {
+    const merchant = await this.accounts.findByUserId(user.id)
+    const listing = merchant ? await this.businesses.findConnected(merchant.id) : null
+    if (!listing) throw new ConflictException('Connect a Signet business first')
+    return toSnapshot(listing.business)
+  }
+
   /** Every business-scoped operation goes through here to prevent cross-tenant access */
   async #requireManaged(user: AuthUser, businessId: string): Promise<Business> {
     const business = await this.businesses.findById(businessId)
     if (!business) throw new NotFoundException('Business not found')
-    if (!business.isOwnedBy(user.id) && !isAdmin(user)) {
+    await this.#assertManages(user, business)
+    return business
+  }
+
+  /** The owner, a member of the business's merchant, or a platform admin */
+  async #assertManages(user: AuthUser, business: Business): Promise<void> {
+    if (business.isOwnedBy(user.id) || isAdmin(user)) return
+    const merchant = await this.accounts.findByUserId(user.id)
+    if (merchant?.id !== business.merchantId) {
       throw new ForbiddenException('You do not manage this business')
     }
-    return business
   }
 
   /** Loads under a row lock so a concurrent edit cannot be overwritten by a stale snapshot */
@@ -208,9 +240,7 @@ export class MerchantService implements MerchantPort {
     const business = await this.unitOfWork.run(async () => {
       const locked = await this.businesses.findByIdForUpdate(id)
       if (!locked) throw new NotFoundException('Business not found')
-      if (actor && !locked.isOwnedBy(actor.id) && !isAdmin(actor)) {
-        throw new ForbiddenException('You do not manage this business')
-      }
+      if (actor) await this.#assertManages(actor, locked)
       change(locked)
       await this.businesses.save(locked)
       return locked

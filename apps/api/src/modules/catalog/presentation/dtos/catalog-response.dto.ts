@@ -27,6 +27,10 @@ export class ProductDto {
   @ApiProperty() network: string
   @ApiProperty() payTo: string
   @ApiProperty({ type: String, nullable: true, enum: ['A', 'B', 'C'] }) source: string | null
+  @ApiProperty({ type: String, isArray: true }) tags: string[]
+  @ApiProperty({ enum: ['GET'] }) httpMethod: string
+  @ApiProperty({ description: 'Takes one path value after the product id' }) dynamic: boolean
+  @ApiProperty({ type: String, isArray: true }) dynamicExamples: string[]
   @ApiProperty({ enum: ['active', 'hidden', 'draft'] }) status: string
   @ApiProperty({ type: Number, nullable: true }) stock: number | null
   @ApiProperty({ type: String, nullable: true }) imageUrl: string | null
@@ -102,6 +106,12 @@ export class ActivityListDto extends ListResponseDto<ActivityDto> {
 
 export class ApiSourceDto {
   @ApiProperty() upstreamUrl: string
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Header that carries the upstream credential; the credential is never returned',
+  })
+  authHeader: string | null
   @ApiProperty({ type: String, nullable: true }) providerName: string | null
   @ApiProperty({ type: Number, nullable: true }) shareBps: number | null
   @ApiProperty(AMOUNT) unitCost: string
@@ -136,4 +146,36 @@ export class CsvImportResultDto {
   @ApiProperty() created: number
   @ApiProperty({ type: String, isArray: true }) slugs: string[]
   @ApiProperty({ type: () => CsvIssueDto, isArray: true }) issues: CsvIssueDto[]
+}
+
+export class SheetUploadResultDto {
+  @ApiProperty({ description: 'Rows accepted; they are now the whole catalog of the business' })
+  accepted: number
+  @ApiProperty({ description: 'False when no row was valid and the catalog was left untouched' })
+  replaced: boolean
+  @ApiProperty({ type: String, isArray: true }) productIds: string[]
+  @ApiProperty({ type: () => CsvIssueDto, isArray: true }) errors: CsvIssueDto[]
+}
+
+export class DiscoveryProductDto {
+  @ApiProperty() product_id: string
+  @ApiProperty() name: string
+  @ApiProperty() description: string
+  @ApiProperty() category: string
+  @ApiProperty({ type: String, isArray: true }) tags: string[]
+  @ApiProperty({ description: 'USDC, decimal', example: '0.05' }) price: string
+  @ApiProperty(AMOUNT) price_base_units: string
+  @ApiProperty({ enum: ['USDC'] }) token: string
+  @ApiProperty({ enum: ['base'] }) network: string
+  @ApiProperty({ enum: ['GET'] }) http_method: string
+  @ApiProperty({ description: 'URL to call; a dynamic product ends with /{value}' })
+  endpoint: string
+  @ApiProperty() business_name: string
+  @ApiProperty() dynamic: boolean
+  @ApiProperty({ type: String, isArray: true }) dynamic_examples: string[]
+}
+
+export class DiscoveryDto {
+  @ApiProperty() count: number
+  @ApiProperty({ type: () => DiscoveryProductDto, isArray: true }) products: DiscoveryProductDto[]
 }

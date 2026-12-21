@@ -1,6 +1,7 @@
 import { Controller, Get, Param, Query, UseInterceptors } from '@nestjs/common'
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
 
+import { RequiresFeature } from '@/app/features/requires-feature.decorator'
 import { MerchantService } from '@/modules/merchant/application/services/merchant.service'
 import { BusinessQueryDto } from '@/modules/merchant/presentation/dtos/merchant-request.dto'
 import {
@@ -14,6 +15,7 @@ import { RevalidateInterceptor } from '@/shared-kernel/infrastructure/intercepto
 
 @ApiTags('marketplace-catalog')
 @UseInterceptors(RevalidateInterceptor)
+@RequiresFeature('multiMerchant')
 @Controller('marketplace')
 export class MerchantController {
   constructor(private readonly merchants: MerchantService) {}

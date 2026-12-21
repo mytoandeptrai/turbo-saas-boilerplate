@@ -768,6 +768,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/marketplace/seller/signet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Signet connection of my merchant */
+        get: operations["SignetConnectionController_status"];
+        put?: never;
+        /**
+         * Connect a Signet business by API key
+         * @description The first key binds the merchant; later keys must belong to the same Signet merchant. Only one business is connected at a time. The key is stored encrypted and never returned.
+         */
+        post: operations["SignetConnectionController_connect"];
+        /** Disconnect the connected business; its products stay */
+        delete: operations["SignetConnectionController_disconnect"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/marketplace/admin/businesses": {
         parameters: {
             query?: never;
@@ -974,6 +996,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/discovery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Discover paid data APIs (for agents, no sign-in)
+         * @description Active products only. Upstream URLs and credentials are never exposed.
+         */
+        get: operations["DiscoveryController_discover"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/seller/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List products of the connected business */
+        get: operations["SellerProductController_listConnectedProducts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/seller/products/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replace the products of the connected business from a CSV file
+         * @description Valid rows become the whole catalog of the business; invalid rows are reported with their line number. When no row is valid the catalog is left untouched.
+         */
+        post: operations["SellerProductController_uploadSheet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/marketplace/seller/businesses/{businessId}/products": {
         parameters: {
             query?: never;
@@ -1089,6 +1168,61 @@ export interface paths {
         get: operations["SellerLedgerController_listTransactions"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/seller/businesses/{businessId}/revenue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Total revenue of a business */
+        get: operations["SellerLedgerController_revenue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/seller/businesses/{businessId}/incoming": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Money received outside the marketplace (unknown_incoming) */
+        get: operations["SellerLedgerController_unknownIncoming"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/seller/businesses/{businessId}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** When the SA transactions were last synced, and the last error */
+        get: operations["SellerLedgerController_syncStatus"];
+        put?: never;
+        /**
+         * Queue a sync of the SA transactions
+         * @description Answers at once with `syncing: true`; a single worker does the sync. Poll `GET sync` until `syncing` is false: `lastSyncedAt` and `syncError` then hold the result. Asking again while a sync is queued changes nothing.
+         */
+        post: operations["SellerLedgerController_syncNow"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1335,7 +1469,7 @@ export interface paths {
         patch: operations["SellerOrderController_advanceOrder"];
         trace?: never;
     };
-    "/api/marketplace/gateway/{slug}": {
+    "/api/x402/{productId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1344,9 +1478,29 @@ export interface paths {
         };
         /**
          * Call a paid data API (x402)
-         * @description Without X-PAYMENT the gateway answers 402 with the accepted payment requirements. With a valid X-PAYMENT the data is delivered first and the payment settled after.
+         * @description Without X-PAYMENT the gateway answers 402 with the price, the receiving wallet, the network and the token. With a valid X-PAYMENT the upstream is called first and the payment is settled only when it answered. A dynamic product takes one more path segment: the value.
          */
-        get: operations["GatewayController_call"];
+        get: operations["GatewayController_call[0]"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/x402/{productId}/{value}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Call a paid data API (x402)
+         * @description Without X-PAYMENT the gateway answers 402 with the price, the receiving wallet, the network and the token. With a valid X-PAYMENT the upstream is called first and the payment is settled only when it answered. A dynamic product takes one more path segment: the value.
+         */
+        get: operations["GatewayController_call[1]"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2085,6 +2239,7 @@ export interface components {
             /** @enum {string} */
             status: "pending" | "active" | "suspended";
             signetBusinessId: string;
+            /** @description Merchant id at Signet */
             merchantId: string;
             smartAccounts: {
                 [key: string]: string;
@@ -2123,11 +2278,18 @@ export interface components {
              */
             hasMore: boolean;
         };
+        MerchantAccountDto: {
+            id: string;
+            name: string;
+            /** @description Set by the first Signet connection */
+            signetMerchantId: string | null;
+        };
         MeDto: {
             email: string;
             /** @description Sandbox wallet used as the payer address */
             wallet: string;
             isAdmin: boolean;
+            merchant: components["schemas"]["MerchantAccountDto"] | null;
             businesses: components["schemas"]["BusinessDto"][];
         };
         BusinessListDto: {
@@ -2154,6 +2316,32 @@ export interface components {
         AddSmartAccountDto: {
             /** @enum {string} */
             network: "base-sepolia" | "base";
+        };
+        WalletDto: {
+            /** @enum {string} */
+            network: "base";
+            address: string;
+        };
+        ConnectedBusinessDto: {
+            id: string;
+            slug: string;
+            name: string;
+            signetBusinessId: string;
+            /** @description Last four characters of the stored API key */
+            apiKeyLast4: string;
+            wallets: components["schemas"]["WalletDto"][];
+            productCount: number;
+        };
+        SignetConnectionDto: {
+            merchant: components["schemas"]["MerchantAccountDto"];
+            business: components["schemas"]["ConnectedBusinessDto"] | null;
+        };
+        ConnectSignetDto: {
+            /**
+             * @description Signet API key of a business
+             * @example sk_test_signet_data_0001
+             */
+            apiKey: string;
         };
         SetBusinessStatusDto: {
             /** @enum {string} */
@@ -2329,6 +2517,12 @@ export interface components {
             payTo: string;
             /** @enum {string|null} */
             source: "A" | "B" | "C" | null;
+            tags: string[];
+            /** @enum {string} */
+            httpMethod: "GET";
+            /** @description Takes one path value after the product id */
+            dynamic: boolean;
+            dynamicExamples: string[];
             /** @enum {string} */
             status: "active" | "hidden" | "draft";
             stock: number | null;
@@ -2431,8 +2625,42 @@ export interface components {
             /** @description Actual data array */
             data: components["schemas"]["CategoryDto"][];
         };
+        DiscoveryProductDto: {
+            product_id: string;
+            name: string;
+            description: string;
+            category: string;
+            tags: string[];
+            /**
+             * @description USDC, decimal
+             * @example 0.05
+             */
+            price: string;
+            /**
+             * @description USDC amount in base units (6 decimals)
+             * @example 50000
+             */
+            price_base_units: string;
+            /** @enum {string} */
+            token: "USDC";
+            /** @enum {string} */
+            network: "base";
+            /** @enum {string} */
+            http_method: "GET";
+            /** @description URL to call; a dynamic product ends with /{value} */
+            endpoint: string;
+            business_name: string;
+            dynamic: boolean;
+            dynamic_examples: string[];
+        };
+        DiscoveryDto: {
+            count: number;
+            products: components["schemas"]["DiscoveryProductDto"][];
+        };
         ApiSourceDto: {
             upstreamUrl: string;
+            /** @description Header that carries the upstream credential; the credential is never returned */
+            authHeader: string | null;
             providerName: string | null;
             shareBps: number | null;
             /**
@@ -2460,6 +2688,12 @@ export interface components {
             payTo: string;
             /** @enum {string|null} */
             source: "A" | "B" | "C" | null;
+            tags: string[];
+            /** @enum {string} */
+            httpMethod: "GET";
+            /** @description Takes one path value after the product id */
+            dynamic: boolean;
+            dynamicExamples: string[];
             /** @enum {string} */
             status: "active" | "hidden" | "draft";
             stock: number | null;
@@ -2504,6 +2738,23 @@ export interface components {
              */
             hasMore: boolean;
         };
+        ImportCsvDto: {
+            /** @description Raw CSV content including the header line */
+            csv: string;
+        };
+        CsvIssueDto: {
+            /** @description Line number in the uploaded file */
+            row: number;
+            message: string;
+        };
+        SheetUploadResultDto: {
+            /** @description Rows accepted; they are now the whole catalog of the business */
+            accepted: number;
+            /** @description False when no row was valid and the catalog was left untouched */
+            replaced: boolean;
+            productIds: string[];
+            errors: components["schemas"]["CsvIssueDto"][];
+        };
         CreateProductDto: {
             /**
              * @description Public product id (slug)
@@ -2541,15 +2792,6 @@ export interface components {
             sample?: {
                 [key: string]: unknown;
             };
-        };
-        ImportCsvDto: {
-            /** @description Raw CSV content including the header line */
-            csv: string;
-        };
-        CsvIssueDto: {
-            /** @description Line number in the uploaded file */
-            row: number;
-            message: string;
         };
         CsvImportResultDto: {
             created: number;
@@ -2612,6 +2854,11 @@ export interface components {
             status: "settled" | "not_charged" | "failed";
             cacheHit: boolean;
             txHash: string | null;
+            /**
+             * @description Null when nothing was settled on chain
+             * @enum {string|null}
+             */
+            reconcileStatus: "pending" | "matched" | "missing_onchain" | null;
             failureReason: string | null;
             businessName: string;
             productName: string | null;
@@ -2649,6 +2896,94 @@ export interface components {
              * @example true
              */
             hasMore: boolean;
+        };
+        SaRevenueDto: {
+            payTo: string;
+            /**
+             * @description USDC amount in base units (6 decimals)
+             * @example 50000
+             */
+            revenue: string;
+            settled: number;
+        };
+        BusinessRevenueDto: {
+            businessId: string;
+            /** @enum {string} */
+            currency: "USDC";
+            /**
+             * @description Sum of settled payments, in base units
+             * @example 50000
+             */
+            revenue: string;
+            /** @description Number of settled payments */
+            settled: number;
+            /** @description Split by receiving wallet */
+            bySa: components["schemas"]["SaRevenueDto"][];
+        };
+        UnknownIncomingDto: {
+            id: string;
+            /** @enum {string} */
+            status: "unknown_incoming";
+            saAddress: string;
+            txHash: string;
+            logIndex: number;
+            from: string;
+            /**
+             * @description USDC amount in base units (6 decimals)
+             * @example 50000
+             */
+            amount: string;
+            /** @enum {string} */
+            asset: "USDC";
+            blockNumber: string;
+            /** Format: date-time */
+            blockTimestamp: string;
+        };
+        UnknownIncomingListDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["UnknownIncomingDto"][];
+            /**
+             * @description Current page number (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total number of items
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Whether there are more items
+             * @example true
+             */
+            hasMore: boolean;
+            /**
+             * @description Sum of every unknown incoming transfer, in base units
+             * @example 50000
+             */
+            amount: string;
+        };
+        SaSyncStatusDto: {
+            businessId: string;
+            /** @description False when the business never had a Signet key */
+            hasKey: boolean;
+            /** @description A "Sync now" is queued or running */
+            syncing: boolean;
+            /** Format: date-time */
+            lastSyncedAt: string | null;
+            /** @description Why the latest sync failed */
+            syncError: string | null;
         };
         SellerDailyDto: {
             /** @example 2026-01-31 */
@@ -3063,6 +3398,11 @@ export interface components {
             slug: string;
             /** @enum {string} */
             scheme: "exact" | "credit";
+            /**
+             * @description Mock Signet only: sign as the payer that fails verification or settlement
+             * @enum {string}
+             */
+            simulate?: "verify_failure" | "settle_failure";
         };
         SignedPaymentDto: {
             x402Version: number;
@@ -5278,6 +5618,108 @@ export interface operations {
             };
         };
     };
+    SignetConnectionController_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignetConnectionDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SignetConnectionController_connect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectSignetDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignetConnectionDto"];
+                };
+            };
+            /** @description Key of another merchant, or a business is connected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid API key */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SignetConnectionController_disconnect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignetConnectionDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
     AdminMerchantController_listBusinesses: {
         parameters: {
             query?: {
@@ -5747,6 +6189,118 @@ export interface operations {
             };
         };
     };
+    DiscoveryController_discover: {
+        parameters: {
+            query?: {
+                /** @description Matches the product id, name and description */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscoveryDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerProductController_listConnectedProducts: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                productType?: "ecommerce" | "api" | "prepaid_package";
+                status?: "active" | "draft" | "hidden";
+                sort?: "newest" | "price_asc" | "price_desc";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedProductListDto"];
+                };
+            };
+            /** @description No Signet business is connected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerProductController_uploadSheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportCsvDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SheetUploadResultDto"];
+                };
+            };
+            /** @description No Signet business is connected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
     SellerProductController_listProducts: {
         parameters: {
             query?: {
@@ -5990,6 +6544,8 @@ export interface operations {
                 pageSize?: number;
                 status?: "settled" | "not_charged" | "failed";
                 kind?: "api_call" | "credit_call" | "credit_topup" | "order";
+                /** @description Receiving wallet (SA) of the business */
+                payTo?: string;
                 /** @description Matches the payer, the transaction hash or the product name */
                 q?: string;
                 /** @description Created at or after */
@@ -6029,6 +6585,8 @@ export interface operations {
                 pageSize?: number;
                 status?: "settled" | "not_charged" | "failed";
                 kind?: "api_call" | "credit_call" | "credit_topup" | "order";
+                /** @description Receiving wallet (SA) of the business */
+                payTo?: string;
                 /** @description Matches the payer, the transaction hash or the product name */
                 q?: string;
                 /** @description Created at or after */
@@ -6051,6 +6609,138 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TransactionListDto"];
                 };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerLedgerController_revenue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessRevenueDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerLedgerController_unknownIncoming: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Receiving wallet (SA) of the business */
+                payTo?: string;
+            };
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnknownIncomingListDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerLedgerController_syncStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaSyncStatusDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerLedgerController_syncNow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaSyncStatusDto"];
+                };
+            };
+            /** @description The business has no Signet API key */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
             default: {
@@ -6162,6 +6852,8 @@ export interface operations {
                 pageSize?: number;
                 status?: "settled" | "not_charged" | "failed";
                 kind?: "api_call" | "credit_call" | "credit_topup" | "order";
+                /** @description Receiving wallet (SA) of the business */
+                payTo?: string;
                 /** @description Matches the payer, the transaction hash or the product name */
                 q?: string;
                 /** @description Created at or after */
@@ -6603,7 +7295,7 @@ export interface operations {
             };
         };
     };
-    GatewayController_call: {
+    "GatewayController_call[0]": {
         parameters: {
             query?: never;
             header?: {
@@ -6612,7 +7304,9 @@ export interface operations {
                 "X-PAYMENT"?: string;
             };
             path: {
-                slug: string;
+                productId: string;
+                /** @description Value of a dynamic product */
+                value: unknown;
             };
             cookie?: never;
         };
@@ -6633,15 +7327,72 @@ export interface operations {
                     "application/json": components["schemas"]["PaymentRequiredDto"];
                 };
             };
-            /** @description Payment authorization already used */
+            /** @description Idempotency key used for another payment */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Upstream failed; payment not settled */
-            502: {
+            /** @description Upstream failed or timed out; payment not settled */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    "GatewayController_call[1]": {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+                /** @description Base64 signed payment */
+                "X-PAYMENT"?: string;
+            };
+            path: {
+                productId: string;
+                /** @description Value of a dynamic product */
+                value: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Data payload; receipt in X-PAYMENT-RESPONSE */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentRequiredDto"];
+                };
+            };
+            /** @description Idempotency key used for another payment */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Upstream failed or timed out; payment not settled */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

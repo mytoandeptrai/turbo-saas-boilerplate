@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common'
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
 
+import { RequiresFeature } from '@/app/features/requires-feature.decorator'
 import { SourcingService } from '@/modules/sourcing/application/services/sourcing.service'
 import {
   CreateDatasetDto,
@@ -34,6 +35,7 @@ import { RevalidateInterceptor } from '@/shared-kernel/infrastructure/intercepto
 @ApiBearerAuth()
 @Roles('ADMIN')
 @UseInterceptors(RevalidateInterceptor)
+@RequiresFeature('sourcing')
 @Controller('marketplace/admin')
 export class AdminSourcingController {
   constructor(private readonly sourcing: SourcingService) {}

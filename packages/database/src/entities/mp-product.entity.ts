@@ -20,12 +20,16 @@ import type { JsonValue } from './json'
 import type { Relation } from 'typeorm'
 
 @Index('mp_products_business_id_idx', ['businessId'])
+@Index('mp_products_merchant_id_idx', ['merchantId'])
 @Index('mp_products_slug_key', ['slug'], { unique: true })
 @Index('mp_products_type_status_idx', ['productType', 'status'])
 @Entity('mp_products')
 export class MpProduct {
   @PrimaryGeneratedColumn('uuid', { primaryKeyConstraintName: 'mp_products_pkey' })
   id: string
+
+  @Column({ type: 'uuid', name: 'merchant_id' })
+  merchantId: string
 
   @Column({ type: 'uuid', name: 'business_id' })
   businessId: string
@@ -60,8 +64,18 @@ export class MpProduct {
   @Column({ type: 'varchar', length: 1, nullable: true })
   source: string | null
 
+  @Column({ type: 'text', array: true, default: () => "'{}'" })
+  tags: string[]
+
+  @Column({ type: 'varchar', length: 8, name: 'http_method', default: 'GET' })
+  httpMethod: string
+
+  /** The upstream URL takes one `<NAME>` path value supplied by the caller */
   @Column({ type: 'boolean', default: false })
   dynamic: boolean
+
+  @Column({ type: 'text', array: true, name: 'dynamic_examples', default: () => "'{}'" })
+  dynamicExamples: string[]
 
   @Column({ type: 'text', default: 'active' })
   status: string

@@ -9,9 +9,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@workspace/ui/components/card'
-import { Checkbox } from '@workspace/ui/components/checkbox'
 import { Field, FieldDescription, FieldLabel } from '@workspace/ui/components/field'
-import { Label } from '@workspace/ui/components/label'
+import { Input } from '@workspace/ui/components/input'
 import {
   Select,
   SelectContent,
@@ -32,6 +31,7 @@ import { QueryState } from '@/components/query-state'
 import { TablePageHeader } from '@/components/table-page-header'
 import { appPaths } from '@/config/app-paths'
 import { env } from '@/config/env'
+import { features } from '@/config/features'
 import { useCurrentUser } from '@/hooks/use-has-role'
 import { $api, apiClient } from '@/lib/api'
 import { getErrorMessage } from '@/lib/api-error'
@@ -43,6 +43,10 @@ import type { Schemas } from '@/lib/api'
 import type { ReactNode } from 'react'
 
 type Scheme = 'exact' | 'credit'
+
+/** Failures the mock Signet and the mock data source can stage on request */
+const SIMULATIONS = ['none', 'upstream_error', 'verify_failure', 'settle_failure'] as const
+type Simulation = (typeof SIMULATIONS)[number]
 
 interface Exchange {
   id: number
@@ -67,17 +71,24 @@ function decodeReceipt(header: string | null): unknown {
 
 async function callGateway(
   product: Schemas['CatalogProductDto'],
-  options: { payment?: string; idempotencyKey?: string; simulateFailure: boolean },
+  options: {
+    payment?: string
+    idempotencyKey?: string
+    value?: string
+    simulateFailure: boolean
+  },
 ): Promise<Omit<Exchange, 'id' | 'step'>> {
-  const path = `${product.endpoint ?? ''}${options.simulateFailure ? '?simulate=upstream_error' : ''}`
+  const suffix = product.dynamic && options.value ? `/${encodeURIComponent(options.value)}` : ''
+  const path = `${product.endpoint ?? ''}${suffix}${options.simulateFailure ? '?simulate=upstream_error' : ''}`
   const headers: Record<string, string> = {}
   if (options.payment) headers['X-PAYMENT'] = options.payment
   if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey
 
-  const response = await fetch(`${env.NEXT_PUBLIC_API_URL}${path}`, { headers })
-  // A paid call changes the credit balance and adds a transaction
-  if (options.payment)
-    void invalidateByPath('/api/marketplace/credits', '/api/marketplace/transactions')
+  const response = await fetch(`${env.NEXT_PUBLIC_API_URL}${path}`, {
+    headers,
+  })
+  // A paid call adds a transaction and may change a credit balance
+  if (options.payment) void invalidateByPath('/api/marketplace')
   const shown = Object.fromEntries(
     SHOWN_HEADERS.flatMap((name) => {
       const value = response.headers.get(name)
@@ -114,10 +125,14 @@ function Playground() {
 
   const [slug, setSlug] = useState(initial ?? '')
   const [scheme, setScheme] = useState<Scheme>('exact')
-  const [simulateFailure, setSimulateFailure] = useState(false)
-  const [payment, setPayment] = useState<{ header: string; key: string; settled: boolean } | null>(
-    null,
-  )
+  const [simulation, setSimulation] = useState<Simulation>('none')
+  const simulateFailure = simulation === 'upstream_error'
+  const [typedValue, setTypedValue] = useState<string | null>(null)
+  const [payment, setPayment] = useState<{
+    header: string
+    key: string
+    settled: boolean
+  } | null>(null)
   const [log, setLog] = useState<Exchange[]>([])
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
@@ -127,6 +142,11 @@ function Playground() {
   const productItems = (products.data?.data ?? []).map((item) => ({
     label: `${item.name} — ${formatUsdc(item.price)}`,
     value: item.slug,
+  }))
+  const pathValue = typedValue ?? product?.dynamicExamples[0] ?? ''
+  const simulationItems = SIMULATIONS.map((item) => ({
+    label: t(`simulation.${item}`),
+    value: item,
   }))
   const schemeItems = [
     { label: t('schemeOption.exact'), value: 'exact', disabled: false },
@@ -162,11 +182,21 @@ function Playground() {
 
   const sign = async (target: Schemas['CatalogProductDto']) => {
     const { data } = await apiClient.POST('/api/marketplace/agent/sign', {
-      body: { slug: target.slug, scheme },
+      body: {
+        slug: target.slug,
+        scheme,
+        ...(simulation === 'verify_failure' || simulation === 'settle_failure'
+          ? { simulate: simulation }
+          : {}),
+      },
     })
     if (!data) throw new Error('Signing failed')
     // One idempotency key per signed payment: a retry is safe, a replay is detected
-    setPayment({ header: data.header, key: crypto.randomUUID(), settled: false })
+    setPayment({
+      header: data.header,
+      key: crypto.randomUUID(),
+      settled: false,
+    })
     return {
       request: `POST /api/marketplace/agent/sign\n${JSON.stringify({ slug: target.slug, scheme })}`,
       status: 200,
@@ -232,6 +262,7 @@ function Playground() {
                     onValueChange={(value) => {
                       if (!value) return
                       setSlug(value)
+                      setTypedValue(null)
                       reset()
                     }}
                   >
@@ -247,31 +278,53 @@ function Playground() {
                     </SelectContent>
                   </Select>
                 </Field>
-                <Field className="gap-1.5">
-                  <FieldLabel htmlFor="scheme">{t('scheme')}</FieldLabel>
-                  <Select
-                    items={schemeItems}
-                    value={scheme}
-                    onValueChange={(value) => {
-                      setScheme(value === 'credit' ? 'credit' : 'exact')
-                      setPayment(null)
-                    }}
-                  >
-                    <SelectTrigger id="scheme" className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {schemeItems.map((item) => (
-                        <SelectItem key={item.value} value={item.value} disabled={item.disabled}>
-                          {item.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FieldDescription className="text-xs">
-                    {t(`schemeHint.${scheme}`)}
-                  </FieldDescription>
-                </Field>
+                {product.dynamic ? (
+                  <Field className="gap-1.5">
+                    <FieldLabel htmlFor="value">{t('value')}</FieldLabel>
+                    <Input
+                      id="value"
+                      value={pathValue}
+                      onChange={(event) => {
+                        setTypedValue(event.target.value)
+                        reset()
+                      }}
+                    />
+                    <FieldDescription className="text-xs">
+                      {product.dynamicExamples.length > 0
+                        ? t('valueHint', {
+                            examples: product.dynamicExamples.join(', '),
+                          })
+                        : t('valueRequired')}
+                    </FieldDescription>
+                  </Field>
+                ) : null}
+                {features.credits ? (
+                  <Field className="gap-1.5">
+                    <FieldLabel htmlFor="scheme">{t('scheme')}</FieldLabel>
+                    <Select
+                      items={schemeItems}
+                      value={scheme}
+                      onValueChange={(value) => {
+                        setScheme(value === 'credit' ? 'credit' : 'exact')
+                        setPayment(null)
+                      }}
+                    >
+                      <SelectTrigger id="scheme" className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {schemeItems.map((item) => (
+                          <SelectItem key={item.value} value={item.value} disabled={item.disabled}>
+                            {item.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FieldDescription className="text-xs">
+                      {t(`schemeHint.${scheme}`)}
+                    </FieldDescription>
+                  </Field>
+                ) : null}
                 <dl className="grid gap-1.5 rounded-md border border-dashed p-3 text-sm">
                   <div className="flex items-center justify-between gap-3">
                     <dt className="text-muted-foreground">{t('price')}</dt>
@@ -288,17 +341,31 @@ function Playground() {
                     </dd>
                   </div>
                 </dl>
-                <div className="flex items-start gap-2">
-                  <Checkbox
-                    id="simulate"
-                    checked={simulateFailure}
-                    onCheckedChange={(checked) => setSimulateFailure(checked === true)}
-                  />
-                  <div className="grid gap-1">
-                    <Label htmlFor="simulate">{t('simulateFailure')}</Label>
-                    <p className="text-xs text-muted-foreground">{t('simulateFailureHint')}</p>
-                  </div>
-                </div>
+                <Field className="gap-1.5">
+                  <FieldLabel htmlFor="simulate">{t('simulate')}</FieldLabel>
+                  <Select
+                    items={simulationItems}
+                    value={simulation}
+                    onValueChange={(next) => {
+                      setSimulation((next as Simulation | null) ?? 'none')
+                      setPayment(null)
+                    }}
+                  >
+                    <SelectTrigger id="simulate" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {simulationItems.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FieldDescription className="text-xs">
+                    {t(`simulationHint.${simulation}`)}
+                  </FieldDescription>
+                </Field>
 
                 <ol className="grid gap-3 border-t pt-4">
                   <li>
@@ -308,7 +375,10 @@ function Playground() {
                       disabled={busy}
                       onClick={() =>
                         void run('challenge', () =>
-                          callGateway(product, { simulateFailure: false }),
+                          callGateway(product, {
+                            value: pathValue,
+                            simulateFailure: false,
+                          }),
                         )
                       }
                     >
@@ -362,6 +432,7 @@ function Playground() {
                               const exchange = await callGateway(product, {
                                 payment: payment.header,
                                 idempotencyKey: payment.key,
+                                value: pathValue,
                                 simulateFailure,
                               })
                               // Only a payment that settled can be replayed
@@ -392,6 +463,7 @@ function Playground() {
                           callGateway(product, {
                             payment: payment.header,
                             idempotencyKey: crypto.randomUUID(),
+                            value: pathValue,
                             simulateFailure: false,
                           }),
                         )
@@ -483,7 +555,7 @@ function explainKey(
   if (entry.status < 300) return 'ok'
   if (entry.status === 402) return 'paymentRequired'
   if (entry.status === 409) return 'conflict'
-  if (entry.status === 502) return 'upstream'
+  if (entry.status === 502 || entry.status === 503) return 'upstream'
   return 'other'
 }
 

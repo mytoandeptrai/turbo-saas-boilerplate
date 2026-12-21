@@ -44,10 +44,69 @@ export class TransactionRepositoryImpl implements TransactionRepository {
     return this.#transactions.findOneBy({ idempotencyKey: key })
   }
 
-  async record({ costs, ...data }: NewTransaction): Promise<MpTransaction> {
+  findByBizTxId(bizTxId: string): Promise<MpTransaction | null> {
+    return this.#transactions.findOneBy({ bizTxId })
+  }
+
+  async businessTotals(
+    businessId: string,
+    kind?: string,
+  ): Promise<{ revenue: bigint; settled: number }> {
+    const query = this.#transactions
+      .createQueryBuilder('transaction')
+      .select('COALESCE(SUM(transaction.amount), 0)', 'revenue')
+      .addSelect('COUNT(*)::int', 'settled')
+      .where('transaction.businessId = :businessId', { businessId })
+      .andWhere("transaction.status = 'settled'")
+    if (kind) query.andWhere('transaction.kind = :kind', { kind })
+    const row = await query.getRawOne<{ revenue: string; settled: number }>()
+    return { revenue: BigInt(row?.revenue ?? 0), settled: row?.settled ?? 0 }
+  }
+
+  async businessTotalsBySa(
+    businessId: string,
+    kind?: string,
+  ): Promise<{ payTo: string; revenue: bigint; settled: number }[]> {
+    const query = this.#transactions
+      .createQueryBuilder('transaction')
+      .select('transaction.payTo', 'payTo')
+      .addSelect('COALESCE(SUM(transaction.amount), 0)', 'revenue')
+      .addSelect('COUNT(*)::int', 'settled')
+      .where('transaction.businessId = :businessId', { businessId })
+      .andWhere("transaction.status = 'settled'")
+      .groupBy('transaction.payTo')
+      .orderBy('transaction.payTo', 'ASC')
+    if (kind) query.andWhere('transaction.kind = :kind', { kind })
+    const rows = await query.getRawMany<{ payTo: string; revenue: string; settled: number }>()
+    return rows.map((row) => ({
+      payTo: row.payTo,
+      revenue: BigInt(row.revenue),
+      settled: row.settled,
+    }))
+  }
+
+  async record({ costs, productName, ...data }: NewTransaction): Promise<MpTransaction> {
     try {
       return await this.txHost.withTransaction(async () => {
-        const transaction = await this.#transactions.save(this.#transactions.create(data))
+        // Holds the product in place until commit. One removed meanwhile (a catalog
+        // replacement) must not lose the entry: it is kept unlinked, under its name.
+        const linked =
+          data.productId === null ||
+          (
+            await this.txHost.tx.query<unknown[]>(
+              `SELECT 1 FROM mp_products WHERE id = $1 FOR KEY SHARE`,
+              [data.productId],
+            )
+          ).length > 0
+        // Only a sale settled through Signet has a transfer to look for on chain
+        const reconcileStatus =
+          data.kind === 'api_call' && data.status === 'settled' && data.txHash ? 'pending' : null
+        const row = { ...data, reconcileStatus }
+        const transaction = await this.#transactions.save(
+          this.#transactions.create(
+            linked ? row : { ...row, productId: null, productName: productName ?? null },
+          ),
+        )
         if (costs.length > 0) {
           await this.txHost.tx
             .getRepository(MpCostEntry)
@@ -65,6 +124,8 @@ export class TransactionRepositoryImpl implements TransactionRepository {
     const base: FindOptionsWhere<MpTransaction> = {
       businessId: filter.businessId,
       payer: filter.payer,
+      // Addresses are hex, so the same wallet may arrive in another casing
+      payTo: filter.payTo ? ILike(escapeLike(filter.payTo)) : undefined,
       status: filter.status,
       kind: filter.kind,
       ...createdBetween(filter.from, filter.to),
@@ -79,6 +140,7 @@ export class TransactionRepositoryImpl implements TransactionRepository {
             ...(filter.payer === undefined ? [{ ...base, payer: like }] : []),
             { ...base, txHash: like },
             { ...base, product: { name: like } },
+            { ...base, productName: like },
           ]
         : base,
       relations: TRANSACTION_RELATIONS,
@@ -193,15 +255,21 @@ export class TransactionRepositoryImpl implements TransactionRepository {
 
   async marketActivity(
     from: Date,
+    kind?: string,
   ): Promise<{ transactions: number; volume: bigint; buyers: number }> {
-    const totals = await this.#transactions
+    const query = this.#transactions
       .createQueryBuilder('transaction')
       .select('COUNT(*)::int', 'transactions')
       .addSelect('SUM(transaction.amount)::bigint', 'volume')
       .addSelect('COUNT(DISTINCT transaction.payer)::int', 'buyers')
       .where("transaction.status = 'settled'")
       .andWhere('transaction.createdAt >= :from', { from })
-      .getRawOne<{ transactions: number; volume: string | null; buyers: number }>()
+    if (kind) query.andWhere('transaction.kind = :kind', { kind })
+    const totals = await query.getRawOne<{
+      transactions: number
+      volume: string | null
+      buyers: number
+    }>()
     return {
       transactions: totals?.transactions ?? 0,
       volume: BigInt(totals?.volume ?? 0),

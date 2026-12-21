@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common'
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
 
+import { RequiresFeature } from '@/app/features/requires-feature.decorator'
 import { ProductManagementService } from '@/modules/catalog/application/services/product-management.service'
 import {
   ManagedProductQueryDto,
@@ -27,6 +28,7 @@ import { RevalidateInterceptor } from '@/shared-kernel/infrastructure/intercepto
 @ApiBearerAuth()
 @Roles('ADMIN')
 @UseInterceptors(RevalidateInterceptor)
+@RequiresFeature('multiMerchant')
 @Controller('marketplace/admin/products')
 export class AdminProductController {
   constructor(private readonly products: ProductManagementService) {}

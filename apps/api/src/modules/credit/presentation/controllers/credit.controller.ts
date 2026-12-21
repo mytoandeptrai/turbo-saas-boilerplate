@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Post, UseInterceptors } from '@nestjs/common'
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
 
+import { RequiresFeature } from '@/app/features/requires-feature.decorator'
 import { CreditService } from '@/modules/credit/application/services/credit.service'
 import { TopUpDto } from '@/modules/credit/presentation/dtos/credit-request.dto'
 import {
@@ -16,6 +17,7 @@ import type { AuthUser } from '@/shared-kernel/infrastructure/types/auth-user'
 @ApiTags('marketplace-buyer')
 @ApiBearerAuth()
 @UseInterceptors(RevalidateInterceptor)
+@RequiresFeature('credits')
 @Controller('marketplace/credits')
 export class CreditController {
   constructor(private readonly credits: CreditService) {}

@@ -6,6 +6,7 @@ import { ProductViewAssembler } from '@/modules/catalog/application/services/pro
 import { Product } from '@/modules/catalog/domain/aggregates/product.aggregate'
 import { ProductStatus } from '@/modules/catalog/domain/enums/product-status.enum'
 
+import type { FeatureFlags } from '@/app/features/feature-flags.service'
 import type { ProductRepository } from '@/modules/catalog/application/ports/product.repository.port'
 import type { ProductProps } from '@/modules/catalog/domain/aggregates/product.aggregate'
 import type { MerchantPort } from '@/shared-kernel/application/ports/merchant.port'
@@ -79,6 +80,10 @@ describe('catalog service', () => {
       merchants as unknown as MerchantPort,
       sourcing as unknown as SourcingPort,
     ),
+    {
+      isEnabled: () => true,
+      hiddenProducts: () => ({ excludeTypes: [], excludeSources: [] }),
+    } as unknown as FeatureFlags,
   )
 
   beforeEach(() => {

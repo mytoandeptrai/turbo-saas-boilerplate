@@ -21,3 +21,9 @@ export function isUsdcAmount(value: string): boolean {
 export function bps(amount: bigint, basisPoints: number): bigint {
   return (amount * BigInt(basisPoints)) / 10_000n
 }
+
+/** Format base units as a decimal string without trailing zeros: 50000n → "0.05". */
+export function formatUsdc(amount: bigint): string {
+  const fraction = (amount % UNIT).toString().padStart(USDC_DECIMALS, '0').replace(/0+$/, '')
+  return fraction ? `${amount / UNIT}.${fraction}` : (amount / UNIT).toString()
+}

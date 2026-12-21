@@ -10,6 +10,8 @@ import { createClsConfig } from '@/app/config/cls.config'
 import { validateEnv } from '@/app/config/env.schema'
 import { DatabaseModule } from '@/app/database/database.module'
 import { DomainEventsModule } from '@/app/events/domain-events.module'
+import { FeatureGuard } from '@/app/features/feature.guard'
+import { FeaturesModule } from '@/app/features/features.module'
 import { AllExceptionsFilter } from '@/app/filters/all-exceptions.filter'
 import { ProblemDetailsFilter } from '@/app/filters/problem-details.filter'
 import { ThrottlerExceptionFilter } from '@/app/filters/throttler-exception.filter'
@@ -89,6 +91,8 @@ import type { NestModule, MiddlewareConsumer } from '@nestjs/common'
       ],
       inject: [ConfigService],
     }),
+    // Feature flags: hide capabilities that are out of scope for the current phase
+    FeaturesModule,
     HealthModule, // health check module
     AuditLogModule, // audit log module (global)
     // Business modules
@@ -99,7 +103,7 @@ import type { NestModule, MiddlewareConsumer } from '@nestjs/common'
     IdentityModule, // Identity module (user identity shared subdomain, @Global)
     OrderModule, // Order module (rich model DDD + 4 advanced HTTP features)
     // Agent data marketplace, one module per bounded context
-    PaymentModule, // Signet facilitator (@Global: FACILITATOR_PORT)
+    PaymentModule, // Signet (@Global: SIGNET_CLIENT, FACILITATOR_PORT, SECRET_CIPHER)
     MerchantModule, // businesses and smart accounts (@Global: MERCHANT_PORT)
     SourcingModule, // data providers and datasets (@Global: SOURCING_PORT)
     CatalogModule, // products and discovery (@Global: CATALOG_PORT)
@@ -112,7 +116,8 @@ import type { NestModule, MiddlewareConsumer } from '@nestjs/common'
     AnalyticsModule, // Analytics dashboard data endpoints
   ],
   providers: [
-    // Global guards (order matters: JWT first, then roles, then throttler)
+    // Global guards (order matters: feature flags, JWT, then roles, then throttler)
+    { provide: APP_GUARD, useClass: FeatureGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_GUARD, useClass: ThrottlerGuard },

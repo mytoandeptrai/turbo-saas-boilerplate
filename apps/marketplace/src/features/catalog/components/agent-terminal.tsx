@@ -29,7 +29,7 @@ export function AgentTerminal({
       key: 'discover',
       node: (
         <span className="text-muted-foreground">
-          GET /api/marketplace/products → {t('demoMatches', { count: products.length })}
+          GET /api/discovery → {t('demoMatches', { count: products.length })}
         </span>
       ),
     },
@@ -38,8 +38,7 @@ export function AgentTerminal({
         key: `${product.slug}-402`,
         node: (
           <>
-            GET /gateway/{product.slug}{' '}
-            <span className="text-amber-600 dark:text-amber-400">402</span>{' '}
+            GET /x402/{product.slug} <span className="text-amber-600 dark:text-amber-400">402</span>{' '}
             <span className="text-muted-foreground">{formatUsdc(product.price)}</span>
           </>
         ),

@@ -12,6 +12,10 @@ export interface ProductFilter {
   businessId?: string
   businessSlug?: string
   status?: string
+  /** Product types that are switched off */
+  excludeTypes?: string[]
+  /** Data source models that are switched off */
+  excludeSources?: string[]
   /** Only active products of active businesses */
   publicOnly?: boolean
 }
@@ -37,10 +41,14 @@ export interface ProductRepository {
   searchIds(filter: ProductFilter): Promise<string[]>
   count(filter: ProductFilter): Promise<number>
   /** Public products per category */
-  countByCategory(): Promise<{ category: string; count: number }[]>
+  countByCategory(filter?: ProductFilter): Promise<{ category: string; count: number }[]>
   /** Inserts a new product, or writes back the changes of a loaded one */
   save(product: Product): Promise<void>
   delete(id: string): Promise<void>
+  /** Makes concurrent catalog replacements of one business wait for each other */
+  lockCatalog(businessId: string): Promise<void>
+  /** Swaps the whole catalog of a business in one transaction; its transactions stay */
+  replaceAllOfBusiness(businessId: string, products: Product[]): Promise<void>
   /** Atomic; false when the product is gone or its tracked stock is too low */
   takeStock(productId: string, quantity: number): Promise<boolean>
 }

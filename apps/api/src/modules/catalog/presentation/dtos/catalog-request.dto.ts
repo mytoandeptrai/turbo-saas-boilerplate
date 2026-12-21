@@ -213,3 +213,11 @@ export class SetProductStatusDto {
   @IsInField(['active', 'hidden'])
   status: 'active' | 'hidden'
 }
+
+export class DiscoveryQueryDto {
+  @ApiPropertyOptional({ description: 'Matches the product id, name and description' })
+  @IsOptional()
+  @IsStringField()
+  @MaxLengthField(100)
+  q?: string
+}

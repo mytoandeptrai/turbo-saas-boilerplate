@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common'
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
 
+import { RequiresFeature } from '@/app/features/requires-feature.decorator'
 import { MerchantService } from '@/modules/merchant/application/services/merchant.service'
 import {
   AddSmartAccountDto,
@@ -42,6 +43,7 @@ export class SellerBusinessController {
     return { object: 'list', data: listings.map((listing) => BusinessDto.fromListing(listing)) }
   }
 
+  @RequiresFeature('multiMerchant')
   @Post()
   @ApiOperation({ summary: 'Register a business (pending admin approval)' })
   @ApiResponse({ status: 201, type: BusinessDto })
@@ -63,6 +65,7 @@ export class SellerBusinessController {
     return BusinessDto.fromDomain(await this.merchants.updateProfile(user, businessId, dto))
   }
 
+  @RequiresFeature('multiMerchant')
   @Post(':businessId/smart-accounts')
   @ApiOperation({ summary: 'Register a smart account on another network' })
   @ApiResponse({ status: 201, type: BusinessDto })

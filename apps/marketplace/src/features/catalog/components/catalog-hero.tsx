@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { useSyncExternalStore } from 'react'
 
 import { appPaths } from '@/config/app-paths'
+import { features } from '@/config/features'
 import { AgentTerminal } from '@/features/catalog/components/agent-terminal'
 import { CatalogTable } from '@/features/catalog/components/catalog-table'
 import { CopyBox } from '@/features/catalog/components/copy-box'
@@ -84,7 +85,9 @@ export function CatalogHero() {
             <Icon className="mt-0.5 size-5 shrink-0 text-signal" aria-hidden />
             <div className="space-y-1">
               <div className="font-medium">{t(`step${key}`)}</div>
-              <p className="text-sm text-muted-foreground">{t(`step${key}Hint`)}</p>
+              <p className="text-sm text-muted-foreground">
+                {key === 'Pay' && !features.credits ? t('stepPayHintUsdc') : t(`step${key}Hint`)}
+              </p>
             </div>
           </li>
         ))}

@@ -13,6 +13,8 @@ interface TransactionParties {
   idempotencyKey: string
   businessId: string
   productId: string | null
+  /** Kept on the entry when the product is removed while the sale is being recorded */
+  productName?: string
   kind: SaleKind
   /** Data source model of the product: A | B | C */
   source: string | null
@@ -47,8 +49,10 @@ export interface UnpaidAttempt extends TransactionParties {
 
 export interface RecordedTransaction {
   bizTxId: string
+  idempotencyKey: string
   productId: string | null
   kind: string
+  status: string
   payer: string
   amount: bigint
   creditsUsed: number
@@ -58,6 +62,8 @@ export interface RecordedTransaction {
 
 export interface LedgerPort {
   findByIdempotencyKey(key: string): Promise<RecordedTransaction | null>
+  /** Looks a payment up by its own reference, whatever idempotency key carried it */
+  findByBizTxId(bizTxId: string): Promise<RecordedTransaction | null>
   /** @throws DuplicateTransactionError when the payment was already recorded */
   recordSale(sale: SettledSale): Promise<RecordedTransaction>
   /** Best-effort audit row; a repeated attempt is ignored */

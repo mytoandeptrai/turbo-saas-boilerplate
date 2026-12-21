@@ -29,11 +29,16 @@ function toProductView(product: Product, business: MerchantSnapshot) {
     network: props.network,
     payTo: props.payTo,
     source: props.source,
+    tags: props.tags,
+    httpMethod: props.httpMethod,
+    dynamic: props.dynamic,
+    dynamicExamples: props.dynamicExamples,
     status: props.status as string,
     stock: props.stock,
     imageUrl: props.imageUrl,
     credits: props.credits,
     sample: (props.sample ?? null) as Record<string, unknown> | null,
+    // A dynamic product takes one more path segment: the caller's value
     endpoint: props.productType === 'api' ? `${DATA_GATEWAY_PATH}/${props.slug}` : null,
     business: {
       id: business.id,
@@ -62,7 +67,7 @@ export class ProductViewAssembler {
     })
   }
 
-  /** Owner/admin shape: adds the secret upstream configuration */
+  /** Owner/admin shape: adds the upstream configuration, without its credential */
   async toManaged(products: Product[]) {
     const [businesses, providers] = await Promise.all([
       this.#businessesOf(products),
@@ -79,6 +84,8 @@ export class ProductViewAssembler {
           apiSource: source
             ? {
                 upstreamUrl: source.upstreamUrl,
+                // The credential itself never leaves the backend
+                authHeader: source.authHeader,
                 providerName: provider?.name ?? null,
                 shareBps: source.shareBps ?? provider?.shareBps ?? null,
                 unitCost: source.unitCost.toString(),

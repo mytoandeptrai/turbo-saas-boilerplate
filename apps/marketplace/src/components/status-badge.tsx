@@ -4,6 +4,8 @@ import { Badge } from '@workspace/ui/components/badge'
 import { cn } from '@workspace/ui/lib/utils'
 import { useTranslations } from 'next-intl'
 
+import { features } from '@/config/features'
+
 const STATUS_STYLE: Record<string, string> = {
   active: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
   approved: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
@@ -34,7 +36,8 @@ export function StatusBadge({ status }: Readonly<{ status: string }>) {
 
 export function SourceBadge({ source }: Readonly<{ source: string | null }>) {
   const t = useTranslations('source')
-  if (!source) return null
+  // Every listing is first-party while third-party sourcing is switched off
+  if (!source || !features.sourcing) return null
   return (
     <Badge variant="outline" title={t(`${source}.hint`)}>
       {t(`${source}.label`)}

@@ -35,7 +35,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <SiteHeader />
               <main
                 id="main-content"
-                className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6"
+                className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6"
               >
                 {children}
               </main>

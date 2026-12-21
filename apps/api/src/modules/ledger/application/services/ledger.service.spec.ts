@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { LedgerService } from '@/modules/ledger/application/services/ledger.service'
 import { DuplicateTransactionError } from '@/shared-kernel/application/ports/ledger.port'
 
+import type { FeatureFlags } from '@/app/features/feature-flags.service'
 import type { SettingsRepository } from '@/modules/ledger/application/ports/settings.repository.port'
 import type {
   NewTransaction,
@@ -44,8 +45,9 @@ function setup() {
   const service = new LedgerService(
     transactions as unknown as TransactionRepository,
     settings as unknown as SettingsRepository,
-    {} as MerchantPort,
+    { findById: vi.fn().mockResolvedValue({ merchantId: 'm1' }) } as unknown as MerchantPort,
     {} as FacilitatorPort,
+    { isEnabled: () => true } as unknown as FeatureFlags,
   )
   return { service, transactions, recorded }
 }

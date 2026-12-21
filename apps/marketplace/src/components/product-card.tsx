@@ -33,7 +33,7 @@ function ApiCard({ product }: Readonly<{ product: Product }>) {
     <article className={CARD}>
       <div className="flex items-center gap-2 border-b bg-muted/40 px-4 py-2.5 font-mono text-xs">
         <span className="font-semibold text-signal">GET</span>
-        <span className="truncate text-muted-foreground">/gateway/{product.slug}</span>
+        <span className="truncate text-muted-foreground">/x402/{product.slug}</span>
         {stats.calls30d > 0 ? (
           <span
             className="ml-auto inline-flex shrink-0 items-center gap-1 text-signal"

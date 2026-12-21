@@ -70,7 +70,7 @@
     "password": "Password",
     "signingIn": "Signing in…",
     "signIn": "Sign in",
-    "demo": "Or use a demo account:",
+    "demo": "Or use a demo account",
     "demoAccount": {
       "buyer": "Buyer",
       "merchant": "Merchant",
@@ -157,7 +157,9 @@
     "calls30d": "calls · 30d",
     "buyers": "buyers",
     "lastCall": "Last call {when}",
-    "noCallsYet": "No paid calls yet"
+    "noCallsYet": "No paid calls yet",
+    "descriptionApis": "Data APIs that AI agents discover and pay for per call.",
+    "stepPayHintUsdc": "Sign the 402 challenge and pay in USDC on Base."
   },
   "product": {
     "tryInPlayground": "Call it in the playground",
@@ -280,7 +282,20 @@
       "order": "Order"
     },
     "cache": "Cache",
-    "credits": "{count, plural, one {# credit} other {# credits}}"
+    "credits": "{count, plural, one {# credit} other {# credits}}",
+    "payTo": "Receiving SA",
+    "reconcile": "Reconciliation",
+    "openExplorer": "Open on BaseScan",
+    "reconcileLabel": {
+      "pending": "Pending",
+      "matched": "Matched",
+      "missing_onchain": "Missing on-chain"
+    },
+    "reconcileHint": {
+      "pending": "Waiting for the transfer to show up in the SA transactions.",
+      "matched": "The transfer was found on the receiving SA.",
+      "missing_onchain": "No transfer found on the receiving SA 30 minutes after the sale."
+    }
   },
   "wallet": {
     "title": "Wallet",
@@ -338,6 +353,22 @@
       "other": "The gateway rejected the request."
     },
     "receipt": "Sandbox receipt (X-PAYMENT-RESPONSE)",
+    "value": "Path value",
+    "valueHint": "Appended to the endpoint. Examples: {examples}",
+    "valueRequired": "Appended to the endpoint.",
+    "simulate": "Simulate a failure",
+    "simulation": {
+      "none": "Nothing: normal call",
+      "upstream_error": "Data source failure",
+      "verify_failure": "Signet rejects the payment",
+      "settle_failure": "Signet fails to settle"
+    },
+    "simulationHint": {
+      "none": "The simulated Signet verifies and settles the test payment.",
+      "upstream_error": "The data source fails: the gateway answers 503 and nothing is settled.",
+      "verify_failure": "Sign again after choosing this: the payment is signed by a payer the mock Signet refuses.",
+      "settle_failure": "Sign again after choosing this: the payment verifies but the mock Signet cannot settle it."
+    },
     "sandbox": {
       "badge": "Sandbox",
       "title": "Test mode: no real money moves",
@@ -348,15 +379,26 @@
         "free": "Free to run as often as you like"
       }
     },
+    "flow": {
+      "title": "Who talks to whom",
+      "agent": "AI agent",
+      "gateway": "Marketplace gateway",
+      "signet": "Signet (simulated)",
+      "source": "Data source"
+    },
     "price": "Test price",
     "payer": "Paid by",
     "demoWallet": "Demo agent wallet",
+    "steps": "Steps",
+    "run": "Run",
+    "rerun": "Run again",
     "stepHint": {
       "challenge": "The gateway answers 402 with the price and where to pay.",
       "sign": "The demo wallet authorizes exactly that price. Still nothing is paid.",
       "paid": "The gateway verifies, fetches the data, then settles the test payment.",
       "replay": "Proves a payment cannot be charged twice."
     },
+    "emptyLogTitle": "Nothing sent yet",
     "creditPrice": "{count} credits",
     "ownCredits": "Your prepaid credits"
   },
@@ -369,7 +411,8 @@
       "products": "Products",
       "orders": "Orders",
       "transactions": "Transactions",
-      "business": "Business"
+      "business": "Business",
+      "settings": "Settings"
     },
     "notice": {
       "pending": "This business is waiting for marketplace approval. You can list products once it is approved.",
@@ -501,6 +544,144 @@
         "close": "Close",
         "importing": "Importing…",
         "import": "Import"
+      }
+    },
+    "settings": {
+      "shellDescription": "Connect a Signet business, upload its data APIs and follow its payments.",
+      "connectedTo": "Connected: {name}",
+      "notConnected": "No business connected",
+      "title": "Signet connection",
+      "description": "Paste the API key of one Signet business. Signet tells us the business and the wallets that receive its payments.",
+      "apiKey": "API key",
+      "apiKeyHint": "Stored encrypted and never shown again; only its last four characters are kept visible. One business can be connected at a time.",
+      "connect": "Connect",
+      "connecting": "Connecting…",
+      "connected": "Connected to {name}",
+      "business": "Business",
+      "businessId": "Signet business ID",
+      "merchantId": "Signet merchant ID",
+      "products": "Products",
+      "disconnect": "Disconnect",
+      "disconnectTitle": "Disconnect this business?",
+      "disconnectConfirm": "{name} is switched off here. Its products and transactions are kept, the products stay on sale, and its API key is kept encrypted so its SA transactions keep syncing.",
+      "disconnected": "Business disconnected",
+      "wallets": "Receiving wallets",
+      "walletsHint": "A product can only be paid to one of these wallets.",
+      "noWallets": "Wallets appear here once a business is connected.",
+      "connectFirst": "Connect a Signet business to upload products and see its transactions.",
+      "openSettings": "Open settings",
+      "showKey": "Show API key",
+      "hideKey": "Hide API key",
+      "howItWorks": "How it works",
+      "steps": {
+        "connect": {
+          "title": "Connect a business",
+          "hint": "Signet returns the business and the Base wallets that receive its payments."
+        },
+        "upload": {
+          "title": "Upload your data APIs",
+          "hint": "One CSV lists every product: its price, its receiving wallet and the upstream URL."
+        },
+        "sell": {
+          "title": "Agents pay per call",
+          "hint": "An agent finds the product, pays the 402 in USDC and gets your data. Failed upstream calls are not charged."
+        }
+      },
+      "statusConnected": "Connected",
+      "connectedHint": "Signet verifies and settles the payments of this business.",
+      "productsHint": "Data APIs in the catalog",
+      "revenue": "Revenue",
+      "revenueHint": "Settled USDC on Base",
+      "settled": "Settled payments",
+      "settledHint": "Paid calls that returned data",
+      "walletsStatHint": "Accepted in the pay_to column",
+      "details": "Connection details",
+      "detailsHint": "Identifiers reported by Signet for this connection.",
+      "encrypted": "Encrypted",
+      "nextSteps": "Next steps",
+      "nextStepsHint": "From a connected business to the first paid call.",
+      "next": {
+        "upload": {
+          "title": "Upload products",
+          "hint": "Replace the catalog of this business from a CSV file.",
+          "action": "Products"
+        },
+        "test": {
+          "title": "Run a paid call",
+          "hint": "Walk through 402, signing and settlement in the playground.",
+          "action": "Playground"
+        },
+        "track": {
+          "title": "Follow your revenue",
+          "hint": "Every settled payment is listed with its payer and transaction hash.",
+          "action": "Transactions"
+        }
+      }
+    },
+    "sheet": {
+      "hint": "A CSV upload replaces the whole catalog of {name}. Past transactions are kept.",
+      "search": "Search products",
+      "allStatuses": "All statuses",
+      "uploadCsv": "Upload CSV",
+      "empty": "No products yet. Upload a CSV to list data APIs.",
+      "columns": {
+        "product": "Product",
+        "category": "Category and tags",
+        "price": "Price per call",
+        "payTo": "Pay to",
+        "upstream": "Upstream",
+        "status": "Status",
+        "auth": "Auth header: {header}",
+        "dynamic": "Dynamic"
+      },
+      "upload": {
+        "title": "Upload products",
+        "description": "The valid rows become the whole catalog of {name}. Rows with errors are reported and skipped.",
+        "file": "CSV file",
+        "useSample": "Use a sample",
+        "content": "CSV content",
+        "accepted": "{count, plural, one {# product is} other {# products are}} now the catalog.",
+        "untouched": "No row was valid, so the catalog was left untouched.",
+        "rejected": "{count, plural, one {# row was} other {# rows were}} rejected:",
+        "rowIssue": "Row {row}",
+        "close": "Close",
+        "uploading": "Uploading…",
+        "submit": "Upload and replace"
+      }
+    },
+    "revenue": {
+      "business": "Connected business",
+      "total": "Total revenue",
+      "totalHint": "Settled USDC payments on Base",
+      "settled": "Settled payments",
+      "settledHint": "Calls that failed upstream are not charged",
+      "search": "Search payer, tx hash or product",
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "empty": "No transactions yet.",
+      "wallet": "Receiving SA",
+      "allWallets": "All SAs",
+      "bySa": "Revenue by receiving SA",
+      "saSettled": "{count, plural, one {# settled payment} other {# settled payments}}",
+      "sync": {
+        "lastSynced": "SA transactions last synced: {time}",
+        "never": "SA transactions have not been synced yet.",
+        "now": "Sync now",
+        "running": "Syncing…",
+        "done": "SA transactions synced",
+        "failed": "Sync failed",
+        "error": "The latest sync failed: {reason}. Reconciliation may be out of date."
+      },
+      "incoming": {
+        "title": "Money received outside the Marketplace",
+        "description": "Transfers to your SAs that no Marketplace sale explains.",
+        "summary": "{count, plural, one {# transfer} other {# transfers}}, {amount} in total, that no Marketplace sale explains.",
+        "empty": "No unknown incoming transfers.",
+        "time": "Time",
+        "sa": "Receiving SA",
+        "from": "From",
+        "amount": "Amount",
+        "txHash": "Tx hash"
       }
     }
   },
@@ -675,7 +856,10 @@
     "pay": "Run test payment ({price})",
     "priceChanged": "The price changed to {price}. Reopen this dialog to test the new price.",
     "signInToPay": "Sign in to run a test payment",
-    "sandbox": "Sandbox"
+    "sandbox": "Sandbox",
+    "value": "Path value",
+    "check": "Check price",
+    "valueNeeded": "Enter a path value, then check the price."
   },
   "footer": {
     "label": "Footer",

@@ -1,7 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common'
 
+import { FeatureFlags } from '@/app/features/feature-flags.service'
 import { SETTINGS_REPOSITORY } from '@/modules/ledger/application/ports/settings.repository.port'
 import { TRANSACTION_REPOSITORY } from '@/modules/ledger/application/ports/transaction.repository.port'
+import { canonicalWallet } from '@/modules/ledger/application/services/sa-sync.service'
 import { accountCreditCall, accountSale } from '@/modules/ledger/domain/accounting'
 import { toPageRequest } from '@/shared-kernel/application/pagination'
 import { FACILITATOR_PORT } from '@/shared-kernel/application/ports/facilitator.port'
@@ -40,9 +42,10 @@ const toTransactionView = (transaction: TransactionWithRelations) => ({
   status: transaction.status,
   cacheHit: transaction.cacheHit,
   txHash: transaction.txHash,
+  reconcileStatus: transaction.reconcileStatus,
   failureReason: transaction.failureReason,
   businessName: transaction.business.name,
-  productName: transaction.product?.name ?? null,
+  productName: transaction.product?.name ?? transaction.productName,
   productSlug: transaction.product?.slug ?? null,
   costs: transaction.costEntries.map((entry) => ({
     kind: entry.kind,
@@ -53,8 +56,10 @@ const toTransactionView = (transaction: TransactionWithRelations) => ({
 
 const toRecorded = (transaction: MpTransaction): RecordedTransaction => ({
   bizTxId: transaction.bizTxId,
+  idempotencyKey: transaction.idempotencyKey,
   productId: transaction.productId,
   kind: transaction.kind,
+  status: transaction.status,
   payer: transaction.payer,
   amount: transaction.amount,
   creditsUsed: transaction.creditsUsed,
@@ -69,6 +74,8 @@ const toRecorded = (transaction: MpTransaction): RecordedTransaction => ({
 export interface TransactionListQuery {
   status?: string
   kind?: string
+  /** Receiving wallet (SA) */
+  payTo?: string
   q?: string
   /** Inclusive, ISO 8601 */
   from?: string
@@ -81,6 +88,7 @@ export interface TransactionListQuery {
 const toFilter = (query: TransactionListQuery): TransactionFilter => ({
   status: query.status,
   kind: query.kind,
+  payTo: query.payTo,
   q: query.q?.trim() || undefined,
   from: query.from ? new Date(query.from) : undefined,
   to: query.to ? new Date(query.to) : undefined,
@@ -94,12 +102,23 @@ export class LedgerService implements LedgerPort {
     @Inject(SETTINGS_REPOSITORY) private readonly settings: SettingsRepository,
     @Inject(MERCHANT_PORT) private readonly merchants: MerchantPort,
     @Inject(FACILITATOR_PORT) private readonly facilitator: FacilitatorPort,
+    private readonly features: FeatureFlags,
   ) {}
+
+  /** While goods and credits are switched off, a business only shows its data calls */
+  #onlyDataCalls(): boolean {
+    return !this.features.isEnabled('ecommerce') && !this.features.isEnabled('credits')
+  }
 
   // ----- LEDGER_PORT -----
 
   async findByIdempotencyKey(key: string): Promise<RecordedTransaction | null> {
     const transaction = await this.transactions.findByIdempotencyKey(key)
+    return transaction ? toRecorded(transaction) : null
+  }
+
+  async findByBizTxId(bizTxId: string): Promise<RecordedTransaction | null> {
+    const transaction = await this.transactions.findByBizTxId(bizTxId)
     return transaction ? toRecorded(transaction) : null
   }
 
@@ -118,10 +137,12 @@ export class LedgerService implements LedgerPort {
       : accountSale({ ...input, amount: sale.price }, fees)
 
     const transaction = await this.transactions.record({
+      merchantId: await this.#merchantOf(sale.businessId),
       bizTxId: sale.bizTxId,
       idempotencyKey: sale.idempotencyKey,
       businessId: sale.businessId,
       productId: sale.productId,
+      productName: sale.productName,
       orderId: sale.orderId,
       kind: sale.kind,
       source: sale.source,
@@ -150,6 +171,7 @@ export class LedgerService implements LedgerPort {
     try {
       await this.transactions.record({
         ...attempt,
+        merchantId: await this.#merchantOf(attempt.businessId),
         orderId: null,
         amount: 0n,
         creditsUsed: 0,
@@ -164,6 +186,13 @@ export class LedgerService implements LedgerPort {
     }
   }
 
+  /** Every transaction carries the tenant of its business */
+  async #merchantOf(businessId: string): Promise<string> {
+    const business = await this.merchants.findById(businessId)
+    if (!business) throw new Error(`Business ${businessId} not found`)
+    return business.merchantId
+  }
+
   // ----- Queries -----
 
   listPaidBy(user: AuthUser, query: TransactionListQuery = {}) {
@@ -171,8 +200,35 @@ export class LedgerService implements LedgerPort {
   }
 
   async listOfBusiness(user: AuthUser, businessId: string, query: TransactionListQuery = {}) {
+    const business = await this.merchants.requireManagedBy(user, businessId)
+    const filter = toFilter(query)
+    if (this.#onlyDataCalls()) filter.kind = 'api_call'
+    return this.#list({
+      ...filter,
+      businessId,
+      payTo: canonicalWallet(business.wallets, query.payTo),
+    })
+  }
+
+  /** What the business has earned so far: the sum of its settled payments */
+  async revenueOfBusiness(user: AuthUser, businessId: string) {
     await this.merchants.requireManagedBy(user, businessId)
-    return this.#list({ ...toFilter(query), businessId })
+    const kind = this.#onlyDataCalls() ? 'api_call' : undefined
+    const [{ revenue, settled }, bySa] = await Promise.all([
+      this.transactions.businessTotals(businessId, kind),
+      this.transactions.businessTotalsBySa(businessId, kind),
+    ])
+    return {
+      businessId,
+      currency: 'USDC',
+      revenue: revenue.toString(),
+      settled,
+      bySa: bySa.map((row) => ({
+        payTo: row.payTo,
+        revenue: row.revenue.toString(),
+        settled: row.settled,
+      })),
+    }
   }
 
   listAll(query: TransactionListQuery & { businessId?: string } = {}) {

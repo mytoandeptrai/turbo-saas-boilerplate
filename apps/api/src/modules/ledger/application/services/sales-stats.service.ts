@@ -29,8 +29,8 @@ export class SalesStatsService implements SalesStatsPort {
     return this.transactions.settledCounts(productIds, from)
   }
 
-  marketActivity(from: Date): Promise<MarketActivity> {
-    return this.transactions.marketActivity(from)
+  marketActivity(from: Date, kind?: string): Promise<MarketActivity> {
+    return this.transactions.marketActivity(from, kind)
   }
 
   async listRecentCalls(filter: { productId?: string; limit: number }): Promise<RecentCall[]> {

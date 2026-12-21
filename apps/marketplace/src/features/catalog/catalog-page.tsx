@@ -18,17 +18,22 @@ import { ProductGrid } from '@/components/product-card'
 import { QueryState } from '@/components/query-state'
 import { TablePageHeader } from '@/components/table-page-header'
 import { TablePagination, getTotalPages } from '@/components/table-pagination'
+import { features } from '@/config/features'
 import { CatalogTable } from '@/features/catalog/components/catalog-table'
 import { $api } from '@/lib/api'
 
-const TYPES = ['ecommerce', 'api', 'prepaid_package'] as const
+const ALL_TYPES = ['ecommerce', 'api', 'prepaid_package'] as const
+/** Product types of switched-off features are neither offered nor accepted from the URL */
+const TYPES = ALL_TYPES.filter(
+  (type) => type === 'api' || (type === 'ecommerce' ? features.ecommerce : features.credits),
+)
 const SOURCES = ['A', 'B', 'C'] as const
 const SORTS = ['newest', 'popular', 'price_asc', 'price_desc'] as const
 const VIEWS = [
   { key: 'grid', icon: LayoutGridIcon },
   { key: 'table', icon: TableIcon },
 ] as const
-type ProductType = (typeof TYPES)[number]
+type ProductType = (typeof ALL_TYPES)[number]
 type Source = (typeof SOURCES)[number]
 
 /** Select value standing for "no filter"; never sent to the API */
@@ -46,7 +51,7 @@ function Catalog() {
 
   const q = params.get('q') ?? ''
   const productType = oneOf<ProductType>(TYPES, params.get('type'))
-  const source = oneOf<Source>(SOURCES, params.get('source'))
+  const source = features.sourcing ? oneOf<Source>(SOURCES, params.get('source')) : undefined
   const sort = oneOf(SORTS, params.get('sort')) ?? 'newest'
   const view = params.get('view') === 'table' ? 'table' : 'grid'
   const category = params.get('category') ?? ''
@@ -95,13 +100,22 @@ function Catalog() {
   ]
   const sourceItems = [
     { label: t('allSources'), value: ALL },
-    ...SOURCES.map((value) => ({ label: t(`sourceOption.${value}`), value: value as string })),
+    ...SOURCES.map((value) => ({
+      label: t(`sourceOption.${value}`),
+      value: value as string,
+    })),
   ]
-  const sortItems = SORTS.map((value) => ({ label: t(`sortOption.${value}`), value }))
+  const sortItems = SORTS.map((value) => ({
+    label: t(`sortOption.${value}`),
+    value,
+  }))
 
   return (
     <>
-      <TablePageHeader title={t('title')} description={t('description')} />
+      <TablePageHeader
+        title={t('title')}
+        description={ONLY_DATA_APIS ? t('descriptionApis') : t('description')}
+      />
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-56 flex-1">
           <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -130,23 +144,25 @@ function Catalog() {
             ))}
           </SelectContent>
         </Select>
-        <Select
-          items={sourceItems}
-          value={source ?? ALL}
-          disabled={Boolean(productType) && productType !== 'api'}
-          onValueChange={(value) => update({ source: toParam(value) })}
-        >
-          <SelectTrigger className="w-[220px]" aria-label={t('dataSource')}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {sourceItems.map((item) => (
-              <SelectItem key={item.value} value={item.value}>
-                {item.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        {features.sourcing ? (
+          <Select
+            items={sourceItems}
+            value={source ?? ALL}
+            disabled={Boolean(productType) && productType !== 'api'}
+            onValueChange={(value) => update({ source: toParam(value) })}
+          >
+            <SelectTrigger className="w-[220px]" aria-label={t('dataSource')}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {sourceItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : null}
         <Select
           items={sortItems}
           value={sort}
@@ -167,19 +183,28 @@ function Catalog() {
         </Select>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="group" aria-label={t('productType')} className="flex flex-wrap gap-2">
-          {([undefined, ...TYPES] as const).map((type) => (
-            <Button
-              key={type ?? 'all'}
-              size="sm"
-              variant={productType === type ? 'default' : 'outline'}
-              aria-pressed={productType === type}
-              onClick={() => update({ type, source: type && type !== 'api' ? undefined : source })}
-            >
-              {type ? t(`type.${type}`) : t('allTypes')}
-            </Button>
-          ))}
-        </div>
+        {ONLY_DATA_APIS ? (
+          <span />
+        ) : (
+          <div role="group" aria-label={t('productType')} className="flex flex-wrap gap-2">
+            {[undefined, ...TYPES].map((type) => (
+              <Button
+                key={type ?? 'all'}
+                size="sm"
+                variant={productType === type ? 'default' : 'outline'}
+                aria-pressed={productType === type}
+                onClick={() =>
+                  update({
+                    type,
+                    source: type && type !== 'api' ? undefined : source,
+                  })
+                }
+              >
+                {type ? t(`type.${type}`) : t('allTypes')}
+              </Button>
+            ))}
+          </div>
+        )}
         <div role="group" aria-label={t('view')} className="flex gap-1">
           {VIEWS.map(({ key, icon: Icon }) => (
             <Button
@@ -189,7 +214,12 @@ function Catalog() {
               aria-pressed={view === key}
               aria-label={t(`viewOption.${key}`)}
               title={t(`viewOption.${key}`)}
-              onClick={() => update({ view: key === 'grid' ? undefined : key, page: String(page) })}
+              onClick={() =>
+                update({
+                  view: key === 'grid' ? undefined : key,
+                  page: String(page),
+                })
+              }
             >
               <Icon />
             </Button>
@@ -219,6 +249,8 @@ function Catalog() {
     </>
   )
 }
+
+const ONLY_DATA_APIS = !features.ecommerce && !features.credits
 
 export function CatalogPage() {
   return (
