@@ -8,10 +8,10 @@ import {
   SelectValue,
 } from '@workspace/ui/components/select'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
 
 import { TablePageHeader } from '@/components/table-page-header'
 import { MerchantsTable } from '@/features/admin/components/merchants-table'
+import { oneOf, useUrlFilters } from '@/hooks/use-url-filters'
 import { $api } from '@/lib/api'
 
 const STATUSES = ['pending', 'active', 'suspended'] as const
@@ -22,7 +22,8 @@ export function AdminMerchantsPage() {
   const tn = useTranslations('admin.nav')
   const ts = useTranslations('status')
   const tc = useTranslations('common')
-  const [status, setStatus] = useState<StatusFilter>('all')
+  const { params, update } = useUrlFilters()
+  const status: StatusFilter = oneOf(STATUSES, params.get('status')) ?? 'all'
 
   const { data, isLoading } = $api.useQuery('get', '/api/marketplace/admin/businesses', {
     params: { query: status === 'all' ? {} : { status } },
@@ -45,7 +46,9 @@ export function AdminMerchantsPage() {
           <Select
             items={statusItems}
             value={status}
-            onValueChange={(value) => setStatus((value as StatusFilter | null) ?? 'all')}
+            onValueChange={(value) =>
+              update({ status: value && value !== 'all' ? String(value) : undefined })
+            }
           >
             <SelectTrigger className="w-[180px]" aria-label={t('filter')}>
               <SelectValue />

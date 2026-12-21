@@ -9,12 +9,12 @@ import {
   CardTitle,
 } from '@workspace/ui/components/card'
 import { useFormatter, useTranslations } from 'next-intl'
-import { useState } from 'react'
 
 import { QueryState } from '@/components/query-state'
 import { StatCard } from '@/components/stat-card'
 import { TrendChart } from '@/components/trend-chart'
 import { BusinessReportTable, SourceReportTable } from '@/features/admin/components/report-tables'
+import { useUrlFilters } from '@/hooks/use-url-filters'
 import { $api } from '@/lib/api'
 import { formatBps, formatUsdc, toNumber } from '@/lib/format'
 
@@ -23,7 +23,8 @@ const RANGES = [7, 30, 90] as const
 export function AdminReportPage() {
   const t = useTranslations('admin.report')
   const format = useFormatter()
-  const [days, setDays] = useState<(typeof RANGES)[number]>(30)
+  const { params, update } = useUrlFilters()
+  const days = RANGES.find((range) => String(range) === params.get('days')) ?? 30
   const query = $api.useQuery('get', '/api/marketplace/admin/report', {
     params: { query: { days } },
   })
@@ -38,7 +39,7 @@ export function AdminReportPage() {
             size="sm"
             variant={range === days ? 'default' : 'outline'}
             aria-pressed={range === days}
-            onClick={() => setDays(range)}
+            onClick={() => update({ days: range === 30 ? undefined : String(range) })}
           >
             {t('days', { days: range })}
           </Button>

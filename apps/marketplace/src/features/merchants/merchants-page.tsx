@@ -4,17 +4,16 @@ import { Badge } from '@workspace/ui/components/badge'
 import { Input } from '@workspace/ui/components/input'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
-import { useDeferredValue, useState } from 'react'
 
 import { QueryState } from '@/components/query-state'
 import { TablePageHeader } from '@/components/table-page-header'
 import { appPaths } from '@/config/app-paths'
+import { useUrlFilters } from '@/hooks/use-url-filters'
 import { $api } from '@/lib/api'
 
 export function MerchantsPage() {
   const t = useTranslations('merchants')
-  const [search, setSearch] = useState('')
-  const q = useDeferredValue(search.trim())
+  const { q, search, setSearch } = useUrlFilters()
   const query = $api.useQuery('get', '/api/marketplace/businesses', {
     params: { query: q ? { q } : {} },
   })
