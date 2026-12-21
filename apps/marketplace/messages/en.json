@@ -312,8 +312,8 @@
     "product": "Data API",
     "scheme": "Pay with",
     "schemeHint": {
-      "exact": "A USDC transfer is settled for this call.",
-      "credit": "Prepaid credits are deducted; no transfer happens."
+      "exact": "A test USDC payment from the demo wallet is settled in the sandbox.",
+      "credit": "Prepaid test credits are deducted instead; no transfer happens."
     },
     "schemeOption": {
       "exact": "USDC",

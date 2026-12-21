@@ -312,8 +312,8 @@
     "product": "API dữ liệu",
     "scheme": "Trả bằng",
     "schemeHint": {
-      "exact": "Một khoản chuyển USDC được quyết toán cho lượt gọi này.",
-      "credit": "Trừ credit trả trước, không phát sinh chuyển khoản."
+      "exact": "Một khoản USDC thử từ ví demo được quyết toán trong sandbox.",
+      "credit": "Trừ credit thử đã nạp trước; không có chuyển tiền nào."
     },
     "schemeOption": {
       "exact": "USDC",
