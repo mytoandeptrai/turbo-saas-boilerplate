@@ -94,23 +94,27 @@ export function ProductFormDialog({
   const update = api.useMutation('patch', '/api/marketplace/seller/products/{productId}')
   const pending = create.isPending || update.isPending
 
-  const isApi = form.productType === 'api'
-  const sharedFields = {
-    name: form.name,
-    description: form.description,
-    category: optionalText(form.category),
-    price: form.price,
-    imageUrl: optionalText(form.imageUrl),
-    stock: form.productType === 'ecommerce' ? optionalInt(form.stock) : undefined,
-    credits: form.productType === 'ecommerce' ? undefined : optionalInt(form.credits),
-    upstreamUrl: isApi ? optionalText(form.upstreamUrl) : undefined,
-    cacheTtl: isApi ? optionalInt(form.cacheTtl) : undefined,
-    cost: isApi && form.source !== 'C' ? optionalText(form.cost) : undefined,
-    shareBps:
-      isApi && form.source === 'C' && form.sharePercent.trim() !== ''
-        ? Math.round(Number(form.sharePercent) * 100)
-        : undefined,
+  const fieldsOf = (state: FormState) => {
+    const isApi = state.productType === 'api'
+    return {
+      name: state.name,
+      description: state.description,
+      category: optionalText(state.category),
+      price: state.price,
+      imageUrl: optionalText(state.imageUrl),
+      stock: state.productType === 'ecommerce' ? optionalInt(state.stock) : undefined,
+      credits: state.productType === 'ecommerce' ? undefined : optionalInt(state.credits),
+      upstreamUrl: isApi ? optionalText(state.upstreamUrl) : undefined,
+      cacheTtl: isApi ? optionalInt(state.cacheTtl) : undefined,
+      cost: isApi && state.source !== 'C' ? optionalText(state.cost) : undefined,
+      shareBps:
+        isApi && state.source === 'C' && state.sharePercent.trim() !== ''
+          ? Math.round(Number(state.sharePercent) * 100)
+          : undefined,
+    }
   }
+  const isApi = form.productType === 'api'
+  const sharedFields = fieldsOf(form)
 
   const handlers = {
     onSuccess: () => {
@@ -123,11 +127,17 @@ export function ProductFormDialog({
 
   const submit = () => {
     if (product) {
+      const initial = fieldsOf(initialState(product))
       update.mutate(
         {
           params: { path: { productId: product.id } },
           body: {
-            ...sharedFields,
+            // Send only what the seller changed, so an edit never overwrites stock sold meanwhile
+            ...Object.fromEntries(
+              Object.entries(sharedFields).filter(
+                ([key, value]) => value !== (initial as Record<string, unknown>)[key],
+              ),
+            ),
             // A product hidden by an admin keeps that status; only the admin can restore it
             status: product.status === 'hidden' ? undefined : form.status,
           },
