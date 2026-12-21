@@ -1,5 +1,5 @@
-import { CatalogPage } from '@/features/catalog/catalog-page'
+import { CatalogHero } from '@/features/catalog/components/catalog-hero'
 
 export default function Page() {
-  return <CatalogPage />
+  return <CatalogHero />
 }

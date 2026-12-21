@@ -27,7 +27,7 @@ export function SiteHeader() {
   const cartCount = useCart().reduce((sum, line) => sum + line.quantity, 0)
 
   const links = [
-    { href: appPaths.home.href, label: t('catalog'), show: true },
+    { href: appPaths.catalog.href, label: t('catalog'), show: true },
     { href: appPaths.merchants.href, label: t('merchants'), show: features.multiMerchant },
     { href: appPaths.playground.href, label: t('playground'), show: true },
     { href: appPaths.orders.href, label: t('orders'), show: Boolean(user) && features.ecommerce },

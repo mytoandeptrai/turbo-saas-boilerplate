@@ -19,7 +19,6 @@ import { QueryState } from '@/components/query-state'
 import { TablePageHeader } from '@/components/table-page-header'
 import { TablePagination, getTotalPages } from '@/components/table-pagination'
 import { features } from '@/config/features'
-import { CatalogHero } from '@/features/catalog/components/catalog-hero'
 import { CatalogTable } from '@/features/catalog/components/catalog-table'
 import { $api } from '@/lib/api'
 
@@ -113,7 +112,6 @@ function Catalog() {
 
   return (
     <>
-      {params.size === 0 ? <CatalogHero /> : null}
       <TablePageHeader
         title={t('title')}
         description={ONLY_DATA_APIS ? t('descriptionApis') : t('description')}

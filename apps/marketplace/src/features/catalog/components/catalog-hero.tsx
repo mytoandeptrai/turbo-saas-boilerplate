@@ -32,7 +32,7 @@ function useOrigin() {
   )
 }
 
-/** Landing section of the catalog: the pitch, a replayed agent run, live figures and the busiest APIs */
+/** Home page: the pitch, a replayed agent run, live figures and the busiest APIs */
 export function CatalogHero() {
   const t = useTranslations('catalog')
   const origin = useOrigin()
@@ -60,7 +60,7 @@ export function CatalogHero() {
                 <ArrowRightIcon />
               </Link>
               <Link
-                href={appPaths.home.getHref({ type: 'api', sort: 'popular', view: 'table' })}
+                href={appPaths.catalog.getHref({ type: 'api', sort: 'popular', view: 'table' })}
                 className={buttonVariants({ size: 'lg', variant: 'outline' })}
               >
                 {t('heroCtaSecondary')}
@@ -101,7 +101,7 @@ export function CatalogHero() {
               <p className="text-sm text-muted-foreground">{t('topApisHint')}</p>
             </div>
             <Link
-              href={appPaths.home.getHref({ type: 'api', sort: 'popular', view: 'table' })}
+              href={appPaths.catalog.getHref({ type: 'api', sort: 'popular', view: 'table' })}
               className={cn(buttonVariants({ variant: 'link' }), 'h-auto p-0')}
             >
               {t('viewAllApis')}

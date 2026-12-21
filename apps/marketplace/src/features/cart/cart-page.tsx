@@ -24,7 +24,7 @@ export function CartPage() {
         <div className="grid place-items-center gap-3 rounded-md border border-dashed p-12 text-sm text-muted-foreground">
           {t('empty')}
           <Link
-            href={appPaths.home.getHref({ type: 'ecommerce' })}
+            href={appPaths.catalog.getHref({ type: 'ecommerce' })}
             className={buttonVariants({ variant: 'outline' })}
           >
             {t('browse')}
