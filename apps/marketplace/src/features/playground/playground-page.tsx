@@ -328,11 +328,17 @@ function Playground() {
                 <dl className="grid gap-1.5 rounded-md border border-dashed p-3 text-sm">
                   <div className="flex items-center justify-between gap-3">
                     <dt className="text-muted-foreground">{t('price')}</dt>
-                    <dd className="font-medium">{formatUsdc(product.price)}</dd>
+                    <dd className="font-medium">
+                      {scheme === 'credit'
+                        ? t('creditPrice', { count: product.credits ?? 0 })
+                        : formatUsdc(product.price)}
+                    </dd>
                   </div>
                   <div className="flex items-center justify-between gap-3">
                     <dt className="text-muted-foreground">{t('payer')}</dt>
-                    <dd className="font-medium">{t('demoWallet')}</dd>
+                    <dd className="font-medium">
+                      {scheme === 'credit' ? t('ownCredits') : t('demoWallet')}
+                    </dd>
                   </div>
                 </dl>
                 <Field className="gap-1.5">
@@ -413,9 +419,13 @@ function Playground() {
                         if (!payment) return
                         setConfirm({
                           title: tf('paidRequest.title'),
-                          description: tf('paidRequest.description', {
-                            name: product.name,
-                          }),
+                          description:
+                            scheme === 'credit'
+                              ? tf('paidRequest.descriptionCredit', {
+                                  name: product.name,
+                                  count: product.credits ?? 0,
+                                })
+                              : tf('paidRequest.description', { name: product.name }),
                           confirmLabel: tf('paidRequest.confirm'),
                           onConfirm: (close) =>
                             void run('paid', async () => {
