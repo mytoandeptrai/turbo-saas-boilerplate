@@ -171,6 +171,8 @@ export function TryIt({
                   value={value}
                   onChange={(event) => {
                     setValue(event.target.value)
+                    // A payment signed for another value must not answer this one
+                    pending.current = null
                     setResult(null)
                   }}
                 />
