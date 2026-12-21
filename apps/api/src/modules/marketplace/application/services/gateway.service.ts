@@ -354,10 +354,10 @@ export class GatewayService {
     if (!source) throw new Error('Product has no data source')
     if (source.provider?.status === 'suspended') throw new Error('Data provider is suspended')
 
-    const parameters = Object.entries(query)
-      .toSorted(([a], [b]) => a.localeCompare(b))
-      .map(([key, value]) => `${key}=${value}`)
-      .join('&')
+    // Encoded so a value containing "&" or "=" cannot collide with another query
+    const parameters = new URLSearchParams(
+      Object.entries(query).toSorted(([a], [b]) => a.localeCompare(b)),
+    ).toString()
     const key = `mp:data:${product.slug}:${parameters}`
 
     if (source.cacheTtl > 0) {
