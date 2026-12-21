@@ -221,6 +221,10 @@ export class ProductRepositoryImpl implements ProductRepository {
   /** Transactions of a removed product keep their row and its name, and lose the product link */
   async #remove(ids: string[]): Promise<void> {
     if (ids.length === 0) return
+    // Waits for sales being recorded against these products, so their names are copied too
+    await this.txHost.tx.query(`SELECT id FROM mp_products WHERE id = ANY($1::uuid[]) FOR UPDATE`, [
+      ids,
+    ])
     await this.txHost.tx.query(
       `UPDATE mp_transactions AS t SET product_name = p.name
        FROM mp_products AS p
