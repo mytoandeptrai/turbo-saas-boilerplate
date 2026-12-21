@@ -160,7 +160,12 @@ export class LinkHeaderInterceptor implements NestInterceptor {
       }
 
       // Current page
-      const selfUrl = this.buildUrl(baseUrl, request.query, { page })
+      // An unpaginated request stays unpaginated: adding a page would truncate it
+      const selfUrl = this.buildUrl(
+        baseUrl,
+        request.query,
+        request.query.page === undefined ? {} : { page },
+      )
       links.push(`<${selfUrl}>; rel="self"`)
 
       // Next page
