@@ -12,11 +12,14 @@ import {
 import { useTranslations } from 'next-intl'
 import { useDeferredValue, useState } from 'react'
 
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { ManagedProductsTable } from '@/components/managed-products-table'
 import { TablePageHeader } from '@/components/table-page-header'
 import { TablePagination } from '@/components/table-pagination'
 import { useSetProductStatus } from '@/features/admin/hooks/use-set-product-status'
 import { $api } from '@/lib/api'
+
+import type { ConfirmAction } from '@/components/confirm-dialog'
 
 const PAGE_SIZE = 20
 const TYPES = ['ecommerce', 'api', 'prepaid_package'] as const
@@ -27,6 +30,8 @@ export function AdminProductsPage() {
   const tn = useTranslations('admin.nav')
   const tt = useTranslations('productTable')
   const tc = useTranslations('common')
+  const tf = useTranslations('confirm')
+  const [confirm, setConfirm] = useState<ConfirmAction | null>(null)
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [productType, setProductType] = useState<TypeFilter>('all')
@@ -110,12 +115,20 @@ export function AdminProductsPage() {
               size="sm"
               variant={next === 'hidden' ? 'destructive' : 'outline'}
               disabled={setStatus.isPending}
-              onClick={() =>
-                setStatus.mutate({
-                  params: { path: { id: product.id } },
-                  body: { status: next },
+              onClick={() => {
+                const key = next === 'hidden' ? 'hideProduct' : 'restoreProduct'
+                setConfirm({
+                  title: tf(`${key}.title`),
+                  description: tf(`${key}.description`, { name: product.name }),
+                  confirmLabel: next === 'hidden' ? t('hide') : t('restore'),
+                  destructive: next === 'hidden',
+                  onConfirm: (close) =>
+                    setStatus.mutate(
+                      { params: { path: { id: product.id } }, body: { status: next } },
+                      { onSuccess: close },
+                    ),
                 })
-              }
+              }}
             >
               {next === 'hidden' ? t('hide') : t('restore')}
             </Button>
@@ -124,6 +137,12 @@ export function AdminProductsPage() {
       />
 
       <TablePagination page={page} totalPages={totalPages} onPageChange={setPage} />
+
+      <ConfirmDialog
+        action={confirm}
+        pending={setStatus.isPending}
+        onClose={() => setConfirm(null)}
+      />
     </div>
   )
 }

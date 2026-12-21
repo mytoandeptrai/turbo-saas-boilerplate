@@ -188,8 +188,9 @@ export function SellerProductsPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t('keep')}</AlertDialogCancel>
+            <AlertDialogCancel disabled={remove.isPending}>{t('keep')}</AlertDialogCancel>
             <AlertDialogAction
+              variant="destructive"
               disabled={remove.isPending}
               onClick={() => {
                 if (dialog?.kind !== 'delete') return

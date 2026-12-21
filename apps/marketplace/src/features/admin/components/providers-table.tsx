@@ -4,15 +4,18 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@workspace/ui/components/button'
 import { Input } from '@workspace/ui/components/input'
 import { useTranslations } from 'next-intl'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import * as z from 'zod'
 
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { CopyableText } from '@/components/copyable-text'
 import { DataTable } from '@/components/data-table/data-table'
 import { StatusBadge } from '@/components/status-badge'
 import { useUpdateProvider } from '@/features/admin/hooks/use-update-provider'
 import { formatBps } from '@/lib/format'
 
+import type { ConfirmAction } from '@/components/confirm-dialog'
 import type { Schemas } from '@/lib/api'
 import type { ColumnDef } from '@tanstack/react-table'
 
@@ -63,6 +66,8 @@ export function ProvidersTable({
   emptyText,
 }: Readonly<{ data: Provider[]; isLoading?: boolean; emptyText?: string }>) {
   const t = useTranslations('admin.providers')
+  const tf = useTranslations('confirm')
+  const [confirm, setConfirm] = useState<ConfirmAction | null>(null)
   const update = useUpdateProvider()
 
   const columns: ColumnDef<Provider>[] = [
@@ -93,7 +98,19 @@ export function ProvidersTable({
           value={provider.payoutAddress}
           disabled={update.isPending}
           onSave={(payoutAddress) =>
-            update.mutate({ params: { path: { id: provider.id } }, body: { payoutAddress } })
+            setConfirm({
+              title: tf('setPayoutAddress.title'),
+              description: tf('setPayoutAddress.description', {
+                name: provider.name,
+                address: payoutAddress,
+              }),
+              confirmLabel: tf('setPayoutAddress.confirm'),
+              onConfirm: (close) =>
+                update.mutate(
+                  { params: { path: { id: provider.id } }, body: { payoutAddress } },
+                  { onSuccess: close },
+                ),
+            })
           }
         />
       ),
@@ -112,12 +129,24 @@ export function ProvidersTable({
             size="sm"
             variant={provider.status === 'active' ? 'destructive' : 'outline'}
             disabled={update.isPending}
-            onClick={() =>
-              update.mutate({
-                params: { path: { id: provider.id } },
-                body: { status: provider.status === 'active' ? 'suspended' : 'active' },
+            onClick={() => {
+              const suspend = provider.status === 'active'
+              const key = suspend ? 'suspendProvider' : 'reinstateProvider'
+              setConfirm({
+                title: tf(`${key}.title`),
+                description: tf(`${key}.description`, { name: provider.name }),
+                confirmLabel: suspend ? t('suspend') : t('reinstate'),
+                destructive: suspend,
+                onConfirm: (close) =>
+                  update.mutate(
+                    {
+                      params: { path: { id: provider.id } },
+                      body: { status: suspend ? 'suspended' : 'active' },
+                    },
+                    { onSuccess: close },
+                  ),
               })
-            }
+            }}
           >
             {provider.status === 'active' ? t('suspend') : t('reinstate')}
           </Button>
@@ -126,5 +155,10 @@ export function ProvidersTable({
     },
   ]
 
-  return <DataTable columns={columns} data={data} isLoading={isLoading} emptyText={emptyText} />
+  return (
+    <>
+      <DataTable columns={columns} data={data} isLoading={isLoading} emptyText={emptyText} />
+      <ConfirmDialog action={confirm} pending={update.isPending} onClose={() => setConfirm(null)} />
+    </>
+  )
 }

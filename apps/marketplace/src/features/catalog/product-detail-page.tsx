@@ -12,6 +12,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { CopyableText } from '@/components/copyable-text'
 import { QueryState } from '@/components/query-state'
 import { SourceBadge } from '@/components/status-badge'
@@ -24,6 +25,7 @@ import { $api } from '@/lib/api'
 import { addToCart } from '@/lib/cart'
 import { formatUsdc } from '@/lib/format'
 
+import type { ConfirmAction } from '@/components/confirm-dialog'
 import type { Schemas } from '@/lib/api'
 
 function Row({ label, children }: Readonly<{ label: string; children: React.ReactNode }>) {
@@ -37,6 +39,8 @@ function Row({ label, children }: Readonly<{ label: string; children: React.Reac
 
 function Purchase({ product }: Readonly<{ product: Schemas['CatalogProductDto'] }>) {
   const t = useTranslations('product')
+  const tf = useTranslations('confirm')
+  const [confirm, setConfirm] = useState<ConfirmAction | null>(null)
   const router = useRouter()
   const user = useCurrentUser()
   const [quantity, setQuantity] = useState(1)
@@ -62,21 +66,38 @@ function Purchase({ product }: Readonly<{ product: Schemas['CatalogProductDto'] 
         router.push(appPaths.auth.login.getHref(appPaths.products.detail.getHref(product.slug)))
         return
       }
-      topUp.mutate(
-        { body: { slug: product.slug } },
-        {
-          onSuccess: (result) => {
-            toast.success(
-              t('creditsAdded', { count: result.creditsAdded, balance: result.balance }),
-            )
-          },
-        },
-      )
+      setConfirm({
+        title: tf('buyCredits.title'),
+        description: tf('buyCredits.description', {
+          name: product.name,
+          amount: formatUsdc(product.price),
+        }),
+        confirmLabel: tf('buyCredits.confirm'),
+        onConfirm: (close) =>
+          topUp.mutate(
+            { body: { slug: product.slug } },
+            {
+              onSuccess: (result) => {
+                close()
+                toast.success(
+                  t('creditsAdded', { count: result.creditsAdded, balance: result.balance }),
+                )
+              },
+            },
+          ),
+      })
     }
     return (
-      <Button size="lg" disabled={topUp.isPending} onClick={buy}>
-        {topUp.isPending ? t('paying') : t('buyCredits', { count: product.credits ?? 0 })}
-      </Button>
+      <>
+        <Button size="lg" disabled={topUp.isPending} onClick={buy}>
+          {topUp.isPending ? t('paying') : t('buyCredits', { count: product.credits ?? 0 })}
+        </Button>
+        <ConfirmDialog
+          action={confirm}
+          pending={topUp.isPending}
+          onClose={() => setConfirm(null)}
+        />
+      </>
     )
   }
 

@@ -675,5 +675,81 @@
     "notFoundTitle": "Ối! Nhầm đường rồi.",
     "notFoundDescription": "Trang bạn tìm không tồn tại hoặc đã được chuyển đi. Hãy kiểm tra lại URL hoặc quay về danh mục.",
     "back": "Quay lại"
+  },
+  "confirm": {
+    "cancel": "Hủy",
+    "payOrder": {
+      "title": "Thanh toán đơn hàng này?",
+      "description": "{amount} sẽ được trừ từ ví của bạn cho đơn {orderNo}."
+    },
+    "cancelOrder": {
+      "title": "Hủy đơn hàng này?",
+      "description": "Đơn {orderNo} sẽ bị hủy và không thể thanh toán sau đó.",
+      "confirm": "Hủy đơn",
+      "keep": "Giữ đơn"
+    },
+    "markShipped": {
+      "title": "Đánh dấu đã giao vận?",
+      "description": "Đơn {orderNo} chuyển sang trạng thái đã gửi. Không thể hoàn tác."
+    },
+    "markCompleted": {
+      "title": "Đánh dấu hoàn tất?",
+      "description": "Đơn {orderNo} được đóng ở trạng thái hoàn tất. Không thể hoàn tác."
+    },
+    "approveMerchant": {
+      "title": "Duyệt người bán?",
+      "description": "{name} có thể đăng và bán sản phẩm."
+    },
+    "reinstateMerchant": {
+      "title": "Khôi phục người bán?",
+      "description": "{name} được bán trở lại và sản phẩm quay lại danh mục."
+    },
+    "suspendMerchant": {
+      "title": "Đình chỉ người bán?",
+      "description": "{name} ngừng bán và sản phẩm bị gỡ khỏi danh mục."
+    },
+    "hideProduct": {
+      "title": "Ẩn sản phẩm?",
+      "description": "{name} bị gỡ khỏi danh mục và không thể mua được nữa."
+    },
+    "restoreProduct": {
+      "title": "Khôi phục sản phẩm?",
+      "description": "{name} được hiển thị lại trong danh mục."
+    },
+    "suspendProvider": {
+      "title": "Đình chỉ nhà cung cấp?",
+      "description": "{name} bị đình chỉ vai trò nhà cung cấp dữ liệu."
+    },
+    "reinstateProvider": {
+      "title": "Khôi phục nhà cung cấp?",
+      "description": "{name} hoạt động trở lại với vai trò nhà cung cấp dữ liệu."
+    },
+    "setPayoutAddress": {
+      "title": "Đặt địa chỉ nhận tiền?",
+      "description": "Phần chia doanh thu của {name} sẽ được trả về {address}. Sau đó không thể đổi địa chỉ tại đây.",
+      "confirm": "Đặt địa chỉ"
+    },
+    "approveDataset": {
+      "title": "Duyệt quyền dữ liệu?",
+      "description": "{name} được đánh dấu đủ điều kiện bán."
+    },
+    "rejectDataset": {
+      "title": "Từ chối quyền dữ liệu?",
+      "description": "{name} được đánh dấu không đủ điều kiện bán."
+    },
+    "payProvider": {
+      "title": "Chi trả cho nhà cung cấp?",
+      "description": "{amount} sẽ được gửi cho {name}. Không thể hoàn lại khoản chi trả."
+    },
+    "buyCredits": {
+      "title": "Mua credit?",
+      "description": "{amount} sẽ được trừ từ ví của bạn cho {name}.",
+      "confirm": "Mua"
+    },
+    "addAccount": {
+      "title": "Thêm smart account?",
+      "description": "Một smart account trên {network} sẽ được tạo cho {name}.",
+      "confirm": "Thêm tài khoản"
+    }
   }
 }

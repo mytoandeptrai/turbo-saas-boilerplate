@@ -10,17 +10,23 @@ import {
   CardTitle,
 } from '@workspace/ui/components/card'
 import { useTranslations } from 'next-intl'
+import { useState } from 'react'
 
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { CopyableText } from '@/components/copyable-text'
 import { BusinessProfileForm } from '@/features/seller/components/business-profile-form'
 import { RegisterBusinessForm } from '@/features/seller/components/register-business-form'
 import { useSeller } from '@/features/seller/components/seller-provider'
 import { useAddSmartAccount } from '@/features/seller/hooks/use-add-smart-account'
 
+import type { ConfirmAction } from '@/components/confirm-dialog'
+
 const NETWORKS = ['base-sepolia', 'base'] as const
 
 export function SellerBusinessPage() {
   const t = useTranslations('seller.business')
+  const tf = useTranslations('confirm')
+  const [confirm, setConfirm] = useState<ConfirmAction | null>(null)
   const { business, select } = useSeller()
   const addAccount = useAddSmartAccount()
   const missing = NETWORKS.filter((network) => !(network in business.smartAccounts))
@@ -75,9 +81,15 @@ export function SellerBusinessPage() {
               size="sm"
               disabled={addAccount.isPending}
               onClick={() =>
-                addAccount.mutate({
-                  params: { path: { businessId: business.id } },
-                  body: { network },
+                setConfirm({
+                  title: tf('addAccount.title'),
+                  description: tf('addAccount.description', { network, name: business.name }),
+                  confirmLabel: tf('addAccount.confirm'),
+                  onConfirm: (close) =>
+                    addAccount.mutate(
+                      { params: { path: { businessId: business.id } }, body: { network } },
+                      { onSuccess: close },
+                    ),
                 })
               }
             >
@@ -95,6 +107,12 @@ export function SellerBusinessPage() {
           <RegisterBusinessForm onCreated={select} />
         </CardContent>
       </Card>
+
+      <ConfirmDialog
+        action={confirm}
+        pending={addAccount.isPending}
+        onClose={() => setConfirm(null)}
+      />
     </div>
   )
 }

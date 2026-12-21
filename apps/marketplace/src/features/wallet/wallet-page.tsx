@@ -12,6 +12,7 @@ import { useFormatter, useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { CopyableText } from '@/components/copyable-text'
 import { QueryState } from '@/components/query-state'
 import { StatCard } from '@/components/stat-card'
@@ -22,8 +23,12 @@ import { useTopUp } from '@/hooks/use-top-up'
 import { $api } from '@/lib/api'
 import { formatUsdc } from '@/lib/format'
 
+import type { ConfirmAction } from '@/components/confirm-dialog'
+
 function Wallet() {
   const t = useTranslations('wallet')
+  const tf = useTranslations('confirm')
+  const [confirm, setConfirm] = useState<ConfirmAction | null>(null)
   const format = useFormatter()
   const [page, setPage] = useState(1)
   const me = $api.useQuery('get', '/api/marketplace/me')
@@ -75,14 +80,24 @@ function Wallet() {
                   <Button
                     disabled={topUp.isPending}
                     onClick={() =>
-                      topUp.mutate(
-                        { body: { slug: pack.slug } },
-                        {
-                          onSuccess: (result) => {
-                            toast.success(t('toppedUp', { count: result.creditsAdded }))
-                          },
-                        },
-                      )
+                      setConfirm({
+                        title: tf('buyCredits.title'),
+                        description: tf('buyCredits.description', {
+                          name: pack.name,
+                          amount: formatUsdc(pack.price),
+                        }),
+                        confirmLabel: tf('buyCredits.confirm'),
+                        onConfirm: (close) =>
+                          topUp.mutate(
+                            { body: { slug: pack.slug } },
+                            {
+                              onSuccess: (result) => {
+                                close()
+                                toast.success(t('toppedUp', { count: result.creditsAdded }))
+                              },
+                            },
+                          ),
+                      })
                     }
                   >
                     {t('buy')}
@@ -154,6 +169,8 @@ function Wallet() {
           onPageChange={setPage}
         />
       </section>
+
+      <ConfirmDialog action={confirm} pending={topUp.isPending} onClose={() => setConfirm(null)} />
     </>
   )
 }

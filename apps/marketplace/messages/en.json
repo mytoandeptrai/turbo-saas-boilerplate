@@ -675,5 +675,81 @@
     "notFoundTitle": "Oops! Wrong turn.",
     "notFoundDescription": "The page you're looking for doesn't exist or has been moved. Double-check the URL or head back to the catalog.",
     "back": "Go back"
+  },
+  "confirm": {
+    "cancel": "Cancel",
+    "payOrder": {
+      "title": "Pay this order?",
+      "description": "{amount} is charged to your wallet for order {orderNo}."
+    },
+    "cancelOrder": {
+      "title": "Cancel this order?",
+      "description": "Order {orderNo} is cancelled and cannot be paid afterwards.",
+      "confirm": "Cancel order",
+      "keep": "Keep order"
+    },
+    "markShipped": {
+      "title": "Mark as shipped?",
+      "description": "Order {orderNo} moves to shipped. This cannot be undone."
+    },
+    "markCompleted": {
+      "title": "Mark as completed?",
+      "description": "Order {orderNo} is closed as completed. This cannot be undone."
+    },
+    "approveMerchant": {
+      "title": "Approve merchant?",
+      "description": "{name} can list and sell products."
+    },
+    "reinstateMerchant": {
+      "title": "Reinstate merchant?",
+      "description": "{name} can sell again and its products return to the catalog."
+    },
+    "suspendMerchant": {
+      "title": "Suspend merchant?",
+      "description": "{name} stops selling and its products leave the catalog."
+    },
+    "hideProduct": {
+      "title": "Hide product?",
+      "description": "{name} is removed from the catalog and can no longer be bought."
+    },
+    "restoreProduct": {
+      "title": "Restore product?",
+      "description": "{name} is listed in the catalog again."
+    },
+    "suspendProvider": {
+      "title": "Suspend provider?",
+      "description": "{name} is suspended as a data provider."
+    },
+    "reinstateProvider": {
+      "title": "Reinstate provider?",
+      "description": "{name} is active as a data provider again."
+    },
+    "setPayoutAddress": {
+      "title": "Set payout address?",
+      "description": "Revenue share for {name} is paid to {address}. The address cannot be changed here afterwards.",
+      "confirm": "Set address"
+    },
+    "approveDataset": {
+      "title": "Approve dataset rights?",
+      "description": "{name} is marked as cleared for sale."
+    },
+    "rejectDataset": {
+      "title": "Reject dataset rights?",
+      "description": "{name} is marked as not cleared for sale."
+    },
+    "payProvider": {
+      "title": "Pay out provider?",
+      "description": "{amount} is sent to {name}. A payout cannot be reversed."
+    },
+    "buyCredits": {
+      "title": "Buy credits?",
+      "description": "{amount} is charged to your wallet for {name}.",
+      "confirm": "Buy"
+    },
+    "addAccount": {
+      "title": "Add smart account?",
+      "description": "A smart account on {network} is created for {name}.",
+      "confirm": "Add account"
+    }
   }
 }

@@ -2,13 +2,16 @@
 
 import { Button } from '@workspace/ui/components/button'
 import { useFormatter, useTranslations } from 'next-intl'
+import { useState } from 'react'
 
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { CopyableText } from '@/components/copyable-text'
 import { AlignRight } from '@/components/data-table/align-right'
 import { DataTable } from '@/components/data-table/data-table'
 import { usePayProvider } from '@/features/admin/hooks/use-pay-provider'
 import { formatUsdc } from '@/lib/format'
 
+import type { ConfirmAction } from '@/components/confirm-dialog'
 import type { Schemas } from '@/lib/api'
 import type { ColumnDef } from '@tanstack/react-table'
 
@@ -31,6 +34,8 @@ export function OutstandingSharesTable({
   const format = useFormatter()
   const period = usePeriodFormatter()
   const pay = usePayProvider()
+  const tf = useTranslations('confirm')
+  const [confirm, setConfirm] = useState<ConfirmAction | null>(null)
 
   const columns: ColumnDef<Share>[] = [
     {
@@ -74,7 +79,21 @@ export function OutstandingSharesTable({
           <Button
             size="sm"
             disabled={pay.isPending}
-            onClick={() => pay.mutate({ params: { path: { id: row.original.providerId } } })}
+            onClick={() =>
+              setConfirm({
+                title: tf('payProvider.title'),
+                description: tf('payProvider.description', {
+                  name: row.original.providerName,
+                  amount: formatUsdc(row.original.amount),
+                }),
+                confirmLabel: t('pay'),
+                onConfirm: (close) =>
+                  pay.mutate(
+                    { params: { path: { id: row.original.providerId } } },
+                    { onSuccess: close },
+                  ),
+              })
+            }
           >
             {t('pay')}
           </Button>
@@ -83,7 +102,12 @@ export function OutstandingSharesTable({
     },
   ]
 
-  return <DataTable columns={columns} data={data} isLoading={isLoading} emptyText={emptyText} />
+  return (
+    <>
+      <DataTable columns={columns} data={data} isLoading={isLoading} emptyText={emptyText} />
+      <ConfirmDialog action={confirm} pending={pay.isPending} onClose={() => setConfirm(null)} />
+    </>
+  )
 }
 
 export function PayoutsTable({

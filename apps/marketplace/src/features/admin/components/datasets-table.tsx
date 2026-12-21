@@ -2,12 +2,15 @@
 
 import { Button } from '@workspace/ui/components/button'
 import { useTranslations } from 'next-intl'
+import { useState } from 'react'
 
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { DataTable } from '@/components/data-table/data-table'
 import { StatusBadge } from '@/components/status-badge'
 import { useSetDatasetRights } from '@/features/admin/hooks/use-set-dataset-rights'
 import { formatUsdc } from '@/lib/format'
 
+import type { ConfirmAction } from '@/components/confirm-dialog'
 import type { Schemas } from '@/lib/api'
 import type { ColumnDef } from '@tanstack/react-table'
 
@@ -19,10 +22,24 @@ export function DatasetsTable({
   emptyText,
 }: Readonly<{ data: Dataset[]; isLoading?: boolean; emptyText?: string }>) {
   const t = useTranslations('admin.datasets')
+  const tf = useTranslations('confirm')
+  const [confirm, setConfirm] = useState<ConfirmAction | null>(null)
   const setRights = useSetDatasetRights()
 
-  const change = (id: string, rightsStatus: 'approved' | 'rejected') =>
-    setRights.mutate({ params: { path: { id } }, body: { rightsStatus } })
+  const change = (dataset: Dataset, rightsStatus: 'approved' | 'rejected') => {
+    const key = rightsStatus === 'approved' ? 'approveDataset' : 'rejectDataset'
+    setConfirm({
+      title: tf(`${key}.title`),
+      description: tf(`${key}.description`, { name: dataset.name }),
+      confirmLabel: rightsStatus === 'approved' ? t('approve') : t('reject'),
+      destructive: rightsStatus === 'rejected',
+      onConfirm: (close) =>
+        setRights.mutate(
+          { params: { path: { id: dataset.id } }, body: { rightsStatus } },
+          { onSuccess: close },
+        ),
+    })
+  }
 
   const columns: ColumnDef<Dataset>[] = [
     {
@@ -68,7 +85,7 @@ export function DatasetsTable({
             <Button
               size="sm"
               disabled={setRights.isPending}
-              onClick={() => change(dataset.id, 'approved')}
+              onClick={() => change(dataset, 'approved')}
             >
               {t('approve')}
             </Button>
@@ -78,7 +95,7 @@ export function DatasetsTable({
               size="sm"
               variant="destructive"
               disabled={setRights.isPending}
-              onClick={() => change(dataset.id, 'rejected')}
+              onClick={() => change(dataset, 'rejected')}
             >
               {t('reject')}
             </Button>
@@ -88,5 +105,14 @@ export function DatasetsTable({
     },
   ]
 
-  return <DataTable columns={columns} data={data} isLoading={isLoading} emptyText={emptyText} />
+  return (
+    <>
+      <DataTable columns={columns} data={data} isLoading={isLoading} emptyText={emptyText} />
+      <ConfirmDialog
+        action={confirm}
+        pending={setRights.isPending}
+        onClose={() => setConfirm(null)}
+      />
+    </>
+  )
 }
