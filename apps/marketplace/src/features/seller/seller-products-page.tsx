@@ -21,7 +21,7 @@ import {
 } from '@workspace/ui/components/select'
 import { PencilIcon, PlusIcon, Trash2Icon, UploadIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useDeferredValue, useState } from 'react'
+import { useState } from 'react'
 
 import { ManagedProductsTable } from '@/components/managed-products-table'
 import { TablePageHeader } from '@/components/table-page-header'
@@ -31,6 +31,7 @@ import { ProductFormDialog } from '@/features/seller/components/product-form-dia
 import { useSeller } from '@/features/seller/components/seller-provider'
 import { useDeleteProduct } from '@/features/seller/hooks/use-delete-product'
 import { useClampPage } from '@/hooks/use-clamp-page'
+import { oneOf, useUrlFilters } from '@/hooks/use-url-filters'
 import { $api } from '@/lib/api'
 
 import type { Schemas } from '@/lib/api'
@@ -52,10 +53,8 @@ export function SellerProductsPage() {
   const tt = useTranslations('productTable')
   const tc = useTranslations('common')
   const { business } = useSeller()
-  const [search, setSearch] = useState('')
-  const q = useDeferredValue(search.trim())
-  const [page, setPage] = useState(1)
-  const [productType, setProductType] = useState<TypeFilter>('all')
+  const { params, q, page, search, setSearch, setPage, update } = useUrlFilters()
+  const productType: TypeFilter = oneOf(TYPES, params.get('type')) ?? 'all'
   const [dialog, setDialog] = useState<DialogState>(null)
   const canList = business.status === 'active'
 
@@ -87,12 +86,10 @@ export function SellerProductsPage() {
 
   function handleSearchChange(event: React.ChangeEvent<HTMLInputElement>) {
     setSearch(event.target.value)
-    setPage(1)
   }
 
   function handleTypeChange(value: TypeFilter | null) {
-    setProductType(value ?? 'all')
-    setPage(1)
+    update({ type: value && value !== 'all' ? value : undefined })
   }
 
   return (
