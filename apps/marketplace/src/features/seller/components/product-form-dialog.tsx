@@ -180,7 +180,7 @@ export function ProductFormDialog({
       description: state.description,
       category: optionalText(state.category),
       price: state.price,
-      imageUrl: optionalText(state.imageUrl),
+      imageUrl: state.productType === 'ecommerce' ? optionalText(state.imageUrl) : undefined,
       stock: state.productType === 'ecommerce' ? optionalInt(state.stock) : undefined,
       credits: state.productType === 'ecommerce' ? undefined : optionalInt(state.credits),
       upstreamUrl: isApi ? optionalText(state.upstreamUrl) : undefined,
