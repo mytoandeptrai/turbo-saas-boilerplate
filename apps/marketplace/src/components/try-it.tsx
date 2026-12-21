@@ -10,8 +10,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@workspace/ui/components/dialog'
+import { Input } from '@workspace/ui/components/input'
 import { cn } from '@workspace/ui/lib/utils'
-import { PlayIcon } from 'lucide-react'
+import { FlaskConicalIcon, PlayIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
@@ -45,7 +46,9 @@ function decodeReceipt(header: string | null): unknown {
 }
 
 async function call(endpoint: string, headers: Record<string, string> = {}): Promise<Result> {
-  const response = await fetch(`${env.NEXT_PUBLIC_API_URL}${endpoint}`, { headers })
+  const response = await fetch(`${env.NEXT_PUBLIC_API_URL}${endpoint}`, {
+    headers,
+  })
   return {
     status: response.status,
     body: (await response.json().catch(() => null)) as unknown,
@@ -76,9 +79,11 @@ export function TryIt({
   const [result, setResult] = useState<Result | null>(null)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
-  // A dynamic product needs a value in the path; the listing's first example stands in
-  const example = product.dynamic ? product.dynamicExamples[0] : undefined
-  const endpoint = `${product.endpoint ?? ''}${example ? `/${encodeURIComponent(example)}` : ''}`
+  // A dynamic product needs a value in the path; the listing's first example is the default
+  const [value, setValue] = useState(product.dynamicExamples[0] ?? '')
+  const pathValue = product.dynamic ? value.trim() : ''
+  const endpoint = `${product.endpoint ?? ''}${pathValue ? `/${encodeURIComponent(pathValue)}` : ''}`
+  const missingValue = product.dynamic && !pathValue
   // A signed payment is kept until the gateway answers, so a retry after a lost
   // response replays the same authorization instead of paying a second time
   const pending = useRef<{ header: string; key: string; payer: string } | null>(null)
@@ -110,7 +115,11 @@ export function TryIt({
           void invalidateByPath('/api/marketplace/products')
           throw new Error(t('priceChanged', { price: formatUsdc(data.payment.value) }))
         }
-        pending.current = { header: data.header, key: crypto.randomUUID(), payer }
+        pending.current = {
+          header: data.header,
+          key: crypto.randomUUID(),
+          payer,
+        }
       }
       const paid = await call(endpoint, {
         'X-PAYMENT': pending.current.header,
@@ -124,7 +133,7 @@ export function TryIt({
   return (
     <Dialog
       onOpenChange={(open) => {
-        if (open) void run(() => call(endpoint))
+        if (open && !missingValue) void run(() => call(endpoint))
         else setResult(null)
       }}
     >
@@ -136,12 +145,41 @@ export function TryIt({
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{product.name}</DialogTitle>
+          <DialogTitle className="flex flex-wrap items-center gap-2">
+            {product.name}
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+              <FlaskConicalIcon className="size-3" />
+              {t('sandbox')}
+            </span>
+          </DialogTitle>
           <DialogDescription>
             {t('description', { price: formatUsdc(product.price) })}
           </DialogDescription>
         </DialogHeader>
         <div className="min-w-0 space-y-3">
+          {product.dynamic ? (
+            <form
+              className="flex items-end gap-2"
+              onSubmit={(event) => {
+                event.preventDefault()
+                if (!missingValue) void run(() => call(endpoint))
+              }}
+            >
+              <label className="grid flex-1 gap-1 text-sm font-medium">
+                {t('value')}
+                <Input
+                  value={value}
+                  onChange={(event) => {
+                    setValue(event.target.value)
+                    setResult(null)
+                  }}
+                />
+              </label>
+              <Button type="submit" variant="outline" disabled={busy || missingValue}>
+                {t('check')}
+              </Button>
+            </form>
+          ) : null}
           <div className="flex items-center gap-2 rounded-md border px-3 py-2 font-mono text-xs">
             <span className="font-semibold text-signal">GET</span>
             <span className="truncate">{endpoint}</span>
@@ -175,8 +213,12 @@ export function TryIt({
                 </div>
               ) : null}
             </>
-          ) : (
+          ) : busy ? (
             <div className="h-40 animate-pulse rounded-md bg-muted" />
+          ) : (
+            <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
+              {t('valueNeeded')}
+            </p>
           )}
         </div>
         <DialogFooter>
