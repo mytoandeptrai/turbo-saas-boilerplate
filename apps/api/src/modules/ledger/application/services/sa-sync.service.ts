@@ -55,9 +55,14 @@ export class SaSyncService {
   async syncNow(user: AuthUser, businessId: string) {
     await this.merchants.requireManagedBy(user, businessId)
     const target = await this.keyring.findSyncTarget(businessId)
-    if (!target) throw new ConflictException('This business has no Signet API key to sync with')
-    await this.#run(target)
-    return this.#status(businessId)
+    if (target) {
+      await this.#run(target)
+      return this.#status(businessId)
+    }
+    // A stored key that cannot be read is reported as the sync error, not as a missing key
+    const status = await this.#status(businessId)
+    if (status.hasKey) return status
+    throw new ConflictException('This business has no Signet API key to sync with')
   }
 
   async statusOf(user: AuthUser, businessId: string) {
