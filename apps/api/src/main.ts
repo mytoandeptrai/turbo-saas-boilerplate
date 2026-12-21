@@ -27,6 +27,9 @@ async function bootstrap() {
     bufferLogs: true, // buffer logs until Logger is ready
   })
 
+  // A product CSV travels as a JSON string of up to 500 000 characters
+  app.useBodyParser('json', { limit: '2mb' })
+
   // Use nestjs-pino Logger
   app.useLogger(app.get(Logger))
 
