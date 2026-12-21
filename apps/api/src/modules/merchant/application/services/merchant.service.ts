@@ -14,6 +14,7 @@ import { Business } from '@/modules/merchant/domain/aggregates/business.aggregat
 import { BusinessStatus } from '@/modules/merchant/domain/enums/business-status.enum'
 import { OperatorSuspensionError, SmartAccountExistsError } from '@/modules/merchant/domain/errors'
 import { FACILITATOR_PORT } from '@/shared-kernel/application/ports/facilitator.port'
+import { UNIT_OF_WORK } from '@/shared-kernel/application/ports/unit-of-work.port'
 import { isAdmin } from '@/shared-kernel/infrastructure/types/auth-user'
 
 import type {
@@ -25,6 +26,7 @@ import type {
   MerchantPort,
   MerchantSnapshot,
 } from '@/shared-kernel/application/ports/merchant.port'
+import type { UnitOfWork } from '@/shared-kernel/application/ports/unit-of-work.port'
 import type { AuthUser } from '@/shared-kernel/infrastructure/types/auth-user'
 
 export const NETWORKS = ['base-sepolia', 'base'] as const
@@ -66,6 +68,7 @@ export class MerchantService implements MerchantPort {
   constructor(
     @Inject(BUSINESS_REPOSITORY) private readonly businesses: BusinessRepository,
     @Inject(FACILITATOR_PORT) private readonly facilitator: FacilitatorPort,
+    @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
     private readonly eventPublisher: DomainEventPublisher,
   ) {}
 
@@ -120,34 +123,31 @@ export class MerchantService implements MerchantPort {
     businessId: string,
     input: Partial<BusinessInput>,
   ): Promise<Business> {
-    const business = await this.#requireManaged(user, businessId)
-    business.updateProfile(input)
-    return this.#save(business)
+    return this.#mutate(businessId, user, (business) => business.updateProfile(input))
   }
 
   async addSmartAccount(user: AuthUser, businessId: string, network: string): Promise<Business> {
-    const business = await this.#requireManaged(user, businessId)
-    try {
-      business.addSmartAccount(network, newSmartAccount())
-    } catch (error) {
-      if (error instanceof SmartAccountExistsError) throw new ConflictException(error.message)
-      throw error
-    }
-    return this.#save(business)
+    return this.#mutate(businessId, user, (business) => {
+      try {
+        business.addSmartAccount(network, newSmartAccount())
+      } catch (error) {
+        if (error instanceof SmartAccountExistsError) throw new ConflictException(error.message)
+        throw error
+      }
+    })
   }
 
   /** Admin moderation: approve, suspend or reinstate */
   async setStatus(id: string, status: 'active' | 'suspended'): Promise<Business> {
-    const business = await this.businesses.findById(id)
-    if (!business) throw new NotFoundException('Business not found')
-    try {
-      if (status === 'active') business.activate()
-      else business.suspend()
-    } catch (error) {
-      if (error instanceof OperatorSuspensionError) throw new ConflictException(error.message)
-      throw error
-    }
-    return this.#save(business)
+    return this.#mutate(id, null, (business) => {
+      try {
+        if (status === 'active') business.activate()
+        else business.suspend()
+      } catch (error) {
+        if (error instanceof OperatorSuspensionError) throw new ConflictException(error.message)
+        throw error
+      }
+    })
   }
 
   // ----- MERCHANT_PORT -----
@@ -182,6 +182,26 @@ export class MerchantService implements MerchantPort {
     if (!business.isOwnedBy(user.id) && !isAdmin(user)) {
       throw new ForbiddenException('You do not manage this business')
     }
+    return business
+  }
+
+  /** Loads under a row lock so a concurrent edit cannot be overwritten by a stale snapshot */
+  async #mutate(
+    id: string,
+    actor: AuthUser | null,
+    change: (business: Business) => void,
+  ): Promise<Business> {
+    const business = await this.unitOfWork.run(async () => {
+      const locked = await this.businesses.findByIdForUpdate(id)
+      if (!locked) throw new NotFoundException('Business not found')
+      if (actor && !locked.isOwnedBy(actor.id) && !isAdmin(actor)) {
+        throw new ForbiddenException('You do not manage this business')
+      }
+      change(locked)
+      await this.businesses.save(locked)
+      return locked
+    })
+    await this.eventPublisher.publishEventsForAggregate(business)
     return business
   }
 

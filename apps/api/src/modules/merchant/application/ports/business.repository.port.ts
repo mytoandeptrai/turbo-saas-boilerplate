@@ -17,6 +17,8 @@ export interface BusinessListing {
 
 export interface BusinessRepository {
   findById(id: string): Promise<Business | null>
+  /** Locks the row until the surrounding transaction ends, so concurrent edits cannot overwrite each other */
+  findByIdForUpdate(id: string): Promise<Business | null>
   findByIds(ids: string[]): Promise<Business[]>
   findBySlug(slug: string): Promise<Business | null>
   /** Operator first, then by name */

@@ -26,6 +26,11 @@ export class BusinessRepositoryImpl implements BusinessRepository {
     return row ? this.#toDomain(row) : null
   }
 
+  async findByIdForUpdate(id: string): Promise<Business | null> {
+    await this.txHost.tx.$queryRaw`SELECT 1 FROM mp_businesses WHERE id = ${id}::uuid FOR UPDATE`
+    return this.findById(id)
+  }
+
   async findByIds(ids: string[]): Promise<Business[]> {
     if (ids.length === 0) return []
     const rows = await this.txHost.tx.mpBusiness.findMany({ where: { id: { in: ids } } })
