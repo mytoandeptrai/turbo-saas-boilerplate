@@ -17,6 +17,7 @@ import { ManagedProductsTable } from '@/components/managed-products-table'
 import { TablePageHeader } from '@/components/table-page-header'
 import { TablePagination } from '@/components/table-pagination'
 import { useSetProductStatus } from '@/features/admin/hooks/use-set-product-status'
+import { useClampPage } from '@/hooks/use-clamp-page'
 import { oneOf, useUrlFilters } from '@/hooks/use-url-filters'
 import { $api } from '@/lib/api'
 
@@ -51,6 +52,7 @@ export function AdminProductsPage() {
   const products = data?.data ?? []
   const total = data?.total ?? 0
   const totalPages = Math.ceil(total / PAGE_SIZE)
+  useClampPage(page, totalPages, setPage, data !== undefined)
   const typeItems: { label: string; value: TypeFilter }[] = [
     { label: tt('allTypes'), value: 'all' },
     ...TYPES.map((value) => ({ label: tt(`typeLabel.${value}`), value })),

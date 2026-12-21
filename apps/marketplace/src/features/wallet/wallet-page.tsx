@@ -19,6 +19,7 @@ import { StatCard } from '@/components/stat-card'
 import { TablePageHeader } from '@/components/table-page-header'
 import { TablePagination, getTotalPages } from '@/components/table-pagination'
 import { TransactionsTable } from '@/components/transactions-table'
+import { useClampPage } from '@/hooks/use-clamp-page'
 import { useTopUp } from '@/hooks/use-top-up'
 import { useUrlFilters } from '@/hooks/use-url-filters'
 import { $api } from '@/lib/api'
@@ -40,6 +41,7 @@ function Wallet() {
   const transactions = $api.useQuery('get', '/api/marketplace/transactions', {
     params: { query: { page, pageSize: 10 } },
   })
+  useClampPage(page, getTotalPages(transactions.data), setPage, transactions.data !== undefined)
   const topUp = useTopUp()
   const totalCredits = credits.data?.data.reduce((sum, account) => sum + account.balance, 0) ?? 0
 
