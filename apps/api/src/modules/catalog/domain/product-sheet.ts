@@ -17,10 +17,15 @@ export const SHEET_COLUMNS = [
   'upstream_auth_value',
   'dynamic',
   'dynamic_examples',
+  'cache_ttl_seconds',
   'active',
 ] as const
 
 type SheetColumn = (typeof SHEET_COLUMNS)[number]
+
+/** Phase 1 does not sell credits: a row filling one of these columns is rejected */
+const CREDIT_COLUMNS = ['payment_mode', 'credits']
+const MAX_CACHE_TTL_SECONDS = 86_400
 
 const REQUIRED_COLUMNS: SheetColumn[] = [
   'product_id',
@@ -48,6 +53,8 @@ export interface SheetProduct {
   auth: { header: string; value: string } | null
   dynamic: boolean
   dynamicExamples: string[]
+  /** How long the gateway answers from its cache; 0 calls the upstream every time */
+  cacheTtlSeconds: number
   active: boolean
 }
 
@@ -110,6 +117,11 @@ export function toSheetProducts(
       continue
     }
     const get = (column: SheetColumn) => (raw[column] ?? '').trim()
+
+    if (CREDIT_COLUMNS.some((column) => (raw[column] ?? '').trim() !== '')) {
+      reject('credit is not supported yet: remove payment_mode and credits')
+      continue
+    }
 
     const slug = get('product_id')
     if (!SLUG_PATTERN.test(slug) || slug.length > MAX_SLUG_LENGTH) {
@@ -175,6 +187,11 @@ export function toSheetProducts(
       reject(`upstream_url has the placeholder ${placeholders[0]} but dynamic is not yes`)
       continue
     }
+    const ttl = get('cache_ttl_seconds') || '0'
+    if (!/^\d+$/.test(ttl) || Number(ttl) > MAX_CACHE_TTL_SECONDS) {
+      reject(`cache_ttl_seconds "${ttl}" must be a whole number from 0 to ${MAX_CACHE_TTL_SECONDS}`)
+      continue
+    }
     const active = flag(get('active'), true)
     if (active === null) {
       reject(`active "${get('active')}" must be yes or no`)
@@ -188,13 +205,15 @@ export function toSheetProducts(
       name: get('name'),
       description: get('description'),
       category: get('category') || null,
-      tags: list(get('tags')),
+      // The brief separates tags with "|"; ";" is still read
+      tags: list(get('tags').replaceAll('|', ';')),
       price: parseUsdc(price),
       payTo,
       upstreamUrl,
       auth: header ? { header, value } : null,
       dynamic,
       dynamicExamples: dynamic ? list(get('dynamic_examples')) : [],
+      cacheTtlSeconds: Number(ttl),
       active,
     })
   }

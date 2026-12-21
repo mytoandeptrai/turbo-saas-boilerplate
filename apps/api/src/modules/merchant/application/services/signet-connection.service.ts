@@ -100,7 +100,7 @@ export class SignetConnectionService {
     return this.status(user)
   }
 
-  /** The business keeps its products and history; only the key is forgotten */
+  /** The business keeps its products, history and key: the SA sync still reads with it */
   async disconnect(user: AuthUser): Promise<SignetConnection> {
     await this.unitOfWork.run(async () => {
       const merchant = await this.accounts.findByUserIdForUpdate(user.id)

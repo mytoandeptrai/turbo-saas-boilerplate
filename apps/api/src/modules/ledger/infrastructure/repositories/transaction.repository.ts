@@ -63,6 +63,28 @@ export class TransactionRepositoryImpl implements TransactionRepository {
     return { revenue: BigInt(row?.revenue ?? 0), settled: row?.settled ?? 0 }
   }
 
+  async businessTotalsBySa(
+    businessId: string,
+    kind?: string,
+  ): Promise<{ payTo: string; revenue: bigint; settled: number }[]> {
+    const query = this.#transactions
+      .createQueryBuilder('transaction')
+      .select('transaction.payTo', 'payTo')
+      .addSelect('COALESCE(SUM(transaction.amount), 0)', 'revenue')
+      .addSelect('COUNT(*)::int', 'settled')
+      .where('transaction.businessId = :businessId', { businessId })
+      .andWhere("transaction.status = 'settled'")
+      .groupBy('transaction.payTo')
+      .orderBy('transaction.payTo', 'ASC')
+    if (kind) query.andWhere('transaction.kind = :kind', { kind })
+    const rows = await query.getRawMany<{ payTo: string; revenue: string; settled: number }>()
+    return rows.map((row) => ({
+      payTo: row.payTo,
+      revenue: BigInt(row.revenue),
+      settled: row.settled,
+    }))
+  }
+
   async record({ costs, productName, ...data }: NewTransaction): Promise<MpTransaction> {
     try {
       return await this.txHost.withTransaction(async () => {
@@ -76,9 +98,13 @@ export class TransactionRepositoryImpl implements TransactionRepository {
               [data.productId],
             )
           ).length > 0
+        // Only a sale settled through Signet has a transfer to look for on chain
+        const reconcileStatus =
+          data.kind === 'api_call' && data.status === 'settled' && data.txHash ? 'pending' : null
+        const row = { ...data, reconcileStatus }
         const transaction = await this.#transactions.save(
           this.#transactions.create(
-            linked ? data : { ...data, productId: null, productName: productName ?? null },
+            linked ? row : { ...row, productId: null, productName: productName ?? null },
           ),
         )
         if (costs.length > 0) {
@@ -98,6 +124,7 @@ export class TransactionRepositoryImpl implements TransactionRepository {
     const base: FindOptionsWhere<MpTransaction> = {
       businessId: filter.businessId,
       payer: filter.payer,
+      payTo: filter.payTo,
       status: filter.status,
       kind: filter.kind,
       ...createdBetween(filter.from, filter.to),

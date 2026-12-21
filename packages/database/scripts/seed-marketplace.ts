@@ -20,6 +20,7 @@ import {
   MpProduct,
   MpProvider,
   MpSettings,
+  MpSaTransaction,
   MpTransaction,
 } from '../src/index'
 
@@ -45,7 +46,7 @@ const bps = (amount: bigint, basisPoints: number) => (amount * BigInt(basisPoint
 function mulberry32(seed: number) {
   let state = seed
   return () => {
-    state = (state + 0x6D_2B_79_F5) | 0
+    state = (state + 0x6d_2b_79_f5) | 0
     let t = Math.imul(state ^ (state >>> 15), 1 | state)
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
     return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296
@@ -220,7 +221,8 @@ const API_PRODUCTS: ApiSeed[] = [
   {
     slug: 'flaky-feed',
     name: 'Flaky Feed (always fails)',
-    description: 'Demo product whose upstream always errors: the call answers 503 and is not charged.',
+    description:
+      'Demo product whose upstream always errors: the call answers 503 and is not charged.',
     category: 'demo',
     price: 0.01,
     source: 'A',
@@ -731,7 +733,10 @@ export async function seedMarketplace(
         orderId = order.id
       }
 
+      // Seeded SA sync: the company's payments are on chain, except a few left to show as missing
+      const onChain = item.isCompany && sequence % 23 !== 0
       const transaction = await create(MpTransaction, {
+        reconcileStatus: onChain ? 'matched' : item.isCompany ? 'missing_onchain' : null,
         bizTxId,
         idempotencyKey: bizTxId,
         merchantId: merchantIdOf.get(item.businessId)!,
@@ -750,12 +755,40 @@ export async function seedMarketplace(
         txHash,
         createdAt,
       })
+      if (onChain) {
+        await create(MpSaTransaction, {
+          businessId: item.businessId,
+          saAddress: item.payTo,
+          txHash,
+          logIndex: 0,
+          fromAddress: payer,
+          amount,
+          asset: 'USDC',
+          blockNumber: BigInt(20_000_000 + sequence),
+          blockTimestamp: createdAt,
+          matchedTransactionId: transaction.id,
+        })
+      }
       if (costs.length > 0) {
         for (const cost of costs) cost.transactionId = transaction.id
         await manager.insert(MpCostEntry, costs)
       }
     }
   }
+
+  // Money that reached a company wallet without a marketplace sale
+  await create(MpSaTransaction, {
+    businessId: company.id,
+    saAddress: COMPANY_WALLETS[0]!,
+    txHash: `0x${hex('tx:unknown-incoming', 64)}`,
+    logIndex: 0,
+    fromAddress: address('agent:outside'),
+    amount: 2_500_000n,
+    asset: 'USDC',
+    blockNumber: 19_999_999n,
+    blockTimestamp: new Date(now - 2 * DAY_MS),
+    matchedTransactionId: null,
+  })
 
   // One historic payout: provider shares older than two weeks are already paid
   const cutoff = new Date(now - 14 * DAY_MS)

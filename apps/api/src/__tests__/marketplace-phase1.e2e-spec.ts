@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto'
 
 import { DataSource } from 'typeorm'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
+import { DATA_SOURCE_PORT } from '@/modules/gateway/application/ports/data-source.port'
+import { SaSyncService } from '@/modules/ledger/application/services/sa-sync.service'
 import { MOCK_SIGNET_BUSINESSES } from '@/modules/payment/infrastructure/adapters/mock-signet-client'
 import { LEDGER_PORT } from '@/shared-kernel/application/ports/ledger.port'
 
@@ -10,11 +12,12 @@ import { createTestApp } from './helpers/create-app.js'
 import { registerAndLogin } from './helpers/create-authenticated-request.js'
 import { createRequest } from './helpers/create-request.js'
 
+import type { DataSourcePort } from '@/modules/gateway/application/ports/data-source.port'
 import type { LedgerPort } from '@/shared-kernel/application/ports/ledger.port'
 import type { INestApplication } from '@nestjs/common'
 
 const HEADER =
-  'product_id,name,description,category,tags,product_type,http_method,price,pay_to,upstream_url,upstream_auth_header,upstream_auth_value,dynamic,dynamic_examples,active'
+  'product_id,name,description,category,tags,product_type,http_method,price,pay_to,upstream_url,upstream_auth_header,upstream_auth_value,dynamic,dynamic_examples,cache_ttl_seconds,active'
 const SECRET = 'upstream-secret-value'
 
 const auth = (value: string) => ({ Authorization: `Bearer ${value}` })
@@ -52,6 +55,7 @@ describe('marketplace phase 1 (E2E)', () => {
       upstream_auth_value: '',
       dynamic: 'no',
       dynamic_examples: '',
+      cache_ttl_seconds: '',
       active: 'true',
       ...overrides,
     }
@@ -378,6 +382,203 @@ describe('marketplace phase 1 (E2E)', () => {
           [bizTxId],
         )
       expect(rows).toEqual([{ product_id: null, product_name: 'Removed mid-sale' }])
+    })
+  })
+
+  describe('brief update: cache, credit columns and SA reconciliation', () => {
+    const business = (path: string) =>
+      createRequest(app)
+        .get(`/api/marketplace/seller/businesses/${businessId}/${path}`)
+        .set(auth(token))
+    const syncNow = () =>
+      createRequest(app)
+        .post(`/api/marketplace/seller/businesses/${businessId}/sync`)
+        .set(auth(token))
+        .expect(200)
+    const pay = async (slug: string) => {
+      const res = await createRequest(app)
+        .get(`/api/x402/${slug}`)
+        .set('X-PAYMENT', await sign(slug))
+        .expect(200)
+      return res
+    }
+    const statuses = async () => {
+      const rows = await app.get(DataSource).query<{ reconcile_status: string; count: string }[]>(
+        `SELECT reconcile_status, COUNT(*) AS count FROM mp_transactions
+           WHERE business_id = $1 AND reconcile_status IS NOT NULL GROUP BY reconcile_status`,
+        [businessId],
+      )
+      return Object.fromEntries(rows.map((item) => [item.reconcile_status, Number(item.count)]))
+    }
+    const transfers = async () => {
+      const [counted] = await app
+        .get(DataSource)
+        .query<{ count: string }[]>(
+          `SELECT COUNT(*) AS count FROM mp_sa_transactions WHERE business_id = $1`,
+          [businessId],
+        )
+      return Number(counted!.count)
+    }
+
+    it('rejects a row that fills payment_mode or credits', async () => {
+      const res = await upload(
+        [
+          `${HEADER},payment_mode,credits`,
+          `${row(id('cached'), { cache_ttl_seconds: '2' })},,`,
+          `${row(id('plain'))},,`,
+          `${row(id('both'))},both,`,
+          `${row(id('pack'))},,10`,
+          `${row(id('ttl'), { cache_ttl_seconds: '-1' })},,`,
+        ].join('\n'),
+      ).expect(200)
+      const body = res.body as { errors: { row: number; message: string }[] }
+      expect(body.errors.map((issue) => issue.row)).toEqual([4, 5, 6])
+      expect(body.errors[0]!.message).toContain('credit is not supported yet')
+      expect(body.errors[1]!.message).toContain('credit is not supported yet')
+      expect(body.errors[2]!.message).toContain('cache_ttl_seconds')
+      await createRequest(app)
+        .get(`/api/x402/${id('both')}`)
+        .expect(404)
+    })
+
+    it('answers from the cache within cache_ttl_seconds: one upstream call for two paid calls', async () => {
+      const fetch = vi.spyOn(app.get<DataSourcePort>(DATA_SOURCE_PORT), 'fetch')
+      const started = Date.now()
+      const first = await pay(id('cached'))
+      const second = await pay(id('cached'))
+      expect(Date.now() - started).toBeLessThan(2000)
+      expect(second.body).toEqual(first.body)
+      expect(first.headers['x-cache']).toBe('MISS')
+      expect(second.headers['x-cache']).toBe('HIT')
+      expect(fetch).toHaveBeenCalledTimes(1)
+
+      // Without a TTL every call reaches the upstream
+      fetch.mockClear()
+      await pay(id('plain'))
+      await pay(id('plain'))
+      expect(fetch).toHaveBeenCalledTimes(2)
+      fetch.mockRestore()
+    })
+
+    it('reconciles sales with the SA transfers: matched, pending, then missing_onchain', async () => {
+      // The mock chain drops every third settlement, so three more sales leave one out
+      await pay(id('plain'))
+      const before = await statuses()
+      const synced = await syncNow()
+      expect(synced.body).toMatchObject({ businessId, hasKey: true, syncError: null })
+      expect((synced.body as { lastSyncedAt: string }).lastSyncedAt).toBeTruthy()
+
+      const after = await statuses()
+      expect(before).toEqual({ pending: expect.any(Number) })
+      expect(after.matched).toBeGreaterThan(0)
+      expect(after.pending).toBeGreaterThan(0)
+      expect(after.missing_onchain).toBeUndefined()
+
+      // A sale still without a transfer after 30 minutes is missing on chain
+      await app.get(DataSource).query(
+        `UPDATE mp_transactions SET created_at = created_at - INTERVAL '31 minutes'
+         WHERE business_id = $1 AND reconcile_status = 'pending'`,
+        [businessId],
+      )
+      await syncNow()
+      const aged = await statuses()
+      expect(aged.missing_onchain).toBe(after.pending)
+      expect(aged.matched).toBe(after.matched)
+
+      await pay(id('plain'))
+      expect((await statuses()).pending).toBe(1)
+
+      const list = await business('transactions?pageSize=100').expect(200)
+      const rows = (list.body as { data: { reconcileStatus: string | null; payTo: string }[] }).data
+      expect(new Set(rows.map((item) => item.reconcileStatus).filter(Boolean))).toEqual(
+        new Set(['pending', 'matched', 'missing_onchain']),
+      )
+    })
+
+    it('lists money received outside the marketplace as unknown_incoming', async () => {
+      const res = await business('incoming').expect(200)
+      const body = res.body as {
+        total: number
+        amount: string
+        data: { status: string; saAddress: string; txHash: string }[]
+      }
+      expect(body.total).toBeGreaterThan(0)
+      expect(BigInt(body.amount)).toBeGreaterThan(0n)
+      expect(body.data.every((item) => item.status === 'unknown_incoming')).toBe(true)
+      expect(body.data.every((item) => item.saAddress === wallet)).toBe(true)
+
+      await business('incoming').set(auth(otherToken)).expect(403)
+    })
+
+    it('does not duplicate a transfer when the sync runs twice', async () => {
+      const count = await transfers()
+      expect(count).toBeGreaterThan(0)
+      const settled = await statuses()
+      await syncNow()
+      await app.get(SaSyncService).syncAll()
+      expect(await transfers()).toBe(count)
+      expect(await statuses()).toEqual(settled)
+    })
+
+    it('filters by receiving wallet and totals the revenue per wallet', async () => {
+      const total = await revenue()
+      const res = await business('revenue').expect(200)
+      const { bySa } = res.body as { bySa: { payTo: string; revenue: string; settled: number }[] }
+      expect(bySa.reduce((sum, item) => sum + BigInt(item.revenue), 0n)).toBe(BigInt(total.revenue))
+      expect(bySa.some((item) => item.payTo === wallet)).toBe(true)
+
+      const mine = await business(`transactions?payTo=${wallet.toUpperCase().replace('0X', '0x')}`)
+      expect((mine.body as { total: number }).total).toBeGreaterThan(0)
+      const none = await business(`transactions?payTo=0x${'9'.repeat(40)}`).expect(200)
+      expect((none.body as { total: number }).total).toBe(0)
+    })
+
+    it('keeps the key of a disconnected business and still syncs it', async () => {
+      const signet = () => createRequest(app).delete('/api/marketplace/seller/signet')
+      const off = await signet().set(auth(token)).expect(200)
+      expect((off.body as { business: unknown }).business).toBeNull()
+
+      const dataSource = app.get(DataSource)
+      const read = () =>
+        dataSource.query<
+          {
+            connected: boolean
+            has_key: boolean
+            last_synced_at: Date | null
+            sync_error: string
+          }[]
+        >(
+          `SELECT connected, api_key_enc IS NOT NULL AS has_key, last_synced_at, sync_error
+           FROM mp_businesses WHERE id = $1`,
+          [businessId],
+        )
+      await dataSource.query(`UPDATE mp_businesses SET last_synced_at = NULL WHERE id = $1`, [
+        businessId,
+      ])
+      expect(await read()).toEqual([
+        { connected: false, has_key: true, last_synced_at: null, sync_error: null },
+      ])
+
+      await app.get(SaSyncService).syncAll()
+      const [synced] = await read()
+      expect(synced).toMatchObject({ connected: false, has_key: true, sync_error: null })
+      expect(synced!.last_synced_at).toBeInstanceOf(Date)
+
+      // A revoked key is reported, not thrown
+      const revoked = MOCK_SIGNET_BUSINESSES[keys.data]!
+      delete MOCK_SIGNET_BUSINESSES[keys.data]
+      await app.get(SaSyncService).syncAll()
+      expect((await read())[0]!.sync_error).toBe('Invalid Signet API key')
+      MOCK_SIGNET_BUSINESSES[keys.data] = revoked
+
+      // Reconnecting the same business switches it back on
+      const on = await createRequest(app)
+        .post('/api/marketplace/seller/signet')
+        .set(auth(token))
+        .send({ apiKey: keys.data })
+        .expect(200)
+      expect((on.body as { business: { id: string } }).business.id).toBe(businessId)
+      expect((await read())[0]).toMatchObject({ connected: true, has_key: true })
     })
   })
 })

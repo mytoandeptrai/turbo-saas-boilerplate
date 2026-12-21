@@ -282,7 +282,20 @@
       "order": "Đơn hàng"
     },
     "cache": "Cache",
-    "credits": "{count, number} credit"
+    "credits": "{count, number} credit",
+    "payTo": "SA nhận",
+    "reconcile": "Đối soát",
+    "openExplorer": "Mở trên BaseScan",
+    "reconcileLabel": {
+      "pending": "Đang chờ",
+      "matched": "Đã khớp",
+      "missing_onchain": "Thiếu on-chain"
+    },
+    "reconcileHint": {
+      "pending": "Đang chờ giao dịch chuyển tiền xuất hiện trong giao dịch của SA.",
+      "matched": "Đã thấy giao dịch chuyển tiền trên SA nhận.",
+      "missing_onchain": "Sau 30 phút vẫn không thấy giao dịch chuyển tiền trên SA nhận."
+    }
   },
   "wallet": {
     "title": "Ví",
@@ -645,7 +658,31 @@
       "search": "Tìm theo ví trả, tx hash hoặc sản phẩm",
       "status": "Trạng thái",
       "allStatuses": "Mọi trạng thái",
-      "empty": "Chưa có giao dịch."
+      "empty": "Chưa có giao dịch.",
+      "wallet": "SA nhận",
+      "allWallets": "Mọi SA",
+      "bySa": "Doanh thu theo SA nhận",
+      "saSettled": "{count, number} thanh toán đã settle",
+      "sync": {
+        "lastSynced": "Sync giao dịch SA gần nhất: {time}",
+        "never": "Chưa sync giao dịch SA lần nào.",
+        "now": "Sync ngay",
+        "running": "Đang sync…",
+        "done": "Đã sync giao dịch SA",
+        "failed": "Sync thất bại",
+        "error": "Lần sync gần nhất bị lỗi: {reason}. Dữ liệu đối soát có thể chưa cập nhật."
+      },
+      "incoming": {
+        "title": "Tiền vào không qua Marketplace",
+        "description": "Các khoản chuyển vào SA của bạn không ứng với giao dịch nào trên Marketplace.",
+        "summary": "{count, number} khoản, tổng {amount}, không ứng với giao dịch nào trên Marketplace.",
+        "empty": "Không có khoản tiền vào lạ nào.",
+        "time": "Thời gian",
+        "sa": "SA nhận",
+        "from": "Từ ví",
+        "amount": "Số tiền",
+        "txHash": "Tx hash"
+      }
     }
   },
   "productTable": {

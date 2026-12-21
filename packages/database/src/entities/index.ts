@@ -17,6 +17,7 @@ import { MpPayout } from './mp-payout.entity'
 import { MpProduct } from './mp-product.entity'
 import { MpProvider } from './mp-provider.entity'
 import { MpSettings } from './mp-settings.entity'
+import { MpSaTransaction } from './mp-sa-transaction.entity'
 import { MpTransaction } from './mp-transaction.entity'
 import { Order } from './order.entity'
 import { Session } from './session.entity'
@@ -46,6 +47,7 @@ export {
   MpOrder,
   MpCreditAccount,
   MpCreditLedger,
+  MpSaTransaction,
   MpTransaction,
   MpCostEntry,
   MpPayout,
@@ -75,6 +77,7 @@ export const entities = [
   MpOrder,
   MpCreditAccount,
   MpCreditLedger,
+  MpSaTransaction,
   MpTransaction,
   MpCostEntry,
   MpPayout,

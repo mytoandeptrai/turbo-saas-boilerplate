@@ -141,6 +141,7 @@ function setup() {
   // Signet checks the payment against the terms the gateway read from the database
   const signet: SignetClient = {
     getBusinessByApiKey: vi.fn(),
+    listSaTransactions: vi.fn(),
     verify: async ({ payment, amount, payTo }) => {
       const signed = payment as SignedPayment
       if (signed.to !== payTo) return { isValid: false, reason: 'pay_to_mismatch' }

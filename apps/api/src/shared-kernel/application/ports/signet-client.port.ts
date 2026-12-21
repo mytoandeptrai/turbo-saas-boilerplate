@@ -36,10 +36,32 @@ export interface SignetSettlement {
   reason?: string
 }
 
+/** An incoming transfer on a receiving wallet (SA) of the business behind an API key */
+export interface SignetSaTransaction {
+  txHash: string
+  logIndex: number
+  saAddress: string
+  from: string
+  /** Base units */
+  amount: bigint
+  asset: 'USDC'
+  blockNumber: bigint
+  /** ISO 8601 */
+  blockTimestamp: string
+}
+
+export interface SignetSaTransactionPage {
+  items: SignetSaTransaction[]
+  /** Absent on the last page */
+  nextCursor?: string
+}
+
 export class InvalidSignetApiKeyError extends Error {
   constructor() {
     super('Invalid Signet API key')
   }
+
+  readonly code = 'INVALID_API_KEY'
 }
 
 /** The only door to Signet: every call goes through this interface */
@@ -48,6 +70,11 @@ export interface SignetClient {
   getBusinessByApiKey(apiKey: string): Promise<SignetBusiness>
   verify(input: SignetPaymentInput): Promise<SignetVerification>
   settle(input: SignetPaymentInput): Promise<SignetSettlement>
+  /**
+   * Incoming transfers of the wallets of the business, oldest first, after `sinceCursor`.
+   * @throws InvalidSignetApiKeyError when the key is wrong or was revoked
+   */
+  listSaTransactions(apiKey: string, sinceCursor?: string): Promise<SignetSaTransactionPage>
 }
 
 /** Mock client only: a payment from this payer fails verification */

@@ -20,13 +20,13 @@ import { getErrorMessage } from '@/lib/api-error'
 import type { Schemas } from '@/lib/api'
 
 const HEADER =
-  'product_id,name,description,category,tags,product_type,http_method,price,pay_to,upstream_url,upstream_auth_header,upstream_auth_value,dynamic,dynamic_examples,active'
+  'product_id,name,description,category,tags,product_type,http_method,price,pay_to,upstream_url,upstream_auth_header,upstream_auth_value,dynamic,dynamic_examples,cache_ttl_seconds,active'
 
 function sample(payTo: string): string {
   return `${HEADER}
-whale-top,Top Whale Wallets,Largest on-chain holders per token,crypto,whales;holders,api,GET,0.05,${payTo},https://data.signet.example/v1/whales/top,x-api-key,demo-upstream-key,no,,yes
-token-price,Token Spot Price,Latest USD price of a token by symbol,crypto,price;token,api,GET,0.002,${payTo},https://data.signet.example/v1/price/<SYMBOL>,,,yes,ETH;BTC;USDC,yes
-flaky-feed,Flaky Feed,Demo feed whose data source always fails,demo,demo,api,GET,0.01,${payTo},https://data.signet.example/v1/fail,,,no,,yes
+whale-top,Top Whale Wallets,Largest on-chain holders per token,crypto,whales|holders,api,GET,0.05,${payTo},https://data.signet.example/v1/whales/top,x-api-key,demo-upstream-key,no,,60,yes
+token-price,Token Spot Price,Latest USD price of a token by symbol,crypto,price|token,api,GET,0.002,${payTo},https://data.signet.example/v1/price/<SYMBOL>,,,yes,ETH;BTC;USDC,0,yes
+flaky-feed,Flaky Feed,Demo feed whose data source always fails,demo,demo,api,GET,0.01,${payTo},https://data.signet.example/v1/fail,,,no,,0,yes
 `
 }
 

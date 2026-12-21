@@ -282,7 +282,20 @@
       "order": "Order"
     },
     "cache": "Cache",
-    "credits": "{count, plural, one {# credit} other {# credits}}"
+    "credits": "{count, plural, one {# credit} other {# credits}}",
+    "payTo": "Receiving SA",
+    "reconcile": "Reconciliation",
+    "openExplorer": "Open on BaseScan",
+    "reconcileLabel": {
+      "pending": "Pending",
+      "matched": "Matched",
+      "missing_onchain": "Missing on-chain"
+    },
+    "reconcileHint": {
+      "pending": "Waiting for the transfer to show up in the SA transactions.",
+      "matched": "The transfer was found on the receiving SA.",
+      "missing_onchain": "No transfer found on the receiving SA 30 minutes after the sale."
+    }
   },
   "wallet": {
     "title": "Wallet",
@@ -645,7 +658,31 @@
       "search": "Search payer, tx hash or product",
       "status": "Status",
       "allStatuses": "All statuses",
-      "empty": "No transactions yet."
+      "empty": "No transactions yet.",
+      "wallet": "Receiving SA",
+      "allWallets": "All SAs",
+      "bySa": "Revenue by receiving SA",
+      "saSettled": "{count, plural, one {# settled payment} other {# settled payments}}",
+      "sync": {
+        "lastSynced": "SA transactions last synced: {time}",
+        "never": "SA transactions have not been synced yet.",
+        "now": "Sync now",
+        "running": "Syncing…",
+        "done": "SA transactions synced",
+        "failed": "Sync failed",
+        "error": "The latest sync failed: {reason}. Reconciliation may be out of date."
+      },
+      "incoming": {
+        "title": "Money received outside the Marketplace",
+        "description": "Transfers to your SAs that no Marketplace sale explains.",
+        "summary": "{count, plural, one {# transfer} other {# transfers}}, {amount} in total, that no Marketplace sale explains.",
+        "empty": "No unknown incoming transfers.",
+        "time": "Time",
+        "sa": "Receiving SA",
+        "from": "From",
+        "amount": "Amount",
+        "txHash": "Tx hash"
+      }
     }
   },
   "productTable": {

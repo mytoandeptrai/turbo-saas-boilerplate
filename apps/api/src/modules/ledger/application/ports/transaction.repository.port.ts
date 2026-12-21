@@ -44,6 +44,8 @@ export interface NewTransaction {
 export interface TransactionFilter {
   businessId?: string
   payer?: string
+  /** Receiving wallet (SA) */
+  payTo?: string
   status?: string
   kind?: string
   /** Case-insensitive match on the payer, the transaction hash or the product name */
@@ -72,6 +74,11 @@ export interface TransactionRepository {
   findByBizTxId(bizTxId: string): Promise<MpTransaction | null>
   /** All-time settled takings of a business */
   businessTotals(businessId: string, kind?: string): Promise<{ revenue: bigint; settled: number }>
+  /** The same takings, split by receiving wallet */
+  businessTotalsBySa(
+    businessId: string,
+    kind?: string,
+  ): Promise<{ payTo: string; revenue: bigint; settled: number }[]>
   /**
    * Appends a transaction with its cost lines.
    * @throws DuplicateTransactionError

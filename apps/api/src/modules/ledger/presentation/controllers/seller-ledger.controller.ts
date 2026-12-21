@@ -1,16 +1,29 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query, UseInterceptors } from '@nestjs/common'
+import {
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  UseInterceptors,
+} from '@nestjs/common'
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
 
 import { LedgerService } from '@/modules/ledger/application/services/ledger.service'
 import { ReportService } from '@/modules/ledger/application/services/report.service'
+import { SaSyncService } from '@/modules/ledger/application/services/sa-sync.service'
 import {
   ReportQueryDto,
   TransactionQueryDto,
+  UnknownIncomingQueryDto,
 } from '@/modules/ledger/presentation/dtos/ledger-request.dto'
 import {
   BusinessRevenueDto,
+  SaSyncStatusDto,
   SellerSummaryDto,
   TransactionListDto,
+  UnknownIncomingListDto,
 } from '@/modules/ledger/presentation/dtos/ledger-response.dto'
 import { User } from '@/shared-kernel/infrastructure/decorators/current-user.decorator'
 import { UseEnvelope } from '@/shared-kernel/infrastructure/decorators/use-envelope.decorator'
@@ -26,6 +39,7 @@ export class SellerLedgerController {
   constructor(
     private readonly ledger: LedgerService,
     private readonly reports: ReportService,
+    private readonly sync: SaSyncService,
   ) {}
 
   @Get('transactions')
@@ -48,6 +62,43 @@ export class SellerLedgerController {
     @Param('businessId', ParseUUIDPipe) businessId: string,
   ): Promise<BusinessRevenueDto> {
     return this.ledger.revenueOfBusiness(user, businessId)
+  }
+
+  @Get('incoming')
+  @UseEnvelope()
+  @ApiOperation({ summary: 'Money received outside the marketplace (unknown_incoming)' })
+  @ApiResponse({ status: 200, type: UnknownIncomingListDto })
+  unknownIncoming(
+    @User() user: AuthUser,
+    @Param('businessId', ParseUUIDPipe) businessId: string,
+    @Query() query: UnknownIncomingQueryDto,
+  ): Promise<UnknownIncomingListDto> {
+    return this.sync.listUnknownIncoming(user, businessId, query)
+  }
+
+  @Get('sync')
+  @ApiOperation({ summary: 'When the SA transactions were last synced, and the last error' })
+  @ApiResponse({ status: 200, type: SaSyncStatusDto })
+  syncStatus(
+    @User() user: AuthUser,
+    @Param('businessId', ParseUUIDPipe) businessId: string,
+  ): Promise<SaSyncStatusDto> {
+    return this.sync.statusOf(user, businessId)
+  }
+
+  @Post('sync')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Sync the SA transactions now',
+    description: 'A failed sync still answers 200; the reason is in `syncError`.',
+  })
+  @ApiResponse({ status: 200, type: SaSyncStatusDto })
+  @ApiResponse({ status: 409, description: 'The business has no Signet API key' })
+  syncNow(
+    @User() user: AuthUser,
+    @Param('businessId', ParseUUIDPipe) businessId: string,
+  ): Promise<SaSyncStatusDto> {
+    return this.sync.syncNow(user, businessId)
   }
 
   @Get('summary')

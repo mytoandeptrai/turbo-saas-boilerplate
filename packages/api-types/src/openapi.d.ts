@@ -1191,6 +1191,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/marketplace/seller/businesses/{businessId}/incoming": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Money received outside the marketplace (unknown_incoming) */
+        get: operations["SellerLedgerController_unknownIncoming"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/seller/businesses/{businessId}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** When the SA transactions were last synced, and the last error */
+        get: operations["SellerLedgerController_syncStatus"];
+        put?: never;
+        /**
+         * Sync the SA transactions now
+         * @description A failed sync still answers 200; the reason is in `syncError`.
+         */
+        post: operations["SellerLedgerController_syncNow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/marketplace/seller/businesses/{businessId}/summary": {
         parameters: {
             query?: never;
@@ -2816,6 +2854,11 @@ export interface components {
             status: "settled" | "not_charged" | "failed";
             cacheHit: boolean;
             txHash: string | null;
+            /**
+             * @description Null when nothing was settled on chain
+             * @enum {string|null}
+             */
+            reconcileStatus: "pending" | "matched" | "missing_onchain" | null;
             failureReason: string | null;
             businessName: string;
             productName: string | null;
@@ -2854,6 +2897,15 @@ export interface components {
              */
             hasMore: boolean;
         };
+        SaRevenueDto: {
+            payTo: string;
+            /**
+             * @description USDC amount in base units (6 decimals)
+             * @example 50000
+             */
+            revenue: string;
+            settled: number;
+        };
         BusinessRevenueDto: {
             businessId: string;
             /** @enum {string} */
@@ -2865,6 +2917,71 @@ export interface components {
             revenue: string;
             /** @description Number of settled payments */
             settled: number;
+            /** @description Split by receiving wallet */
+            bySa: components["schemas"]["SaRevenueDto"][];
+        };
+        UnknownIncomingDto: {
+            id: string;
+            /** @enum {string} */
+            status: "unknown_incoming";
+            saAddress: string;
+            txHash: string;
+            logIndex: number;
+            from: string;
+            /**
+             * @description USDC amount in base units (6 decimals)
+             * @example 50000
+             */
+            amount: string;
+            /** @enum {string} */
+            asset: "USDC";
+            blockNumber: string;
+            /** Format: date-time */
+            blockTimestamp: string;
+        };
+        UnknownIncomingListDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["UnknownIncomingDto"][];
+            /**
+             * @description Current page number (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total number of items
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Whether there are more items
+             * @example true
+             */
+            hasMore: boolean;
+            /**
+             * @description Sum of every unknown incoming transfer, in base units
+             * @example 50000
+             */
+            amount: string;
+        };
+        SaSyncStatusDto: {
+            businessId: string;
+            /** @description False when the business never had a Signet key */
+            hasKey: boolean;
+            /** Format: date-time */
+            lastSyncedAt: string | null;
+            /** @description Why the latest sync failed */
+            syncError: string | null;
         };
         SellerDailyDto: {
             /** @example 2026-01-31 */
@@ -6425,6 +6542,8 @@ export interface operations {
                 pageSize?: number;
                 status?: "settled" | "not_charged" | "failed";
                 kind?: "api_call" | "credit_call" | "credit_topup" | "order";
+                /** @description Receiving wallet (SA) of the business */
+                payTo?: string;
                 /** @description Matches the payer, the transaction hash or the product name */
                 q?: string;
                 /** @description Created at or after */
@@ -6464,6 +6583,8 @@ export interface operations {
                 pageSize?: number;
                 status?: "settled" | "not_charged" | "failed";
                 kind?: "api_call" | "credit_call" | "credit_topup" | "order";
+                /** @description Receiving wallet (SA) of the business */
+                payTo?: string;
                 /** @description Matches the payer, the transaction hash or the product name */
                 q?: string;
                 /** @description Created at or after */
@@ -6516,6 +6637,108 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BusinessRevenueDto"];
                 };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerLedgerController_unknownIncoming: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Receiving wallet (SA) of the business */
+                payTo?: string;
+            };
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnknownIncomingListDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerLedgerController_syncStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaSyncStatusDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerLedgerController_syncNow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaSyncStatusDto"];
+                };
+            };
+            /** @description The business has no Signet API key */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
             default: {
@@ -6627,6 +6850,8 @@ export interface operations {
                 pageSize?: number;
                 status?: "settled" | "not_charged" | "failed";
                 kind?: "api_call" | "credit_call" | "credit_topup" | "order";
+                /** @description Receiving wallet (SA) of the business */
+                payTo?: string;
                 /** @description Matches the payer, the transaction hash or the product name */
                 q?: string;
                 /** @description Created at or after */

@@ -290,8 +290,7 @@ export class ProductManagementService implements CatalogPort {
           datasetId: null,
           shareBps: null,
           unitCost: 0n,
-          // Every call is paid for, so every call reaches the upstream
-          cacheTtl: 0,
+          cacheTtl: row.cacheTtlSeconds,
           timeoutMs: DEFAULT_TIMEOUT_MS,
         },
       },

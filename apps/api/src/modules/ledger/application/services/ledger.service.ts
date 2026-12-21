@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common'
 import { FeatureFlags } from '@/app/features/feature-flags.service'
 import { SETTINGS_REPOSITORY } from '@/modules/ledger/application/ports/settings.repository.port'
 import { TRANSACTION_REPOSITORY } from '@/modules/ledger/application/ports/transaction.repository.port'
+import { canonicalWallet } from '@/modules/ledger/application/services/sa-sync.service'
 import { accountCreditCall, accountSale } from '@/modules/ledger/domain/accounting'
 import { toPageRequest } from '@/shared-kernel/application/pagination'
 import { FACILITATOR_PORT } from '@/shared-kernel/application/ports/facilitator.port'
@@ -41,6 +42,7 @@ const toTransactionView = (transaction: TransactionWithRelations) => ({
   status: transaction.status,
   cacheHit: transaction.cacheHit,
   txHash: transaction.txHash,
+  reconcileStatus: transaction.reconcileStatus,
   failureReason: transaction.failureReason,
   businessName: transaction.business.name,
   productName: transaction.product?.name ?? transaction.productName,
@@ -72,6 +74,8 @@ const toRecorded = (transaction: MpTransaction): RecordedTransaction => ({
 export interface TransactionListQuery {
   status?: string
   kind?: string
+  /** Receiving wallet (SA) */
+  payTo?: string
   q?: string
   /** Inclusive, ISO 8601 */
   from?: string
@@ -195,20 +199,35 @@ export class LedgerService implements LedgerPort {
   }
 
   async listOfBusiness(user: AuthUser, businessId: string, query: TransactionListQuery = {}) {
-    await this.merchants.requireManagedBy(user, businessId)
+    const business = await this.merchants.requireManagedBy(user, businessId)
     const filter = toFilter(query)
     if (this.#onlyDataCalls()) filter.kind = 'api_call'
-    return this.#list({ ...filter, businessId })
+    return this.#list({
+      ...filter,
+      businessId,
+      payTo: canonicalWallet(business.wallets, query.payTo),
+    })
   }
 
   /** What the business has earned so far: the sum of its settled payments */
   async revenueOfBusiness(user: AuthUser, businessId: string) {
     await this.merchants.requireManagedBy(user, businessId)
-    const { revenue, settled } = await this.transactions.businessTotals(
+    const kind = this.#onlyDataCalls() ? 'api_call' : undefined
+    const [{ revenue, settled }, bySa] = await Promise.all([
+      this.transactions.businessTotals(businessId, kind),
+      this.transactions.businessTotalsBySa(businessId, kind),
+    ])
+    return {
       businessId,
-      this.#onlyDataCalls() ? 'api_call' : undefined,
-    )
-    return { businessId, currency: 'USDC', revenue: revenue.toString(), settled }
+      currency: 'USDC',
+      revenue: revenue.toString(),
+      settled,
+      bySa: bySa.map((row) => ({
+        payTo: row.payTo,
+        revenue: row.revenue.toString(),
+        settled: row.settled,
+      })),
+    }
   }
 
   listAll(query: TransactionListQuery & { businessId?: string } = {}) {

@@ -11,6 +11,7 @@ import type {
 import type { CostKind, LedgerRow, ProfitSummary } from '@/modules/ledger/domain/accounting'
 import type { MerchantPort } from '@/shared-kernel/application/ports/merchant.port'
 import type { AuthUser } from '@/shared-kernel/infrastructure/types/auth-user'
+import type { MpCostEntry } from '@workspace/database'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -19,7 +20,7 @@ const toRow = (transaction: TransactionWithRelations): LedgerRow => ({
   revenue: transaction.revenue,
   signetFee: transaction.signetFee,
   isCompany: transaction.business.isCompany,
-  costs: transaction.costEntries.map((entry) => ({
+  costs: transaction.costEntries.map((entry: MpCostEntry) => ({
     kind: entry.kind as CostKind,
     amount: entry.amount,
   })),

@@ -22,6 +22,7 @@ export {
   MpOrder,
   MpCreditAccount,
   MpCreditLedger,
+  MpSaTransaction,
   MpTransaction,
   MpCostEntry,
   MpPayout,

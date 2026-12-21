@@ -53,6 +53,17 @@ export class MpBusiness {
   @Column({ type: 'boolean', default: false })
   connected: boolean
 
+  /** Where the next read of the SA transactions of this business resumes */
+  @Column({ type: 'text', name: 'sync_cursor', nullable: true })
+  syncCursor: string | null
+
+  @Column({ type: 'timestamptz', precision: 6, name: 'last_synced_at', nullable: true })
+  lastSyncedAt: Date | null
+
+  /** Why the latest sync failed; null after a successful one */
+  @Column({ type: 'text', name: 'sync_error', nullable: true })
+  syncError: string | null
+
   @Column({ type: 'text' })
   name: string
 

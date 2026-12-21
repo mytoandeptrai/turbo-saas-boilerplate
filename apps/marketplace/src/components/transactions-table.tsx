@@ -1,12 +1,14 @@
 'use client'
 
 import { Badge } from '@workspace/ui/components/badge'
+import { cn } from '@workspace/ui/lib/utils'
 import { useFormatter, useTranslations } from 'next-intl'
 
 import { CopyableText } from '@/components/copyable-text'
 import { AlignRight } from '@/components/data-table/align-right'
 import { DataTable } from '@/components/data-table/data-table'
 import { StatusBadge } from '@/components/status-badge'
+import { TxHashLink } from '@/components/tx-hash-link'
 import { formatUsdc } from '@/lib/format'
 
 import type { Schemas } from '@/lib/api'
@@ -14,6 +16,12 @@ import type { ColumnDef } from '@tanstack/react-table'
 import type { ReactNode } from 'react'
 
 type Transaction = Schemas['TransactionDto']
+
+const RECONCILE_STYLE: Record<NonNullable<Transaction['reconcileStatus']>, string> = {
+  pending: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
+  matched: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
+  missing_onchain: 'bg-destructive/15 text-destructive',
+}
 
 const amountCell = (value: ReactNode) => (
   <div className="text-right whitespace-nowrap tabular-nums">{value}</div>
@@ -27,6 +35,7 @@ export function TransactionsTable({
   accounting = false,
   showBusiness = false,
   showKind = true,
+  reconciliation = false,
 }: Readonly<{
   data: Transaction[]
   isLoading?: boolean
@@ -35,6 +44,8 @@ export function TransactionsTable({
   showBusiness?: boolean
   /** Off where every row is a data call, so the column says nothing */
   showKind?: boolean
+  /** Adds the receiving wallet and how the sale compares with the chain */
+  reconciliation?: boolean
 }>) {
   const t = useTranslations('transactions')
   const format = useFormatter()
@@ -68,6 +79,37 @@ export function TransactionsTable({
           accessorKey: 'signetFee',
           header: () => <AlignRight>{t('signetFee')}</AlignRight>,
           cell: ({ row }) => amountCell(formatUsdc(row.original.signetFee)),
+        },
+      ]
+    : []
+
+  const walletColumns: ColumnDef<Transaction>[] = reconciliation
+    ? [
+        {
+          accessorKey: 'payTo',
+          header: t('payTo'),
+          cell: ({ row }) => <CopyableText value={row.original.payTo} />,
+        },
+      ]
+    : []
+
+  const reconcileColumns: ColumnDef<Transaction>[] = reconciliation
+    ? [
+        {
+          accessorKey: 'reconcileStatus',
+          header: t('reconcile'),
+          cell: ({ row: { original: transaction } }) =>
+            transaction.reconcileStatus ? (
+              <Badge
+                variant="secondary"
+                title={t(`reconcileHint.${transaction.reconcileStatus}`)}
+                className={cn('border-transparent', RECONCILE_STYLE[transaction.reconcileStatus])}
+              >
+                {t(`reconcileLabel.${transaction.reconcileStatus}`)}
+              </Badge>
+            ) : (
+              <span className="text-muted-foreground">—</span>
+            ),
         },
       ]
     : []
@@ -113,6 +155,7 @@ export function TransactionsTable({
       header: t('payer'),
       cell: ({ row }) => <CopyableText value={row.original.payer} />,
     },
+    ...walletColumns,
     {
       accessorKey: 'amount',
       header: () => <AlignRight>{t('amount')}</AlignRight>,
@@ -133,10 +176,11 @@ export function TransactionsTable({
         </span>
       ),
     },
+    ...reconcileColumns,
     {
       accessorKey: 'txHash',
       header: t('txHash'),
-      cell: ({ row }) => <CopyableText value={row.original.txHash} />,
+      cell: ({ row }) => <TxHashLink value={row.original.txHash} />,
     },
   ]
 

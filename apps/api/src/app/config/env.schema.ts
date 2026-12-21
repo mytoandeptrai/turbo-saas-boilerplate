@@ -139,6 +139,9 @@ export const envSchema = z
     // Signet integration: only the mock exists in Phase 1; `live` is reserved for the real SDK
     SIGNET_MODE: z.enum(['mock', 'live']).default('mock'),
 
+    // How often the SA transactions of every business with a key are read; 0 switches it off
+    SA_SYNC_INTERVAL_SECONDS: z.coerce.number().int().min(0).default(300),
+
     // Where paid data comes from: `mock` never leaves the process, `http` calls upstream_url
     UPSTREAM_MODE: z.enum(['mock', 'http']).default('mock'),
 

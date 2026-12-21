@@ -229,8 +229,6 @@ export class Business extends BaseAggregateRoot {
 
   /** Forgets the key; products, wallets and history stay */
   disconnect(): void {
-    this.#apiKeyEnc = null
-    this.#apiKeyLast4 = null
     this.#connected = false
   }
 

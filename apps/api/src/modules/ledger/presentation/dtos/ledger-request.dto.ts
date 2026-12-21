@@ -31,6 +31,11 @@ export class TransactionQueryDto extends OffsetPaginationDto {
   @IsInField(['api_call', 'credit_call', 'credit_topup', 'order'])
   kind?: string
 
+  @ApiPropertyOptional({ description: 'Receiving wallet (SA) of the business' })
+  @IsOptional()
+  @MatchesField(/^0x[0-9a-fA-F]{40}$/)
+  payTo?: string
+
   @ApiPropertyOptional({
     description: 'Matches the payer, the transaction hash or the product name',
   })
@@ -50,6 +55,13 @@ export class TransactionQueryDto extends OffsetPaginationDto {
   @IsISO8601({ strict: true })
   @Matches(CALENDAR_DATE)
   to?: string
+}
+
+export class UnknownIncomingQueryDto extends OffsetPaginationDto {
+  @ApiPropertyOptional({ description: 'Receiving wallet (SA) of the business' })
+  @IsOptional()
+  @MatchesField(/^0x[0-9a-fA-F]{40}$/)
+  payTo?: string
 }
 
 export class PayoutQueryDto extends OptionalOffsetPaginationDto {

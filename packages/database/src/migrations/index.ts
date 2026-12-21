@@ -7,3 +7,6 @@ export const migrations: (new () => MigrationInterface)[] = [Init1797840000000]
 
 import { MarketplacePhase11797844870427 } from './1797844870427-marketplace-phase1'
 migrations.push(MarketplacePhase11797844870427)
+
+import { MarketplaceReconcile1797862530295 } from './1797862530295-marketplace-reconcile'
+migrations.push(MarketplaceReconcile1797862530295)
