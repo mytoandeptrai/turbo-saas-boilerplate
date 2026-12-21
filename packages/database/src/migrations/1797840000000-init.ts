@@ -389,13 +389,58 @@ const TABLES = [
 
 const TYPES = ['login_status', 'user_role']
 
+/** duplicate_table, duplicate_object, invalid_table_definition (second primary key) */
+const ALREADY_EXISTS = new Set(['42P07', '42710', '42P16'])
+
+/** Where the Prisma-built schema differs from the entities: timestamp defaults and index order */
+const ADOPT = [
+  `DO $$
+   DECLARE col record;
+   BEGIN
+     FOR col IN
+       SELECT table_name, column_name FROM information_schema.columns
+       WHERE table_schema = current_schema() AND column_name IN ('created_at', 'updated_at')
+     LOOP
+       EXECUTE format('ALTER TABLE %I ALTER COLUMN %I SET DEFAULT now()', col.table_name, col.column_name);
+     END LOOP;
+   END $$`,
+  `DROP INDEX mp_credit_ledger_account_idx`,
+  `CREATE INDEX mp_credit_ledger_account_idx ON mp_credit_ledger USING btree (account_id, created_at)`,
+  `DROP INDEX mp_transactions_business_idx`,
+  `CREATE INDEX mp_transactions_business_idx ON mp_transactions USING btree (business_id, created_at)`,
+]
+
+function alreadyExists(error: unknown): boolean {
+  const code = (error as { driverError?: { code?: string }; code?: string }).driverError?.code
+  return code !== undefined && ALREADY_EXISTS.has(code)
+}
+
 /** Initial schema: identity, showcase and marketplace tables */
 export class Init1797840000000 implements MigrationInterface {
   name = 'Init1797840000000'
 
   async up(queryRunner: QueryRunner): Promise<void> {
+    // A database created by the former Prisma migrations already holds some or all of
+    // these objects under the same names: adopt it by creating only what is missing.
+    const adopting = await queryRunner.hasTable('_prisma_migrations')
     for (const statement of UP) {
-      await queryRunner.query(statement)
+      if (!adopting) {
+        await queryRunner.query(statement)
+        continue
+      }
+      await queryRunner.query('SAVEPOINT adopt_schema')
+      try {
+        await queryRunner.query(statement)
+        await queryRunner.query('RELEASE SAVEPOINT adopt_schema')
+      } catch (error) {
+        if (!alreadyExists(error)) throw error
+        await queryRunner.query('ROLLBACK TO SAVEPOINT adopt_schema')
+      }
+    }
+    if (adopting) {
+      for (const statement of ADOPT) {
+        await queryRunner.query(statement)
+      }
     }
   }
 
