@@ -69,11 +69,13 @@ export class TransactionRepositoryImpl implements TransactionRepository {
       kind: filter.kind,
       ...createdBetween(filter.from, filter.to),
     }
-    const like = filter.q ? ILike(`%${escapeLike(filter.q)}%`) : undefined
+    // In a payer-scoped list every row has that payer, so a search matching it keeps them all
+    const matchesOwnPayer =
+      filter.q !== undefined && filter.payer?.toLowerCase().includes(filter.q.toLowerCase())
+    const like = filter.q && !matchesOwnPayer ? ILike(`%${escapeLike(filter.q)}%`) : undefined
     const [items, total] = await this.#transactions.findAndCount({
       where: like
         ? [
-            // A payer-scoped list keeps its payer; the search then covers the other columns
             ...(filter.payer === undefined ? [{ ...base, payer: like }] : []),
             { ...base, txHash: like },
             { ...base, product: { name: like } },
