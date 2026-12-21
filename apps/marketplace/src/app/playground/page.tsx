@@ -18,7 +18,7 @@ import { useSearchParams } from 'next/navigation'
 import { Suspense, useState } from 'react'
 
 import { FormField, JsonBlock, NativeSelect, PageHeader, QueryState } from '@/components/ui-kit'
-import { API_URL, api, errorMessage, fetchClient } from '@/lib/api'
+import { API_URL, api, errorMessage, fetchClient, invalidate } from '@/lib/api'
 import { formatUsdc } from '@/lib/format'
 import { useSession } from '@/lib/session'
 
@@ -57,6 +57,8 @@ async function callGateway(
   if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey
 
   const response = await fetch(`${API_URL}${path}`, { headers })
+  // A paid call changes the credit balance and adds a transaction
+  if (options.payment) void invalidate('/api/marketplace/credits', '/api/marketplace/transactions')
   const shown = Object.fromEntries(
     SHOWN_HEADERS.flatMap((name) => {
       const value = response.headers.get(name)
