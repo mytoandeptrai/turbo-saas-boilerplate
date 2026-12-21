@@ -182,7 +182,8 @@ export class ProductRepositoryImpl implements ProductRepository {
   }
 
   async lockCatalog(businessId: string): Promise<void> {
-    await this.txHost.tx.query(`SELECT id FROM mp_businesses WHERE id = $1 FOR UPDATE`, [
+    // NO KEY UPDATE: rows that reference the business can still be inserted meanwhile
+    await this.txHost.tx.query(`SELECT id FROM mp_businesses WHERE id = $1 FOR NO KEY UPDATE`, [
       businessId,
     ])
   }
