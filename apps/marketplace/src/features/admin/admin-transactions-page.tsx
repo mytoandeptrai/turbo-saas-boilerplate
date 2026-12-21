@@ -12,6 +12,7 @@ import { useTranslations } from 'next-intl'
 import { TablePageHeader } from '@/components/table-page-header'
 import { TablePagination } from '@/components/table-pagination'
 import { TransactionsTable } from '@/components/transactions-table'
+import { useClampPage } from '@/hooks/use-clamp-page'
 import { oneOf, useUrlFilters } from '@/hooks/use-url-filters'
 import { $api } from '@/lib/api'
 
@@ -45,6 +46,7 @@ export function AdminTransactionsPage() {
   const transactions = data?.data ?? []
   const total = data?.total ?? 0
   const totalPages = Math.ceil(total / PAGE_SIZE)
+  useClampPage(page, totalPages, setPage, data !== undefined)
   const statusItems: { label: string; value: StatusFilter }[] = [
     { label: t('allStatuses'), value: 'all' },
     ...STATUSES.map((value) => ({ label: ts(value), value })),

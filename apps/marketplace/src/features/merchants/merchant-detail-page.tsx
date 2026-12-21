@@ -9,6 +9,7 @@ import { ProductGrid } from '@/components/product-card'
 import { QueryState } from '@/components/query-state'
 import { TablePageHeader } from '@/components/table-page-header'
 import { TablePagination, getTotalPages } from '@/components/table-pagination'
+import { useClampPage } from '@/hooks/use-clamp-page'
 import { useUrlFilters } from '@/hooks/use-url-filters'
 import { $api } from '@/lib/api'
 
@@ -22,6 +23,7 @@ export function MerchantDetailPage() {
   const products = $api.useQuery('get', '/api/marketplace/products', {
     params: { query: { business: slug, page, pageSize: 12 } },
   })
+  useClampPage(page, getTotalPages(products.data), setPage, products.data !== undefined)
 
   return (
     <QueryState query={business}>
