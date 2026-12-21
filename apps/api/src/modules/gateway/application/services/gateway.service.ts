@@ -214,7 +214,8 @@ export class GatewayService {
       if (previous.productId !== product.id || previous.payer !== payment.from) {
         throw new ConflictException('Idempotency-Key was already used for another request')
       }
-      const stored = await this.cache.get<CachedData>(`mp:replay:${idempotencyKey}`)
+      // The answer is stored under the key of the first call, whatever key carries the replay
+      const stored = await this.cache.get<CachedData>(`mp:replay:${previous.idempotencyKey}`)
       return {
         kind: 'ok',
         data: stored ? stored.payload : (await this.#load(sellable, call)).payload,

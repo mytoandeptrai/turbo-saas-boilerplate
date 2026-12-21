@@ -47,6 +47,7 @@ export interface UnpaidAttempt extends TransactionParties {
 
 export interface RecordedTransaction {
   bizTxId: string
+  idempotencyKey: string
   productId: string | null
   kind: string
   payer: string

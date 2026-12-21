@@ -112,6 +112,7 @@ function setup() {
       sales.push(sale)
       return Promise.resolve({
         bizTxId: sale.bizTxId,
+        idempotencyKey: sale.idempotencyKey,
         productId: sale.productId,
         kind: sale.kind,
         payer: sale.payer,
@@ -310,6 +311,7 @@ describe('gatewayService', () => {
     await context.service.call({ slug: 'weather', paymentHeader, idempotencyKey: 'k1', query: {} })
     context.ledger.findByBizTxId.mockResolvedValue({
       bizTxId: context.sales[0]!.bizTxId,
+      idempotencyKey: 'k1',
       productId: 'p1',
       kind: 'api_call',
       payer: PAYER,

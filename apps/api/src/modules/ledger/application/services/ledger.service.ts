@@ -54,6 +54,7 @@ const toTransactionView = (transaction: TransactionWithRelations) => ({
 
 const toRecorded = (transaction: MpTransaction): RecordedTransaction => ({
   bizTxId: transaction.bizTxId,
+  idempotencyKey: transaction.idempotencyKey,
   productId: transaction.productId,
   kind: transaction.kind,
   payer: transaction.payer,
