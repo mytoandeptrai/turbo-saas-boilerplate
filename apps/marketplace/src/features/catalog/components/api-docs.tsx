@@ -28,10 +28,18 @@ import type { Schemas } from '@/lib/api'
 
 type Product = Schemas['CatalogProductDto']
 
+/** The example is the seller's text: nothing in it may end a quoted string or reach a shell */
+const pathSegment = (value: string) =>
+  encodeURIComponent(value).replace(
+    /[!'()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+  )
+
 /** Callable URL; a dynamic product shows its first example value in the path */
 function endpointOf(product: Product): string {
-  const example = product.dynamic ? (product.dynamicExamples[0] ?? '{value}') : ''
-  return `${env.NEXT_PUBLIC_API_URL}${product.endpoint ?? ''}${example ? `/${example}` : ''}`
+  const example = product.dynamic ? product.dynamicExamples[0] : undefined
+  const segment = product.dynamic ? `/${example ? pathSegment(example) : '{value}'}` : ''
+  return `${env.NEXT_PUBLIC_API_URL}${product.endpoint ?? ''}${segment}`
 }
 
 function codeSamples(product: Product) {
