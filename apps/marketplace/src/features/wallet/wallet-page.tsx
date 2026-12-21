@@ -1,0 +1,168 @@
+'use client'
+
+import { Button } from '@workspace/ui/components/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@workspace/ui/components/card'
+import { useFormatter, useTranslations } from 'next-intl'
+import { useState } from 'react'
+import { toast } from 'sonner'
+
+import { CopyableText } from '@/components/copyable-text'
+import { QueryState } from '@/components/query-state'
+import { StatCard } from '@/components/stat-card'
+import { TablePageHeader } from '@/components/table-page-header'
+import { TablePagination, getTotalPages } from '@/components/table-pagination'
+import { TransactionsTable } from '@/components/transactions-table'
+import { useTopUp } from '@/hooks/use-top-up'
+import { $api } from '@/lib/api'
+import { formatUsdc } from '@/lib/format'
+
+function Wallet() {
+  const t = useTranslations('wallet')
+  const format = useFormatter()
+  const [page, setPage] = useState(1)
+  const me = $api.useQuery('get', '/api/marketplace/me')
+  const credits = $api.useQuery('get', '/api/marketplace/credits')
+  const packages = $api.useQuery('get', '/api/marketplace/products', {
+    params: { query: { productType: 'prepaid_package', pageSize: 20 } },
+  })
+  const transactions = $api.useQuery('get', '/api/marketplace/transactions', {
+    params: { query: { page, pageSize: 10 } },
+  })
+  const topUp = useTopUp()
+  const totalCredits = credits.data?.data.reduce((sum, account) => sum + account.balance, 0) ?? 0
+
+  return (
+    <>
+      <TablePageHeader title={t('title')} description={t('description')} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <StatCard
+          label={t('agentWallet')}
+          value={me.data ? <CopyableText value={me.data.wallet} full /> : '—'}
+          hint={t('agentWalletHint')}
+        />
+        <StatCard
+          label={t('creditBalance')}
+          value={format.number(totalCredits)}
+          hint={t('creditBalanceHint')}
+        />
+      </div>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">{t('packages')}</h2>
+        <QueryState query={packages} isEmpty={packages.data?.data.length === 0}>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {packages.data?.data.map((pack) => (
+              <Card key={pack.id}>
+                <CardHeader>
+                  <CardTitle>{pack.name}</CardTitle>
+                  <CardDescription>{pack.business.name}</CardDescription>
+                </CardHeader>
+                <CardContent className="flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-xl font-semibold tabular-nums">
+                      {formatUsdc(pack.price)}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {t('creditCount', { count: pack.credits ?? 0 })}
+                    </div>
+                  </div>
+                  <Button
+                    disabled={topUp.isPending}
+                    onClick={() =>
+                      topUp.mutate(
+                        { body: { slug: pack.slug } },
+                        {
+                          onSuccess: (result) => {
+                            toast.success(t('toppedUp', { count: result.creditsAdded }))
+                          },
+                        },
+                      )
+                    }
+                  >
+                    {t('buy')}
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </QueryState>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">{t('accounts')}</h2>
+        <QueryState
+          query={credits}
+          isEmpty={credits.data?.data.length === 0}
+          emptyLabel={t('noCredits')}
+        >
+          <div className="grid gap-4 lg:grid-cols-2">
+            {credits.data?.data.map((account) => (
+              <Card key={account.id}>
+                <CardHeader>
+                  <CardTitle>{account.businessName}</CardTitle>
+                  <CardDescription>{t('creditCount', { count: account.balance })}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ul className="max-h-56 space-y-1 overflow-y-auto text-sm">
+                    {account.ledger.map((entry) => (
+                      <li key={entry.id} className="flex items-center justify-between gap-3">
+                        <span className="text-xs text-muted-foreground">
+                          {format.dateTime(new Date(entry.createdAt), {
+                            dateStyle: 'short',
+                            timeStyle: 'short',
+                          })}
+                          {' · '}
+                          {t(`ledger.${entry.kind}`)}
+                        </span>
+                        <span
+                          className={
+                            entry.amount > 0
+                              ? 'text-emerald-600 tabular-nums'
+                              : 'text-muted-foreground tabular-nums'
+                          }
+                        >
+                          {entry.amount > 0 ? '+' : ''}
+                          {entry.amount}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </QueryState>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">{t('payments')}</h2>
+        <QueryState
+          query={transactions}
+          isEmpty={transactions.data?.data.length === 0}
+          emptyLabel={t('noPayments')}
+        >
+          {transactions.data ? (
+            <div className="space-y-3">
+              <TransactionsTable transactions={transactions.data.data} showBusiness />
+              <TablePagination
+                page={transactions.data.page}
+                totalPages={getTotalPages(transactions.data)}
+                onPageChange={setPage}
+              />
+            </div>
+          ) : null}
+        </QueryState>
+      </section>
+    </>
+  )
+}
+
+export function WalletPage() {
+  return <Wallet />
+}

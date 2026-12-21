@@ -4,8 +4,10 @@ import { Geist, Geist_Mono } from 'next/font/google'
 
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
+import { UserProvider } from '@/components/user-provider'
+import { getServerUser } from '@/lib/server-user'
 
-import { Providers } from './providers'
+import { AppProvider } from './provide'
 
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
@@ -23,18 +25,23 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const locale = await getLocale()
+  const [locale, user] = await Promise.all([getLocale(), getServerUser()])
   return (
     <html lang={locale} className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col bg-background font-sans antialiased">
         <NextIntlClientProvider>
-          <Providers>
-            <SiteHeader />
-            <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6">
-              {children}
-            </main>
-            <SiteFooter />
-          </Providers>
+          <AppProvider>
+            <UserProvider user={user}>
+              <SiteHeader />
+              <main
+                id="main-content"
+                className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6"
+              >
+                {children}
+              </main>
+              <SiteFooter />
+            </UserProvider>
+          </AppProvider>
         </NextIntlClientProvider>
       </body>
     </html>
