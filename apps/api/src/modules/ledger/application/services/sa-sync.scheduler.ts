@@ -18,6 +18,8 @@ export class SaSyncScheduler implements OnApplicationBootstrap, OnApplicationShu
   ) {}
 
   onApplicationBootstrap(): void {
+    // Requests a previous process queued but did not get to
+    this.sync.syncRequested().catch(() => undefined)
     const seconds = this.config.get('SA_SYNC_INTERVAL_SECONDS', { infer: true })
     if (seconds <= 0) return
     this.#timer = setInterval(() => {

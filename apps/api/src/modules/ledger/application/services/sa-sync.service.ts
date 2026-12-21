@@ -37,8 +37,8 @@ export function canonicalWallet(
 @Injectable()
 export class SaSyncService {
   readonly #logger = new Logger(SaSyncService.name)
-  /** One sync per business at a time; a second caller waits for the running one */
-  readonly #running = new Map<string, Promise<void>>()
+  /** The single worker: runs queue up behind each other, so Signet is read by one at a time */
+  #worker: Promise<void> = Promise.resolve()
 
   constructor(
     @Inject(SIGNET_CLIENT) private readonly signet: SignetClient,
@@ -47,22 +47,37 @@ export class SaSyncService {
     @Inject(MERCHANT_PORT) private readonly merchants: MerchantPort,
   ) {}
 
-  /** The periodic job: one failing business does not stop the others */
-  async syncAll(): Promise<void> {
-    for (const target of await this.keyring.listSyncTargets()) await this.#run(target)
+  /** The periodic job: the businesses asked for first, then every business with a key */
+  syncAll(): Promise<void> {
+    return this.#enqueue(async () => {
+      const requested = await this.#syncRequested()
+      for (const target of await this.keyring.listSyncTargets()) {
+        if (!requested.has(target.businessId)) await this.#sync(target)
+      }
+    })
   }
 
+  /** Serves the "Sync now" requests that are waiting */
+  syncRequested(): Promise<void> {
+    return this.#enqueue(async () => {
+      await this.#syncRequested()
+    })
+  }
+
+  /**
+   * Queues a sync and answers at once: the worker does the reading. Asking again
+   * while one is queued changes nothing, so a seller cannot flood Signet.
+   */
   async syncNow(user: AuthUser, businessId: string) {
     await this.merchants.requireManagedBy(user, businessId)
-    const target = await this.keyring.findSyncTarget(businessId)
-    if (target) {
-      await this.#run(target)
-      return this.#status(businessId)
+    if (!(await this.keyring.requestSync(businessId))) {
+      throw new ConflictException('This business has no Signet API key to sync with')
     }
-    // A stored key that cannot be read is reported as the sync error, not as a missing key
     const status = await this.#status(businessId)
-    if (status.hasKey) return status
-    throw new ConflictException('This business has no Signet API key to sync with')
+    this.syncRequested().catch((error: unknown) => {
+      this.#logger.error(`SA sync failed: ${error instanceof Error ? error.message : 'unknown'}`)
+    })
+    return status
   }
 
   async statusOf(user: AuthUser, businessId: string) {
@@ -107,11 +122,16 @@ export class SaSyncService {
     return { businessId, ...(await this.keyring.syncStateOf(businessId)) }
   }
 
-  #run(target: SignetSyncTarget): Promise<void> {
-    const running = this.#running.get(target.businessId)
-    if (running) return running
-    const run = this.#sync(target).finally(() => this.#running.delete(target.businessId))
-    this.#running.set(target.businessId, run)
+  /** One failing business does not stop the others: `#sync` reports instead of throwing */
+  async #syncRequested(): Promise<Set<string>> {
+    const targets = await this.keyring.listRequestedTargets()
+    for (const target of targets) await this.#sync(target)
+    return new Set(targets.map((target) => target.businessId))
+  }
+
+  #enqueue(job: () => Promise<void>): Promise<void> {
+    const run = this.#worker.then(job)
+    this.#worker = run.catch(() => undefined)
     return run
   }
 

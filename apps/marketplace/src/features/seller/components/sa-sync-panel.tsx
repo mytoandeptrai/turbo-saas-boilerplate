@@ -4,17 +4,13 @@ import { Button } from '@workspace/ui/components/button'
 import { RefreshCwIcon, TriangleAlertIcon } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 
-import { useSyncSaTransactions } from '@/features/seller/hooks/use-sync-sa-transactions'
-import { $api } from '@/lib/api'
+import { useSaSync } from '@/features/seller/hooks/use-sync-sa-transactions'
 
 /** When the SA transfers were last read from Signet, the last error, and a manual sync */
 export function SaSyncPanel({ businessId }: Readonly<{ businessId: string }>) {
   const t = useTranslations('seller.revenue.sync')
   const format = useFormatter()
-  const { data } = $api.useQuery('get', '/api/marketplace/seller/businesses/{businessId}/sync', {
-    params: { path: { businessId } },
-  })
-  const sync = useSyncSaTransactions()
+  const { status: data, syncing, syncNow } = useSaSync(businessId)
 
   return (
     <div className="flex flex-col gap-2">
@@ -29,14 +25,9 @@ export function SaSyncPanel({ businessId }: Readonly<{ businessId: string }>) {
               })
             : t('never')}
         </p>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={sync.isPending}
-          onClick={() => sync.mutate({ params: { path: { businessId } } })}
-        >
-          <RefreshCwIcon className={sync.isPending ? 'animate-spin' : undefined} />
-          {sync.isPending ? t('running') : t('now')}
+        <Button variant="outline" size="sm" disabled={syncing} onClick={syncNow}>
+          <RefreshCwIcon className={syncing ? 'animate-spin' : undefined} />
+          {syncing ? t('running') : t('now')}
         </Button>
       </div>
       {data?.syncError ? (

@@ -60,6 +60,10 @@ export class MpBusiness {
   @Column({ type: 'timestamptz', precision: 6, name: 'last_synced_at', nullable: true })
   lastSyncedAt: Date | null
 
+  /** Set by "Sync now" and cleared by the sync that serves it */
+  @Column({ type: 'timestamptz', precision: 6, name: 'sync_requested_at', nullable: true })
+  syncRequestedAt: Date | null
+
   /** Why the latest sync failed; null after a successful one */
   @Column({ type: 'text', name: 'sync_error', nullable: true })
   syncError: string | null

@@ -10,3 +10,6 @@ migrations.push(MarketplacePhase11797844870427)
 
 import { MarketplaceReconcile1797862530295 } from './1797862530295-marketplace-reconcile'
 migrations.push(MarketplaceReconcile1797862530295)
+
+import { MarketplaceSyncRequest1797865200000 } from './1797865200000-marketplace-sync-request'
+migrations.push(MarketplaceSyncRequest1797865200000)

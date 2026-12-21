@@ -87,12 +87,13 @@ export class SellerLedgerController {
   }
 
   @Post('sync')
-  @HttpCode(200)
+  @HttpCode(202)
   @ApiOperation({
-    summary: 'Sync the SA transactions now',
-    description: 'A failed sync still answers 200; the reason is in `syncError`.',
+    summary: 'Queue a sync of the SA transactions',
+    description:
+      'Answers at once with `syncing: true`; a single worker does the sync. Poll `GET sync` until `syncing` is false: `lastSyncedAt` and `syncError` then hold the result. Asking again while a sync is queued changes nothing.',
   })
-  @ApiResponse({ status: 200, type: SaSyncStatusDto })
+  @ApiResponse({ status: 202, type: SaSyncStatusDto })
   @ApiResponse({ status: 409, description: 'The business has no Signet API key' })
   syncNow(
     @User() user: AuthUser,

@@ -114,6 +114,13 @@ through `SignetClient.listSaTransactions(apiKey, sinceCursor)`, every
 | `missing_onchain`  | still no transfer 30 minutes after the sale                         |
 | `unknown_incoming` | a transfer to an SA with no sale behind it, listed in its own table |
 
+**Sync now** does not call Signet inside the request. It marks the business
+(`mp_businesses.sync_requested_at`) and answers `202` with `syncing: true`; asking again while a
+sync is queued changes nothing, so a seller cannot flood Signet. A single worker serves the
+queue: requested businesses first, then, on every periodic run, every business with a key. The
+page polls `GET …/sync` every 2 seconds until `syncing` is false, then reloads its tables. A
+request left behind by a stopped process is served when the API starts again.
+
 The page shows when the last sync ran and warns when it failed (for example a revoked key).
 The seed has `matched`, `missing_onchain` and `unknown_incoming` rows; a new sale starts as
 `pending`. BaseScan does not know the mock hashes.
@@ -122,8 +129,8 @@ The seed has `matched`, `missing_onchain` and `unknown_incoming` rows; a new sal
 GET  /api/marketplace/seller/businesses/:id/transactions?payTo=0x…   # filter by SA
 GET  /api/marketplace/seller/businesses/:id/revenue                  # total and bySa
 GET  /api/marketplace/seller/businesses/:id/incoming                 # unknown_incoming
-GET  /api/marketplace/seller/businesses/:id/sync                     # lastSyncedAt, syncError
-POST /api/marketplace/seller/businesses/:id/sync                     # sync now
+GET  /api/marketplace/seller/businesses/:id/sync                     # syncing, lastSyncedAt, syncError
+POST /api/marketplace/seller/businesses/:id/sync                     # queue a sync (202)
 ```
 
 ## Agent flow

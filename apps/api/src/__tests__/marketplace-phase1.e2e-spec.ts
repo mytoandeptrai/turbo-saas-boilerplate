@@ -7,6 +7,7 @@ import { DATA_SOURCE_PORT } from '@/modules/gateway/application/ports/data-sourc
 import { SaSyncService } from '@/modules/ledger/application/services/sa-sync.service'
 import { MOCK_SIGNET_BUSINESSES } from '@/modules/payment/infrastructure/adapters/mock-signet-client'
 import { LEDGER_PORT } from '@/shared-kernel/application/ports/ledger.port'
+import { SIGNET_CLIENT } from '@/shared-kernel/application/ports/signet-client.port'
 
 import { createTestApp } from './helpers/create-app.js'
 import { registerAndLogin } from './helpers/create-authenticated-request.js'
@@ -14,6 +15,7 @@ import { createRequest } from './helpers/create-request.js'
 
 import type { DataSourcePort } from '@/modules/gateway/application/ports/data-source.port'
 import type { LedgerPort } from '@/shared-kernel/application/ports/ledger.port'
+import type { SignetClient } from '@/shared-kernel/application/ports/signet-client.port'
 import type { INestApplication } from '@nestjs/common'
 
 const HEADER =
@@ -390,11 +392,18 @@ describe('marketplace phase 1 (E2E)', () => {
       createRequest(app)
         .get(`/api/marketplace/seller/businesses/${businessId}/${path}`)
         .set(auth(token))
-    const syncNow = () =>
+    const requestSync = () =>
       createRequest(app)
         .post(`/api/marketplace/seller/businesses/${businessId}/sync`)
         .set(auth(token))
-        .expect(200)
+        .expect(202)
+    /** Queues a sync, waits for the worker, and answers the status it left */
+    const syncNow = async () => {
+      const queued = await requestSync()
+      expect(queued.body).toMatchObject({ businessId, hasKey: true, syncing: true })
+      await app.get(SaSyncService).syncRequested()
+      return business('sync').expect(200)
+    }
     const pay = async (slug: string) => {
       const res = await createRequest(app)
         .get(`/api/x402/${slug}`)
@@ -465,7 +474,12 @@ describe('marketplace phase 1 (E2E)', () => {
       await pay(id('plain'))
       const before = await statuses()
       const synced = await syncNow()
-      expect(synced.body).toMatchObject({ businessId, hasKey: true, syncError: null })
+      expect(synced.body).toMatchObject({
+        businessId,
+        hasKey: true,
+        syncing: false,
+        syncError: null,
+      })
       expect((synced.body as { lastSyncedAt: string }).lastSyncedAt).toBeTruthy()
 
       const after = await statuses()
@@ -518,6 +532,16 @@ describe('marketplace phase 1 (E2E)', () => {
       await app.get(SaSyncService).syncAll()
       expect(await transfers()).toBe(count)
       expect(await statuses()).toEqual(settled)
+    })
+
+    it('serves a burst of "Sync now" requests with one read of Signet', async () => {
+      const list = vi.spyOn(app.get<SignetClient>(SIGNET_CLIENT), 'listSaTransactions')
+      const answers = await Promise.all(Array.from({ length: 5 }, () => requestSync()))
+      expect(answers.every((res) => (res.body as { syncing: boolean }).syncing)).toBe(true)
+      await app.get(SaSyncService).syncRequested()
+      expect(list).toHaveBeenCalledTimes(1)
+      expect((await business('sync').expect(200)).body).toMatchObject({ syncing: false })
+      list.mockRestore()
     })
 
     it('filters by receiving wallet and totals the revenue per wallet', async () => {

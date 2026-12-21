@@ -29,17 +29,26 @@ export class SignetKeyringImpl implements SignetKeyring {
       where: { apiKeyEnc: Not(IsNull()) },
       order: { createdAt: 'ASC', id: 'ASC' },
     })
-    const targets: SignetSyncTarget[] = []
-    for (const row of rows) {
-      const target = await this.#toTarget(row)
-      if (target) targets.push(target)
-    }
-    return targets
+    return this.#toTargets(rows)
   }
 
-  async findSyncTarget(businessId: string): Promise<SignetSyncTarget | null> {
-    const row = await this.#businesses.findOneBy({ id: businessId, apiKeyEnc: Not(IsNull()) })
-    return row ? this.#toTarget(row) : null
+  async listRequestedTargets(): Promise<SignetSyncTarget[]> {
+    const rows = await this.#businesses.find({
+      where: { apiKeyEnc: Not(IsNull()), syncRequestedAt: Not(IsNull()) },
+      order: { syncRequestedAt: 'ASC', id: 'ASC' },
+    })
+    return this.#toTargets(rows)
+  }
+
+  async requestSync(businessId: string): Promise<boolean> {
+    const business = await this.#businesses.findOneBy({ id: businessId, apiKeyEnc: Not(IsNull()) })
+    if (!business) return false
+    // An earlier request keeps its place in the queue
+    await this.#businesses.update(
+      { id: businessId, syncRequestedAt: IsNull() },
+      { syncRequestedAt: new Date() },
+    )
+    return true
   }
 
   async saveCursor(businessId: string, cursor: string): Promise<void> {
@@ -49,7 +58,7 @@ export class SignetKeyringImpl implements SignetKeyring {
   async finishSync(businessId: string, error: string | null): Promise<void> {
     await this.#businesses.update(
       { id: businessId },
-      { lastSyncedAt: new Date(), syncError: error },
+      { lastSyncedAt: new Date(), syncError: error, syncRequestedAt: null },
     )
   }
 
@@ -57,9 +66,19 @@ export class SignetKeyringImpl implements SignetKeyring {
     const row = await this.#businesses.findOneBy({ id: businessId })
     return {
       hasKey: Boolean(row?.apiKeyEnc),
+      syncing: Boolean(row?.apiKeyEnc && row.syncRequestedAt),
       lastSyncedAt: row?.lastSyncedAt ?? null,
       syncError: row?.syncError ?? null,
     }
+  }
+
+  async #toTargets(rows: MpBusiness[]): Promise<SignetSyncTarget[]> {
+    const targets: SignetSyncTarget[] = []
+    for (const row of rows) {
+      const target = await this.#toTarget(row)
+      if (target) targets.push(target)
+    }
+    return targets
   }
 
   /** A key that no longer decrypts is reported on its business and skipped, not thrown */

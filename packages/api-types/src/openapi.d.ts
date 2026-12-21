@@ -1219,8 +1219,8 @@ export interface paths {
         get: operations["SellerLedgerController_syncStatus"];
         put?: never;
         /**
-         * Sync the SA transactions now
-         * @description A failed sync still answers 200; the reason is in `syncError`.
+         * Queue a sync of the SA transactions
+         * @description Answers at once with `syncing: true`; a single worker does the sync. Poll `GET sync` until `syncing` is false: `lastSyncedAt` and `syncError` then hold the result. Asking again while a sync is queued changes nothing.
          */
         post: operations["SellerLedgerController_syncNow"];
         delete?: never;
@@ -2978,6 +2978,8 @@ export interface components {
             businessId: string;
             /** @description False when the business never had a Signet key */
             hasKey: boolean;
+            /** @description A "Sync now" is queued or running */
+            syncing: boolean;
             /** Format: date-time */
             lastSyncedAt: string | null;
             /** @description Why the latest sync failed */
@@ -6725,7 +6727,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };

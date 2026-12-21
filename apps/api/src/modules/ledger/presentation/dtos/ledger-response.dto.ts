@@ -174,6 +174,7 @@ export class BusinessRevenueDto {
 export class SaSyncStatusDto {
   @ApiProperty() businessId: string
   @ApiProperty({ description: 'False when the business never had a Signet key' }) hasKey: boolean
+  @ApiProperty({ description: 'A "Sync now" is queued or running' }) syncing: boolean
   @ApiProperty({ type: Date, nullable: true }) lastSyncedAt: Date | null
   @ApiProperty({ type: String, nullable: true, description: 'Why the latest sync failed' })
   syncError: string | null
