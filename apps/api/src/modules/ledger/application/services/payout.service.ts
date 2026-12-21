@@ -70,6 +70,7 @@ export class PayoutService {
       providerId,
       settlement.txHash ?? `0x${randomBytes(32).toString('hex')}`,
       owed.share.periodEnd,
+      owed.share.entryCount,
     )
     if (!payout) throw new ConflictException('Nothing is owed to this provider')
     return toPayoutView(payout, owed.provider)

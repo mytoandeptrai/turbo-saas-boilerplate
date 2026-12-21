@@ -36,7 +36,12 @@ export class PayoutRepositoryImpl implements PayoutRepository {
     })
   }
 
-  create(providerId: string, txHash: string, until: Date): Promise<MpPayout | null> {
+  create(
+    providerId: string,
+    txHash: string,
+    until: Date,
+    entryCount: number,
+  ): Promise<MpPayout | null> {
     // `until` is truncated to milliseconds while rows keep microseconds
     const cutoff = new Date(until.getTime() + 1)
     return this.txHost.withTransaction(
@@ -52,6 +57,8 @@ export class PayoutRepositoryImpl implements PayoutRepository {
           },
           select: { id: true, amount: true, createdAt: true },
           orderBy: { createdAt: 'asc' },
+          // A share recorded after the transfer was sized waits for the next payout
+          take: entryCount,
         })
         const first = entries[0]
         const last = entries.at(-1)
