@@ -108,6 +108,10 @@ export function SignetOverview({
   const revenue = $api.useQuery('get', '/api/marketplace/seller/businesses/{businessId}/revenue', {
     params: { path: { businessId: business.id } },
   })
+  const ownApi = $api.useQuery('get', '/api/marketplace/seller/businesses/{businessId}/products', {
+    params: { path: { businessId: business.id }, query: { productType: 'api', pageSize: 1 } },
+  })
+  const ownSlug = ownApi.data?.data[0]?.slug
   const settled = revenue.data?.settled ?? 0
 
   return (
@@ -255,7 +259,7 @@ export function SignetOverview({
               done={settled > 0}
               title={t('next.test.title')}
               hint={t('next.test.hint')}
-              href={appPaths.playground.href}
+              href={appPaths.playground.getHref(ownSlug)}
               action={t('next.test.action')}
             />
             <NextStep
