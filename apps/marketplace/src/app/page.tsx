@@ -1,0 +1,150 @@
+'use client'
+
+import { Button } from '@workspace/ui/components/button'
+import { Input } from '@workspace/ui/components/input'
+import { SearchIcon } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { Suspense, useEffect, useState } from 'react'
+
+import { NativeSelect, PageHeader, Pager, QueryState } from '@/components/ui-kit'
+import { CatalogHero } from '@/features/catalog/hero'
+import { ProductGrid } from '@/features/catalog/product-card'
+import { api } from '@/lib/api'
+
+const TYPES = ['ecommerce', 'api', 'prepaid_package'] as const
+const SOURCES = ['A', 'B', 'C'] as const
+type ProductType = (typeof TYPES)[number]
+type Source = (typeof SOURCES)[number]
+
+const oneOf = <T extends string>(options: readonly T[], value: string | null): T | undefined =>
+  options.find((option) => option === value)
+
+function Catalog() {
+  const t = useTranslations('catalog')
+  const router = useRouter()
+  const pathname = usePathname()
+  const params = useSearchParams()
+
+  const q = params.get('q') ?? ''
+  const productType = oneOf<ProductType>(TYPES, params.get('type'))
+  const source = oneOf<Source>(SOURCES, params.get('source'))
+  const category = params.get('category') ?? ''
+  const page = Math.max(1, Number(params.get('page')) || 1)
+  const [search, setSearch] = useState(q)
+
+  // Filters live in the URL so results can be shared and survive reloads
+  const update = (changes: Record<string, string | undefined>) => {
+    const next = new URLSearchParams(params)
+    next.delete('page')
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) next.set(key, value)
+      else next.delete(key)
+    }
+    router.replace(`${pathname}?${next.toString()}`, { scroll: false })
+  }
+
+  useEffect(() => {
+    if (search === q) return
+    const timer = setTimeout(() => update({ q: search.trim() || undefined }), 300)
+    return () => clearTimeout(timer)
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- debounce only reacts to typing
+  }, [search])
+
+  const products = api.useQuery('get', '/api/marketplace/products', {
+    params: {
+      query: {
+        page,
+        pageSize: 12,
+        q: q || undefined,
+        productType,
+        source: productType === 'api' || !productType ? source : undefined,
+        category: category || undefined,
+      },
+    },
+  })
+  const categories = api.useQuery('get', '/api/marketplace/categories')
+
+  return (
+    <>
+      {params.size === 0 ? <CatalogHero /> : null}
+      <PageHeader title={t('title')} description={t('description')} />
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-56 flex-1">
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            type="search"
+            aria-label={t('search')}
+            placeholder={t('search')}
+            className="pl-8"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+        <NativeSelect
+          aria-label={t('category')}
+          value={category}
+          onChange={(event) => update({ category: event.target.value || undefined })}
+        >
+          <option value="">{t('allCategories')}</option>
+          {categories.data?.data.map((item) => (
+            <option key={item.category} value={item.category}>
+              {item.category} ({item.count})
+            </option>
+          ))}
+        </NativeSelect>
+        <NativeSelect
+          aria-label={t('dataSource')}
+          value={source ?? ''}
+          disabled={Boolean(productType) && productType !== 'api'}
+          onChange={(event) => update({ source: event.target.value || undefined })}
+        >
+          <option value="">{t('allSources')}</option>
+          {SOURCES.map((item) => (
+            <option key={item} value={item}>
+              {t(`sourceOption.${item}`)}
+            </option>
+          ))}
+        </NativeSelect>
+      </div>
+      <div role="group" aria-label={t('productType')} className="flex flex-wrap gap-2">
+        {([undefined, ...TYPES] as const).map((type) => (
+          <Button
+            key={type ?? 'all'}
+            size="sm"
+            variant={productType === type ? 'default' : 'outline'}
+            aria-pressed={productType === type}
+            onClick={() => update({ type, source: type && type !== 'api' ? undefined : source })}
+          >
+            {type ? t(`type.${type}`) : t('allTypes')}
+          </Button>
+        ))}
+      </div>
+      <QueryState
+        query={products}
+        isEmpty={products.data?.data.length === 0}
+        emptyLabel={t('noResults')}
+      >
+        {products.data ? (
+          <div className="space-y-4">
+            <ProductGrid products={products.data.data} />
+            <Pager
+              page={products.data.page}
+              hasMore={products.data.hasMore}
+              total={products.data.total}
+              onPage={(next) => update({ page: next > 1 ? String(next) : undefined })}
+            />
+          </div>
+        ) : null}
+      </QueryState>
+    </>
+  )
+}
+
+export default function CatalogPage() {
+  return (
+    <Suspense>
+      <Catalog />
+    </Suspense>
+  )
+}

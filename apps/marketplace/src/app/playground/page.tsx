@@ -1,0 +1,351 @@
+'use client'
+
+import { Badge } from '@workspace/ui/components/badge'
+import { Button, buttonVariants } from '@workspace/ui/components/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@workspace/ui/components/card'
+import { Checkbox } from '@workspace/ui/components/checkbox'
+import { Label } from '@workspace/ui/components/label'
+import { cn } from '@workspace/ui/lib/utils'
+import { useTranslations } from 'next-intl'
+import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import { Suspense, useState } from 'react'
+
+import { FormField, JsonBlock, NativeSelect, PageHeader, QueryState } from '@/components/ui-kit'
+import { API_URL, api, errorMessage, fetchClient } from '@/lib/api'
+import { formatUsdc } from '@/lib/format'
+import { useSession } from '@/lib/session'
+
+import type { Schemas } from '@/lib/api'
+
+type Scheme = 'exact' | 'credit'
+
+interface Exchange {
+  id: number
+  step: 'challenge' | 'sign' | 'paid' | 'replay'
+  request: string
+  status: number
+  headers: Record<string, string>
+  body: unknown
+  receipt?: unknown
+}
+
+const SHOWN_HEADERS = ['x-cache', 'idempotent-replayed']
+
+function decodeReceipt(header: string | null): unknown {
+  if (!header) return undefined
+  try {
+    return JSON.parse(atob(header)) as unknown
+  } catch {
+    return undefined
+  }
+}
+
+async function callGateway(
+  product: Schemas['ProductDto'],
+  options: { payment?: string; idempotencyKey?: string; simulateFailure: boolean },
+): Promise<Omit<Exchange, 'id' | 'step'>> {
+  const path = `${product.endpoint ?? ''}${options.simulateFailure ? '?simulate=upstream_error' : ''}`
+  const headers: Record<string, string> = {}
+  if (options.payment) headers['X-PAYMENT'] = options.payment
+  if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey
+
+  const response = await fetch(`${API_URL}${path}`, { headers })
+  const shown = Object.fromEntries(
+    SHOWN_HEADERS.flatMap((name) => {
+      const value = response.headers.get(name)
+      return value ? [[name, value]] : []
+    }),
+  )
+  const requestHeaders = Object.entries(headers)
+    .map(([name, value]) => `\n${name}: ${value.length > 48 ? `${value.slice(0, 48)}…` : value}`)
+    .join('')
+  return {
+    request: `GET ${path}${requestHeaders}`,
+    status: response.status,
+    headers: shown,
+    body: (await response.json().catch(() => null)) as unknown,
+    receipt: decodeReceipt(response.headers.get('x-payment-response')),
+  }
+}
+
+function statusTone(status: number) {
+  if (status < 300) return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+  if (status === 402) return 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
+  return 'bg-destructive/15 text-destructive'
+}
+
+function Playground() {
+  const t = useTranslations('playground')
+  const session = useSession()
+  const initial = useSearchParams().get('product')
+  const products = api.useQuery('get', '/api/marketplace/products', {
+    params: { query: { productType: 'api', pageSize: 100 } },
+  })
+
+  const [slug, setSlug] = useState(initial ?? '')
+  const [scheme, setScheme] = useState<Scheme>('exact')
+  const [simulateFailure, setSimulateFailure] = useState(false)
+  const [payment, setPayment] = useState<{ header: string; key: string } | null>(null)
+  const [log, setLog] = useState<Exchange[]>([])
+  const [busy, setBusy] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
+
+  const product =
+    products.data?.data.find((item) => item.slug === slug) ?? products.data?.data[0] ?? null
+  const hasChallenge = log.some((entry) => entry.step === 'challenge')
+  const wasPaid = log.some((entry) => entry.step === 'paid' && entry.status === 200)
+
+  const reset = () => {
+    setLog([])
+    setPayment(null)
+    setFailure(null)
+  }
+
+  const run = async (
+    step: Exchange['step'],
+    action: () => Promise<Omit<Exchange, 'id' | 'step'>>,
+  ) => {
+    setBusy(true)
+    setFailure(null)
+    try {
+      const exchange = await action()
+      setLog((entries) => [...entries, { ...exchange, id: entries.length + 1, step }])
+    } catch (error) {
+      setFailure(errorMessage(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const sign = async (target: Schemas['ProductDto']) => {
+    const { data } = await fetchClient.POST('/api/marketplace/agent/sign', {
+      body: { slug: target.slug, scheme },
+    })
+    if (!data) throw new Error('Signing failed')
+    // One idempotency key per signed payment: a retry is safe, a replay is detected
+    setPayment({ header: data.header, key: crypto.randomUUID() })
+    return {
+      request: `POST /api/marketplace/agent/sign\n${JSON.stringify({ slug: target.slug, scheme })}`,
+      status: 200,
+      headers: {},
+      body: data.payment,
+    }
+  }
+
+  return (
+    <>
+      <PageHeader title={t('title')} description={t('description')} />
+      <QueryState query={products} isEmpty={products.data?.data.length === 0}>
+        {product ? (
+          <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">
+            <Card className="h-fit">
+              <CardHeader>
+                <CardTitle>{t('setup')}</CardTitle>
+                <CardDescription>{t('setupHint')}</CardDescription>
+              </CardHeader>
+              <CardContent className="grid grid-cols-1 gap-4">
+                <FormField label={t('product')} htmlFor="product">
+                  <NativeSelect
+                    id="product"
+                    value={product.slug}
+                    onChange={(event) => {
+                      setSlug(event.target.value)
+                      reset()
+                    }}
+                  >
+                    {products.data?.data.map((item) => (
+                      <option key={item.id} value={item.slug}>
+                        {item.name} — {formatUsdc(item.price)}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </FormField>
+                <FormField label={t('scheme')} htmlFor="scheme" hint={t(`schemeHint.${scheme}`)}>
+                  <NativeSelect
+                    id="scheme"
+                    value={scheme}
+                    onChange={(event) => {
+                      setScheme(event.target.value === 'credit' ? 'credit' : 'exact')
+                      setPayment(null)
+                    }}
+                  >
+                    <option value="exact">{t('schemeOption.exact')}</option>
+                    <option value="credit" disabled={!product.credits}>
+                      {t('schemeOption.credit', { count: product.credits ?? 0 })}
+                    </option>
+                  </NativeSelect>
+                </FormField>
+                <div className="flex items-start gap-2">
+                  <Checkbox
+                    id="simulate"
+                    checked={simulateFailure}
+                    onCheckedChange={(checked) => setSimulateFailure(checked === true)}
+                  />
+                  <div className="grid gap-1">
+                    <Label htmlFor="simulate">{t('simulateFailure')}</Label>
+                    <p className="text-xs text-muted-foreground">{t('simulateFailureHint')}</p>
+                  </div>
+                </div>
+
+                <ol className="grid gap-2 border-t pt-4">
+                  <li>
+                    <Button
+                      className="w-full justify-start"
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() =>
+                        void run('challenge', () =>
+                          callGateway(product, { simulateFailure: false }),
+                        )
+                      }
+                    >
+                      1. {t('step.challenge')}
+                    </Button>
+                  </li>
+                  <li>
+                    {session ? (
+                      <Button
+                        className="w-full justify-start"
+                        variant="outline"
+                        disabled={busy || !hasChallenge}
+                        onClick={() => void run('sign', () => sign(product))}
+                      >
+                        2. {t('step.sign')}
+                      </Button>
+                    ) : (
+                      <Link
+                        href={`/login?next=${encodeURIComponent(`/playground?product=${product.slug}`)}`}
+                        className={cn(
+                          buttonVariants({ variant: 'outline' }),
+                          'w-full justify-start',
+                        )}
+                      >
+                        2. {t('signInToSign')}
+                      </Link>
+                    )}
+                  </li>
+                  <li>
+                    <Button
+                      className="w-full justify-start"
+                      disabled={busy || !payment}
+                      onClick={() => {
+                        if (!payment) return
+                        void run('paid', () =>
+                          callGateway(product, {
+                            payment: payment.header,
+                            idempotencyKey: payment.key,
+                            simulateFailure,
+                          }),
+                        )
+                      }}
+                    >
+                      3. {t('step.paid')}
+                    </Button>
+                  </li>
+                  <li>
+                    <Button
+                      className="w-full justify-start"
+                      variant="outline"
+                      disabled={busy || !payment || !wasPaid}
+                      onClick={() => {
+                        if (!payment) return
+                        void run('replay', () =>
+                          callGateway(product, {
+                            payment: payment.header,
+                            idempotencyKey: crypto.randomUUID(),
+                            simulateFailure: false,
+                          }),
+                        )
+                      }}
+                    >
+                      4. {t('step.replay')}
+                    </Button>
+                  </li>
+                </ol>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={busy || log.length === 0}
+                  onClick={reset}
+                >
+                  {t('reset')}
+                </Button>
+              </CardContent>
+            </Card>
+
+            <div className="space-y-4" aria-live="polite">
+              {failure ? (
+                <p role="alert" className="rounded-md border border-destructive/30 p-3 text-sm">
+                  {failure}
+                </p>
+              ) : null}
+              {log.length === 0 ? (
+                <div className="rounded-md border border-dashed p-10 text-center text-sm text-muted-foreground">
+                  {t('emptyLog')}
+                </div>
+              ) : null}
+              {log.map((entry) => (
+                <Card key={entry.id}>
+                  <CardHeader>
+                    <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+                      <span>
+                        {entry.id}. {t(`step.${entry.step}`)}
+                      </span>
+                      <Badge className={cn('border-transparent', statusTone(entry.status))}>
+                        HTTP {entry.status}
+                      </Badge>
+                      {Object.entries(entry.headers).map(([name, value]) => (
+                        <Badge key={name} variant="outline">
+                          {name}: {value}
+                        </Badge>
+                      ))}
+                    </CardTitle>
+                    <CardDescription>{t(`explain.${explainKey(entry)}`)}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="grid gap-3">
+                    <JsonBlock value={entry.request} />
+                    <JsonBlock value={entry.body} />
+                    {entry.receipt ? (
+                      <div className="space-y-1.5">
+                        <p className="text-sm font-medium">{t('receipt')}</p>
+                        <JsonBlock value={entry.receipt} />
+                      </div>
+                    ) : null}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </QueryState>
+    </>
+  )
+}
+
+/** Picks the explanation that matches what the gateway actually answered */
+function explainKey(
+  entry: Exchange,
+): 'signed' | 'ok' | 'replayed' | 'paymentRequired' | 'conflict' | 'upstream' | 'other' {
+  if (entry.step === 'sign') return 'signed'
+  if (entry.headers['idempotent-replayed']) return 'replayed'
+  if (entry.status < 300) return 'ok'
+  if (entry.status === 402) return 'paymentRequired'
+  if (entry.status === 409) return 'conflict'
+  if (entry.status === 502) return 'upstream'
+  return 'other'
+}
+
+export default function PlaygroundPage() {
+  return (
+    <Suspense>
+      <Playground />
+    </Suspense>
+  )
+}
