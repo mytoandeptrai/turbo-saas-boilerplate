@@ -1,7 +1,7 @@
 'use client'
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 /** The option matching a query value, so a hand-edited URL cannot select an unknown filter */
 export function oneOf<T extends string>(
@@ -22,6 +22,7 @@ export function useUrlFilters() {
   const q = params.get('q') ?? ''
   const page = Math.max(1, Math.floor(Number(params.get('page'))) || 1)
   const [search, setSearch] = useState(q)
+  const written = useRef(q)
 
   const update = useCallback(
     (changes: Record<string, string | undefined>) => {
@@ -46,10 +47,20 @@ export function useUrlFilters() {
   useEffect(() => {
     const typed = search.trim()
     if (typed === q) return
-    const timer = setTimeout(() => update({ q: typed || undefined }), 300)
+    const timer = setTimeout(() => {
+      written.current = typed
+      update({ q: typed || undefined })
+    }, 300)
     return () => clearTimeout(timer)
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- debounce only reacts to typing
   }, [search])
+
+  // A link or the back button can change the search without typing: show what is applied
+  useEffect(() => {
+    if (q === written.current) return
+    written.current = q
+    setSearch(q)
+  }, [q])
 
   return { params, q, page, search, setSearch, setPage, update }
 }
