@@ -518,13 +518,60 @@
       "products": "Sản phẩm",
       "disconnect": "Ngắt kết nối",
       "disconnectTitle": "Ngắt kết nối business này?",
-      "disconnectConfirm": "API key của {name} sẽ bị xoá và các API dữ liệu của nó ngừng bán. Sản phẩm và giao dịch vẫn được giữ.",
+      "disconnectConfirm": "API key của {name} sẽ bị xoá. Sản phẩm và giao dịch được giữ lại, sản phẩm vẫn tiếp tục được bán.",
       "disconnected": "Đã ngắt kết nối business",
       "wallets": "Ví nhận tiền",
       "walletsHint": "Sản phẩm chỉ được nhận tiền vào một trong các ví này.",
       "noWallets": "Ví sẽ hiện ở đây sau khi kết nối business.",
       "connectFirst": "Kết nối một business Signet để tải sản phẩm lên và xem giao dịch.",
-      "openSettings": "Mở cài đặt"
+      "openSettings": "Mở cài đặt",
+      "showKey": "Hiện API key",
+      "hideKey": "Ẩn API key",
+      "howItWorks": "Cách hoạt động",
+      "steps": {
+        "connect": {
+          "title": "Kết nối một business",
+          "hint": "Signet trả về business và các ví Base nhận thanh toán của nó."
+        },
+        "upload": {
+          "title": "Tải các data API lên",
+          "hint": "Một file CSV liệt kê mọi sản phẩm: giá, ví nhận tiền và URL upstream."
+        },
+        "sell": {
+          "title": "Agent trả tiền theo lượt gọi",
+          "hint": "Agent tìm sản phẩm, trả 402 bằng USDC và nhận dữ liệu. Lượt gọi upstream lỗi không bị tính tiền."
+        }
+      },
+      "statusConnected": "Đã kết nối",
+      "connectedHint": "Signet xác minh và quyết toán các khoản thanh toán của business này.",
+      "productsHint": "Data API trong danh mục",
+      "revenue": "Doanh thu",
+      "revenueHint": "USDC đã quyết toán trên Base",
+      "settled": "Thanh toán đã quyết toán",
+      "settledHint": "Lượt gọi trả tiền và nhận được dữ liệu",
+      "walletsStatHint": "Dùng được ở cột pay_to",
+      "details": "Chi tiết kết nối",
+      "detailsHint": "Các mã định danh Signet trả về cho kết nối này.",
+      "encrypted": "Đã mã hoá",
+      "nextSteps": "Bước tiếp theo",
+      "nextStepsHint": "Từ business đã kết nối tới lượt gọi trả tiền đầu tiên.",
+      "next": {
+        "upload": {
+          "title": "Tải sản phẩm lên",
+          "hint": "Thay danh mục của business này bằng một file CSV.",
+          "action": "Sản phẩm"
+        },
+        "test": {
+          "title": "Chạy một lượt gọi trả tiền",
+          "hint": "Đi qua 402, ký và quyết toán trong playground.",
+          "action": "Playground"
+        },
+        "track": {
+          "title": "Theo dõi doanh thu",
+          "hint": "Mỗi khoản đã quyết toán đều có người trả và mã giao dịch.",
+          "action": "Giao dịch"
+        }
+      }
     },
     "sheet": {
       "hint": "Mỗi lần tải CSV sẽ thay toàn bộ danh mục của {name}. Giao dịch cũ vẫn được giữ.",

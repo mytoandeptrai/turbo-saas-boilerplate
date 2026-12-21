@@ -518,13 +518,60 @@
       "products": "Products",
       "disconnect": "Disconnect",
       "disconnectTitle": "Disconnect this business?",
-      "disconnectConfirm": "The API key of {name} is forgotten and its data APIs stop being sold. Products and transactions are kept.",
+      "disconnectConfirm": "The API key of {name} is forgotten. Its products and transactions are kept, and the products stay on sale.",
       "disconnected": "Business disconnected",
       "wallets": "Receiving wallets",
       "walletsHint": "A product can only be paid to one of these wallets.",
       "noWallets": "Wallets appear here once a business is connected.",
       "connectFirst": "Connect a Signet business to upload products and see its transactions.",
-      "openSettings": "Open settings"
+      "openSettings": "Open settings",
+      "showKey": "Show API key",
+      "hideKey": "Hide API key",
+      "howItWorks": "How it works",
+      "steps": {
+        "connect": {
+          "title": "Connect a business",
+          "hint": "Signet returns the business and the Base wallets that receive its payments."
+        },
+        "upload": {
+          "title": "Upload your data APIs",
+          "hint": "One CSV lists every product: its price, its receiving wallet and the upstream URL."
+        },
+        "sell": {
+          "title": "Agents pay per call",
+          "hint": "An agent finds the product, pays the 402 in USDC and gets your data. Failed upstream calls are not charged."
+        }
+      },
+      "statusConnected": "Connected",
+      "connectedHint": "Signet verifies and settles the payments of this business.",
+      "productsHint": "Data APIs in the catalog",
+      "revenue": "Revenue",
+      "revenueHint": "Settled USDC on Base",
+      "settled": "Settled payments",
+      "settledHint": "Paid calls that returned data",
+      "walletsStatHint": "Accepted in the pay_to column",
+      "details": "Connection details",
+      "detailsHint": "Identifiers reported by Signet for this connection.",
+      "encrypted": "Encrypted",
+      "nextSteps": "Next steps",
+      "nextStepsHint": "From a connected business to the first paid call.",
+      "next": {
+        "upload": {
+          "title": "Upload products",
+          "hint": "Replace the catalog of this business from a CSV file.",
+          "action": "Products"
+        },
+        "test": {
+          "title": "Run a paid call",
+          "hint": "Walk through 402, signing and settlement in the playground.",
+          "action": "Playground"
+        },
+        "track": {
+          "title": "Follow your revenue",
+          "hint": "Every settled payment is listed with its payer and transaction hash.",
+          "action": "Transactions"
+        }
+      }
     },
     "sheet": {
       "hint": "A CSV upload replaces the whole catalog of {name}. Past transactions are kept.",
