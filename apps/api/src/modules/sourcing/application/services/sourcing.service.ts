@@ -5,6 +5,7 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common'
+import { isUUID } from 'class-validator'
 
 import { SOURCING_REPOSITORY } from '@/modules/sourcing/application/ports/sourcing.repository.port'
 import { MERCHANT_PORT } from '@/shared-kernel/application/ports/merchant.port'
@@ -118,7 +119,10 @@ export class SourcingService implements SourcingPort {
     if (!isUsdcAmount(input.acquisitionCost)) {
       throw new UnprocessableEntityException('acquisitionCost is not a valid USDC amount')
     }
-    const [provider] = await this.repository.findProvidersByIds([input.providerId])
+    // A malformed id would be rejected by the uuid column instead of matching nothing
+    const [provider] = isUUID(input.providerId)
+      ? await this.repository.findProvidersByIds([input.providerId])
+      : []
     if (!provider) throw new UnprocessableEntityException('Provider not found')
     return toDatasetView(
       await this.repository.createDataset({
