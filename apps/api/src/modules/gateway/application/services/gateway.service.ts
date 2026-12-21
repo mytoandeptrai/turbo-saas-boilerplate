@@ -244,6 +244,7 @@ export class GatewayService {
       bizTxId: reference,
       businessId: product.businessId,
       productId: product.id,
+      productName: product.name,
       kind: creditsDue > 0 ? ('credit_call' as const) : ('api_call' as const),
       source: product.source,
       payer: payment.from,

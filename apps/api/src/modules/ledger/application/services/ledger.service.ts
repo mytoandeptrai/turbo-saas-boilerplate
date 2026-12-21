@@ -136,6 +136,7 @@ export class LedgerService implements LedgerPort {
       idempotencyKey: sale.idempotencyKey,
       businessId: sale.businessId,
       productId: sale.productId,
+      productName: sale.productName,
       orderId: sale.orderId,
       kind: sale.kind,
       source: sale.source,

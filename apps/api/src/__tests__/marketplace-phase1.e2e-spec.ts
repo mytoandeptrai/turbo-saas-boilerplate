@@ -4,11 +4,13 @@ import { DataSource } from 'typeorm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { MOCK_SIGNET_BUSINESSES } from '@/modules/payment/infrastructure/adapters/mock-signet-client'
+import { LEDGER_PORT } from '@/shared-kernel/application/ports/ledger.port'
 
 import { createTestApp } from './helpers/create-app.js'
 import { registerAndLogin } from './helpers/create-authenticated-request.js'
 import { createRequest } from './helpers/create-request.js'
 
+import type { LedgerPort } from '@/shared-kernel/application/ports/ledger.port'
 import type { INestApplication } from '@nestjs/common'
 
 const HEADER =
@@ -348,6 +350,34 @@ describe('marketplace phase 1 (E2E)', () => {
       const { data } = res.body as { data: { productName: string }[] }
       expect(data.length).toBeGreaterThan(0)
       expect(data.every((item) => item.productName === `Product ${id('whale')}`)).toBe(true)
+    })
+
+    it('records a sale whose product was removed while it was being paid for', async () => {
+      const bizTxId = `race-${randomUUID()}`
+      await app.get<LedgerPort>(LEDGER_PORT).recordSale({
+        bizTxId,
+        idempotencyKey: bizTxId,
+        businessId,
+        productId: randomUUID(),
+        productName: 'Removed mid-sale',
+        kind: 'api_call',
+        source: 'A',
+        payer: '0x1111111111111111111111111111111111111111',
+        payTo: '0x2222222222222222222222222222222222222222',
+        orderId: null,
+        soldByOperator: false,
+        price: 50_000n,
+        creditsUsed: 0,
+        cacheHit: false,
+        txHash: '0xrace',
+      })
+      const rows = await app
+        .get(DataSource)
+        .query<{ product_id: string | null; product_name: string }[]>(
+          `SELECT product_id, product_name FROM mp_transactions WHERE biz_tx_id = $1`,
+          [bizTxId],
+        )
+      expect(rows).toEqual([{ product_id: null, product_name: 'Removed mid-sale' }])
     })
   })
 })

@@ -24,6 +24,7 @@ export interface NewTransaction {
   idempotencyKey: string
   businessId: string
   productId: string | null
+  productName?: string
   orderId: string | null
   kind: string
   source: string | null

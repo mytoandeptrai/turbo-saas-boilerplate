@@ -63,10 +63,24 @@ export class TransactionRepositoryImpl implements TransactionRepository {
     return { revenue: BigInt(row?.revenue ?? 0), settled: row?.settled ?? 0 }
   }
 
-  async record({ costs, ...data }: NewTransaction): Promise<MpTransaction> {
+  async record({ costs, productName, ...data }: NewTransaction): Promise<MpTransaction> {
     try {
       return await this.txHost.withTransaction(async () => {
-        const transaction = await this.#transactions.save(this.#transactions.create(data))
+        // Holds the product in place until commit. One removed meanwhile (a catalog
+        // replacement) must not lose the entry: it is kept unlinked, under its name.
+        const linked =
+          data.productId === null ||
+          (
+            await this.txHost.tx.query<unknown[]>(
+              `SELECT 1 FROM mp_products WHERE id = $1 FOR KEY SHARE`,
+              [data.productId],
+            )
+          ).length > 0
+        const transaction = await this.#transactions.save(
+          this.#transactions.create(
+            linked ? data : { ...data, productId: null, productName: productName ?? null },
+          ),
+        )
         if (costs.length > 0) {
           await this.txHost.tx
             .getRepository(MpCostEntry)

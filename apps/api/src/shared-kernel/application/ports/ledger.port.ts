@@ -13,6 +13,8 @@ interface TransactionParties {
   idempotencyKey: string
   businessId: string
   productId: string | null
+  /** Kept on the entry when the product is removed while the sale is being recorded */
+  productName?: string
   kind: SaleKind
   /** Data source model of the product: A | B | C */
   source: string | null
