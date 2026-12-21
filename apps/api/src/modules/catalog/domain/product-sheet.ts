@@ -94,6 +94,8 @@ export function missingColumns(header: string[]): string[] {
 export function toSheetProducts(
   records: (Record<string, string> | null)[],
   wallets: string[],
+  /** Line of each record in the file; without it records are taken as one per line */
+  lines?: number[],
 ): SheetResult {
   const products: SheetProduct[] = []
   const issues: SheetIssue[] = []
@@ -101,7 +103,7 @@ export function toSheetProducts(
   const payable = new Map(wallets.map((wallet) => [wallet.toLowerCase(), wallet]))
 
   for (const [index, raw] of records.entries()) {
-    const row = index + 2 // 1-based, after the header line
+    const row = lines?.[index] ?? index + 2 // 1-based, after the header line
     const reject = (message: string) => issues.push({ row, message })
     if (!raw) {
       reject('the row does not have the same number of cells as the header')

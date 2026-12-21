@@ -187,13 +187,14 @@ describe('marketplace phase 1 (E2E)', () => {
           row(id('auth'), { upstream_auth_header: 'X-Api-Key' }),
           row(id('dynamic'), { dynamic: 'yes' }),
           row(id('whale')),
+          '',
           `${row(id('uneven'))},extra`,
         ),
       ).expect(200)
       const body = res.body as { accepted: number; errors: { row: number; message: string }[] }
       expect(body.accepted).toBe(4)
       expect(body.errors.map((error) => error.row)).toEqual([
-        6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+        6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17,
       ])
     })
 

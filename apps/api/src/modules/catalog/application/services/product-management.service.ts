@@ -185,11 +185,11 @@ export class ProductManagementService implements CatalogPort {
    */
   async replaceFromSheet(user: AuthUser, csv: string) {
     const business = await this.merchants.requireConnected(user)
-    const records = this.#readSheet(csv)
+    const { records, lines } = this.#readSheet(csv)
     const wallets = business.wallets
       .filter((wallet) => wallet.network === SHEET_NETWORK)
       .map((wallet) => wallet.address)
-    const { products: rows, issues } = toSheetProducts(records, wallets)
+    const { products: rows, issues } = toSheetProducts(records, wallets, lines)
     const errors: SheetIssue[] = [...issues]
 
     const accepted = await this.unitOfWork.run(async () => {
@@ -222,16 +222,21 @@ export class ProductManagementService implements CatalogPort {
   }
 
   /** A row with the wrong number of cells comes back as null and is reported like any bad row */
-  #readSheet(csv: string): (Record<string, string> | null)[] {
+  #readSheet(csv: string): { records: (Record<string, string> | null)[]; lines: number[] } {
     let header: string[] = []
     let rows: string[][]
+    let lines: number[]
     try {
-      ;[header = [], ...rows] = parse(csv, {
+      const parsed = parse(csv, {
         bom: true,
         skip_empty_lines: true,
         trim: true,
         relax_column_count: true,
-      }) as string[][]
+        info: true,
+      }) as unknown as { record: string[]; info: { lines: number } }[]
+      ;[header = [], ...rows] = parsed.map((item) => item.record)
+      // Blank lines and multi-line cells shift a record away from its index
+      lines = parsed.slice(1).map((item) => item.info.lines)
       header = header.map((column) => column.trim().toLowerCase())
     } catch (error) {
       const reason = error instanceof Error ? error.message : 'unreadable file'
@@ -250,7 +255,7 @@ export class ProductManagementService implements CatalogPort {
     if (records.length > MAX_CSV_ROWS) {
       throw new BadRequestException(`A CSV file may contain at most ${MAX_CSV_ROWS} rows`)
     }
-    return records
+    return { records, lines }
   }
 
   #fromSheet(business: MerchantSnapshot, row: SheetProduct, id: string, hidden: boolean): Product {
