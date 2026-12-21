@@ -1,7 +1,7 @@
 import { TransactionHost } from '@nestjs-cls/transactional'
 import { Inject, Injectable } from '@nestjs/common'
 import { MpBusiness } from '@workspace/database'
-import { IsNull, Not } from 'typeorm'
+import { IsNull, LessThanOrEqual, Not } from 'typeorm'
 
 import { SECRET_CIPHER } from '@/shared-kernel/application/ports/secret-cipher.port'
 
@@ -40,12 +40,11 @@ export class SignetKeyringImpl implements SignetKeyring {
     return this.#toTargets(rows)
   }
 
-  async requestSync(businessId: string): Promise<boolean> {
+  async requestSync(businessId: string, renew: boolean): Promise<boolean> {
     const business = await this.#businesses.findOneBy({ id: businessId, apiKeyEnc: Not(IsNull()) })
     if (!business) return false
-    // An earlier request keeps its place in the queue
     await this.#businesses.update(
-      { id: businessId, syncRequestedAt: IsNull() },
+      renew ? { id: businessId } : { id: businessId, syncRequestedAt: IsNull() },
       { syncRequestedAt: new Date() },
     )
     return true
@@ -55,10 +54,14 @@ export class SignetKeyringImpl implements SignetKeyring {
     await this.#businesses.update({ id: businessId }, { syncCursor: cursor })
   }
 
-  async finishSync(businessId: string, error: string | null): Promise<void> {
+  async finishSync(businessId: string, error: string | null, startedAt: Date): Promise<void> {
     await this.#businesses.update(
       { id: businessId },
-      { lastSyncedAt: new Date(), syncError: error, syncRequestedAt: null },
+      { lastSyncedAt: new Date(), syncError: error },
+    )
+    await this.#businesses.update(
+      { id: businessId, syncRequestedAt: LessThanOrEqual(startedAt) },
+      { syncRequestedAt: null },
     )
   }
 
@@ -90,7 +93,11 @@ export class SignetKeyringImpl implements SignetKeyring {
         cursor: row.syncCursor,
       }
     } catch {
-      await this.finishSync(row.id, 'The stored Signet API key cannot be read; connect again')
+      await this.finishSync(
+        row.id,
+        'The stored Signet API key cannot be read; connect again',
+        new Date(),
+      )
       return null
     }
   }

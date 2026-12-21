@@ -534,12 +534,32 @@ describe('marketplace phase 1 (E2E)', () => {
       expect(await statuses()).toEqual(settled)
     })
 
-    it('serves a burst of "Sync now" requests with one read of Signet', async () => {
+    it('serves a burst of "Sync now" requests with at most two reads of Signet', async () => {
       const list = vi.spyOn(app.get<SignetClient>(SIGNET_CLIENT), 'listSaTransactions')
       const answers = await Promise.all(Array.from({ length: 5 }, () => requestSync()))
       expect(answers.every((res) => (res.body as { syncing: boolean }).syncing)).toBe(true)
       await app.get(SaSyncService).syncRequested()
-      expect(list).toHaveBeenCalledTimes(1)
+      // One read; a second only for requests that arrived while the first was running
+      expect(list.mock.calls.length).toBeGreaterThan(0)
+      expect(list.mock.calls.length).toBeLessThanOrEqual(2)
+      expect((await business('sync').expect(200)).body).toMatchObject({ syncing: false })
+      list.mockRestore()
+    })
+
+    it('keeps a request made while a sync is already reading Signet', async () => {
+      const signet = app.get<SignetClient>(SIGNET_CLIENT)
+      const read = signet.listSaTransactions.bind(signet)
+      const list = vi
+        .spyOn(signet, 'listSaTransactions')
+        .mockImplementationOnce(async (...args) => {
+          const page = await read(...args)
+          // Asked after the read: this sync cannot have seen what arrived since
+          await requestSync()
+          return page
+        })
+      await requestSync()
+      await app.get(SaSyncService).syncRequested()
+      expect(list).toHaveBeenCalledTimes(2)
       expect((await business('sync').expect(200)).body).toMatchObject({ syncing: false })
       list.mockRestore()
     })

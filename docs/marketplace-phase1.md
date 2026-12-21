@@ -116,7 +116,8 @@ through `SignetClient.listSaTransactions(apiKey, sinceCursor)`, every
 
 **Sync now** does not call Signet inside the request. It marks the business
 (`mp_businesses.sync_requested_at`) and answers `202` with `syncing: true`; asking again while a
-sync is queued changes nothing, so a seller cannot flood Signet. A single worker serves the
+sync is queued changes nothing, and asking while it is being read adds one more read at most, so
+a seller cannot flood Signet. A single worker serves the
 queue: requested businesses first, then, on every periodic run, every business with a key. The
 page polls `GET …/sync` every 2 seconds until `syncing` is false, then reloads its tables. A
 request left behind by a stopped process is served when the API starts again.

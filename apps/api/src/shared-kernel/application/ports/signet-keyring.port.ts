@@ -24,10 +24,17 @@ export interface SignetKeyring {
   listSyncTargets(): Promise<SignetSyncTarget[]>
   /** The businesses a seller asked to sync now, oldest request first */
   listRequestedTargets(): Promise<SignetSyncTarget[]>
-  /** Queues a sync; false when the business has no key. Repeated requests stay one */
-  requestSync(businessId: string): Promise<boolean>
+  /**
+   * Queues a sync; false when the business has no key. Repeated requests stay one and
+   * keep their place, unless `renew` is set: the request then counts as made now.
+   */
+  requestSync(businessId: string, renew: boolean): Promise<boolean>
   saveCursor(businessId: string, cursor: string): Promise<void>
-  /** Stamps the sync time and clears the request; `error` is null when it succeeded */
-  finishSync(businessId: string, error: string | null): Promise<void>
+  /**
+   * Stamps the sync time and clears the request it served; `error` is null when it
+   * succeeded. A request made after `startedAt` stays queued: that sync may have read
+   * Signet before it.
+   */
+  finishSync(businessId: string, error: string | null, startedAt: Date): Promise<void>
   syncStateOf(businessId: string): Promise<SignetSyncState>
 }

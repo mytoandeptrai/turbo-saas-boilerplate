@@ -39,6 +39,8 @@ export class SaSyncService {
   readonly #logger = new Logger(SaSyncService.name)
   /** The single worker: runs queue up behind each other, so Signet is read by one at a time */
   #worker: Promise<void> = Promise.resolve()
+  /** The business the worker is reading from Signet right now */
+  #reading: string | null = null
   /** The sweep that has not started yet, if any */
   #sweep: Promise<void> | null = null
 
@@ -78,7 +80,9 @@ export class SaSyncService {
    */
   async syncNow(user: AuthUser, businessId: string) {
     await this.merchants.requireManagedBy(user, businessId)
-    if (!(await this.keyring.requestSync(businessId))) {
+    // A request made while this business is being read is a new one: that read may
+    // already be past what the seller is waiting for
+    if (!(await this.keyring.requestSync(businessId, this.#reading === businessId))) {
       throw new ConflictException('This business has no Signet API key to sync with')
     }
     const status = await this.#status(businessId)
@@ -144,6 +148,8 @@ export class SaSyncService {
   }
 
   async #sync({ businessId, apiKey, cursor }: SignetSyncTarget): Promise<void> {
+    const startedAt = new Date()
+    this.#reading = businessId
     try {
       let since = cursor ?? undefined
       for (let page = 0; page < MAX_PAGES; page++) {
@@ -156,11 +162,13 @@ export class SaSyncService {
         since = nextCursor
       }
       await this.transfers.reconcile(businessId, new Date(Date.now() - MISSING_ONCHAIN_AFTER_MS))
-      await this.keyring.finishSync(businessId, null)
+      await this.keyring.finishSync(businessId, null, startedAt)
     } catch (error) {
       const reason = error instanceof Error ? error.message : 'Unknown error'
       this.#logger.warn(`SA sync of business ${businessId} failed: ${reason}`)
-      await this.keyring.finishSync(businessId, reason)
+      await this.keyring.finishSync(businessId, reason, startedAt)
+    } finally {
+      this.#reading = null
     }
   }
 }
