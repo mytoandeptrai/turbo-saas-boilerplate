@@ -30,9 +30,9 @@ type Product = Schemas['CatalogProductDto']
 
 /** The example is the seller's text: nothing in it may end a quoted string or reach a shell */
 const pathSegment = (value: string) =>
-  encodeURIComponent(value).replace(
+  encodeURIComponent(value).replaceAll(
     /[!'()*]/g,
-    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+    (char) => `%${char.codePointAt(0)!.toString(16).toUpperCase()}`,
   )
 
 /** Callable URL; a dynamic product shows its first example value in the path */
