@@ -43,7 +43,7 @@ function Providers() {
   const query = api.useQuery('get', '/api/marketplace/admin/providers')
   const create = api.useMutation('post', '/api/marketplace/admin/providers')
   const update = api.useMutation('patch', '/api/marketplace/admin/providers/{id}')
-  const [form, setForm] = useState({ name: '', contractRef: '', sharePercent: '90' })
+  const [form, setForm] = useState({ name: '', contractRef: '', sharePercent: '90', payoutAddress: '' })
 
   return (
     <Card>
@@ -108,7 +108,7 @@ function Providers() {
           </div>
         </QueryState>
         <form
-          className="grid items-end gap-3 border-t pt-4 sm:grid-cols-[1fr_1fr_8rem_auto]"
+          className="grid items-end gap-3 border-t pt-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_8rem_1.5fr_auto]"
           onSubmit={(event) => {
             event.preventDefault()
             create.mutate(
@@ -117,13 +117,14 @@ function Providers() {
                   name: form.name,
                   contractRef: form.contractRef || undefined,
                   shareBps: Math.round(Number(form.sharePercent) * 100),
+                  payoutAddress: form.payoutAddress,
                 },
               },
               {
                 ...feedback,
                 onSuccess: () => {
                   feedback.onSuccess()
-                  setForm({ name: '', contractRef: '', sharePercent: '90' })
+                  setForm({ name: '', contractRef: '', sharePercent: '90', payoutAddress: '' })
                 },
               },
             )
@@ -155,6 +156,17 @@ function Providers() {
               required
               value={form.sharePercent}
               onChange={(event) => setForm({ ...form, sharePercent: event.target.value })}
+            />
+          </FormField>
+          <FormField label={t('payoutAddress')} htmlFor="provider-payout">
+            <Input
+              id="provider-payout"
+              required
+              pattern="0x[0-9a-fA-F]{40}"
+              placeholder="0x…"
+              className="font-mono"
+              value={form.payoutAddress}
+              onChange={(event) => setForm({ ...form, payoutAddress: event.target.value })}
             />
           </FormField>
           <Button type="submit" disabled={create.isPending}>
