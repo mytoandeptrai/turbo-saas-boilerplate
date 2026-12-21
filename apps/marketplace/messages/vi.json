@@ -643,6 +643,7 @@
     "openPlayground": "Mở trong playground",
     "calling": "Đang gọi…",
     "pay": "Trả {price} và gọi",
+    "priceChanged": "Giá đã đổi thành {price}. Mở lại hộp thoại để trả theo giá mới.",
     "signInToPay": "Đăng nhập để trả tiền"
   },
   "footer": {

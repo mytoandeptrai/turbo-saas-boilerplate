@@ -14,7 +14,7 @@ import { cn } from '@workspace/ui/lib/utils'
 import { PlayIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { JsonBlock } from '@/components/ui-kit'
 import { API_URL, errorMessage, fetchClient, invalidate } from '@/lib/api'
@@ -69,6 +69,9 @@ export function TryIt({
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
   const endpoint = product.endpoint ?? ''
+  // A signed payment is kept until the gateway answers, so a retry after a lost
+  // response replays the same authorization instead of paying a second time
+  const pending = useRef<{ header: string; key: string } | null>(null)
 
   const run = async (action: () => Promise<Result>) => {
     setBusy(true)
@@ -84,14 +87,23 @@ export function TryIt({
 
   const pay = () =>
     run(async () => {
-      const { data } = await fetchClient.POST('/api/marketplace/agent/sign', {
-        body: { slug: product.slug, scheme: 'exact' },
-      })
-      if (!data) throw new Error('Signing failed')
+      if (!pending.current) {
+        const { data } = await fetchClient.POST('/api/marketplace/agent/sign', {
+          body: { slug: product.slug, scheme: 'exact' },
+        })
+        if (!data) throw new Error('Signing failed')
+        // The button promised the listed price: never settle a different one
+        if (data.payment.value !== product.price) {
+          void invalidate('/api/marketplace/products')
+          throw new Error(t('priceChanged', { price: formatUsdc(data.payment.value) }))
+        }
+        pending.current = { header: data.header, key: crypto.randomUUID() }
+      }
       const paid = await call(endpoint, {
-        'X-PAYMENT': data.header,
-        'Idempotency-Key': crypto.randomUUID(),
+        'X-PAYMENT': pending.current.header,
+        'Idempotency-Key': pending.current.key,
       })
+      pending.current = null
       void invalidate('/api/marketplace')
       return paid
     })

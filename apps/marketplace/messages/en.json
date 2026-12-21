@@ -643,6 +643,7 @@
     "openPlayground": "Open in playground",
     "calling": "Calling…",
     "pay": "Pay {price} and call",
+    "priceChanged": "The price changed to {price}. Reopen this dialog to pay the new price.",
     "signInToPay": "Sign in to pay"
   },
   "footer": {
