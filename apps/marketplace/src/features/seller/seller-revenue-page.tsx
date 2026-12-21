@@ -9,7 +9,6 @@ import {
   SelectValue,
 } from '@workspace/ui/components/select'
 import { useTranslations } from 'next-intl'
-import { useDeferredValue, useState } from 'react'
 
 import { StatCard } from '@/components/stat-card'
 import { TablePageHeader } from '@/components/table-page-header'
@@ -18,6 +17,7 @@ import { TransactionsTable } from '@/components/transactions-table'
 import { ConnectPrompt } from '@/features/seller/components/connect-prompt'
 import { useSignet } from '@/features/seller/components/signet-provider'
 import { useClampPage } from '@/hooks/use-clamp-page'
+import { oneOf, useUrlFilters } from '@/hooks/use-url-filters'
 import { $api } from '@/lib/api'
 import { formatUsdc } from '@/lib/format'
 
@@ -33,10 +33,8 @@ export function SellerRevenuePage() {
   const tc = useTranslations('common')
   const { business } = useSignet()
   const businessId = business?.id ?? ''
-  const [search, setSearch] = useState('')
-  const q = useDeferredValue(search.trim())
-  const [status, setStatus] = useState<StatusFilter>('all')
-  const [page, setPage] = useState(1)
+  const { params, q, page, search, setSearch, setPage, update } = useUrlFilters()
+  const status: StatusFilter = oneOf(STATUSES, params.get('status')) ?? 'all'
 
   const revenue = $api.useQuery(
     'get',
@@ -102,19 +100,15 @@ export function SellerRevenuePage() {
               aria-label={t('search')}
               placeholder={t('search')}
               value={search}
-              onChange={(event) => {
-                setSearch(event.target.value)
-                setPage(1)
-              }}
+              onChange={(event) => setSearch(event.target.value)}
               className="w-[260px]"
             />
             <Select
               items={statusItems}
               value={status}
-              onValueChange={(value) => {
-                setStatus((value as StatusFilter | null) ?? 'all')
-                setPage(1)
-              }}
+              onValueChange={(value) =>
+                update({ status: value && value !== 'all' ? String(value) : undefined })
+              }
             >
               <SelectTrigger className="w-[160px]" aria-label={t('status')}>
                 <SelectValue />

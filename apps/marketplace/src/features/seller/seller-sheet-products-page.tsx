@@ -11,7 +11,7 @@ import {
 } from '@workspace/ui/components/select'
 import { UploadIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useDeferredValue, useState } from 'react'
+import { useState } from 'react'
 
 import { TablePageHeader } from '@/components/table-page-header'
 import { TablePagination } from '@/components/table-pagination'
@@ -20,6 +20,7 @@ import { SheetProductsTable } from '@/features/seller/components/sheet-products-
 import { SheetUploadDialog } from '@/features/seller/components/sheet-upload-dialog'
 import { useSignet } from '@/features/seller/components/signet-provider'
 import { useClampPage } from '@/hooks/use-clamp-page'
+import { oneOf, useUrlFilters } from '@/hooks/use-url-filters'
 import { $api } from '@/lib/api'
 
 const PAGE_SIZE = 20
@@ -33,10 +34,8 @@ export function SellerSheetProductsPage() {
   const ts = useTranslations('status')
   const tc = useTranslations('common')
   const { business } = useSignet()
-  const [search, setSearch] = useState('')
-  const q = useDeferredValue(search.trim())
-  const [status, setStatus] = useState<StatusFilter>('all')
-  const [page, setPage] = useState(1)
+  const { params, q, page, search, setSearch, setPage, update } = useUrlFilters()
+  const status: StatusFilter = oneOf(STATUSES, params.get('status')) ?? 'all'
   const [uploading, setUploading] = useState(false)
 
   const { data, isLoading } = $api.useQuery(
@@ -79,19 +78,15 @@ export function SellerSheetProductsPage() {
               aria-label={t('search')}
               placeholder={t('search')}
               value={search}
-              onChange={(event) => {
-                setSearch(event.target.value)
-                setPage(1)
-              }}
+              onChange={(event) => setSearch(event.target.value)}
               className="w-[220px]"
             />
             <Select
               items={statusItems}
               value={status}
-              onValueChange={(value) => {
-                setStatus((value as StatusFilter | null) ?? 'all')
-                setPage(1)
-              }}
+              onValueChange={(value) =>
+                update({ status: value && value !== 'all' ? String(value) : undefined })
+              }
             >
               <SelectTrigger className="w-[160px]" aria-label={t('columns.status')}>
                 <SelectValue />
