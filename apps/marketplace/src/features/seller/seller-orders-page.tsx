@@ -3,8 +3,7 @@
 import { Button } from '@workspace/ui/components/button'
 import { useTranslations } from 'next-intl'
 
-import { OrderCard } from '@/components/order-card'
-import { QueryState } from '@/components/query-state'
+import { OrdersTable } from '@/components/orders-table'
 import { TablePageHeader } from '@/components/table-page-header'
 import { useSeller } from '@/features/seller/components/seller-provider'
 import { useAdvanceOrder } from '@/features/seller/hooks/use-advance-order'
@@ -17,51 +16,48 @@ export function SellerOrdersPage() {
   const tn = useTranslations('seller.nav')
   const tc = useTranslations('common')
   const { business } = useSeller()
-  const query = $api.useQuery('get', '/api/marketplace/seller/businesses/{businessId}/orders', {
-    params: { path: { businessId: business.id } },
-  })
+  const { data, isLoading } = $api.useQuery(
+    'get',
+    '/api/marketplace/seller/businesses/{businessId}/orders',
+    { params: { path: { businessId: business.id } } },
+  )
   const advance = useAdvanceOrder()
-  const total = query.data?.data.length ?? 0
+
+  const orders = data?.data ?? []
 
   return (
     <div className="flex flex-col gap-4">
       <TablePageHeader
         title={tn('orders')}
-        description={total > 0 ? tc('totalRecords', { count: total }) : undefined}
+        description={orders.length > 0 ? tc('totalRecords', { count: orders.length }) : undefined}
       />
-      <QueryState query={query} isEmpty={query.data?.data.length === 0} emptyLabel={t('empty')}>
-        <div className="grid gap-4 lg:grid-cols-2">
-          {query.data?.data.map((order) => {
-            const next =
-              order.status === 'paid_tobeshipped' || order.status === 'shipped'
-                ? NEXT_STATUS[order.status]
-                : null
-            return (
-              <OrderCard
-                key={order.id}
-                order={order}
-                showCustomer
-                actions={
-                  next ? (
-                    <Button
-                      size="sm"
-                      disabled={advance.isPending}
-                      onClick={() =>
-                        advance.mutate({
-                          params: { path: { orderId: order.id } },
-                          body: { status: next },
-                        })
-                      }
-                    >
-                      {t(`mark.${next}`)}
-                    </Button>
-                  ) : null
-                }
-              />
-            )
-          })}
-        </div>
-      </QueryState>
+
+      <OrdersTable
+        showCustomer
+        data={orders}
+        isLoading={isLoading}
+        emptyText={t('empty')}
+        actions={(order) => {
+          const next =
+            order.status === 'paid_tobeshipped' || order.status === 'shipped'
+              ? NEXT_STATUS[order.status]
+              : null
+          return next ? (
+            <Button
+              size="sm"
+              disabled={advance.isPending}
+              onClick={() =>
+                advance.mutate({
+                  params: { path: { orderId: order.id } },
+                  body: { status: next },
+                })
+              }
+            >
+              {t(`mark.${next}`)}
+            </Button>
+          ) : null
+        }}
+      />
     </div>
   )
 }

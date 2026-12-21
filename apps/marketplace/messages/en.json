@@ -247,12 +247,19 @@
     "title": "My orders",
     "description": "Pay pending orders and follow shipping.",
     "empty": "You have no orders yet.",
-    "soldBy": "Sold by",
     "txHash": "Payment",
     "cancelled": "Order cancelled",
     "cancel": "Cancel",
     "paid": "Order paid",
-    "pay": "Pay now"
+    "pay": "Pay now",
+    "orderNo": "Order",
+    "items": "Items",
+    "customer": "Customer",
+    "merchant": "Merchant",
+    "shippingAddress": "Ship to",
+    "total": "Total",
+    "status": "Status",
+    "actions": "Actions"
   },
   "transactions": {
     "time": "Time",

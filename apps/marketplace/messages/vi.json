@@ -247,12 +247,19 @@
     "title": "Đơn hàng của tôi",
     "description": "Thanh toán đơn đang chờ và theo dõi giao hàng.",
     "empty": "Bạn chưa có đơn hàng nào.",
-    "soldBy": "Bán bởi",
     "txHash": "Thanh toán",
     "cancelled": "Đã huỷ đơn",
     "cancel": "Huỷ",
     "paid": "Đã thanh toán đơn",
-    "pay": "Thanh toán"
+    "pay": "Thanh toán",
+    "orderNo": "Đơn hàng",
+    "items": "Sản phẩm",
+    "customer": "Khách hàng",
+    "merchant": "Người bán",
+    "shippingAddress": "Giao đến",
+    "total": "Tổng",
+    "status": "Trạng thái",
+    "actions": "Thao tác"
   },
   "transactions": {
     "time": "Thời gian",
