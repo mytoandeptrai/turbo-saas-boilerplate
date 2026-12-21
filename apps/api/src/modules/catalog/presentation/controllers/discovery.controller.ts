@@ -1,4 +1,4 @@
-import { Controller, Get, Query, Req } from '@nestjs/common'
+import { Controller, Get, Header, Query, Req } from '@nestjs/common'
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
 
 import { CatalogService } from '@/modules/catalog/application/services/catalog.service'
@@ -15,6 +15,8 @@ export class DiscoveryController {
   constructor(private readonly catalog: CatalogService) {}
 
   @Get()
+  // Prices and products change with every catalog upload: agents must not read a cached list
+  @Header('Cache-Control', 'no-store')
   @ApiOperation({
     summary: 'Discover paid data APIs (for agents, no sign-in)',
     description: 'Active products only. Upstream URLs and credentials are never exposed.',

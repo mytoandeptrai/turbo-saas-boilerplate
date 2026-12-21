@@ -57,6 +57,7 @@ const toRecorded = (transaction: MpTransaction): RecordedTransaction => ({
   idempotencyKey: transaction.idempotencyKey,
   productId: transaction.productId,
   kind: transaction.kind,
+  status: transaction.status,
   payer: transaction.payer,
   amount: transaction.amount,
   creditsUsed: transaction.creditsUsed,

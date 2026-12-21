@@ -115,6 +115,7 @@ function setup() {
         idempotencyKey: sale.idempotencyKey,
         productId: sale.productId,
         kind: sale.kind,
+        status: 'settled',
         payer: sale.payer,
         amount: sale.creditsUsed > 0 ? 0n : sale.price,
         creditsUsed: sale.creditsUsed,
@@ -159,7 +160,10 @@ function setup() {
     encrypt: (plain: string) => `enc:${plain}`,
     decrypt: (enc: string) => enc.slice(4),
   }
-  const features = { isEnabled: vi.fn().mockReturnValue(true) }
+  const features = {
+    isEnabled: vi.fn().mockReturnValue(true),
+    hiddenProducts: vi.fn().mockReturnValue({ excludeTypes: [], excludeSources: [] }),
+  }
   const service = new GatewayService(
     catalog as unknown as CatalogPort,
     merchants as unknown as MerchantPort,
@@ -279,6 +283,7 @@ describe('gatewayService', () => {
       bizTxId: context.sales[0]!.bizTxId,
       productId: 'p1',
       kind: 'api_call',
+      status: 'settled',
       payer: PAYER,
       amount: 20_000n,
       creditsUsed: 0,
@@ -306,6 +311,32 @@ describe('gatewayService', () => {
     ).rejects.toBeInstanceOf(ConflictException)
   })
 
+  it('never replays an attempt that was not paid for', async () => {
+    const paymentHeader = await context.sign()
+    context.ledger.findByIdempotencyKey.mockResolvedValue({
+      bizTxId: 'x402-unpaid:failed',
+      idempotencyKey: 'k1:failed:nonce',
+      productId: 'p1',
+      kind: 'api_call',
+      status: 'failed',
+      payer: PAYER,
+      amount: 20_000n,
+      creditsUsed: 0,
+      txHash: null,
+      cacheHit: false,
+    })
+
+    await expect(
+      context.service.call({
+        slug: 'weather',
+        paymentHeader,
+        idempotencyKey: 'k1:failed:nonce',
+        query: {},
+      }),
+    ).rejects.toThrow('Idempotency-Key was already used')
+    expect(context.dataSource.fetch).not.toHaveBeenCalled()
+  })
+
   it('never settles the same payment twice, whatever idempotency key carries it', async () => {
     const paymentHeader = await context.sign()
     await context.service.call({ slug: 'weather', paymentHeader, idempotencyKey: 'k1', query: {} })
@@ -314,6 +345,7 @@ describe('gatewayService', () => {
       idempotencyKey: 'k1',
       productId: 'p1',
       kind: 'api_call',
+      status: 'settled',
       payer: PAYER,
       amount: 20_000n,
       creditsUsed: 0,

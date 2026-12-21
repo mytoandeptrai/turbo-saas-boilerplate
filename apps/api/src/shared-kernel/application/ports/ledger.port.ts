@@ -52,6 +52,7 @@ export interface RecordedTransaction {
   idempotencyKey: string
   productId: string | null
   kind: string
+  status: string
   payer: string
   amount: bigint
   creditsUsed: number

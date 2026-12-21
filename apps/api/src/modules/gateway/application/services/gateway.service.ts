@@ -192,6 +192,10 @@ export class GatewayService {
         `This product needs a value in the path: ${DATA_GATEWAY_PATH}/${product.slug}/<value>`,
       )
     }
+    // "." and ".." would be resolved as path navigation by the upstream URL
+    if (call.value === '.' || call.value === '..') {
+      throw new BadRequestException('This path value is not allowed')
+    }
     if (!product.dynamic && call.value !== undefined) {
       throw new NotFoundException('API product not found')
     }
@@ -211,7 +215,12 @@ export class GatewayService {
       (await this.ledger.findByIdempotencyKey(idempotencyKey)) ??
       (await this.ledger.findByBizTxId(reference))
     if (previous) {
-      if (previous.productId !== product.id || previous.payer !== payment.from) {
+      // Only a settled call has an answer to give back: an unpaid attempt is never replayed
+      if (
+        previous.status !== 'settled' ||
+        previous.productId !== product.id ||
+        previous.payer !== payment.from
+      ) {
         throw new ConflictException('Idempotency-Key was already used for another request')
       }
       // The answer is stored under the key of the first call, whatever key carries the replay
@@ -346,7 +355,14 @@ export class GatewayService {
 
   async #findSellable(slug: string): Promise<Sellable> {
     const product = await this.catalog.findBySlug(slug)
-    if (!product || product.productType !== 'api' || product.status !== 'active') {
+    // Products of a switched-off capability are hidden from discovery and not sold either
+    const hidden = this.features.hiddenProducts().excludeSources
+    if (
+      !product ||
+      product.productType !== 'api' ||
+      product.status !== 'active' ||
+      (product.source !== null && hidden.includes(product.source))
+    ) {
       throw new NotFoundException('API product not found')
     }
     const providerId = product.apiSource?.providerId
