@@ -25,6 +25,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useState } from 'react'
 
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { JsonBlock } from '@/components/json-block'
 import { QueryState } from '@/components/query-state'
 import { TablePageHeader } from '@/components/table-page-header'
@@ -36,6 +37,7 @@ import { getErrorMessage } from '@/lib/api-error'
 import { formatUsdc } from '@/lib/format'
 import { invalidateByPath } from '@/lib/react-query'
 
+import type { ConfirmAction } from '@/components/confirm-dialog'
 import type { Schemas } from '@/lib/api'
 
 type Scheme = 'exact' | 'credit'
@@ -100,6 +102,8 @@ function statusTone(status: number) {
 
 function Playground() {
   const t = useTranslations('playground')
+  const tf = useTranslations('confirm')
+  const [confirm, setConfirm] = useState<ConfirmAction | null>(null)
   const user = useCurrentUser()
   const initial = useSearchParams().get('product')
   const products = $api.useQuery('get', '/api/marketplace/products', {
@@ -285,13 +289,19 @@ function Playground() {
                       disabled={busy || !payment}
                       onClick={() => {
                         if (!payment) return
-                        void run('paid', () =>
-                          callGateway(product, {
-                            payment: payment.header,
-                            idempotencyKey: payment.key,
-                            simulateFailure,
-                          }),
-                        )
+                        setConfirm({
+                          title: tf('paidRequest.title'),
+                          description: tf('paidRequest.description', { name: product.name }),
+                          confirmLabel: tf('paidRequest.confirm'),
+                          onConfirm: (close) =>
+                            void run('paid', () =>
+                              callGateway(product, {
+                                payment: payment.header,
+                                idempotencyKey: payment.key,
+                                simulateFailure,
+                              }),
+                            ).finally(close),
+                        })
                       }}
                     >
                       3. {t('step.paid')}
@@ -327,6 +337,8 @@ function Playground() {
                 </Button>
               </CardContent>
             </Card>
+
+            <ConfirmDialog action={confirm} pending={busy} onClose={() => setConfirm(null)} />
 
             <div className="space-y-4" aria-live="polite">
               {failure ? (

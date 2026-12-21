@@ -16,6 +16,7 @@ import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { JsonBlock } from '@/components/json-block'
 import { appPaths } from '@/config/app-paths'
 import { env } from '@/config/env'
@@ -25,6 +26,7 @@ import { getErrorMessage } from '@/lib/api-error'
 import { formatUsdc } from '@/lib/format'
 import { invalidateByPath } from '@/lib/react-query'
 
+import type { ConfirmAction } from '@/components/confirm-dialog'
 import type { Schemas } from '@/lib/api'
 
 interface Result {
@@ -68,6 +70,8 @@ export function TryIt({
   className?: string
 }>) {
   const t = useTranslations('tryIt')
+  const tf = useTranslations('confirm')
+  const [confirm, setConfirm] = useState<ConfirmAction | null>(null)
   const user = useCurrentUser()
   const [result, setResult] = useState<Result | null>(null)
   const [busy, setBusy] = useState(false)
@@ -181,7 +185,20 @@ export function TryIt({
             {t('openPlayground')}
           </Link>
           {user ? (
-            <Button disabled={busy || !result} onClick={() => void pay()}>
+            <Button
+              disabled={busy || !result}
+              onClick={() =>
+                setConfirm({
+                  title: tf('paidCall.title'),
+                  description: tf('paidCall.description', {
+                    name: product.name,
+                    amount: formatUsdc(product.price),
+                  }),
+                  confirmLabel: t('pay', { price: formatUsdc(product.price) }),
+                  onConfirm: (close) => void pay().finally(close),
+                })
+              }
+            >
               {busy ? t('calling') : t('pay', { price: formatUsdc(product.price) })}
             </Button>
           ) : (
@@ -193,6 +210,7 @@ export function TryIt({
             </Link>
           )}
         </DialogFooter>
+        <ConfirmDialog action={confirm} pending={busy} onClose={() => setConfirm(null)} />
       </DialogContent>
     </Dialog>
   )

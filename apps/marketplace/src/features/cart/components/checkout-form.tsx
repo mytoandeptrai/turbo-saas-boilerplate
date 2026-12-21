@@ -7,9 +7,11 @@ import { Input } from '@workspace/ui/components/input'
 import { Textarea } from '@workspace/ui/components/textarea'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
+import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import * as z from 'zod'
 
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { appPaths } from '@/config/app-paths'
 import { useCheckout } from '@/features/cart/hooks/use-checkout'
 import { useCurrentUser } from '@/hooks/use-has-role'
@@ -17,6 +19,7 @@ import { cartTotal } from '@/lib/cart'
 import { applyFieldErrors } from '@/lib/form-errors'
 import { formatUsdc } from '@/lib/format'
 
+import type { ConfirmAction } from '@/components/confirm-dialog'
 import type { CartLine } from '@/lib/cart'
 
 const checkoutSchema = z.object({
@@ -31,6 +34,8 @@ const FIELDS = ['customerName', 'customerEmail', 'shippingAddress'] as const
 
 export function CheckoutForm({ lines }: Readonly<{ lines: CartLine[] }>) {
   const t = useTranslations('cart')
+  const tf = useTranslations('confirm')
+  const [confirm, setConfirm] = useState<ConfirmAction | null>(null)
   const user = useCurrentUser()
   const checkout = useCheckout()
 
@@ -40,15 +45,30 @@ export function CheckoutForm({ lines }: Readonly<{ lines: CartLine[] }>) {
   })
 
   const onSubmit = (values: CheckoutFormValues) => {
-    checkout.mutate(
-      {
-        body: {
-          ...values,
-          items: lines.map((line) => ({ slug: line.slug, quantity: line.quantity })),
-        },
-      },
-      { onError: (error) => applyFieldErrors(error, setError, FIELDS) },
-    )
+    setConfirm({
+      title: tf('checkout.title'),
+      description: tf('checkout.description', {
+        amount: formatUsdc(cartTotal(lines)),
+        address: values.shippingAddress,
+      }),
+      confirmLabel: t('placeOrder'),
+      onConfirm: (close) =>
+        checkout.mutate(
+          {
+            body: {
+              ...values,
+              items: lines.map((line) => ({ slug: line.slug, quantity: line.quantity })),
+            },
+          },
+          {
+            onSuccess: close,
+            onError: (error) => {
+              close()
+              applyFieldErrors(error, setError, FIELDS)
+            },
+          },
+        ),
+    })
   }
 
   return (
@@ -119,6 +139,11 @@ export function CheckoutForm({ lines }: Readonly<{ lines: CartLine[] }>) {
         </Link>
       )}
       <p className="text-xs text-muted-foreground">{t('splitHint')}</p>
+      <ConfirmDialog
+        action={confirm}
+        pending={checkout.isPending}
+        onClose={() => setConfirm(null)}
+      />
     </form>
   )
 }

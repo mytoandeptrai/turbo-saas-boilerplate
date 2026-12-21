@@ -750,6 +750,19 @@
       "title": "Thêm smart account?",
       "description": "Một smart account trên {network} sẽ được tạo cho {name}.",
       "confirm": "Thêm tài khoản"
+    },
+    "checkout": {
+      "title": "Đặt đơn hàng này?",
+      "description": "Một đơn hàng trị giá {amount} sẽ được tạo và giao đến {address}. Bạn thanh toán tại trang đơn hàng."
+    },
+    "paidCall": {
+      "title": "Thanh toán và gọi API này?",
+      "description": "{amount} sẽ được trừ từ ví của bạn cho một lần gọi {name}."
+    },
+    "paidRequest": {
+      "title": "Gửi request có thanh toán?",
+      "description": "Khoản thanh toán bạn đã ký cho {name} sẽ được quyết toán nếu gateway trả dữ liệu.",
+      "confirm": "Gửi request"
     }
   }
 }

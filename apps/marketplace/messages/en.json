@@ -750,6 +750,19 @@
       "title": "Add smart account?",
       "description": "A smart account on {network} is created for {name}.",
       "confirm": "Add account"
+    },
+    "checkout": {
+      "title": "Place this order?",
+      "description": "An order for {amount} is created and ships to {address}. You pay for it from your orders."
+    },
+    "paidCall": {
+      "title": "Pay and call this API?",
+      "description": "{amount} is charged to your wallet for one call to {name}."
+    },
+    "paidRequest": {
+      "title": "Send the paid request?",
+      "description": "The payment you signed for {name} is settled if the gateway delivers the data.",
+      "confirm": "Send request"
     }
   }
 }
