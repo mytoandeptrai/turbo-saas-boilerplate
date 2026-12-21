@@ -143,11 +143,16 @@ export class ProductRepositoryImpl implements ProductRepository {
   async save(product: Product): Promise<void> {
     if (!product.isNew) {
       const { apiSource, ...changes } = product.changes
-      // Also bumps updated_at when only the source changed
-      await this.#products.update({ id: product.id }, changes)
-      if (apiSource && Object.keys(apiSource).length > 0) {
-        await this.txHost.tx.getRepository(MpApiSource).update({ productId: product.id }, apiSource)
-      }
+      // One transaction: the listing and its source change together or not at all
+      await this.txHost.withTransaction(async () => {
+        // Also bumps updated_at when only the source changed
+        await this.#products.update({ id: product.id }, changes)
+        if (apiSource && Object.keys(apiSource).length > 0) {
+          await this.txHost.tx
+            .getRepository(MpApiSource)
+            .update({ productId: product.id }, apiSource)
+        }
+      })
       return
     }
     const { apiSource, sample, ...data } = product.toProps()
