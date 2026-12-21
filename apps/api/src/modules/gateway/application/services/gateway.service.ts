@@ -411,8 +411,16 @@ export class GatewayService {
     const parameters = new URLSearchParams(
       Object.entries(call.query).toSorted(([a], [b]) => a.localeCompare(b)),
     ).toString()
-    // The upstream is part of the key: a re-uploaded product must not serve the old upstream's data
-    const upstream = createHash('sha256').update(source.upstreamUrl).digest('hex').slice(0, 16)
+    // The listing is part of the key: a product re-listed with another owner, upstream,
+    // credential or lifetime must not be served the data cached for the old one
+    const upstream = createHash('sha256')
+      .update(
+        [product.businessId, source.upstreamUrl, source.authValueEnc ?? '', source.cacheTtl].join(
+          '\n',
+        ),
+      )
+      .digest('hex')
+      .slice(0, 16)
     const key = `mp:data:${product.slug}:${upstream}:${encodeURIComponent(call.value ?? '')}:${parameters}`
 
     if (source.cacheTtl > 0) {
