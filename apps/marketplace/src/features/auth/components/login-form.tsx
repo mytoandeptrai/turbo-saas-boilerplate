@@ -11,6 +11,7 @@ import {
 } from '@workspace/ui/components/card'
 import { Field, FieldError, FieldLabel } from '@workspace/ui/components/field'
 import { Input } from '@workspace/ui/components/input'
+import { ShieldCheckIcon, ShoppingBagIcon, StoreIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Controller, useForm } from 'react-hook-form'
 import * as z from 'zod'
@@ -29,9 +30,9 @@ type LoginFormValues = z.infer<typeof loginSchema>
 const FIELDS = ['email', 'password'] as const
 
 const DEMO_ACCOUNTS = [
-  { key: 'buyer', email: 'user@example.com' },
-  { key: 'merchant', email: 'merchant@example.com' },
-  { key: 'admin', email: 'admin@example.com' },
+  { key: 'buyer', email: 'user@example.com', icon: ShoppingBagIcon },
+  { key: 'merchant', email: 'merchant@example.com', icon: StoreIcon },
+  { key: 'admin', email: 'admin@example.com', icon: ShieldCheckIcon },
 ] as const
 const DEMO_PASSWORD = '12345678'
 
@@ -52,9 +53,12 @@ export function LoginForm() {
   }
 
   return (
-    <Card className="mx-auto mt-10 w-full max-w-md">
-      <CardHeader>
-        <CardTitle>{t('title')}</CardTitle>
+    <Card className="w-full py-8 shadow-lg">
+      <CardHeader className="justify-items-center gap-2 text-center">
+        <span className="mb-2 flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <StoreIcon className="size-6" aria-hidden />
+        </span>
+        <CardTitle className="text-2xl">{t('title')}</CardTitle>
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -98,12 +102,16 @@ export function LoginForm() {
               {getErrorMessage(login.error)}
             </p>
           ) : null}
-          <Button type="submit" disabled={login.isPending}>
+          <Button type="submit" size="lg" className="mt-2" disabled={login.isPending}>
             {login.isPending ? t('signingIn') : t('signIn')}
           </Button>
         </form>
-        <div className="space-y-2">
-          <p className="text-xs text-muted-foreground">{t('demo')}</p>
+        <div className="space-y-3">
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />
+            {t('demo')}
+            <span className="h-px flex-1 bg-border" />
+          </div>
           <div className="grid gap-2 sm:grid-cols-3">
             {DEMO_ACCOUNTS.map((account) => (
               <Button
@@ -114,6 +122,7 @@ export function LoginForm() {
                 disabled={login.isPending}
                 onClick={() => submit({ email: account.email, password: DEMO_PASSWORD })}
               >
+                <account.icon aria-hidden />
                 {t(`demoAccount.${account.key}`)}
               </Button>
             ))}

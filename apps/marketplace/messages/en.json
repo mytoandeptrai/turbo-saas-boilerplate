@@ -70,7 +70,7 @@
     "password": "Password",
     "signingIn": "Signing in…",
     "signIn": "Sign in",
-    "demo": "Or use a demo account:",
+    "demo": "Or use a demo account",
     "demoAccount": {
       "buyer": "Buyer",
       "merchant": "Merchant",
