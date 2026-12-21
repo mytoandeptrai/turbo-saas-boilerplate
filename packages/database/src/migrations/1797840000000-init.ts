@@ -445,6 +445,11 @@ export class Init1797840000000 implements MigrationInterface {
   }
 
   async down(queryRunner: QueryRunner): Promise<void> {
+    // An adopted database held these tables before this migration ran: dropping them would
+    // delete data the migration never created
+    if (await queryRunner.hasTable('_prisma_migrations')) {
+      throw new Error('Refusing to revert the initial migration of a database adopted from Prisma')
+    }
     for (const table of TABLES) {
       await queryRunner.query(`DROP TABLE IF EXISTS "${table}" CASCADE`)
     }
