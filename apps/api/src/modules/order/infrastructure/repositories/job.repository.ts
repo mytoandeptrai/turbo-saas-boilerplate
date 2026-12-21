@@ -1,40 +1,43 @@
+import { TransactionHost } from '@nestjs-cls/transactional'
 import { Injectable } from '@nestjs/common'
-import { Prisma } from '@workspace/database'
+import { Job } from '@workspace/database'
 
-import { PrismaService } from '@/app/database/prisma.service'
 
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm'
 import type {
-  Job,
+  Job as JobRecord,
   JobRepository,
   JobStatus,
 } from '@/modules/order/application/ports/job.repository.port'
-import type { JobDatabase } from '@workspace/database'
+import type { JobDatabase, JsonValue } from '@workspace/database'
 
 /**
- * Job Repository Prisma implementation
+ * Job Repository TypeORM implementation
  */
 @Injectable()
 export class JobRepositoryImpl implements JobRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>) {}
 
-  async findById(id: string): Promise<Job | null> {
-    const row = await this.prisma.job.findUnique({ where: { id } })
+  private get jobs() {
+    return this.txHost.tx.getRepository(Job)
+  }
+
+  async findById(id: string): Promise<JobRecord | null> {
+    const row = await this.jobs.findOneBy({ id })
     return row ? this.toDomain(row) : null
   }
 
-  async create(job: Omit<Job, 'createdAt' | 'updatedAt'>): Promise<Job> {
-    const row = await this.prisma.job.create({
-      data: {
-        id: job.id,
-        type: job.type,
-        status: job.status,
-        payload: job.payload as Prisma.InputJsonValue,
-        result: (job.result as Prisma.InputJsonValue | null) ?? Prisma.JsonNull,
-        error: (job.error as Prisma.InputJsonValue | null) ?? Prisma.JsonNull,
-      },
+  async create(job: Omit<JobRecord, 'createdAt' | 'updatedAt'>): Promise<JobRecord> {
+    await this.jobs.insert({
+      id: job.id,
+      type: job.type,
+      status: job.status,
+      payload: job.payload as JsonValue,
+      result: (job.result as JsonValue | null) ?? null,
+      error: (job.error as JsonValue | null) ?? null,
     })
 
-    return this.toDomain(row)
+    return this.toDomain(await this.jobs.findOneByOrFail({ id: job.id }))
   }
 
   async updateStatus(
@@ -43,17 +46,17 @@ export class JobRepositoryImpl implements JobRepository {
     result?: unknown,
     error?: { code: string; message: string },
   ): Promise<void> {
-    await this.prisma.job.update({
-      where: { id },
-      data: {
+    await this.jobs.update(
+      { id },
+      {
         status,
-        result: (result as Prisma.InputJsonValue | undefined) ?? Prisma.JsonNull,
-        error: (error as Prisma.InputJsonValue | undefined) ?? Prisma.JsonNull,
+        result: (result as JsonValue | undefined) ?? null,
+        error: (error as JsonValue | undefined) ?? null,
       },
-    })
+    )
   }
 
-  private toDomain(row: JobDatabase): Job {
+  private toDomain(row: JobDatabase): JobRecord {
     return {
       id: row.id,
       type: row.type,

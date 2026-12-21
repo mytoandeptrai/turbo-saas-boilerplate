@@ -1,7 +1,9 @@
+import { TransactionHost } from '@nestjs-cls/transactional'
 import { Injectable } from '@nestjs/common'
+import { User } from '@workspace/database'
 
-import { PrismaService } from '@/app/database/prisma.service'
 
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm'
 import type {
   ProfileData,
   ProfileRepository,
@@ -11,10 +13,14 @@ import type { UserDatabase } from '@workspace/database'
 
 @Injectable()
 export class ProfileRepositoryImpl implements ProfileRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>) {}
+
+  private get users() {
+    return this.txHost.tx.getRepository(User)
+  }
 
   async findById(id: string): Promise<ProfileData | null> {
-    const result = await this.prisma.user.findUnique({ where: { id } })
+    const result = await this.users.findOneBy({ id })
     return result ? this.toProfileData(result) : null
   }
 
@@ -30,11 +36,8 @@ export class ProfileRepositoryImpl implements ProfileRepository {
     if (data.avatarUrl !== undefined) updates.image = data.avatarUrl
 
     try {
-      const result = await this.prisma.user.update({
-        where: { id },
-        data: updates,
-      })
-      return this.toProfileData(result)
+      if (Object.keys(updates).length > 0) await this.users.update({ id }, updates)
+      return await this.findById(id)
     } catch {
       return null
     }

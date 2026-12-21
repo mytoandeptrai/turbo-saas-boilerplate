@@ -55,7 +55,7 @@ export default {
       name: 'domain-no-external-libs',
       severity: 'error',
       comment:
-        'Domain layer must stay free of runtime libraries (@nestjs/*, @prisma/client, bcrypt, pino, ...). Test files (vitest) are exempt.',
+        'Domain layer must stay free of runtime libraries (@nestjs/*, typeorm, bcrypt, pino, ...). Test files (vitest) are exempt.',
       from: {
         path: '^src/modules/[^/]+/domain/',
         pathNot: '\\.spec\\.ts$',
@@ -68,7 +68,7 @@ export default {
       comment:
         'Presentation layer must not access the database directly. Go through application services.',
       from: { path: '^src/modules/[^/]+/presentation/' },
-      to: { path: '^(@workspace/database|@prisma/client)($|/)' },
+      to: { path: '^(@workspace/database|typeorm)($|/)' },
     },
   ],
   options: {

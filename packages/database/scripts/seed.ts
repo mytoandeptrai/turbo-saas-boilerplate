@@ -8,13 +8,11 @@
  * Usage: pnpm run db:seed
  */
 
+import 'dotenv/config'
 import bcrypt from 'bcrypt'
-import { config } from 'dotenv'
 
-import { createPrismaClient, UserRole } from '../src/index'
+import { Account, createDataSource, User, UserRole } from '../src/index'
 import { seedMarketplace } from './seed-marketplace'
-
-config({ path: '.env' })
 
 const TEST_ACCOUNTS = [
   {
@@ -49,16 +47,15 @@ async function seed() {
 
   console.log('🔄 Connecting to database...')
 
-  const prisma = createPrismaClient({ datasourceUrl: databaseUrl })
+  const dataSource = await createDataSource({ url: databaseUrl }).initialize()
+  const { manager } = dataSource
 
   try {
     for (const account of TEST_ACCOUNTS) {
       console.log(`🔍 Checking account: ${account.email}`)
 
-      const existing = await prisma.user.findFirst({
-        where: {
-          OR: [{ email: account.email }, { username: account.username }],
-        },
+      const existing = await manager.findOne(User, {
+        where: [{ email: account.email }, { username: account.username }],
       })
 
       if (existing) {
@@ -69,31 +66,30 @@ async function seed() {
       const userId = crypto.randomUUID()
       const passwordHash = await bcrypt.hash(account.password, 10)
 
-      await prisma.user.create({
-        data: {
+      await dataSource.transaction(async (tx) => {
+        await tx.insert(User, {
           id: userId,
           name: account.name,
           email: account.email,
           username: account.username,
           displayUsername: account.username,
           role: account.role,
-          accounts: {
-            create: {
-              id: crypto.randomUUID(),
-              providerId: 'email',
-              accountId: account.email,
-              password: passwordHash,
-            },
-          },
-        },
+        })
+        await tx.insert(Account, {
+          id: crypto.randomUUID(),
+          userId,
+          providerId: 'email',
+          accountId: account.email,
+          password: passwordHash,
+        })
       })
 
       console.log(`✅ ${account.email} (role: ${account.role}) created successfully`)
     }
 
     const idOf = async (email: string) =>
-      (await prisma.user.findFirstOrThrow({ where: { email }, select: { id: true } })).id
-    await seedMarketplace(prisma, {
+      (await manager.findOneOrFail(User, { where: { email }, select: { id: true } })).id
+    await seedMarketplace(dataSource, {
       adminId: await idOf('admin@example.com'),
       merchantId: await idOf('merchant@example.com'),
       userId: await idOf('user@example.com'),
@@ -102,7 +98,7 @@ async function seed() {
     console.error('❌ Seed failed:', error)
     process.exit(1)
   } finally {
-    await prisma.$disconnect()
+    await dataSource.destroy()
     console.log('🔒 Database connection closed')
   }
 }

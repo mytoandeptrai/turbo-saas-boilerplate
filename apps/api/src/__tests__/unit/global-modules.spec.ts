@@ -13,7 +13,7 @@ import path from 'node:path'
 
 import { beforeAll, describe, expect, it } from 'vitest'
 const APPROVED_GLOBAL_MODULES = new Set([
-  'src/app/database/prisma.module.ts',
+  'src/app/database/database.module.ts',
   'src/app/events/domain-events.module.ts',
   'src/modules/cache/cache.module.ts',
   'src/modules/audit-log/audit-log.module.ts',

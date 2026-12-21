@@ -1,25 +1,33 @@
 import { TransactionHost } from '@nestjs-cls/transactional'
 import { Injectable } from '@nestjs/common'
+import { MpOrder } from '@workspace/database'
+import { In } from 'typeorm'
 
 import { PurchaseOrder } from '@/modules/commerce/domain/aggregates/purchase-order.aggregate'
 
 import type { PurchaseOrderRepository } from '@/modules/commerce/application/ports/purchase-order.repository.port'
 import type { OrderLine } from '@/modules/commerce/domain/aggregates/purchase-order.aggregate'
 import type { PurchaseOrderStatus } from '@/modules/commerce/domain/enums/purchase-order-status.enum'
-import type { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma'
-import type { MpOrder, Prisma } from '@workspace/database'
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm'
+import type { JsonValue } from '@workspace/database'
 
 @Injectable()
 export class PurchaseOrderRepositoryImpl implements PurchaseOrderRepository {
-  constructor(private readonly txHost: TransactionHost<TransactionalAdapterPrisma>) {}
+  constructor(private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>) {}
+
+  get #orders() {
+    return this.txHost.tx.getRepository(MpOrder)
+  }
+
 
   async findById(id: string): Promise<PurchaseOrder | null> {
-    const row = await this.txHost.tx.mpOrder.findUnique({ where: { id } })
+    const row = await this.#orders.findOneBy({ id })
     return row ? this.#toDomain(row) : null
   }
 
   async findByIds(ids: string[]): Promise<PurchaseOrder[]> {
-    const rows = await this.txHost.tx.mpOrder.findMany({ where: { id: { in: ids } } })
+    if (ids.length === 0) return []
+    const rows = await this.#orders.findBy({ id: In(ids) })
     const byId = new Map(rows.map((row) => [row.id, row]))
     return ids.flatMap((id) => {
       const row = byId.get(id)
@@ -28,9 +36,9 @@ export class PurchaseOrderRepositoryImpl implements PurchaseOrderRepository {
   }
 
   async list(filter: { businessId?: string; payer?: string }): Promise<PurchaseOrder[]> {
-    const rows = await this.txHost.tx.mpOrder.findMany({
+    const rows = await this.#orders.find({
       where: { businessId: filter.businessId, payer: filter.payer },
-      orderBy: { createdAt: 'desc' },
+      order: { createdAt: 'DESC' },
     })
     return rows.map((row) => this.#toDomain(row))
   }
@@ -39,20 +47,18 @@ export class PurchaseOrderRepositoryImpl implements PurchaseOrderRepository {
     await this.txHost.withTransaction(async () => {
       for (const order of orders) {
         const { items, createdAt: _createdAt, updatedAt: _updatedAt, ...data } = order.toProps()
-        await this.txHost.tx.mpOrder.create({
-          data: { ...data, items: items as unknown as Prisma.InputJsonValue },
-        })
+        await this.#orders.insert({ ...data, items: items as unknown as JsonValue })
       }
     })
   }
 
   async saveTransition(order: PurchaseOrder): Promise<boolean> {
     const { status, txHash } = order.toProps()
-    const { count } = await this.txHost.tx.mpOrder.updateMany({
-      where: { id: order.id, status: order.persistedStatus ?? undefined },
-      data: { status, txHash },
-    })
-    return count > 0
+    const result = await this.#orders.update(
+      { id: order.id, status: order.persistedStatus ?? undefined },
+      { status, txHash },
+    )
+    return (result.affected ?? 0) > 0
   }
 
   #toDomain(row: MpOrder): PurchaseOrder {

@@ -9,7 +9,7 @@ import {
 } from '@nestjs/terminus'
 import { SkipThrottle } from '@nestjs/throttler'
 
-import { PrismaHealthIndicator } from '@/modules/health/infrastructure/prisma.health'
+import { DatabaseHealthIndicator } from '@/modules/health/infrastructure/database.health'
 import { RedisHealthIndicator } from '@/modules/health/infrastructure/redis.health'
 import { Public } from '@/shared-kernel/infrastructure/decorators/public.decorator'
 
@@ -27,7 +27,7 @@ type HealthEntry = { status: 'up' | 'down'; message: string }
 export class HealthController {
   constructor(
     private readonly health: HealthCheckService,
-    private readonly prisma: PrismaHealthIndicator,
+    private readonly database: DatabaseHealthIndicator,
     private readonly redis: RedisHealthIndicator,
     private readonly memory: MemoryHealthIndicator,
     private readonly disk: DiskHealthIndicator,
@@ -78,7 +78,7 @@ export class HealthController {
     try {
       const result = await this.health.check([
         // Database health check
-        () => this.prisma.isHealthy('database'),
+        () => this.database.isHealthy('database'),
 
         // Redis health check
         () => this.redis.isHealthy('redis'),

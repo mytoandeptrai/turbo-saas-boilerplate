@@ -1,21 +1,21 @@
 import { Injectable } from '@nestjs/common'
 
-import { PrismaService } from '@/app/database/prisma.service'
+import { DataSource } from 'typeorm'
 
 import type { HealthIndicatorResult } from '@nestjs/terminus'
 
 /**
- * Prisma database health indicator
+ * Database health indicator
  *
  * Verifies the database connection by executing a simple SELECT 1 query
  */
 @Injectable()
-export class PrismaHealthIndicator {
-  constructor(private readonly prisma: PrismaService) {}
+export class DatabaseHealthIndicator {
+  constructor(private readonly dataSource: DataSource) {}
 
   async isHealthy(key: string): Promise<HealthIndicatorResult> {
     try {
-      await this.prisma.$queryRaw`SELECT 1`
+      await this.dataSource.query('SELECT 1')
 
       return {
         [key]: {

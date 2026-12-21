@@ -3,15 +3,14 @@ import {
   ConflictException,
   HttpException,
   HttpStatus,
-  InternalServerErrorException,
   Logger,
   Optional,
   Inject,
   UnprocessableEntityException,
 } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
-import { Prisma } from '@workspace/database'
 import { ClsService } from 'nestjs-cls'
+import { QueryFailedError } from 'typeorm'
 
 import { ProblemDetailsFilter } from '@/app/filters/problem-details.filter'
 
@@ -20,26 +19,33 @@ import type { ProblemDetailsDto } from '@/shared-kernel/infrastructure/dtos/prob
 import type { ExceptionFilter, ArgumentsHost } from '@nestjs/common'
 import type { Request, Response } from 'express'
 
+/** PostgreSQL SQLSTATE of a failed query, when the driver reported one */
+function getSqlState(error: QueryFailedError): string | undefined {
+  const { code } = error.driverError as { code?: unknown }
+  return typeof code === 'string' ? code : undefined
+}
+
 /**
- * Maps a Prisma known request error to a NestJS HttpException.
+ * Maps a constraint violation to a NestJS HttpException.
+ * Returns null for errors that are not the caller's fault.
  */
-function mapPrismaError(error: Prisma.PrismaClientKnownRequestError): HttpException {
-  switch (error.code) {
-    case 'P2002': {
+function mapDatabaseError(sqlState: string | undefined): HttpException | null {
+  switch (sqlState) {
+    case '23505': {
       // unique constraint violation
       return new ConflictException({
         code: 'RESOURCE_CONFLICT',
         message: 'A resource with the same unique field already exists',
       })
     }
-    case 'P2003': {
+    case '23503': {
       // foreign key constraint violation
       return new UnprocessableEntityException({
         code: 'RESOURCE_CONFLICT',
         message: 'Referenced resource does not exist',
       })
     }
-    case 'P2011': {
+    case '23502': {
       // null constraint violation
       return new UnprocessableEntityException({
         code: 'RESOURCE_CONFLICT',
@@ -47,22 +53,11 @@ function mapPrismaError(error: Prisma.PrismaClientKnownRequestError): HttpExcept
       })
     }
     default: {
-      return new InternalServerErrorException({
-        code: 'INTERNAL_SERVER_ERROR',
-        message: 'An unexpected database error occurred',
-      })
+      return null
     }
   }
 }
 
-/**
- * Global exception filter
- *
- * Catches all unhandled exceptions, including non-HTTP exceptions.
- * Prevents sensitive error information from leaking to the client.
- *
- * For HTTP exceptions, delegates to ProblemDetailsFilter (RFC 9457 format).
- */
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger(AllExceptionsFilter.name)
@@ -85,13 +80,14 @@ export class AllExceptionsFilter implements ExceptionFilter {
       return this.problemDetailsFilter.catch(exception, host)
     }
 
-    // Map Prisma known request errors to an appropriate HttpException, then re-delegate
-    if (exception instanceof Prisma.PrismaClientKnownRequestError && this.problemDetailsFilter) {
-      const httpException = mapPrismaError(exception)
-      this.logger.warn(
-        `[DB] code=${exception.code} meta=${JSON.stringify(exception.meta ?? {})}`,
-      )
-      return this.problemDetailsFilter.catch(httpException, host)
+    // Map constraint violations to an appropriate HttpException, then re-delegate
+    if (exception instanceof QueryFailedError && this.problemDetailsFilter) {
+      const sqlState = getSqlState(exception)
+      const httpException = mapDatabaseError(sqlState)
+      if (httpException) {
+        this.logger.warn(`[DB] code=${sqlState} message=${exception.message}`)
+        return this.problemDetailsFilter.catch(httpException, host)
+      }
     }
 
     // Only handle non-HTTP exceptions (system errors)

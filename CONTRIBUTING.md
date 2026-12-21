@@ -43,7 +43,7 @@ cd nestjs-boilerplate
 pnpm install                                         # 1. Install deps (auto-copies .env.example → .env)
 docker compose -f docker/docker-compose.yml up -d    # 2. PostgreSQL :5432 + Redis :6379
 pnpm --filter @workspace/database build              # 3. Build shared database package
-pnpm --filter @workspace/database db:migrate:deploy  # 4. Apply Prisma migrations
+pnpm --filter @workspace/database db:migrate:deploy  # 4. Apply migrations
 pnpm --filter @workspace/database db:seed            # 5. Seed admin/user test accounts
 pnpm dev                                             # 6. Start API + admin in parallel
 ```
@@ -70,7 +70,7 @@ nestjs-boilerplate/
 │   ├── api/              # NestJS backend (:3000) — DDD layered architecture
 │   └── admin-shadcn/     # Next.js App Router frontend (:8080)
 ├── packages/
-│   ├── database/         # @workspace/database  — Prisma schema & migrations
+│   ├── database/         # @workspace/database  — TypeORM entities & migrations
 │   ├── api-types/        # @workspace/api-types — OpenAPI-generated types
 │   ├── ui/               # @workspace/ui        — Shared components (shadcn + Base UI)
 │   └── icons/            # @workspace/icons     — Shared icon set
@@ -152,25 +152,24 @@ presentation → application/services → application/ports ← infrastructure
 
 ### 2. Change the database schema
 
-Schema lives in `packages/database/prisma/schema.prisma`. The golden rule: **`prisma generate` + rebuild before anything downstream consumes the new types.**
+Schema lives in the TypeORM entities under `packages/database/src/entities`. The golden rule: **every change ships as a migration, and the package is rebuilt before anything downstream consumes the new types.**
 
 ```bash
-# 1. Edit the Prisma schema
-$EDITOR packages/database/prisma/schema.prisma
+# 1. Edit or add an entity
+$EDITOR packages/database/src/entities
 
-# 2. Generate client + rebuild package exports/types
-pnpm --filter @workspace/database db:generate
+# 2. Generate a migration from the entity/database diff, review it, apply it
+pnpm --filter @workspace/database db:migrate:generate AddSomething
+pnpm --filter @workspace/database db:migrate
+
+# 3. Rebuild package exports/types
 pnpm --filter @workspace/database build
-
-# 3. Dev: push schema, or create a migration
-pnpm --filter @workspace/database db:push
-#    or: pnpm --filter @workspace/database db:migrate
 ```
 
 > [!WARNING]
-> Always run `db:generate` and rebuild `@workspace/database` after editing `schema.prisma`. Downstream packages (`apps/api`) only see new types after that.
+> `synchronize` is disabled. Always generate a migration and rebuild `@workspace/database` after editing an entity. Downstream packages (`apps/api`) only see new types after that.
 
-**Schema ownership** (by model group in `schema.prisma`):
+**Schema ownership** (by entity group in `src/entities`):
 
 - Identity models (`User`, `Account`, `Session`, `Verification`) — owned by `identity` / `auth`; must stay Better Auth-compatible
 - Audit models (`AuditLog`, `LoginLog`) — owned by `audit-log` / `auth`
@@ -331,7 +330,6 @@ Logger: `nestjs-pino` + `pino-http`. Config lives in `apps/api/src/app/logger/lo
 - **Scalar API reference**: <http://localhost:3000/api> — interactive API explorer
 - **OpenAPI spec**: <http://localhost:3000/openapi.yaml> — raw spec, source of truth for `api-types`
 - **Health check**: <http://localhost:3000/health>
-- **Prisma Studio**: `pnpm --filter @workspace/database db:studio` — web UI for the local database
 
 ## Troubleshooting
 

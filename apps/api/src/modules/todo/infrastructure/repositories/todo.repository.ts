@@ -1,27 +1,33 @@
+import { TransactionHost } from '@nestjs-cls/transactional'
 import { Injectable } from '@nestjs/common'
+import { Todo } from '@workspace/database'
 
-import { PrismaService } from '@/app/database/prisma.service'
 
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm'
 import type { TodoRepository } from '@/modules/todo/application/ports/todo.repository.port'
-import type { Todo, InsertTodo } from '@workspace/database'
+import type { InsertTodo } from '@workspace/database'
 
 /**
- * Todo Repository Prisma implementation
+ * Todo Repository TypeORM implementation
  */
 @Injectable()
 export class TodoRepositoryImpl implements TodoRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>) {}
+
+  private get todos() {
+    return this.txHost.tx.getRepository(Todo)
+  }
 
   async findAll(): Promise<Todo[]> {
-    return this.prisma.todo.findMany()
+    return this.todos.find()
   }
 
   async findById(id: string): Promise<Todo | null> {
-    return this.prisma.todo.findUnique({ where: { id } })
+    return this.todos.findOneBy({ id })
   }
 
   async create(data: Omit<InsertTodo, 'id' | 'createdAt' | 'updatedAt'>): Promise<Todo> {
-    return this.prisma.todo.create({ data })
+    return this.todos.save(this.todos.create(data))
   }
 
   async update(
@@ -29,14 +35,15 @@ export class TodoRepositoryImpl implements TodoRepository {
     data: Partial<Omit<InsertTodo, 'id' | 'createdAt' | 'updatedAt'>>,
   ): Promise<Todo | null> {
     try {
-      return await this.prisma.todo.update({ where: { id }, data })
+      if (Object.keys(data).length > 0) await this.todos.update({ id }, data)
+      return await this.findById(id)
     } catch {
       return null
     }
   }
 
   async delete(id: string): Promise<boolean> {
-    const result = await this.prisma.todo.deleteMany({ where: { id } })
-    return result.count > 0
+    const result = await this.todos.delete({ id })
+    return (result.affected ?? 0) > 0
   }
 }

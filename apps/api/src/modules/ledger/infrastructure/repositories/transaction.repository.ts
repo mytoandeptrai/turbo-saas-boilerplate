@@ -1,6 +1,7 @@
 import { TransactionHost } from '@nestjs-cls/transactional'
 import { Injectable } from '@nestjs/common'
-import { Prisma } from '@workspace/database'
+import { MpCostEntry, MpTransaction } from '@workspace/database'
+import { In, MoreThanOrEqual, QueryFailedError } from 'typeorm'
 
 import { DuplicateTransactionError } from '@/shared-kernel/application/ports/ledger.port'
 
@@ -12,61 +13,70 @@ import type {
   TransactionRepository,
   TransactionWithRelations,
 } from '@/modules/ledger/application/ports/transaction.repository.port'
-import type { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma'
-import type { MpTransaction } from '@workspace/database'
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm'
 
-const TRANSACTION_INCLUDE = { business: true, product: true, costEntries: true } as const
+const TRANSACTION_RELATIONS = { business: true, product: true, costEntries: true } as const
+
+const UNIQUE_VIOLATION = '23505'
+
+const isUniqueViolation = (error: unknown): boolean =>
+  error instanceof QueryFailedError &&
+  (error.driverError as { code?: unknown }).code === UNIQUE_VIOLATION
 
 @Injectable()
 export class TransactionRepositoryImpl implements TransactionRepository {
-  constructor(private readonly txHost: TransactionHost<TransactionalAdapterPrisma>) {}
+  constructor(private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>) {}
+
+  get #transactions() {
+    return this.txHost.tx.getRepository(MpTransaction)
+  }
 
   findByIdempotencyKey(key: string): Promise<MpTransaction | null> {
-    return this.txHost.tx.mpTransaction.findUnique({ where: { idempotencyKey: key } })
+    return this.#transactions.findOneBy({ idempotencyKey: key })
   }
 
   async record({ costs, ...data }: NewTransaction): Promise<MpTransaction> {
     try {
-      return await this.txHost.tx.mpTransaction.create({
-        data: { ...data, costEntries: { create: costs } },
+      return await this.txHost.withTransaction(async () => {
+        const transaction = await this.#transactions.save(this.#transactions.create(data))
+        if (costs.length > 0) {
+          await this.txHost.tx
+            .getRepository(MpCostEntry)
+            .insert(costs.map((cost) => ({ ...cost, transactionId: transaction.id })))
+        }
+        return transaction
       })
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new DuplicateTransactionError()
-      }
+      if (isUniqueViolation(error)) throw new DuplicateTransactionError()
       throw error
     }
   }
 
   async list(filter: TransactionFilter): Promise<Page<TransactionWithRelations>> {
-    const where: Prisma.MpTransactionWhereInput = {
-      businessId: filter.businessId,
-      payer: filter.payer,
-      status: filter.status,
-      kind: filter.kind,
-    }
-    const [items, total] = await Promise.all([
-      this.txHost.tx.mpTransaction.findMany({
-        where,
-        include: TRANSACTION_INCLUDE,
-        orderBy: { createdAt: 'desc' },
-        skip: (filter.page - 1) * filter.pageSize,
-        take: filter.pageSize,
-      }),
-      this.txHost.tx.mpTransaction.count({ where }),
-    ])
+    const [items, total] = await this.#transactions.findAndCount({
+      where: {
+        businessId: filter.businessId,
+        payer: filter.payer,
+        status: filter.status,
+        kind: filter.kind,
+      },
+      relations: TRANSACTION_RELATIONS,
+      order: { createdAt: 'DESC' },
+      skip: (filter.page - 1) * filter.pageSize,
+      take: filter.pageSize,
+    })
     return { items, total }
   }
 
   listSettled(filter: { businessId?: string; from?: Date }): Promise<TransactionWithRelations[]> {
-    return this.txHost.tx.mpTransaction.findMany({
+    return this.#transactions.find({
       where: {
         status: 'settled',
         businessId: filter.businessId,
-        ...(filter.from ? { createdAt: { gte: filter.from } } : {}),
+        ...(filter.from ? { createdAt: MoreThanOrEqual(filter.from) } : {}),
       },
-      include: TRANSACTION_INCLUDE,
-      orderBy: { createdAt: 'asc' },
+      relations: TRANSACTION_RELATIONS,
+      order: { createdAt: 'ASC' },
     })
   }
 
@@ -74,29 +84,30 @@ export class TransactionRepositoryImpl implements TransactionRepository {
     businessId?: string
     from?: Date
   }): Promise<Record<string, number>> {
-    const rows = await this.txHost.tx.mpTransaction.groupBy({
-      by: ['status'],
-      where: {
-        businessId: filter.businessId,
-        ...(filter.from ? { createdAt: { gte: filter.from } } : {}),
-      },
-      _count: { _all: true },
-    })
-    return Object.fromEntries(rows.map((row) => [row.status, row._count._all]))
+    const query = this.#transactions
+      .createQueryBuilder('transaction')
+      .select('transaction.status', 'status')
+      .addSelect('COUNT(*)::int', 'count')
+      .groupBy('transaction.status')
+    if (filter.businessId !== undefined) {
+      query.andWhere('transaction.businessId = :businessId', { businessId: filter.businessId })
+    }
+    if (filter.from) query.andWhere('transaction.createdAt >= :from', { from: filter.from })
+    const rows = await query.getRawMany<{ status: string; count: number }>()
+    return Object.fromEntries(rows.map((row) => [row.status, row.count]))
   }
 
   async productActivity(productIds: string[], from: Date): Promise<ProductActivityRow[]> {
     if (productIds.length === 0) return []
-    const rows = await this.txHost.tx.$queryRaw<
-      {
+    const rows = await this.txHost.tx.query<{
         product_id: string
-        calls: bigint
-        volume: bigint | null
-        buyers: bigint
-        attempts: bigint
+        calls: string
+        volume: string | null
+        buyers: string
+        attempts: string
         last_call_at: Date | null
-      }[]
-    >`
+      }[]>(
+      `
       SELECT product_id,
              COUNT(*) FILTER (WHERE status = 'settled') AS calls,
              SUM(amount) FILTER (WHERE status = 'settled')::bigint AS volume,
@@ -104,12 +115,14 @@ export class TransactionRepositoryImpl implements TransactionRepository {
              COUNT(*) AS attempts,
              MAX(created_at) FILTER (WHERE status = 'settled') AS last_call_at
       FROM mp_transactions
-      WHERE product_id = ANY(${productIds}::uuid[]) AND created_at >= ${from}
-      GROUP BY product_id`
+      WHERE product_id = ANY($1::uuid[]) AND created_at >= $2
+      GROUP BY product_id`,
+      [productIds, from],
+    )
     return rows.map((row) => ({
       productId: row.product_id,
       calls: Number(row.calls),
-      volume: row.volume ?? 0n,
+      volume: BigInt(row.volume ?? 0),
       buyers: Number(row.buyers),
       attempts: Number(row.attempts),
       lastCallAt: row.last_call_at,
@@ -121,17 +134,18 @@ export class TransactionRepositoryImpl implements TransactionRepository {
     from: Date,
   ): Promise<{ productId: string; day: string; calls: number }[]> {
     if (productIds.length === 0) return []
-    const rows = await this.txHost.tx.$queryRaw<
-      { product_id: string; day: string; calls: bigint }[]
-    >`
+    const rows = await this.txHost.tx.query<{ product_id: string; day: string; calls: string }[]>(
+      `
       SELECT product_id,
              to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day,
              COUNT(*) AS calls
       FROM mp_transactions
-      WHERE product_id = ANY(${productIds}::uuid[])
+      WHERE product_id = ANY($1::uuid[])
         AND status = 'settled'
-        AND created_at >= ${from}
-      GROUP BY product_id, day`
+        AND created_at >= $2
+      GROUP BY product_id, day`,
+      [productIds, from],
+    )
     return rows.map((row) => ({
       productId: row.product_id,
       day: row.day,
@@ -140,34 +154,34 @@ export class TransactionRepositoryImpl implements TransactionRepository {
   }
 
   async settledCounts(productIds: string[], from: Date): Promise<Map<string, number>> {
-    const rows = await this.txHost.tx.mpTransaction.groupBy({
-      by: ['productId'],
-      where: { status: 'settled', productId: { in: productIds }, createdAt: { gte: from } },
-      _count: { _all: true },
-    })
-    return new Map(rows.flatMap((row) => (row.productId ? [[row.productId, row._count._all]] : [])))
+    if (productIds.length === 0) return new Map()
+    const rows = await this.#transactions
+      .createQueryBuilder('transaction')
+      .select('transaction.productId', 'productId')
+      .addSelect('COUNT(*)::int', 'count')
+      .where("transaction.status = 'settled'")
+      .andWhere('transaction.productId IN (:...productIds)', { productIds })
+      .andWhere('transaction.createdAt >= :from', { from })
+      .groupBy('transaction.productId')
+      .getRawMany<{ productId: string; count: number }>()
+    return new Map(rows.map((row) => [row.productId, row.count]))
   }
 
   async marketActivity(
     from: Date,
   ): Promise<{ transactions: number; volume: bigint; buyers: number }> {
-    const where = { status: 'settled', createdAt: { gte: from } }
-    const [totals, buyers] = await Promise.all([
-      this.txHost.tx.mpTransaction.aggregate({
-        where,
-        _count: { _all: true },
-        _sum: { amount: true },
-      }),
-      this.txHost.tx.mpTransaction.findMany({
-        where,
-        distinct: ['payer'],
-        select: { payer: true },
-      }),
-    ])
+    const totals = await this.#transactions
+      .createQueryBuilder('transaction')
+      .select('COUNT(*)::int', 'transactions')
+      .addSelect('SUM(transaction.amount)::bigint', 'volume')
+      .addSelect('COUNT(DISTINCT transaction.payer)::int', 'buyers')
+      .where("transaction.status = 'settled'")
+      .andWhere('transaction.createdAt >= :from', { from })
+      .getRawOne<{ transactions: number; volume: string | null; buyers: number }>()
     return {
-      transactions: totals._count._all,
-      volume: totals._sum.amount ?? 0n,
-      buyers: buyers.length,
+      transactions: totals?.transactions ?? 0,
+      volume: BigInt(totals?.volume ?? 0),
+      buyers: totals?.buyers ?? 0,
     }
   }
 
@@ -175,16 +189,16 @@ export class TransactionRepositoryImpl implements TransactionRepository {
     productId?: string
     limit: number
   }): Promise<TransactionWithRelations[]> {
-    return this.txHost.tx.mpTransaction.findMany({
+    return this.#transactions.find({
       where: {
         status: 'settled',
-        kind: { in: ['api_call', 'credit_call'] },
+        kind: In(['api_call', 'credit_call']),
         productId: filter.productId,
         // Calls of hidden or suspended listings stay out of public feeds
         product: { status: 'active', business: { status: 'active' } },
       },
-      include: TRANSACTION_INCLUDE,
-      orderBy: { createdAt: 'desc' },
+      relations: TRANSACTION_RELATIONS,
+      order: { createdAt: 'DESC' },
       take: filter.limit,
     })
   }

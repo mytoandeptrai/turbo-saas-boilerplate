@@ -1,30 +1,33 @@
+import { TransactionHost } from '@nestjs-cls/transactional'
 import { Injectable } from '@nestjs/common'
+import { User } from '@workspace/database'
 
-import { PrismaService } from '@/app/database/prisma.service'
 
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm'
 import type { UserRoleRepository } from '@/modules/auth/application/ports/user-role.repository.port'
 import type { RoleType } from '@/shared-kernel/domain/value-objects/role.vo'
 
 /**
- * Prisma UserRole Repository implementation
+ * TypeORM UserRole Repository implementation
  *
  * Single-role management (adapts better-auth users.role field)
  */
 @Injectable()
 export class UserRoleRepositoryImpl implements UserRoleRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>) {}
+
+  private get users() {
+    return this.txHost.tx.getRepository(User)
+  }
 
   async setRole(userId: string, role: RoleType): Promise<void> {
-    await this.prisma.user.update({
-      where: { id: userId },
-      data: { role },
-    })
+    await this.users.update({ id: userId }, { role })
   }
 
   async getRole(userId: string): Promise<RoleType | null> {
-    const result = await this.prisma.user.findUnique({
+    const result = await this.users.findOne({
       where: { id: userId },
-      select: { role: true },
+      select: { id: true, role: true },
     })
 
     return result?.role ?? null
@@ -36,7 +39,7 @@ export class UserRoleRepositoryImpl implements UserRoleRepository {
   }
 
   async getUserIdsByRole(role: RoleType): Promise<string[]> {
-    const results = await this.prisma.user.findMany({
+    const results = await this.users.find({
       where: { role },
       select: { id: true },
     })

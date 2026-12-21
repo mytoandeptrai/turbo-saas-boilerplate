@@ -2,8 +2,7 @@
   "name": "@workspace/database",
   "version": "1.0.0",
   "files": [
-    "dist",
-    "prisma"
+    "dist"
   ],
   "type": "module",
   "main": "./dist/index.mjs",
@@ -21,25 +20,27 @@
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "typecheck": "tsc --noEmit",
-    "postinstall": "prisma generate",
-    "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate dev",
-    "db:migrate:deploy": "prisma migrate deploy",
-    "db:push": "prisma db push",
-    "db:studio": "prisma studio",
-    "db:seed": "tsx scripts/seed.ts"
-  },
-  "dependencies": {
-    "@prisma/client": "^6.19.3"
+    "db:seed": "tsx scripts/seed.ts",
+    "db:migrate": "tsx scripts/migrate.ts run",
+    "db:migrate:deploy": "tsx scripts/migrate.ts run",
+    "db:migrate:generate": "tsx scripts/migrate.ts generate",
+    "db:migrate:revert": "tsx scripts/migrate.ts revert",
+    "db:reset": "tsx scripts/migrate.ts reset",
+    "db:schema:check": "tsx scripts/migrate.ts check"
   },
   "devDependencies": {
     "@infra-x/code-quality": "^0.6.2",
     "@types/bcrypt": "^6.0.0",
+    "@types/pg": "^8.23.1",
     "bcrypt": "^6.0.0",
     "dotenv": "^17.3.1",
-    "prisma": "^6.19.0",
     "tsdown": "^0.21.4",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "pg": "^8",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "0.3.31"
   }
 }

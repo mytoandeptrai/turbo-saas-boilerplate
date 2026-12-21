@@ -5,7 +5,22 @@
 
 import { createHash } from 'node:crypto'
 
-import type { PrismaClient } from '../src/index'
+import { In, LessThan } from 'typeorm'
+
+import {
+  MpApiSource,
+  MpBusiness,
+  MpCostEntry,
+  MpDataset,
+  MpOrder,
+  MpPayout,
+  MpProduct,
+  MpProvider,
+  MpSettings,
+  MpTransaction,
+} from '../src/index'
+
+import type { DataSource, DeepPartial, EntityTarget, ObjectLiteral } from 'typeorm'
 
 const NETWORK = 'base-sepolia'
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -333,10 +348,14 @@ const slugOf = (value: string) =>
     .replaceAll(/^-+|-+$/g, '')
 
 export async function seedMarketplace(
-  prisma: PrismaClient,
+  dataSource: DataSource,
   owners: { adminId: string; merchantId: string; userId: string },
 ) {
-  if ((await prisma.mpBusiness.count()) > 0) {
+  const { manager } = dataSource
+  const create = <T extends ObjectLiteral>(entity: EntityTarget<T>, data: DeepPartial<T>) =>
+    manager.save(manager.create(entity, data))
+
+  if ((await manager.count(MpBusiness)) > 0) {
     console.log('✅ Marketplace data already exists, skipping')
     return
   }
@@ -344,16 +363,19 @@ export async function seedMarketplace(
   const random = mulberry32(20_261_221)
   const now = Date.now()
 
-  await prisma.mpSettings.upsert({
-    where: { id: 'default' },
-    create: { id: 'default', ...FEES },
-    update: {},
-  })
+  await manager
+    .createQueryBuilder()
+    .insert()
+    .into(MpSettings)
+    .values({ id: 'default', ...FEES })
+    .orIgnore()
+    .execute()
 
   const providers = new Map<string, { id: string; shareBps: number }>()
   for (const provider of PROVIDERS) {
-    const row = await prisma.mpProvider.create({
-      data: { ...provider, payoutAddress: address(`provider:${provider.name}`) },
+    const row = await create(MpProvider, {
+      ...provider,
+      payoutAddress: address(`provider:${provider.name}`),
     })
     providers.set(provider.name, row)
   }
@@ -363,33 +385,31 @@ export async function seedMarketplace(
       ['Da Nang housing listings 2020-2026', 1000, 'approved', 'dn-house.json'],
       ['Vietnam company registry extract', 2500, 'approved', 'vn-registry.parquet'],
       ['SEA retail footfall panel', 4000, 'pending', 'footfall.json'],
-    ].map(([name, cost, rightsStatus, file]) =>
-      prisma.mpDataset.create({
-        data: {
-          providerId: dataCo.id,
-          name: String(name),
-          acquisitionCost: usdc(Number(cost)),
-          rights: 'Redistribution to API consumers; no bulk export',
-          rightsStatus: String(rightsStatus),
-          storageRef: `s3://datasets/dataco/${String(file)}`,
-        },
+    ].map(([name, cost, rightsStatus, file], index) =>
+      create(MpDataset, {
+        providerId: dataCo.id,
+        name: String(name),
+        acquisitionCost: usdc(Number(cost)),
+        rights: 'Redistribution to API consumers; no bulk export',
+        rightsStatus: String(rightsStatus),
+        storageRef: `s3://datasets/dataco/${String(file)}`,
+        // Distinct timestamps keep the newest-first listing stable
+        createdAt: new Date(now - index * 1000),
       }),
     ),
   )
 
-  const company = await prisma.mpBusiness.create({
-    data: {
-      ownerId: owners.adminId,
-      signetBusinessId: 'biz_signetdata0001',
-      merchantId: 'mer_signetdata',
-      name: 'Signet Data',
-      slug: 'signet-data',
-      description: 'First-party data APIs operated by the marketplace: models A, B and C.',
-      category: 'data',
-      isCompany: true,
-      status: 'active',
-      smartAccounts: { [NETWORK]: address('sa:signet-data'), base: address('sa:signet-data:base') },
-    },
+  const company = await create(MpBusiness, {
+    ownerId: owners.adminId,
+    signetBusinessId: 'biz_signetdata0001',
+    merchantId: 'mer_signetdata',
+    name: 'Signet Data',
+    slug: 'signet-data',
+    description: 'First-party data APIs operated by the marketplace: models A, B and C.',
+    category: 'data',
+    isCompany: true,
+    status: 'active',
+    smartAccounts: { [NETWORK]: address('sa:signet-data'), base: address('sa:signet-data:base') },
   })
   const companyPayTo = address('sa:signet-data')
 
@@ -412,31 +432,28 @@ export async function seedMarketplace(
 
   for (const [index, api] of API_PRODUCTS.entries()) {
     const provider = api.provider ? providers.get(api.provider)! : null
-    const product = await prisma.mpProduct.create({
-      data: {
-        businessId: company.id,
-        slug: api.slug,
-        productType: 'api',
-        name: api.name,
-        description: api.description,
-        category: api.category,
-        price: usdc(api.price),
-        network: NETWORK,
-        payTo: companyPayTo,
-        source: api.source,
-        credits: api.credits ?? null,
-        sample: api.sample as object,
-        createdAt: new Date(now - (40 - index) * DAY_MS),
-        apiSource: {
-          create: {
-            upstreamUrl: api.upstreamUrl,
-            providerId: provider?.id ?? null,
-            datasetId: api.source === 'B' ? (datasets[index % 2]?.id ?? null) : null,
-            unitCost: usdc(api.cost ?? 0),
-            cacheTtl: api.cacheTtl,
-          },
-        },
-      },
+    const product = await create(MpProduct, {
+      businessId: company.id,
+      slug: api.slug,
+      productType: 'api',
+      name: api.name,
+      description: api.description,
+      category: api.category,
+      price: usdc(api.price),
+      network: NETWORK,
+      payTo: companyPayTo,
+      source: api.source,
+      credits: api.credits ?? null,
+      sample: api.sample,
+      createdAt: new Date(now - (40 - index) * DAY_MS),
+    })
+    await create(MpApiSource, {
+      productId: product.id,
+      upstreamUrl: api.upstreamUrl,
+      providerId: provider?.id ?? null,
+      datasetId: api.source === 'B' ? (datasets[index % 2]?.id ?? null) : null,
+      unitCost: usdc(api.cost ?? 0),
+      cacheTtl: api.cacheTtl,
     })
     sellables.push({
       id: product.id,
@@ -456,20 +473,18 @@ export async function seedMarketplace(
   }
 
   for (const pack of CREDIT_PACKAGES) {
-    const product = await prisma.mpProduct.create({
-      data: {
-        businessId: company.id,
-        slug: pack.slug,
-        productType: 'prepaid_package',
-        name: pack.name,
-        description: `Prepaid bundle of ${pack.credits.toLocaleString('en-US')} credits for Signet Data APIs.`,
-        category: 'credits',
-        price: usdc(pack.price),
-        network: NETWORK,
-        payTo: companyPayTo,
-        credits: pack.credits,
-        createdAt: new Date(now - 38 * DAY_MS),
-      },
+    const product = await create(MpProduct, {
+      businessId: company.id,
+      slug: pack.slug,
+      productType: 'prepaid_package',
+      name: pack.name,
+      description: `Prepaid bundle of ${pack.credits.toLocaleString('en-US')} credits for Signet Data APIs.`,
+      category: 'credits',
+      price: usdc(pack.price),
+      network: NETWORK,
+      payTo: companyPayTo,
+      credits: pack.credits,
+      createdAt: new Date(now - 38 * DAY_MS),
     })
     sellables.push({
       id: product.id,
@@ -490,38 +505,34 @@ export async function seedMarketplace(
 
   for (const [index, shop] of SHOPS.entries()) {
     const payTo = address(`sa:${shop.slug}`)
-    const business = await prisma.mpBusiness.create({
-      data: {
-        // The first three shops belong to the demo merchant account
-        ownerId: index < 3 ? owners.merchantId : `seed-owner-${index}`,
-        signetBusinessId: `biz_${hex(shop.slug, 16)}`,
-        merchantId: `mer_${hex(`m:${shop.slug}`, 12)}`,
-        name: shop.name,
-        slug: shop.slug,
-        description: shop.description,
-        category: shop.category,
-        status: 'active',
-        smartAccounts: { [NETWORK]: payTo },
-        createdAt: new Date(now - (45 - index) * DAY_MS),
-      },
+    const business = await create(MpBusiness, {
+      // The first three shops belong to the demo merchant account
+      ownerId: index < 3 ? owners.merchantId : `seed-owner-${index}`,
+      signetBusinessId: `biz_${hex(shop.slug, 16)}`,
+      merchantId: `mer_${hex(`m:${shop.slug}`, 12)}`,
+      name: shop.name,
+      slug: shop.slug,
+      description: shop.description,
+      category: shop.category,
+      status: 'active',
+      smartAccounts: { [NETWORK]: payTo },
+      createdAt: new Date(now - (45 - index) * DAY_MS),
     })
     for (const [name, price, stock] of shop.products) {
       const slug = slugOf(name)
-      const product = await prisma.mpProduct.create({
-        data: {
-          businessId: business.id,
-          slug,
-          productType: 'ecommerce',
-          name,
-          description: `${name} from ${shop.name}. ${shop.description}`,
-          category: shop.category,
-          price: usdc(price),
-          network: NETWORK,
-          payTo,
-          stock,
-          imageUrl: `https://picsum.photos/seed/${slug}/640/480`,
-          createdAt: new Date(now - Math.floor(random() * 35 + 1) * DAY_MS),
-        },
+      const product = await create(MpProduct, {
+        businessId: business.id,
+        slug,
+        productType: 'ecommerce',
+        name,
+        description: `${name} from ${shop.name}. ${shop.description}`,
+        category: shop.category,
+        price: usdc(price),
+        network: NETWORK,
+        payTo,
+        stock,
+        imageUrl: `https://picsum.photos/seed/${slug}/640/480`,
+        createdAt: new Date(now - Math.floor(random() * 35 + 1) * DAY_MS),
       })
       sellables.push({
         id: product.id,
@@ -541,18 +552,16 @@ export async function seedMarketplace(
     }
   }
 
-  await prisma.mpBusiness.create({
-    data: {
-      ownerId: owners.userId,
-      signetBusinessId: `biz_${hex('quy-nhon-surf', 16)}`,
-      merchantId: `mer_${hex('m:quy-nhon-surf', 12)}`,
-      name: 'Quy Nhon Surf Shack',
-      slug: 'quy-nhon-surf',
-      description: 'Surfboards and rash guards. Waiting for marketplace approval.',
-      category: 'sports',
-      status: 'pending',
-      smartAccounts: { [NETWORK]: address('sa:quy-nhon-surf') },
-    },
+  await create(MpBusiness, {
+    ownerId: owners.userId,
+    signetBusinessId: `biz_${hex('quy-nhon-surf', 16)}`,
+    merchantId: `mer_${hex('m:quy-nhon-surf', 12)}`,
+    name: 'Quy Nhon Surf Shack',
+    slug: 'quy-nhon-surf',
+    description: 'Surfboards and rash guards. Waiting for marketplace approval.',
+    category: 'sports',
+    status: 'pending',
+    smartAccounts: { [NETWORK]: address('sa:quy-nhon-surf') },
   })
 
   // --- 30 days of history ---------------------------------------------------
@@ -573,21 +582,19 @@ export async function seedMarketplace(
       const txHash = `0x${hex(`tx:${sequence}`, 64)}`
 
       if (item.kind === 'api_call' && random() < 0.04) {
-        await prisma.mpTransaction.create({
-          data: {
-            bizTxId,
-            idempotencyKey: bizTxId,
-            businessId: item.businessId,
-            productId: item.id,
-            kind: 'api_call',
-            source: item.source,
-            payer,
-            payTo: item.payTo,
-            amount: 0n,
-            status: 'not_charged',
-            failureReason: 'Upstream data source unavailable',
-            createdAt,
-          },
+        await create(MpTransaction, {
+          bizTxId,
+          idempotencyKey: bizTxId,
+          businessId: item.businessId,
+          productId: item.id,
+          kind: 'api_call',
+          source: item.source,
+          payer,
+          payTo: item.payTo,
+          amount: 0n,
+          status: 'not_charged',
+          failureReason: 'Upstream data source unavailable',
+          createdAt,
         })
         continue
       }
@@ -596,8 +603,7 @@ export async function seedMarketplace(
       const amount = item.price * BigInt(quantity)
       const cacheHit = item.kind === 'api_call' && random() < 0.55
       const signetFee = bps(amount, FEES.signetFeeBps)
-      const costs: { kind: string; amount: bigint; providerId: string | null; createdAt: Date }[] =
-        []
+      const costs: DeepPartial<MpCostEntry>[] = []
       let revenue = amount
 
       if (!item.isCompany) {
@@ -620,80 +626,78 @@ export async function seedMarketplace(
       let orderId: string | null = null
       if (item.kind === 'order') {
         const customer = customers[Math.floor(random() * customers.length)]!
-        const order = await prisma.mpOrder.create({
-          data: {
-            orderNo: `ORD-${hex(`order:${sequence}`, 12).toUpperCase()}`,
-            businessId: item.businessId,
-            payer,
-            customerName: customer,
-            customerEmail: `${slugOf(customer)}@example.com`,
-            shippingAddress: `${12 + (sequence % 80)} Le Loi, District 1, Ho Chi Minh City`,
-            status: day > 6 ? 'completed' : orderStatuses[Math.floor(random() * 5)]!,
-            items: [
-              {
-                productId: item.id,
-                slug: item.slug,
-                name: item.name,
-                quantity,
-                unitPrice: item.price.toString(),
-              },
-            ],
-            total: amount,
-            txHash,
-            createdAt,
-            updatedAt: createdAt,
-          },
+        const order = await create(MpOrder, {
+          orderNo: `ORD-${hex(`order:${sequence}`, 12).toUpperCase()}`,
+          businessId: item.businessId,
+          payer,
+          customerName: customer,
+          customerEmail: `${slugOf(customer)}@example.com`,
+          shippingAddress: `${12 + (sequence % 80)} Le Loi, District 1, Ho Chi Minh City`,
+          status: day > 6 ? 'completed' : orderStatuses[Math.floor(random() * 5)]!,
+          items: [
+            {
+              productId: item.id,
+              slug: item.slug,
+              name: item.name,
+              quantity,
+              unitPrice: item.price.toString(),
+            },
+          ],
+          total: amount,
+          txHash,
+          createdAt,
+          updatedAt: createdAt,
         })
         orderId = order.id
       }
 
-      await prisma.mpTransaction.create({
-        data: {
-          bizTxId,
-          idempotencyKey: bizTxId,
-          businessId: item.businessId,
-          productId: item.id,
-          orderId,
-          kind: item.kind,
-          source: item.source,
-          payer,
-          payTo: item.payTo,
-          amount,
-          revenue,
-          signetFee,
-          status: 'settled',
-          cacheHit,
-          txHash,
-          createdAt,
-          costEntries: { create: costs },
-        },
+      const transaction = await create(MpTransaction, {
+        bizTxId,
+        idempotencyKey: bizTxId,
+        businessId: item.businessId,
+        productId: item.id,
+        orderId,
+        kind: item.kind,
+        source: item.source,
+        payer,
+        payTo: item.payTo,
+        amount,
+        revenue,
+        signetFee,
+        status: 'settled',
+        cacheHit,
+        txHash,
+        createdAt,
       })
+      if (costs.length > 0) {
+        for (const cost of costs) cost.transactionId = transaction.id
+        await manager.insert(MpCostEntry, costs)
+      }
     }
   }
 
   // One historic payout: provider shares older than two weeks are already paid
   const cutoff = new Date(now - 14 * DAY_MS)
   for (const provider of providers.values()) {
-    const entries = await prisma.mpCostEntry.findMany({
-      where: { kind: 'provider_share', providerId: provider.id, createdAt: { lt: cutoff } },
-      orderBy: { createdAt: 'asc' },
+    const entries = await manager.find(MpCostEntry, {
+      where: { kind: 'provider_share', providerId: provider.id, createdAt: LessThan(cutoff) },
+      order: { createdAt: 'ASC' },
     })
     if (entries.length === 0) continue
-    const payout = await prisma.mpPayout.create({
-      data: {
-        providerId: provider.id,
-        periodStart: entries[0]!.createdAt,
-        periodEnd: entries.at(-1)!.createdAt,
-        amount: entries.reduce((sum, entry) => sum + entry.amount, 0n),
-        entryCount: entries.length,
-        txHash: `0x${hex(`payout:${provider.id}`, 64)}`,
-        createdAt: cutoff,
-      },
+    const payout = await create(MpPayout, {
+      providerId: provider.id,
+      periodStart: entries[0]!.createdAt,
+      periodEnd: entries.at(-1)!.createdAt,
+      amount: entries.reduce((sum, entry) => sum + entry.amount, 0n),
+      entryCount: entries.length,
+      txHash: `0x${hex(`payout:${provider.id}`, 64)}`,
+      createdAt: cutoff,
     })
-    await prisma.mpCostEntry.updateMany({
-      where: { id: { in: entries.map((entry) => entry.id) } },
-      data: { payoutId: payout.id },
-    })
+    await manager.update(
+      MpCostEntry,
+      { id: In(entries.map((entry) => entry.id)) },
+      { payoutId: payout.id },
+    )
   }
 
   console.log(`✅ Marketplace seeded: ${SHOPS.length + 2} businesses, ${sellables.length} products`)

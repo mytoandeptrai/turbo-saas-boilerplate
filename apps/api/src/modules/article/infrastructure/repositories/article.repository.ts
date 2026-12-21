@@ -1,7 +1,8 @@
+import { TransactionHost } from '@nestjs-cls/transactional'
 import { Injectable } from '@nestjs/common'
-import { Prisma } from '@workspace/database'
+import { Article as ArticleRecord } from '@workspace/database'
+import { MoreThan } from 'typeorm'
 
-import { PrismaService } from '@/app/database/prisma.service'
 import { Article } from '@/modules/article/domain/aggregates/article.aggregate'
 import { ArticleStatus } from '@/modules/article/domain/enums/article-status.enum'
 import { Content } from '@/modules/article/domain/value-objects/content.vo'
@@ -9,6 +10,7 @@ import { Slug } from '@/modules/article/domain/value-objects/slug.vo'
 import { Tags } from '@/modules/article/domain/value-objects/tags.vo'
 import { Title } from '@/modules/article/domain/value-objects/title.vo'
 
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm'
 import type {
   ArticleCursorQuery,
   ArticleCursorResult,
@@ -18,22 +20,25 @@ import type {
 } from '@/modules/article/application/ports/article.repository.port'
 import type { ArticleCategory } from '@/modules/article/domain/aggregates/article.aggregate'
 import type { ArticleDatabase } from '@workspace/database'
+import type { FindOptionsWhere } from 'typeorm'
 
 type ArticleRow = Omit<ArticleDatabase, 'searchVector'>
 
 /**
- * Prisma implementation of ArticleRepository
+ * TypeORM implementation of ArticleRepository
  *
- * searchVector is Unsupported(tsvector) — maintained via raw SQL after upsert.
+ * searchVector is a tsvector column TypeORM never writes — maintained via raw SQL after upsert.
  */
 @Injectable()
 export class ArticleRepositoryImpl implements ArticleRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>) {}
+
+  private get articles() {
+    return this.txHost.tx.getRepository(ArticleRecord)
+  }
 
   async findAll(): Promise<Article[]> {
-    const rows = await this.prisma.article.findMany({
-      orderBy: { createdAt: 'asc' },
-    })
+    const rows = await this.articles.find({ order: { createdAt: 'ASC' } })
 
     return rows.map((row) => this.toDomain(row))
   }
@@ -41,24 +46,22 @@ export class ArticleRepositoryImpl implements ArticleRepository {
   async findCursor(query: ArticleCursorQuery): Promise<ArticleCursorResult> {
     const { pageSize, cursor } = query
 
-    let where: Prisma.ArticleWhereInput | undefined
+    let where: FindOptionsWhere<ArticleRecord>[] | undefined
     if (cursor) {
       const decoded = JSON.parse(Buffer.from(cursor, 'base64').toString()) as {
         createdAt: string
         id: string
       }
       const cursorDate = new Date(decoded.createdAt)
-      where = {
-        OR: [
-          { createdAt: { gt: cursorDate } },
-          { AND: [{ createdAt: cursorDate }, { id: { gt: decoded.id } }] },
-        ],
-      }
+      where = [
+        { createdAt: MoreThan(cursorDate) },
+        { createdAt: cursorDate, id: MoreThan(decoded.id) },
+      ]
     }
 
-    const rows = await this.prisma.article.findMany({
+    const rows = await this.articles.find({
       where,
-      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      order: { createdAt: 'ASC', id: 'ASC' },
       take: pageSize + 1,
     })
 
@@ -86,21 +89,27 @@ export class ArticleRepositoryImpl implements ArticleRepository {
 
     if (q) {
       const [rows, countRows] = await Promise.all([
-        this.prisma.$queryRaw<ArticleRow[]>`
+        this.txHost.tx.query<ArticleRow[]>(
+          `
           SELECT id, title, content, slug, status, tags, category, author,
                  view_count AS "viewCount", is_pinned AS "isPinned",
                  created_at AS "createdAt", updated_at AS "updatedAt",
                  published_at AS "publishedAt"
           FROM articles
-          WHERE search_vector @@ plainto_tsquery('english', ${q})
-          ORDER BY ts_rank(search_vector, plainto_tsquery('english', ${q})) DESC
-          LIMIT ${pageSize} OFFSET ${offset}
+          WHERE search_vector @@ plainto_tsquery('english', $1)
+          ORDER BY ts_rank(search_vector, plainto_tsquery('english', $1)) DESC
+          LIMIT $2 OFFSET $3
         `,
-        this.prisma.$queryRaw<{ count: number }[]>`
+          [q, pageSize, offset],
+        ),
+        this.txHost.tx.query<{ count: number }[]>(
+          `
           SELECT COUNT(*)::int AS count
           FROM articles
-          WHERE search_vector @@ plainto_tsquery('english', ${q})
+          WHERE search_vector @@ plainto_tsquery('english', $1)
         `,
+          [q],
+        ),
       ])
 
       return {
@@ -109,14 +118,11 @@ export class ArticleRepositoryImpl implements ArticleRepository {
       }
     }
 
-    const [rows, total] = await Promise.all([
-      this.prisma.article.findMany({
-        orderBy: { createdAt: 'asc' },
-        take: pageSize,
-        skip: offset,
-      }),
-      this.prisma.article.count(),
-    ])
+    const [rows, total] = await this.articles.findAndCount({
+      order: { createdAt: 'ASC' },
+      take: pageSize,
+      skip: offset,
+    })
 
     return {
       data: rows.map((row) => this.toDomain(row)),
@@ -125,43 +131,56 @@ export class ArticleRepositoryImpl implements ArticleRepository {
   }
 
   async findById(id: string): Promise<Article | null> {
-    const row = await this.prisma.article.findUnique({ where: { id } })
+    const row = await this.articles.findOneBy({ id })
     return row ? this.toDomain(row) : null
   }
 
   async findBySlug(slug: string): Promise<Article | null> {
-    const row = await this.prisma.article.findUnique({ where: { slug } })
+    const row = await this.articles.findOneBy({ slug })
     return row ? this.toDomain(row) : null
   }
 
   async save(article: Article): Promise<void> {
     const data = this.toPersistence(article)
-    const { id: _id, ...updateData } = data
 
-    await this.prisma.article.upsert({
-      where: { id: article.id },
-      create: { ...data, id: article.id },
-      update: updateData,
-    })
+    await this.articles
+      .createQueryBuilder()
+      .insert()
+      .values(data)
+      .orUpdate(
+        [
+          'title',
+          'content',
+          'slug',
+          'status',
+          'tags',
+          'category',
+          'author',
+          'view_count',
+          'is_pinned',
+          'created_at',
+          'updated_at',
+          'published_at',
+        ],
+        ['id'],
+      )
+      .execute()
 
-    await this.prisma.$executeRaw`
-      UPDATE articles
-      SET search_vector = to_tsvector('english', ${data.title} || ' ' || ${data.content})
-      WHERE id = ${article.id}::uuid
-    `
+    await this.txHost.tx.query(
+      `UPDATE articles
+       SET search_vector = to_tsvector('english', $1 || ' ' || $2)
+       WHERE id = $3::uuid`,
+      [data.title, data.content, article.id],
+    )
   }
 
   async delete(id: string): Promise<boolean> {
-    const result = await this.prisma.article.deleteMany({ where: { id } })
-    return result.count > 0
+    const result = await this.articles.delete({ id })
+    return (result.affected ?? 0) > 0
   }
 
   async existsBySlug(slug: string): Promise<boolean> {
-    const row = await this.prisma.article.findUnique({
-      where: { slug },
-      select: { id: true },
-    })
-    return Boolean(row)
+    return this.articles.existsBy({ slug })
   }
 
   // ========== Domain model <-> Database record mapping ==========
@@ -184,7 +203,7 @@ export class ArticleRepositoryImpl implements ArticleRepository {
     )
   }
 
-  private toPersistence(article: Article): Prisma.ArticleUncheckedCreateInput {
+  private toPersistence(article: Article) {
     return {
       id: article.id,
       title: article.title.value,

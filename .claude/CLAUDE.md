@@ -9,7 +9,7 @@ Enterprise SaaS admin skeleton with built-in auth, authorization, auditing, and 
 - `apps/api` — NestJS API; DDD layered architecture showcase
 - `apps/admin-shadcn` — Next.js admin panel (App Router + RSC)
 - `apps/marketplace` — Next.js agent data marketplace (catalog, x402 playground, seller portal, admin); talks to `apps/api` module `marketplace`
-- `packages/database` (`@workspace/database`) — Prisma schema and migrations
+- `packages/database` (`@workspace/database`) — TypeORM entities, migrations and seed
 - `packages/api-types` (`@workspace/api-types`) — API types generated via openapi-typescript
 - `packages/ui` (`@workspace/ui`) — shared UI components built on `@base-ui/react`
 - `packages/icons` (`@workspace/icons`) — shared icon set

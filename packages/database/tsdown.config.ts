@@ -6,5 +6,5 @@ export default defineConfig({
   platform: 'node',
   dts: true,
   tsconfig: './tsconfig.json',
-  external: ['@prisma/client'],
+  external: ['typeorm', 'reflect-metadata', 'pg'],
 })

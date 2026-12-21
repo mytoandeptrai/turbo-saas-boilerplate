@@ -1,7 +1,10 @@
 import { TransactionHost } from '@nestjs-cls/transactional'
 import { Injectable } from '@nestjs/common'
+import { MpApiSource, MpProduct } from '@workspace/database'
+import { Brackets, In } from 'typeorm'
 
 import { Product } from '@/modules/catalog/domain/aggregates/product.aggregate'
+import { escapeLike } from '@/shared-kernel/infrastructure/utils/escape-like'
 
 import type {
   Page,
@@ -10,65 +13,84 @@ import type {
   ProductSort,
 } from '@/modules/catalog/application/ports/product.repository.port'
 import type { ProductStatus } from '@/modules/catalog/domain/enums/product-status.enum'
-import type { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma'
-import type { MpApiSource, MpProduct, Prisma } from '@workspace/database'
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm'
+import type { JsonValue } from '@workspace/database'
+import type { SelectQueryBuilder } from 'typeorm'
 
 const WITH_SOURCE = { apiSource: true } as const
 
-type ProductRow = MpProduct & { apiSource: MpApiSource | null }
-
-const toWhere = (filter: ProductFilter): Prisma.MpProductWhereInput => ({
-  productType: filter.productType,
-  category: filter.category,
-  source: filter.source,
-  businessId: filter.businessId,
-  ...(filter.publicOnly ? { status: 'active' } : {}),
+/** Restricts a `product` query (already joined to `business`) to the filter */
+function applyFilter(
+  query: SelectQueryBuilder<MpProduct>,
+  filter: ProductFilter,
+): SelectQueryBuilder<MpProduct> {
+  if (filter.productType !== undefined) {
+    query.andWhere('product.productType = :productType', { productType: filter.productType })
+  }
+  if (filter.category !== undefined) {
+    query.andWhere('product.category = :category', { category: filter.category })
+  }
+  if (filter.source !== undefined) {
+    query.andWhere('product.source = :source', { source: filter.source })
+  }
+  if (filter.businessId !== undefined) {
+    query.andWhere('product.businessId = :businessId', { businessId: filter.businessId })
+  }
+  if (filter.businessSlug) {
+    query.andWhere('business.slug = :businessSlug', { businessSlug: filter.businessSlug })
+  }
   // A listing is public only while its merchant is active (checked through the foreign key)
-  business: {
-    ...(filter.businessSlug ? { slug: filter.businessSlug } : {}),
-    ...(filter.publicOnly ? { status: 'active' } : {}),
-  },
-  ...(filter.q
-    ? {
-        OR: [
-          { name: { contains: filter.q, mode: 'insensitive' } },
-          { description: { contains: filter.q, mode: 'insensitive' } },
-          { slug: { contains: filter.q, mode: 'insensitive' } },
-        ],
-      }
-    : {}),
-})
+  if (filter.publicOnly) {
+    query.andWhere("product.status = 'active'").andWhere("business.status = 'active'")
+  }
+  if (filter.q) {
+    query.andWhere(
+      new Brackets((any) => {
+        any
+          .where('product.name ILIKE :q')
+          .orWhere('product.description ILIKE :q')
+          .orWhere('product.slug ILIKE :q')
+      }),
+      { q: `%${escapeLike(filter.q)}%` },
+    )
+  }
+  return query
+}
 
 @Injectable()
 export class ProductRepositoryImpl implements ProductRepository {
-  constructor(private readonly txHost: TransactionHost<TransactionalAdapterPrisma>) {}
+  constructor(private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>) {}
+
+  get #products() {
+    return this.txHost.tx.getRepository(MpProduct)
+  }
+
+  #filtered(filter: ProductFilter): SelectQueryBuilder<MpProduct> {
+    return applyFilter(
+      this.#products.createQueryBuilder('product').innerJoin('product.business', 'business'),
+      filter,
+    )
+  }
 
   async findById(id: string): Promise<Product | null> {
-    const row = await this.txHost.tx.mpProduct.findUnique({ where: { id }, include: WITH_SOURCE })
+    const row = await this.#products.findOne({ where: { id }, relations: WITH_SOURCE })
     return row ? this.#toDomain(row) : null
   }
 
   async findBySlug(slug: string): Promise<Product | null> {
-    const row = await this.txHost.tx.mpProduct.findUnique({
-      where: { slug },
-      include: WITH_SOURCE,
-    })
+    const row = await this.#products.findOne({ where: { slug }, relations: WITH_SOURCE })
     return row ? this.#toDomain(row) : null
   }
 
   async findBySlugs(slugs: string[]): Promise<Product[]> {
-    const rows = await this.txHost.tx.mpProduct.findMany({
-      where: { slug: { in: slugs } },
-      include: WITH_SOURCE,
-    })
+    if (slugs.length === 0) return []
+    const rows = await this.#products.find({ where: { slug: In(slugs) }, relations: WITH_SOURCE })
     return rows.map((row) => this.#toDomain(row))
   }
 
   async findByIds(ids: string[]): Promise<Product[]> {
-    const rows = await this.txHost.tx.mpProduct.findMany({
-      where: { id: { in: ids } },
-      include: WITH_SOURCE,
-    })
+    if (ids.length === 0) return []
+    const rows = await this.#products.find({ where: { id: In(ids) }, relations: WITH_SOURCE })
     const byId = new Map(rows.map((row) => [row.id, row]))
     return ids.flatMap((id) => {
       const row = byId.get(id)
@@ -82,80 +104,79 @@ export class ProductRepositoryImpl implements ProductRepository {
     page: number,
     pageSize: number,
   ): Promise<Page<Product>> {
-    const where = toWhere(filter)
-    const orderBy: Prisma.MpProductOrderByWithRelationInput[] =
-      sort === 'newest'
-        ? [{ createdAt: 'desc' }, { slug: 'asc' }]
-        : [{ price: sort === 'price_asc' ? 'asc' : 'desc' }, { slug: 'asc' }]
-    const [rows, total] = await Promise.all([
-      this.txHost.tx.mpProduct.findMany({
-        where,
-        include: WITH_SOURCE,
-        orderBy,
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-      }),
-      this.txHost.tx.mpProduct.count({ where }),
-    ])
+    const query = this.#filtered(filter).leftJoinAndSelect('product.apiSource', 'apiSource')
+    if (sort === 'newest') {
+      query.orderBy('product.createdAt', 'DESC')
+    } else {
+      query.orderBy('product.price', sort === 'price_asc' ? 'ASC' : 'DESC')
+    }
+    // The source is one-to-one, so row-level paging is exact
+    const [rows, total] = await query
+      .addOrderBy('product.slug', 'ASC')
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .getManyAndCount()
     return { items: rows.map((row) => this.#toDomain(row)), total }
   }
 
   async searchIds(filter: ProductFilter): Promise<string[]> {
-    const rows = await this.txHost.tx.mpProduct.findMany({
-      where: toWhere(filter),
-      select: { id: true },
-      orderBy: { slug: 'asc' },
-    })
+    const rows = await this.#filtered(filter)
+      .select('product.id', 'id')
+      .orderBy('product.slug', 'ASC')
+      .getRawMany<{ id: string }>()
     return rows.map((row) => row.id)
   }
 
   count(filter: ProductFilter): Promise<number> {
-    return this.txHost.tx.mpProduct.count({ where: toWhere(filter) })
+    return this.#filtered(filter).getCount()
   }
 
-  async countByCategory(): Promise<{ category: string; count: number }[]> {
-    const rows = await this.txHost.tx.mpProduct.groupBy({
-      by: ['category'],
-      where: toWhere({ publicOnly: true }),
-      _count: { _all: true },
-      orderBy: { category: 'asc' },
-    })
-    return rows.map((row) => ({ category: row.category, count: row._count._all }))
+  countByCategory(): Promise<{ category: string; count: number }[]> {
+    return this.#filtered({ publicOnly: true })
+      .select('product.category', 'category')
+      .addSelect('COUNT(*)::int', 'count')
+      .groupBy('product.category')
+      .orderBy('product.category', 'ASC')
+      .getRawMany<{ category: string; count: number }>()
   }
 
   async save(product: Product): Promise<void> {
     if (!product.isNew) {
       const { apiSource, ...changes } = product.changes
-      await this.txHost.tx.mpProduct.update({
-        where: { id: product.id },
-        data: { ...changes, apiSource: apiSource ? { update: apiSource } : undefined },
-      })
+      // Also bumps updated_at when only the source changed
+      await this.#products.update({ id: product.id }, changes)
+      if (apiSource && Object.keys(apiSource).length > 0) {
+        await this.txHost.tx.getRepository(MpApiSource).update({ productId: product.id }, apiSource)
+      }
       return
     }
     const { apiSource, sample, ...data } = product.toProps()
-    await this.txHost.tx.mpProduct.create({
-      data: {
-        ...data,
-        sample:
-          sample === null || sample === undefined ? undefined : (sample as Prisma.InputJsonValue),
-        apiSource: apiSource ? { create: apiSource } : undefined,
-      },
+    await this.txHost.withTransaction(async () => {
+      await this.#products.insert({ ...data, sample: (sample as JsonValue | undefined) ?? null })
+      if (apiSource) {
+        await this.txHost.tx
+          .getRepository(MpApiSource)
+          .insert({ ...apiSource, productId: product.id })
+      }
     })
   }
 
   async delete(id: string): Promise<void> {
-    await this.txHost.tx.mpProduct.deleteMany({ where: { id } })
+    await this.#products.delete({ id })
   }
 
   async takeStock(productId: string, quantity: number): Promise<boolean> {
-    const { count } = await this.txHost.tx.mpProduct.updateMany({
-      where: { id: productId, OR: [{ stock: null }, { stock: { gte: quantity } }] },
-      data: { stock: { decrement: quantity } },
-    })
-    return count > 0
+    // Guarded decrement: concurrent orders cannot oversell; null stock is unlimited
+    const result = await this.#products
+      .createQueryBuilder()
+      .update()
+      .set({ stock: () => 'stock - :quantity' })
+      .where('id = :productId AND (stock IS NULL OR stock >= :quantity)', { productId, quantity })
+      .execute()
+    return (result.affected ?? 0) > 0
   }
 
-  #toDomain({ apiSource, ...row }: ProductRow): Product {
+  #toDomain({ apiSource, ...row }: MpProduct): Product {
     return Product.reconstitute({
       id: row.id,
       businessId: row.businessId,

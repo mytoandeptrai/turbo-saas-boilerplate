@@ -4,7 +4,7 @@ import type { components } from '@workspace/api-types'
  * Role type.
  *
  * Source of truth: derived from OpenAPI (`UserResponseDto.role`), which in
- * turn reflects the Prisma `UserRole` enum (`user_role` in Postgres). Backend:
+ * turn reflects the `UserRole` enum of `@workspace/database` (`user_role` in Postgres). Backend:
  * `apps/api/src/shared-kernel/domain/value-objects/role.vo.ts`.
  */
 export type RoleType = components['schemas']['UserResponseDto']['role']

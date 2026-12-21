@@ -7,7 +7,7 @@ A 5-minute tour of how `nestjs-boilerplate` is laid out, what each piece owns, a
 Four ideas drive most decisions in this repo. Each is visible in the code, not just on paper.
 
 - **MVP-first** — a context only gets a `domain/` layer when it needs one. `todo` is an anemic CRUD; `order` is full DDD. No speculative abstraction.
-- **Library-first** — reach for mature libraries (Better Auth, Prisma, class-validator, NestJS built-ins) before hand-rolling. The project is a showcase of *how to wire them*, not of bespoke frameworks.
+- **Library-first** — reach for mature libraries (Better Auth, TypeORM, class-validator, NestJS built-ins) before hand-rolling. The project is a showcase of *how to wire them*, not of bespoke frameworks.
 - **Test-driven** — unit tests colocate with sources (`foo.ts` + `foo.spec.ts`), E2E tests hit a real database. The Red-Green-Refactor loop drives port design.
 - **Functional-first, isolated side effects** — domain layer is pure; all I/O (DB, cache, HTTP) sits behind ports in `infrastructure/`.
 
@@ -19,7 +19,7 @@ These are codified in [`.claude/rules/constitution.md`](../.claude/rules/constit
 graph LR
     API[apps/api<br/>NestJS :3000]
     ADMIN[apps/admin-shadcn<br/>Next.js :8080]
-    DB[packages/database<br/>Prisma schema]
+    DB[packages/database<br/>TypeORM entities]
     TYPES[packages/api-types<br/>Generated OpenAPI types]
     UI[packages/ui<br/>shadcn + Base UI]
     ICONS[packages/icons]
@@ -50,7 +50,7 @@ apps/api/src/
 **`app/`** holds everything that is *not* a business decision:
 
 - `config/` — env schema, Swagger, security headers
-- `database/` — `PrismaModule`, exports `PrismaService`
+- `database/` — `DatabaseModule`, registers the TypeORM `DataSource` and the unit of work
 - `events/` — `DomainEventsModule` (NestJS `EventEmitter` wrapper)
 - `filters/` — global exception filter emitting RFC 9457 Problem Details
 - `interceptors/` — response envelope transformer, logging, ETag generator
@@ -75,7 +75,7 @@ modules/{context}/
 │   ├── services/          # Orchestrate business flows
 │   └── listeners/         # @OnEvent handlers for domain / integration events
 ├── infrastructure/
-│   ├── repositories/      # Implement ports against Prisma
+│   ├── repositories/      # Implement ports against TypeORM
 │   └── adapters/          # Third-party APIs, message queues
 ├── presentation/
 │   ├── controllers/       # HTTP handlers, validation, response shaping
@@ -125,7 +125,7 @@ Decision rule:
 - Shared by ≥ 3 contexts → extract as a shared subdomain (its own context, e.g. `identity`)
 - Bidirectional dependency → boundaries are wrong; merge and re-split
 
-Only four modules may be `@Global()`: `PrismaModule`, `cache`, `audit-log`, `DomainEventsModule`. Everything else is scoped.
+Only four modules may be `@Global()`: `DatabaseModule`, `cache`, `audit-log`, `DomainEventsModule`. Everything else is scoped.
 
 ## Frontend: `apps/admin-shadcn`
 
@@ -184,7 +184,7 @@ sequenceDiagram
     Ctrl->>Svc: listArticles(query)
     Svc->>Port: find({page, pageSize})
     Port->>Repo: (injected implementation)
-    Repo->>DB: prisma findMany... limit/offset
+    Repo->>DB: typeorm findAndCount... limit/offset
     DB-->>Repo: rows
     Repo-->>Svc: Article[]
     Svc-->>Ctrl: { data, total, hasMore }
@@ -198,7 +198,7 @@ Key points:
 
 - **Guards run before the controller** — JWT validation, then role check. Public endpoints opt out via `@Public()`.
 - **Controller never talks to the DB** — always through the service, which always goes through a port.
-- **Repository is the only place Prisma is imported** — swap implementations without touching business code.
+- **Repository is the only place TypeORM is imported** — swap implementations without touching business code.
 - **TransformInterceptor wraps collections** into `{ object: 'list', data, ... }`; single resources pass through unchanged.
 - **Errors never leak raw** — every throw is caught by `ProblemDetailsFilter` and shaped to RFC 9457.
 
@@ -214,7 +214,7 @@ Mocks target ports via `createMock<T>()`. Domain objects are never mocked — th
 ## Further Reading
 
 - [`api-conventions.md`](./api-conventions.md) — HTTP contract: URLs, responses, errors, pagination, auth, idempotency, optimistic locking
-- [`technology-choices.md`](./technology-choices.md) — why Prisma, why Base UI, why DDD double-standard, why oxlint
+- [`technology-choices.md`](./technology-choices.md) — why TypeORM, why Base UI, why DDD double-standard, why oxlint
 - [`.claude/rules/api.md`](../.claude/rules/api.md) — full backend layering and context boundary rules
 - [`.claude/rules/admin-shadcn.md`](../.claude/rules/admin-shadcn.md) — full frontend rules
 - [`.claude/rules/database.md`](../.claude/rules/database.md) — schema ownership and migration workflow

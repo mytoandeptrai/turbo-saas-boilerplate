@@ -1,8 +1,22 @@
-import type { MpCreditAccount, MpCreditLedger } from '@workspace/database'
-
 export const CREDIT_REPOSITORY = Symbol('CREDIT_REPOSITORY')
 
-export type CreditAccountWithLedger = MpCreditAccount & { ledger: MpCreditLedger[] }
+export interface CreditLedgerEntry {
+  id: string
+  accountId: string
+  kind: string
+  amount: number
+  reference: string
+  createdAt: Date
+}
+
+export interface CreditAccountWithLedger {
+  id: string
+  businessId: string
+  payer: string
+  balance: number
+  updatedAt: Date
+  ledger: CreditLedgerEntry[]
+}
 
 export interface CreditMovement {
   businessId: string

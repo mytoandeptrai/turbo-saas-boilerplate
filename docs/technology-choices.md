@@ -4,44 +4,40 @@ Decisions worth explaining. Each section is a compressed ADR: **Context** (what 
 
 The overall stance: **lean toward modern, type-first, Rust-powered tooling; avoid layers of abstraction that don't pay rent.**
 
-- [Prisma ORM](#prisma-orm)
+- [TypeORM](#typeorm)
 - [Base UI over Radix](#base-ui-over-radix)
 - [DDD as opt-in per context](#ddd-as-opt-in-per-context)
 - [oxlint + oxfmt over ESLint + Prettier](#oxlint--oxfmt-over-eslint--prettier)
 
-## Prisma ORM
+## TypeORM
 
 ### Context
 
-We need a TypeScript ORM that works with PostgreSQL, gives us type-safe queries, and plays well with a monorepo where the schema lives in a shared package (`@workspace/database`).
+We need a TypeScript ORM that works with PostgreSQL, keeps the schema in a shared package (`@workspace/database`), and matches the ORM used by the other services this team maintains.
 
 ### Decision
 
-**Prisma**, with `schema.prisma` and migrations under `packages/database/prisma/`. NestJS injects `PrismaService` (extends `PrismaClient`).
+**TypeORM**, with entities and migrations under `packages/database/src/`. `synchronize` is off; every schema change is a migration. NestJS registers one `DataSource`, and repositories reach it through `@nestjs-cls/transactional`, so a unit of work spans several bounded contexts.
 
-```prisma
-enum UserRole {
-  ADMIN
-  USER
-  @@map("user_role")
-}
+```ts
+@Entity('users')
+export class User {
+  @PrimaryColumn({ type: 'text' })
+  id: string
 
-model User {
-  id    String   @id
-  email String
-  role  UserRole @default(USER)
+  @Column({ type: 'enum', enum: UserRole, enumName: 'user_role', default: UserRole.USER })
+  role: UserRole
   // ...
-  @@map("users")
 }
 ```
 
-`RoleType = UserDatabase['role']` still derives from the generated Prisma `User` model / `UserRole` enum.
+`RoleType = UserDatabase['role']` derives from the `User` entity / `UserRole` enum.
 
 ### Trade-offs
 
-- Requires `prisma generate` (and rebuilding `@workspace/database`) after schema changes.
-- Full-text search (`tsvector`) uses `Unsupported` + `$executeRaw` / `$queryRaw`.
-- Query engine is a separate binary (Prisma Client + engine); Studio and ecosystem tooling are mature.
+- Requires generating a migration (and rebuilding `@workspace/database`) after entity changes.
+- Full-text search (`tsvector`) and aggregate reports use QueryBuilder or parameterised raw SQL.
+- `jsonb` columns are loosely typed; repositories narrow them when mapping to domain objects.
 
 ## Base UI over Radix
 
@@ -160,7 +156,7 @@ Speed compounds. Every PR saves seconds on lint; every CI run saves minutes. The
 
 ## One-Line Summary
 
-- **Prisma** — typed client from `schema.prisma`; Nest injects `PrismaService`
+- **TypeORM** — entities + migrations in `@workspace/database`; repositories reach it through the transaction host
 - **Base UI** — explicit composition over implicit magic
 - **DDD opt-in** — ceremony only where invariants demand it
 - **oxlint** — speed compounds; Rust toolchain is the future

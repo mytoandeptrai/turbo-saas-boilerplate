@@ -8,7 +8,7 @@ import { ClsModule } from 'nestjs-cls'
 
 import { createClsConfig } from '@/app/config/cls.config'
 import { validateEnv } from '@/app/config/env.schema'
-import { PrismaModule } from '@/app/database/prisma.module'
+import { DatabaseModule } from '@/app/database/database.module'
 import { DomainEventsModule } from '@/app/events/domain-events.module'
 import { AllExceptionsFilter } from '@/app/filters/all-exceptions.filter'
 import { ProblemDetailsFilter } from '@/app/filters/problem-details.filter'
@@ -74,8 +74,8 @@ import type { NestModule, MiddlewareConsumer } from '@nestjs/common'
       verboseMemoryLeak: true, // warn when maxListeners is exceeded
       ignoreErrors: false, // do not suppress errors from event handlers
     }),
-    // Database module: global Prisma instance
-    PrismaModule,
+    // Database module: global TypeORM DataSource
+    DatabaseModule,
     // Domain events module: global domain event publisher
     DomainEventsModule,
     // Rate limiting module: prevent API abuse (read from env vars; unlimited by default locally)

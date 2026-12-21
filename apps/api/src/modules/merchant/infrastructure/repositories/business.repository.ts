@@ -1,7 +1,10 @@
 import { TransactionHost } from '@nestjs-cls/transactional'
 import { Injectable } from '@nestjs/common'
+import { MpBusiness, MpProduct } from '@workspace/database'
+import { ILike, In } from 'typeorm'
 
 import { Business } from '@/modules/merchant/domain/aggregates/business.aggregate'
+import { escapeLike } from '@/shared-kernel/infrastructure/utils/escape-like'
 
 import type {
   BusinessFilter,
@@ -9,58 +12,59 @@ import type {
   BusinessRepository,
 } from '@/modules/merchant/application/ports/business.repository.port'
 import type { BusinessStatus } from '@/modules/merchant/domain/enums/business-status.enum'
-import type { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma'
-import type { MpBusiness } from '@workspace/database'
-
-// Read-model projection: the catalog size is counted through the foreign key
-const WITH_PRODUCT_COUNT = { _count: { select: { products: true } } } as const
-
-type ListingRow = MpBusiness & { _count: { products: number } }
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm'
+import type { JsonValue } from '@workspace/database'
 
 @Injectable()
 export class BusinessRepositoryImpl implements BusinessRepository {
-  constructor(private readonly txHost: TransactionHost<TransactionalAdapterPrisma>) {}
+  constructor(private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>) {}
+
+  get #businesses() {
+    return this.txHost.tx.getRepository(MpBusiness)
+  }
+
 
   async findById(id: string): Promise<Business | null> {
-    const row = await this.txHost.tx.mpBusiness.findUnique({ where: { id } })
+    const row = await this.#businesses.findOneBy({ id })
     return row ? this.#toDomain(row) : null
   }
 
   async findByIdForUpdate(id: string): Promise<Business | null> {
-    await this.txHost.tx.$queryRaw`SELECT 1 FROM mp_businesses WHERE id = ${id}::uuid FOR UPDATE`
-    return this.findById(id)
+    const row = await this.#businesses.findOne({
+      where: { id },
+      lock: { mode: 'pessimistic_write' },
+    })
+    return row ? this.#toDomain(row) : null
   }
 
   async findByIds(ids: string[]): Promise<Business[]> {
     if (ids.length === 0) return []
-    const rows = await this.txHost.tx.mpBusiness.findMany({ where: { id: { in: ids } } })
+    const rows = await this.#businesses.findBy({ id: In(ids) })
     return rows.map((row) => this.#toDomain(row))
   }
 
   async findBySlug(slug: string): Promise<Business | null> {
-    const row = await this.txHost.tx.mpBusiness.findUnique({ where: { slug } })
+    const row = await this.#businesses.findOneBy({ slug })
     return row ? this.#toDomain(row) : null
   }
 
   async list(filter: BusinessFilter): Promise<BusinessListing[]> {
-    const rows = await this.txHost.tx.mpBusiness.findMany({
+    const rows = await this.#businesses.find({
       where: {
         ownerId: filter.ownerId,
         status: filter.status,
-        ...(filter.q ? { name: { contains: filter.q, mode: 'insensitive' } } : {}),
+        ...(filter.q ? { name: ILike(`%${escapeLike(filter.q)}%`) } : {}),
       },
-      include: WITH_PRODUCT_COUNT,
-      orderBy: [{ isCompany: 'desc' }, { name: 'asc' }],
+      order: { isCompany: 'DESC', name: 'ASC' },
     })
-    return rows.map((row) => this.#toListing(row))
+    return this.#withProductCount(rows)
   }
 
   async findListingBySlug(slug: string): Promise<BusinessListing | null> {
-    const row = await this.txHost.tx.mpBusiness.findUnique({
-      where: { slug },
-      include: WITH_PRODUCT_COUNT,
-    })
-    return row ? this.#toListing(row) : null
+    const row = await this.#businesses.findOneBy({ slug })
+    if (!row) return null
+    const [listing] = await this.#withProductCount([row])
+    return listing ?? null
   }
 
   async save(business: Business): Promise<void> {
@@ -69,11 +73,12 @@ export class BusinessRepositoryImpl implements BusinessRepository {
       description: business.description,
       category: business.category,
       status: business.status,
-      smartAccounts: business.smartAccounts,
+      smartAccounts: business.smartAccounts as JsonValue,
     }
-    await this.txHost.tx.mpBusiness.upsert({
-      where: { id: business.id },
-      create: {
+    await this.#businesses
+      .createQueryBuilder()
+      .insert()
+      .values({
         ...mutable,
         id: business.id,
         ownerId: business.ownerId,
@@ -82,13 +87,27 @@ export class BusinessRepositoryImpl implements BusinessRepository {
         slug: business.slug,
         isCompany: business.isCompany,
         createdAt: business.createdAt,
-      },
-      update: mutable,
-    })
+      })
+      .orUpdate(['name', 'description', 'category', 'status', 'smart_accounts', 'updated_at'], ['id'])
+      .execute()
   }
 
-  #toListing(row: ListingRow): BusinessListing {
-    return { business: this.#toDomain(row), productCount: row._count.products }
+  /** Read-model projection: the catalog size is counted through the foreign key */
+  async #withProductCount(rows: MpBusiness[]): Promise<BusinessListing[]> {
+    if (rows.length === 0) return []
+    const counts = await this.txHost.tx
+      .getRepository(MpProduct)
+      .createQueryBuilder('product')
+      .select('product.businessId', 'businessId')
+      .addSelect('COUNT(*)::int', 'count')
+      .where('product.businessId IN (:...ids)', { ids: rows.map((row) => row.id) })
+      .groupBy('product.businessId')
+      .getRawMany<{ businessId: string; count: number }>()
+    const byBusiness = new Map(counts.map((row) => [row.businessId, row.count]))
+    return rows.map((row) => ({
+      business: this.#toDomain(row),
+      productCount: byBusiness.get(row.id) ?? 0,
+    }))
   }
 
   #toDomain(row: MpBusiness): Business {
