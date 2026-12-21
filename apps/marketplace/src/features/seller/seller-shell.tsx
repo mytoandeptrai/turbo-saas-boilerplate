@@ -15,6 +15,7 @@ import { SectionNav } from '@/components/section-nav'
 import { StatusBadge } from '@/components/status-badge'
 import { TablePageHeader } from '@/components/table-page-header'
 import { appPaths } from '@/config/app-paths'
+import { features } from '@/config/features'
 import { RegisterBusinessForm } from '@/features/seller/components/register-business-form'
 import { SellerContext } from '@/features/seller/components/seller-provider'
 import { $api } from '@/lib/api'
@@ -27,7 +28,10 @@ export function SellerShell({ children }: Readonly<{ children: ReactNode }>) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const businesses = query.data?.data ?? []
   const business = businesses.find((item) => item.id === selectedId) ?? businesses[0]
-  const businessItems = businesses.map((item) => ({ label: item.name, value: item.id }))
+  const businessItems = businesses.map((item) => ({
+    label: item.name,
+    value: item.id,
+  }))
 
   return (
     <QueryState query={query}>
@@ -63,8 +67,18 @@ export function SellerShell({ children }: Readonly<{ children: ReactNode }>) {
             items={[
               { href: appPaths.seller.href, label: t('nav.overview') },
               { href: appPaths.seller.products.href, label: t('nav.products') },
-              { href: appPaths.seller.orders.href, label: t('nav.orders') },
-              { href: appPaths.seller.transactions.href, label: t('nav.transactions') },
+              ...(features.ecommerce
+                ? [
+                    {
+                      href: appPaths.seller.orders.href,
+                      label: t('nav.orders'),
+                    },
+                  ]
+                : []),
+              {
+                href: appPaths.seller.transactions.href,
+                label: t('nav.transactions'),
+              },
               { href: appPaths.seller.business.href, label: t('nav.business') },
             ]}
           />

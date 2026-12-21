@@ -12,7 +12,7 @@ import {
 import { Input } from '@workspace/ui/components/input'
 import { Textarea } from '@workspace/ui/components/textarea'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { useUploadProductSheet } from '@/features/seller/hooks/use-upload-product-sheet'
 import { getErrorMessage } from '@/lib/api-error'
@@ -33,9 +33,15 @@ flaky-feed,Flaky Feed,Demo feed whose data source always fails,demo,demo,api,GET
 export function SheetUploadDialog({
   business,
   onClose,
-}: Readonly<{ business: Schemas['ConnectedBusinessDto']; onClose: () => void }>) {
+}: Readonly<{
+  business: Schemas['ConnectedBusinessDto']
+  onClose: () => void
+}>) {
   const t = useTranslations('seller.sheet.upload')
   const [csv, setCsv] = useState('')
+  // The file chosen last wins; nothing is uploaded while it is still being read
+  const [reading, setReading] = useState(false)
+  const latestRead = useRef(0)
   const upload = useUploadProductSheet()
   const result = upload.data
 
@@ -55,7 +61,17 @@ export function SheetUploadDialog({
               className="max-w-xs"
               onChange={(event) => {
                 const file = event.target.files?.[0]
-                if (file) void file.text().then(setCsv)
+                if (!file) return
+                const read = ++latestRead.current
+                setReading(true)
+                void file
+                  .text()
+                  .then((text) => {
+                    if (read === latestRead.current) setCsv(text)
+                  })
+                  .finally(() => {
+                    if (read === latestRead.current) setReading(false)
+                  })
               }}
             />
             <Button
@@ -106,7 +122,7 @@ export function SheetUploadDialog({
             {t('close')}
           </Button>
           <Button
-            disabled={upload.isPending || csv.trim() === ''}
+            disabled={upload.isPending || reading || csv.trim() === ''}
             onClick={() => upload.mutate({ body: { csv } })}
           >
             {upload.isPending ? t('uploading') : t('submit')}

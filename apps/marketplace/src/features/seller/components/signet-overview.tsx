@@ -43,7 +43,12 @@ function Stat({
   label,
   value,
   hint,
-}: Readonly<{ icon: LucideIcon; label: string; value: ReactNode; hint: string }>) {
+}: Readonly<{
+  icon: LucideIcon
+  label: string
+  value: ReactNode
+  hint: string
+}>) {
   return (
     <div className="flex flex-col gap-1 bg-card p-5">
       <span className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -71,7 +76,13 @@ function NextStep({
   hint,
   href,
   action,
-}: Readonly<{ done: boolean; title: string; hint: string; href: string; action: string }>) {
+}: Readonly<{
+  done: boolean
+  title: string
+  hint: string
+  href: string
+  action: string
+}>) {
   return (
     <li className="flex items-center gap-3 py-3">
       <span
@@ -88,7 +99,10 @@ function NextStep({
       </div>
       <Link
         href={href}
-        className={buttonVariants({ variant: done ? 'ghost' : 'outline', size: 'sm' })}
+        className={buttonVariants({
+          variant: done ? 'ghost' : 'outline',
+          size: 'sm',
+        })}
       >
         {action}
         <ArrowRightIcon aria-hidden />
@@ -101,7 +115,10 @@ function NextStep({
 export function SignetOverview({
   merchant,
   business,
-}: Readonly<{ merchant: SignetConnection['merchant']; business: ConnectedBusiness }>) {
+}: Readonly<{
+  merchant: SignetConnection['merchant']
+  business: ConnectedBusiness
+}>) {
   const t = useTranslations('seller.settings')
   const [confirm, setConfirm] = useState<ConfirmAction | null>(null)
   const disconnect = useDisconnectSignet()
@@ -109,7 +126,10 @@ export function SignetOverview({
     params: { path: { businessId: business.id } },
   })
   const ownApi = $api.useQuery('get', '/api/marketplace/seller/businesses/{businessId}/products', {
-    params: { path: { businessId: business.id }, query: { productType: 'api', pageSize: 1 } },
+    params: {
+      path: { businessId: business.id },
+      query: { productType: 'api', status: 'active', pageSize: 1 },
+    },
   })
   const ownSlug = ownApi.data?.data[0]?.slug
   const settled = revenue.data?.settled ?? 0

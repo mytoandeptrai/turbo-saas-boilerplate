@@ -23,14 +23,18 @@ import { CatalogHero } from '@/features/catalog/components/catalog-hero'
 import { CatalogTable } from '@/features/catalog/components/catalog-table'
 import { $api } from '@/lib/api'
 
-const TYPES = ['ecommerce', 'api', 'prepaid_package'] as const
+const ALL_TYPES = ['ecommerce', 'api', 'prepaid_package'] as const
+/** Product types of switched-off features are neither offered nor accepted from the URL */
+const TYPES = ALL_TYPES.filter(
+  (type) => type === 'api' || (type === 'ecommerce' ? features.ecommerce : features.credits),
+)
 const SOURCES = ['A', 'B', 'C'] as const
 const SORTS = ['newest', 'popular', 'price_asc', 'price_desc'] as const
 const VIEWS = [
   { key: 'grid', icon: LayoutGridIcon },
   { key: 'table', icon: TableIcon },
 ] as const
-type ProductType = (typeof TYPES)[number]
+type ProductType = (typeof ALL_TYPES)[number]
 type Source = (typeof SOURCES)[number]
 
 /** Select value standing for "no filter"; never sent to the API */
@@ -48,7 +52,7 @@ function Catalog() {
 
   const q = params.get('q') ?? ''
   const productType = oneOf<ProductType>(TYPES, params.get('type'))
-  const source = oneOf<Source>(SOURCES, params.get('source'))
+  const source = features.sourcing ? oneOf<Source>(SOURCES, params.get('source')) : undefined
   const sort = oneOf(SORTS, params.get('sort')) ?? 'newest'
   const view = params.get('view') === 'table' ? 'table' : 'grid'
   const category = params.get('category') ?? ''
@@ -97,9 +101,15 @@ function Catalog() {
   ]
   const sourceItems = [
     { label: t('allSources'), value: ALL },
-    ...SOURCES.map((value) => ({ label: t(`sourceOption.${value}`), value: value as string })),
+    ...SOURCES.map((value) => ({
+      label: t(`sourceOption.${value}`),
+      value: value as string,
+    })),
   ]
-  const sortItems = SORTS.map((value) => ({ label: t(`sortOption.${value}`), value }))
+  const sortItems = SORTS.map((value) => ({
+    label: t(`sortOption.${value}`),
+    value,
+  }))
 
   return (
     <>
@@ -179,14 +189,17 @@ function Catalog() {
           <span />
         ) : (
           <div role="group" aria-label={t('productType')} className="flex flex-wrap gap-2">
-            {([undefined, ...TYPES] as const).map((type) => (
+            {[undefined, ...TYPES].map((type) => (
               <Button
                 key={type ?? 'all'}
                 size="sm"
                 variant={productType === type ? 'default' : 'outline'}
                 aria-pressed={productType === type}
                 onClick={() =>
-                  update({ type, source: type && type !== 'api' ? undefined : source })
+                  update({
+                    type,
+                    source: type && type !== 'api' ? undefined : source,
+                  })
                 }
               >
                 {type ? t(`type.${type}`) : t('allTypes')}
@@ -203,7 +216,12 @@ function Catalog() {
               aria-pressed={view === key}
               aria-label={t(`viewOption.${key}`)}
               title={t(`viewOption.${key}`)}
-              onClick={() => update({ view: key === 'grid' ? undefined : key, page: String(page) })}
+              onClick={() =>
+                update({
+                  view: key === 'grid' ? undefined : key,
+                  page: String(page),
+                })
+              }
             >
               <Icon />
             </Button>
