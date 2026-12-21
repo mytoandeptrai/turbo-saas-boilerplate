@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger'
 import { Type } from 'class-transformer'
-import { IsISO8601, IsOptional, Matches } from 'class-validator'
+import { IsISO8601, IsOptional, Matches, ValidateIf } from 'class-validator'
 
 import {
   IsInField,
@@ -61,7 +61,8 @@ export class PayProviderDto {
     description: 'Amount the operator confirmed, in base units. A different owed amount is a 409.',
     example: '1250000',
   })
-  @IsOptional()
+  // Not @IsOptional: that would let null through to the amount comparison
+  @ValidateIf((_, value) => value !== undefined)
   @MatchesField(/^\d{1,30}$/)
   expectedAmount?: string
 }

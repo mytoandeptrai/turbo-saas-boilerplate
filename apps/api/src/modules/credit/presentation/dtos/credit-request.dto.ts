@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
-import { IsOptional } from 'class-validator'
+import { ValidateIf } from 'class-validator'
 
 import { MatchesField } from '@/shared-kernel/infrastructure/decorators/validators'
 
@@ -15,7 +15,8 @@ export class TopUpDto {
     description: 'Price the buyer confirmed, in base units. A different current price is a 409.',
     example: '5000000',
   })
-  @IsOptional()
+  // Not @IsOptional: that would let null through to the price comparison
+  @ValidateIf((_, value) => value !== undefined)
   @MatchesField(BASE_UNITS)
   expectedPrice?: string
 }
