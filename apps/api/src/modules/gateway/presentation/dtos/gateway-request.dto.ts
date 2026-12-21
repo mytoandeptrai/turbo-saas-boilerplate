@@ -3,7 +3,8 @@ import { IsOptional } from 'class-validator'
 
 import { IsInField, MatchesField } from '@/shared-kernel/infrastructure/decorators/validators'
 
-const SLUG = /^[a-z0-9][a-z0-9-]{1,62}$/
+// Every product_id a CSV upload accepts
+const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/
 
 export class SignPaymentDto {
   @ApiProperty() @MatchesField(SLUG) slug: string
