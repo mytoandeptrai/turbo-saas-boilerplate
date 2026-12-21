@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto'
 
+import { ClsPluginTransactional } from '@nestjs-cls/transactional'
+import { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma'
+
+import { PrismaModule } from '@/app/database/prisma.module'
+import { PrismaService } from '@/app/database/prisma.service'
 import { parseTraceparent } from '@/app/interceptors/trace-context.util'
 
 import type { Request } from 'express'
@@ -13,6 +18,7 @@ import type { ClsModuleOptions, ClsService } from 'nestjs-cls'
  * - Correlation ID tracking
  * - W3C Trace Context parsing
  * - API version management
+ * - Database transaction propagation (TransactionHost)
  */
 export function createClsConfig(): ClsModuleOptions {
   return {
@@ -26,6 +32,12 @@ export function createClsConfig(): ClsModuleOptions {
       },
       setup: setupClsContext,
     },
+    plugins: [
+      new ClsPluginTransactional({
+        imports: [PrismaModule],
+        adapter: new TransactionalAdapterPrisma({ prismaInjectionToken: PrismaService }),
+      }),
+    ],
   }
 }
 
