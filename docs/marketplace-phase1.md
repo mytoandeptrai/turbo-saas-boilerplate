@@ -38,16 +38,16 @@ products and transactions of the business.
 
 ## Switches (apps/api/.env)
 
-| Variable                 | Default | Meaning                                                                   |
-| ------------------------ | ------- | ------------------------------------------------------------------------- |
-| `SIGNET_MODE`            | `mock`  | `mock` uses `MockSignetClient`; `live` is reserved for the real SDK       |
-| `UPSTREAM_MODE`          | `mock`  | `mock` answers in-process; `http` calls `upstream_url` (10 s timeout)     |
-| `ENCRYPTION_KEY`         | dev key | at least 32 characters; set a real one outside development                |
-| `FEATURE_ECOMMERCE`      | off     | goods, cart, orders                                                       |
-| `FEATURE_CREDITS`        | off     | prepaid credit packages and credit-paid calls                             |
-| `FEATURE_SOURCING`       | off     | Model B/C providers, datasets, payouts                                    |
-| `FEATURE_MULTI_MERCHANT` | off     | merchant directory, self-registered businesses, manual product management |
-| `FEATURE_ACCOUNTING`     | off     | accounting reports and the platform admin area                            |
+| Variable                 | Default | Meaning                                                                           |
+| ------------------------ | ------- | --------------------------------------------------------------------------------- |
+| `SIGNET_MODE`            | `mock`  | `mock` uses `MockSignetClient`; `live` is reserved for the real SDK               |
+| `UPSTREAM_MODE`          | `mock`  | `mock` answers in-process; `http` calls `upstream_url` (10 s timeout)             |
+| `ENCRYPTION_KEY`         | dev key | at least 32 characters; required in production, the API does not start without it |
+| `FEATURE_ECOMMERCE`      | off     | goods, cart, orders                                                               |
+| `FEATURE_CREDITS`        | off     | prepaid credit packages and credit-paid calls                                     |
+| `FEATURE_SOURCING`       | off     | Model B/C providers, datasets, payouts                                            |
+| `FEATURE_MULTI_MERCHANT` | off     | merchant directory, self-registered businesses, manual product management         |
+| `FEATURE_ACCOUNTING`     | off     | accounting reports and the platform admin area                                    |
 
 A route of a disabled feature answers 404. The web app has the same switches as
 `NEXT_PUBLIC_FEATURE_*` in `apps/marketplace/.env`; keep both sides in step.

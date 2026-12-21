@@ -31,5 +31,9 @@ services:
         sync: false
       - key: JWT_SECRET
         generateValue: true
+      # Required in production: encrypts Signet API keys and upstream credentials.
+      # Changing it makes the stored ones unreadable.
+      - key: ENCRYPTION_KEY
+        generateValue: true
       - key: ALLOWED_ORIGINS
         sync: false

@@ -10,6 +10,9 @@ const flag = z
   .default('false')
   .transform((value) => value === 'true')
 
+/** Public, so it only protects local data: production must bring its own */
+const DEV_ENCRYPTION_KEY = 'dev-only-encryption-key-change-me-in-production'
+
 export const envSchema = z
   .object({
     // Application environment
@@ -143,7 +146,7 @@ export const envSchema = z
     ENCRYPTION_KEY: z
       .string()
       .min(32, { message: 'ENCRYPTION_KEY must be at least 32 characters long' })
-      .default('dev-only-encryption-key-change-me-in-production'),
+      .default(DEV_ENCRYPTION_KEY),
 
     // Out-of-scope capabilities, hidden in Phase 1
     FEATURE_ECOMMERCE: flag,
@@ -155,6 +158,10 @@ export const envSchema = z
   .refine((env) => env.UPSTREAM_MODE === 'http' || env.SIGNET_MODE === 'mock', {
     message: 'UPSTREAM_MODE=mock is only allowed together with SIGNET_MODE=mock',
     path: ['UPSTREAM_MODE'],
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || env.ENCRYPTION_KEY !== DEV_ENCRYPTION_KEY, {
+    message: 'ENCRYPTION_KEY must be set to a secret value in production',
+    path: ['ENCRYPTION_KEY'],
   })
 
 /**
