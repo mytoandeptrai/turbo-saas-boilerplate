@@ -160,7 +160,7 @@ export class LinkHeaderInterceptor implements NestInterceptor {
       }
 
       // Current page
-      const selfUrl = this.buildUrl(baseUrl, request.query)
+      const selfUrl = this.buildUrl(baseUrl, request.query, { page })
       links.push(`<${selfUrl}>; rel="self"`)
 
       // Next page
