@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from '@workspace/ui/components/select'
 import { cn } from '@workspace/ui/lib/utils'
+import { FlaskConicalIcon, LinkIcon, RepeatIcon, WalletIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
@@ -39,6 +40,7 @@ import { invalidateByPath } from '@/lib/react-query'
 
 import type { ConfirmAction } from '@/components/confirm-dialog'
 import type { Schemas } from '@/lib/api'
+import type { ReactNode } from 'react'
 
 type Scheme = 'exact' | 'credit'
 
@@ -113,7 +115,9 @@ function Playground() {
   const [slug, setSlug] = useState(initial ?? '')
   const [scheme, setScheme] = useState<Scheme>('exact')
   const [simulateFailure, setSimulateFailure] = useState(false)
-  const [payment, setPayment] = useState<{ header: string; key: string } | null>(null)
+  const [payment, setPayment] = useState<{ header: string; key: string; settled: boolean } | null>(
+    null,
+  )
   const [log, setLog] = useState<Exchange[]>([])
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
@@ -133,7 +137,6 @@ function Playground() {
     },
   ]
   const hasChallenge = log.some((entry) => entry.step === 'challenge')
-  const wasPaid = log.some((entry) => entry.step === 'paid' && entry.status === 200)
 
   const reset = () => {
     setLog([])
@@ -163,7 +166,7 @@ function Playground() {
     })
     if (!data) throw new Error('Signing failed')
     // One idempotency key per signed payment: a retry is safe, a replay is detected
-    setPayment({ header: data.header, key: crypto.randomUUID() })
+    setPayment({ header: data.header, key: crypto.randomUUID(), settled: false })
     return {
       request: `POST /api/marketplace/agent/sign\n${JSON.stringify({ slug: target.slug, scheme })}`,
       status: 200,
@@ -174,7 +177,44 @@ function Playground() {
 
   return (
     <>
-      <TablePageHeader title={t('title')} description={t('description')} />
+      <TablePageHeader
+        title={t('title')}
+        description={t('description')}
+        actions={
+          <Badge className="border-transparent bg-amber-500/15 text-amber-700 dark:text-amber-400">
+            <FlaskConicalIcon />
+            {t('sandbox.badge')}
+          </Badge>
+        }
+      />
+      <section
+        aria-label={t('sandbox.title')}
+        className="mb-6 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 sm:p-5"
+      >
+        <div className="flex items-start gap-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-400">
+            <FlaskConicalIcon className="size-5" />
+          </span>
+          <div className="min-w-0 space-y-1">
+            <h2 className="font-semibold">{t('sandbox.title')}</h2>
+            <p className="text-sm text-muted-foreground">{t('sandbox.body')}</p>
+          </div>
+        </div>
+        <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-3">
+          {(
+            [
+              ['wallet', WalletIcon],
+              ['chain', LinkIcon],
+              ['free', RepeatIcon],
+            ] as const
+          ).map(([key, Icon]) => (
+            <li key={key} className="flex items-center gap-2 rounded-md bg-background/70 px-3 py-2">
+              <Icon className="size-4 shrink-0 text-amber-700 dark:text-amber-400" />
+              {t(`sandbox.points.${key}`)}
+            </li>
+          ))}
+        </ul>
+      </section>
       <QueryState query={products} isEmpty={products.data?.data.length === 0}>
         {product ? (
           <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">
@@ -232,6 +272,16 @@ function Playground() {
                     {t(`schemeHint.${scheme}`)}
                   </FieldDescription>
                 </Field>
+                <dl className="grid gap-1.5 rounded-md border border-dashed p-3 text-sm">
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-muted-foreground">{t('price')}</dt>
+                    <dd className="font-medium">{formatUsdc(product.price)}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-muted-foreground">{t('payer')}</dt>
+                    <dd className="font-medium">{t('demoWallet')}</dd>
+                  </div>
+                </dl>
                 <div className="flex items-start gap-2">
                   <Checkbox
                     id="simulate"
@@ -244,7 +294,7 @@ function Playground() {
                   </div>
                 </div>
 
-                <ol className="grid gap-2 border-t pt-4">
+                <ol className="grid gap-3 border-t pt-4">
                   <li>
                     <Button
                       className="w-full justify-start"
@@ -258,6 +308,7 @@ function Playground() {
                     >
                       1. {t('step.challenge')}
                     </Button>
+                    <StepHint>{t('stepHint.challenge')}</StepHint>
                   </li>
                   <li>
                     {user ? (
@@ -282,6 +333,7 @@ function Playground() {
                         2. {t('signInToSign')}
                       </Link>
                     )}
+                    <StepHint>{t('stepHint.sign')}</StepHint>
                   </li>
                   <li>
                     <Button
@@ -294,24 +346,34 @@ function Playground() {
                           description: tf('paidRequest.description', { name: product.name }),
                           confirmLabel: tf('paidRequest.confirm'),
                           onConfirm: (close) =>
-                            void run('paid', () =>
-                              callGateway(product, {
+                            void run('paid', async () => {
+                              const exchange = await callGateway(product, {
                                 payment: payment.header,
                                 idempotencyKey: payment.key,
                                 simulateFailure,
-                              }),
-                            ).finally(close),
+                              })
+                              // Only a payment that settled can be replayed
+                              if (exchange.status === 200) {
+                                setPayment((current) =>
+                                  current?.key === payment.key
+                                    ? { ...current, settled: true }
+                                    : current,
+                                )
+                              }
+                              return exchange
+                            }).finally(close),
                         })
                       }}
                     >
                       3. {t('step.paid')}
                     </Button>
+                    <StepHint>{t('stepHint.paid')}</StepHint>
                   </li>
                   <li>
                     <Button
                       className="w-full justify-start"
                       variant="outline"
-                      disabled={busy || !payment || !wasPaid}
+                      disabled={busy || !payment?.settled}
                       onClick={() => {
                         if (!payment) return
                         void run('replay', () =>
@@ -325,6 +387,7 @@ function Playground() {
                     >
                       4. {t('step.replay')}
                     </Button>
+                    <StepHint>{t('stepHint.replay')}</StepHint>
                   </li>
                 </ol>
                 <Button
@@ -361,6 +424,12 @@ function Playground() {
                       <Badge className={cn('border-transparent', statusTone(entry.status))}>
                         HTTP {entry.status}
                       </Badge>
+                      {entry.receipt ? (
+                        <Badge className="border-transparent bg-amber-500/15 text-amber-700 dark:text-amber-400">
+                          <FlaskConicalIcon />
+                          {t('sandbox.badge')}
+                        </Badge>
+                      ) : null}
                       {Object.entries(entry.headers).map(([name, value]) => (
                         <Badge key={name} variant="outline">
                           {name}: {value}
@@ -387,6 +456,10 @@ function Playground() {
       </QueryState>
     </>
   )
+}
+
+function StepHint({ children }: Readonly<{ children: ReactNode }>) {
+  return <p className="mt-1 px-1 text-xs text-muted-foreground">{children}</p>
 }
 
 /** Picks the explanation that matches what the gateway actually answered */

@@ -304,14 +304,14 @@
   },
   "playground": {
     "title": "Agent playground",
-    "description": "Đi từng bước luồng x402 mà AI agent thực hiện: tìm sản phẩm, nhận yêu cầu 402, ký, thanh toán và nhận dữ liệu.",
-    "setup": "Yêu cầu",
-    "setupHint": "Mỗi bước gửi một request thật tới gateway.",
+    "description": "Xem một AI agent làm gì để mua dữ liệu: gọi thử, nhận giá qua 402, ký, trả tiền và nhận dữ liệu. Bạn chỉ đang quan sát: agent tự làm các bước này.",
+    "setup": "Lượt gọi thử",
+    "setupHint": "Chọn một data API rồi chạy các bước mà agent sẽ chạy.",
     "product": "API dữ liệu",
     "scheme": "Trả bằng",
     "schemeHint": {
-      "exact": "Một khoản chuyển USDC được quyết toán cho lượt gọi này.",
-      "credit": "Trừ credit trả trước, không phát sinh chuyển khoản."
+      "exact": "Một khoản USDC thử từ ví demo được quyết toán trong sandbox.",
+      "credit": "Trừ credit thử đã nạp trước; không có chuyển tiền nào."
     },
     "schemeOption": {
       "exact": "USDC",
@@ -320,24 +320,43 @@
     "simulateFailure": "Giả lập nguồn dữ liệu lỗi",
     "simulateFailureHint": "Nguồn dữ liệu lỗi nên khoản thanh toán không được quyết toán.",
     "step": {
-      "challenge": "Gọi không kèm thanh toán",
-      "sign": "Ký thanh toán",
-      "paid": "Gọi kèm X-PAYMENT",
-      "replay": "Dùng lại khoản thanh toán cũ"
+      "challenge": "Gọi mà chưa trả tiền",
+      "sign": "Ký bằng ví demo",
+      "paid": "Gửi thanh toán thử",
+      "replay": "Gửi lại đúng thanh toán đó"
     },
-    "signInToSign": "Đăng nhập để ký thanh toán",
+    "signInToSign": "Đăng nhập để dùng ví demo",
     "reset": "Làm lại từ đầu",
-    "emptyLog": "Chạy bước 1 để xem gateway trả lời.",
+    "emptyLog": "Chạy bước 1 để xem gateway trả lời gì.",
     "explain": {
-      "signed": "Ví agent đã ký uỷ quyền cho đúng tài nguyên, số tiền và người nhận này.",
-      "ok": "Đã xác minh, trả dữ liệu, rồi quyết toán. Biên nhận nằm trong X-PAYMENT-RESPONSE.",
-      "replayed": "Cùng idempotency key: trả lại kết quả ban đầu và không thu tiền lần nữa.",
+      "signed": "Ví agent demo đã ký uỷ quyền cho đúng API, số tiền và người nhận này. Chưa có tiền nào được chuyển.",
+      "ok": "Đã xác minh, trả dữ liệu, rồi quyết toán trong sandbox. Biên lai nằm ở X-PAYMENT-RESPONSE; mã giao dịch trong đó là giả lập.",
+      "replayed": "Cùng một thanh toán: trả lại kết quả lần đầu và không quyết toán lần hai.",
       "paymentRequired": "Gateway yêu cầu thanh toán và liệt kê các cách trả được chấp nhận. Trường error cho biết lý do.",
-      "conflict": "Uỷ quyền này đã được dùng nên gateway từ chối thu tiền lần hai.",
-      "upstream": "Nguồn dữ liệu lỗi. Không có dữ liệu thì không thu tiền: uỷ quyền vẫn chưa bị dùng.",
+      "conflict": "Uỷ quyền này đã được dùng nên gateway từ chối quyết toán lần hai.",
+      "upstream": "Nguồn dữ liệu lỗi. Không có dữ liệu thì không quyết toán: uỷ quyền vẫn chưa bị dùng.",
       "other": "Gateway từ chối yêu cầu."
     },
-    "receipt": "Biên nhận (X-PAYMENT-RESPONSE)"
+    "receipt": "Biên lai sandbox (X-PAYMENT-RESPONSE)",
+    "sandbox": {
+      "badge": "Sandbox",
+      "title": "Chế độ thử nghiệm: không có tiền thật",
+      "body": "Thanh toán ở đây do một ví agent demo ký và được Signet giả lập quyết toán. Không có gì lên blockchain và không trừ gì từ tài khoản hay ví của bạn.",
+      "points": {
+        "wallet": "Ví demo trả tiền",
+        "chain": "Không chuyển tiền trên blockchain",
+        "free": "Chạy bao nhiêu lần cũng miễn phí"
+      }
+    },
+    "price": "Giá thử",
+    "payer": "Người trả",
+    "demoWallet": "Ví agent demo",
+    "stepHint": {
+      "challenge": "Gateway trả 402 kèm giá và địa chỉ nhận tiền.",
+      "sign": "Ví demo uỷ quyền đúng số tiền đó. Vẫn chưa trả gì.",
+      "paid": "Gateway xác minh, lấy dữ liệu, rồi quyết toán khoản thanh toán thử.",
+      "replay": "Chứng minh một thanh toán không bị tính hai lần."
+    }
   },
   "seller": {
     "title": "Cổng người bán",
@@ -645,15 +664,16 @@
   },
   "tryIt": {
     "button": "Gọi thử",
-    "description": "Gọi thật tới gateway. Một lượt gọi trả tiền tốn {price} từ ví sandbox của bạn.",
-    "challengeHint": "Chưa trả tiền nên gateway trả về các hình thức thanh toán được chấp nhận. Trả tiền để nhận dữ liệu.",
-    "paidHint": "Đã thanh toán. Đây là dữ liệu agent nhận được.",
-    "receipt": "Biên lai (X-PAYMENT-RESPONSE)",
+    "description": "Gọi thử gateway ở chế độ sandbox. Giá niêm yết là {price}; ví demo trả, không trừ gì của bạn.",
+    "challengeHint": "Chưa trả tiền nên gateway trả về mức giá nó chấp nhận. Chạy thanh toán thử để nhận dữ liệu.",
+    "paidHint": "Thanh toán thử đã quyết toán trong sandbox. Đây là dữ liệu agent nhận được.",
+    "receipt": "Biên lai sandbox (X-PAYMENT-RESPONSE)",
     "openPlayground": "Mở trong playground",
     "calling": "Đang gọi…",
-    "pay": "Trả {price} và gọi",
-    "priceChanged": "Giá đã đổi thành {price}. Mở lại hộp thoại để trả theo giá mới.",
-    "signInToPay": "Đăng nhập để trả tiền"
+    "pay": "Chạy thanh toán thử ({price})",
+    "priceChanged": "Giá đã đổi thành {price}. Mở lại hộp thoại này để thử giá mới.",
+    "signInToPay": "Đăng nhập để chạy thanh toán thử",
+    "sandbox": "Sandbox"
   },
   "footer": {
     "label": "Chân trang",
@@ -756,13 +776,13 @@
       "description": "Một đơn hàng trị giá {amount} sẽ được tạo và giao đến {address}. Bạn thanh toán tại trang đơn hàng."
     },
     "paidCall": {
-      "title": "Thanh toán và gọi API này?",
-      "description": "{amount} sẽ được trừ từ ví của bạn cho một lần gọi {name}."
+      "title": "Chạy thanh toán thử?",
+      "description": "Ví demo trả {amount} trong sandbox cho một lượt gọi {name}. Không trừ gì từ tài khoản của bạn."
     },
     "paidRequest": {
-      "title": "Gửi request có thanh toán?",
-      "description": "Khoản thanh toán bạn đã ký cho {name} sẽ được quyết toán nếu gateway trả dữ liệu.",
-      "confirm": "Gửi request"
+      "title": "Gửi thanh toán thử?",
+      "description": "Khoản thanh toán sandbox đã ký cho {name} sẽ được quyết toán nếu gateway trả dữ liệu. Không trừ gì từ tài khoản của bạn.",
+      "confirm": "Gửi thanh toán thử"
     }
   }
 }

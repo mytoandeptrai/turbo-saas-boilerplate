@@ -304,14 +304,14 @@
   },
   "playground": {
     "title": "Agent playground",
-    "description": "Walk through the x402 flow an AI agent follows: discover, get the 402 challenge, sign, pay and receive data.",
-    "setup": "Request",
-    "setupHint": "Every step sends a real request to the gateway.",
+    "description": "See what an AI agent does to buy data: ask, get the 402 price, sign, pay and receive the data. You are only watching: agents do this on their own.",
+    "setup": "Test call",
+    "setupHint": "Pick a data API and run the steps an agent would run.",
     "product": "Data API",
     "scheme": "Pay with",
     "schemeHint": {
-      "exact": "A USDC transfer is settled for this call.",
-      "credit": "Prepaid credits are deducted; no transfer happens."
+      "exact": "A test USDC payment from the demo wallet is settled in the sandbox.",
+      "credit": "Prepaid test credits are deducted instead; no transfer happens."
     },
     "schemeOption": {
       "exact": "USDC",
@@ -320,24 +320,43 @@
     "simulateFailure": "Simulate an upstream failure",
     "simulateFailureHint": "The data source fails, so the payment must not be settled.",
     "step": {
-      "challenge": "Request without payment",
-      "sign": "Sign the payment",
-      "paid": "Request with X-PAYMENT",
-      "replay": "Reuse the same payment"
+      "challenge": "Ask without paying",
+      "sign": "Sign with the demo wallet",
+      "paid": "Send the test payment",
+      "replay": "Send the same payment again"
     },
-    "signInToSign": "Sign in to sign payments",
+    "signInToSign": "Sign in to use the demo wallet",
     "reset": "Start over",
-    "emptyLog": "Run step 1 to see the gateway answer.",
+    "emptyLog": "Run step 1 to see what the gateway answers.",
     "explain": {
-      "signed": "The agent wallet signed an authorization for exactly this resource, amount and recipient.",
-      "ok": "Verified, data delivered, then settled. The receipt is returned in X-PAYMENT-RESPONSE.",
-      "replayed": "Same idempotency key: the original result is returned and nothing is charged again.",
+      "signed": "The demo agent wallet signed an authorization for exactly this API, amount and recipient. No money has moved.",
+      "ok": "Verified, data delivered, then settled in the sandbox. The receipt comes back in X-PAYMENT-RESPONSE; its transaction hash is simulated.",
+      "replayed": "Same payment: the first answer is returned and nothing is settled a second time.",
       "paymentRequired": "The gateway asks for payment and lists what it accepts. The error field says why.",
-      "conflict": "This authorization was already spent, so the gateway refuses to charge it twice.",
-      "upstream": "The data source failed. No data, no charge: the authorization is still unused.",
+      "conflict": "This authorization was already used, so the gateway refuses to settle it twice.",
+      "upstream": "The data source failed. No data, no settlement: the authorization is still unused.",
       "other": "The gateway rejected the request."
     },
-    "receipt": "Receipt (X-PAYMENT-RESPONSE)"
+    "receipt": "Sandbox receipt (X-PAYMENT-RESPONSE)",
+    "sandbox": {
+      "badge": "Sandbox",
+      "title": "Test mode: no real money moves",
+      "body": "Payments here are signed by a demo agent wallet and settled by a simulated Signet. Nothing reaches a blockchain and nothing is taken from your account or wallet.",
+      "points": {
+        "wallet": "Demo wallet pays",
+        "chain": "No blockchain transfer",
+        "free": "Free to run as often as you like"
+      }
+    },
+    "price": "Test price",
+    "payer": "Paid by",
+    "demoWallet": "Demo agent wallet",
+    "stepHint": {
+      "challenge": "The gateway answers 402 with the price and where to pay.",
+      "sign": "The demo wallet authorizes exactly that price. Still nothing is paid.",
+      "paid": "The gateway verifies, fetches the data, then settles the test payment.",
+      "replay": "Proves a payment cannot be charged twice."
+    }
   },
   "seller": {
     "title": "Seller portal",
@@ -645,15 +664,16 @@
   },
   "tryIt": {
     "button": "Try it",
-    "description": "Live call to the gateway. A paid call costs {price} from your sandbox wallet.",
-    "challengeHint": "Unpaid, so the gateway answers with what it accepts. Pay to get the data.",
-    "paidHint": "Payment settled. This is the data the agent receives.",
-    "receipt": "Receipt (X-PAYMENT-RESPONSE)",
+    "description": "Test call to the gateway in sandbox mode. The listed price is {price}; a demo wallet pays it, nothing is taken from you.",
+    "challengeHint": "Unpaid, so the gateway answers with the price it accepts. Run a test payment to get the data.",
+    "paidHint": "Test payment settled in the sandbox. This is the data an agent receives.",
+    "receipt": "Sandbox receipt (X-PAYMENT-RESPONSE)",
     "openPlayground": "Open in playground",
     "calling": "Calling…",
-    "pay": "Pay {price} and call",
-    "priceChanged": "The price changed to {price}. Reopen this dialog to pay the new price.",
-    "signInToPay": "Sign in to pay"
+    "pay": "Run test payment ({price})",
+    "priceChanged": "The price changed to {price}. Reopen this dialog to test the new price.",
+    "signInToPay": "Sign in to run a test payment",
+    "sandbox": "Sandbox"
   },
   "footer": {
     "label": "Footer",
@@ -756,13 +776,13 @@
       "description": "An order for {amount} is created and ships to {address}. You pay for it from your orders."
     },
     "paidCall": {
-      "title": "Pay and call this API?",
-      "description": "{amount} is charged to your wallet for one call to {name}."
+      "title": "Run a test payment?",
+      "description": "A demo wallet pays {amount} in the sandbox for one call to {name}. Nothing is taken from your account."
     },
     "paidRequest": {
-      "title": "Send the paid request?",
-      "description": "The payment you signed for {name} is settled if the gateway delivers the data.",
-      "confirm": "Send request"
+      "title": "Send the test payment?",
+      "description": "The sandbox payment signed for {name} is settled if the gateway delivers the data. Nothing is taken from your account.",
+      "confirm": "Send test payment"
     }
   }
 }

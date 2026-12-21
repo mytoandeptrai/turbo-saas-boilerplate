@@ -11,7 +11,7 @@ import {
   DialogTrigger,
 } from '@workspace/ui/components/dialog'
 import { cn } from '@workspace/ui/lib/utils'
-import { PlayIcon } from 'lucide-react'
+import { FlaskConicalIcon, PlayIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
@@ -134,7 +134,13 @@ export function TryIt({
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{product.name}</DialogTitle>
+          <DialogTitle className="flex flex-wrap items-center gap-2">
+            {product.name}
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+              <FlaskConicalIcon className="size-3" />
+              {t('sandbox')}
+            </span>
+          </DialogTitle>
           <DialogDescription>
             {t('description', { price: formatUsdc(product.price) })}
           </DialogDescription>
