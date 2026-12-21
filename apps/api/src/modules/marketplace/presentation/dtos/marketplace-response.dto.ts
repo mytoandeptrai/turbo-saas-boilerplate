@@ -64,6 +64,62 @@ export class ProductListDto extends OffsetListResponseDto<ProductDto> {
   declare data: ProductDto[]
 }
 
+export class ProductStatsDto {
+  @ApiProperty({ description: 'Settled payments in the last 30 days' }) calls30d: number
+  @ApiProperty(AMOUNT) volume30d: string
+  @ApiProperty({ description: 'Distinct paying wallets in the last 30 days' }) buyers30d: number
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'Share of attempts that settled (0-1); null without any attempt',
+  })
+  successRate: number | null
+  @ApiProperty({ type: Date, nullable: true }) lastCallAt: Date | null
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    description: 'Settled payments per day, oldest first',
+  })
+  daily: number[]
+}
+
+/** Public catalog entry: the product plus its observed activity */
+export class CatalogProductDto extends ProductDto {
+  @ApiProperty({ type: () => ProductStatsDto }) stats: ProductStatsDto
+}
+
+export class CatalogProductListDto extends OffsetListResponseDto<CatalogProductDto> {
+  @ApiProperty({ type: () => CatalogProductDto, isArray: true })
+  declare data: CatalogProductDto[]
+}
+
+export class MarketStatsDto {
+  @ApiProperty({ description: 'Settled payments in the last 30 days' }) transactions30d: number
+  @ApiProperty(AMOUNT) volume30d: string
+  @ApiProperty() buyers30d: number
+  @ApiProperty({ description: 'Active merchants' }) sellers: number
+  @ApiProperty({ description: 'Active data APIs' }) apis: number
+  @ApiProperty({ description: 'Active products of any type' }) products: number
+}
+
+export class ActivityDto {
+  @ApiProperty() id: string
+  @ApiProperty({ enum: ['api_call', 'credit_call'] }) kind: string
+  @ApiProperty() productSlug: string
+  @ApiProperty() productName: string
+  @ApiProperty() payer: string
+  @ApiProperty(AMOUNT) amount: string
+  @ApiProperty() creditsUsed: number
+  @ApiProperty() cacheHit: boolean
+  @ApiProperty({ type: String, nullable: true }) txHash: string | null
+  @ApiProperty() createdAt: Date
+}
+
+export class ActivityListDto extends ListResponseDto<ActivityDto> {
+  @ApiProperty({ type: () => ActivityDto, isArray: true })
+  declare data: ActivityDto[]
+}
+
 export class ApiSourceDto {
   @ApiProperty() upstreamUrl: string
   @ApiProperty({ type: String, nullable: true }) providerName: string | null

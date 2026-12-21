@@ -2,8 +2,9 @@
 
 import { Badge } from '@workspace/ui/components/badge'
 import { Button, buttonVariants } from '@workspace/ui/components/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@workspace/ui/components/card'
+import { Card, CardContent } from '@workspace/ui/components/card'
 import { Input } from '@workspace/ui/components/input'
+import { ShieldCheckIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -11,8 +12,10 @@ import { useParams, useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
-import { JsonBlock, Mono, QueryState, SourceBadge } from '@/components/ui-kit'
-import { API_URL, api, errorMessage, invalidate } from '@/lib/api'
+import { Mono, QueryState, SourceBadge } from '@/components/ui-kit'
+import { ApiDocs, ApiStats } from '@/features/catalog/api-docs'
+import { TryIt } from '@/features/catalog/try-it'
+import { api, errorMessage, invalidate } from '@/lib/api'
 import { addToCart } from '@/lib/cart'
 import { formatUsdc } from '@/lib/format'
 import { useSession } from '@/lib/session'
@@ -28,7 +31,7 @@ function Row({ label, children }: Readonly<{ label: string; children: React.Reac
   )
 }
 
-function Purchase({ product }: Readonly<{ product: Schemas['ProductDto'] }>) {
+function Purchase({ product }: Readonly<{ product: Schemas['CatalogProductDto'] }>) {
   const t = useTranslations('product')
   const router = useRouter()
   const session = useSession()
@@ -37,9 +40,15 @@ function Purchase({ product }: Readonly<{ product: Schemas['ProductDto'] }>) {
 
   if (product.productType === 'api') {
     return (
-      <Link href={`/playground?product=${product.slug}`} className={buttonVariants({ size: 'lg' })}>
-        {t('tryInPlayground')}
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <Link
+          href={`/playground?product=${product.slug}`}
+          className={buttonVariants({ size: 'lg' })}
+        >
+          {t('tryInPlayground')}
+        </Link>
+        <TryIt product={product} size="lg" />
+      </div>
     )
   }
 
@@ -145,46 +154,22 @@ export default function ProductPage() {
                 <Badge variant="secondary">{tc(`type.${product.productType}`)}</Badge>
                 <SourceBadge source={product.source} />
                 <Badge variant="outline">{product.category}</Badge>
+                {product.productType === 'api' && product.stats.calls30d > 0 ? (
+                  <Badge variant="outline" className="gap-1 border-signal/40 text-signal">
+                    <ShieldCheckIcon aria-hidden />
+                    {tc('verified')}
+                  </Badge>
+                ) : null}
               </div>
               <h1 className="text-3xl font-semibold tracking-tight">{product.name}</h1>
               <p className="text-muted-foreground">{product.description}</p>
             </div>
 
             {product.productType === 'api' && product.endpoint ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle>{t('howToCall')}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4 text-sm">
-                  <p className="text-muted-foreground">{t('howToCallHint')}</p>
-                  <JsonBlock value={`GET ${API_URL}${product.endpoint}`} />
-                  <div className="space-y-1.5">
-                    <p className="font-medium">{t('challenge')}</p>
-                    <JsonBlock
-                      value={{
-                        x402Version: 1,
-                        error: 'X-PAYMENT header is required',
-                        accepts: [
-                          {
-                            scheme: 'exact',
-                            network: product.network,
-                            maxAmountRequired: product.price,
-                            asset: product.currency,
-                            payTo: product.payTo,
-                            resource: product.endpoint,
-                          },
-                        ],
-                      }}
-                    />
-                  </div>
-                  {product.sample ? (
-                    <div className="space-y-1.5">
-                      <p className="font-medium">{t('sampleResponse')}</p>
-                      <JsonBlock value={product.sample} />
-                    </div>
-                  ) : null}
-                </CardContent>
-              </Card>
+              <>
+                <ApiStats product={product} />
+                <ApiDocs product={product} />
+              </>
             ) : null}
           </div>
 
@@ -224,6 +209,15 @@ export default function ProductPage() {
                   <Mono value={product.slug} full />
                 </Row>
                 <Row label={t('network')}>{product.network}</Row>
+                {product.productType === 'api' ? (
+                  <>
+                    <Row label={t('protocol')}>
+                      x402 · exact{product.credits ? ' · credit' : ''}
+                    </Row>
+                    <Row label={t('facilitator')}>Signet (sandbox)</Row>
+                    <Row label={t('upstream')}>{t('upstreamPrivate')}</Row>
+                  </>
+                ) : null}
                 <Row label={t('payTo')}>
                   <Mono value={product.payTo} />
                 </Row>

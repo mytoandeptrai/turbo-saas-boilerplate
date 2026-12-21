@@ -3,15 +3,18 @@ import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
 
 import { CatalogService } from '@/modules/marketplace/application/services/catalog.service'
 import {
+  ActivityQueryDto,
   BusinessQueryDto,
   CatalogQueryDto,
 } from '@/modules/marketplace/presentation/dtos/marketplace-request.dto'
 import {
+  ActivityListDto,
   BusinessDto,
   BusinessListDto,
+  CatalogProductDto,
+  CatalogProductListDto,
   CategoryListDto,
-  ProductDto,
-  ProductListDto,
+  MarketStatsDto,
 } from '@/modules/marketplace/presentation/dtos/marketplace-response.dto'
 import { RevalidateInterceptor } from '@/modules/marketplace/presentation/revalidate.interceptor'
 import { Public } from '@/shared-kernel/infrastructure/decorators/public.decorator'
@@ -27,17 +30,33 @@ export class CatalogController {
   @Get('products')
   @UseEnvelope()
   @ApiOperation({ summary: 'Discover products (public)' })
-  @ApiResponse({ status: 200, type: ProductListDto })
-  listProducts(@Query() query: CatalogQueryDto): Promise<ProductListDto> {
+  @ApiResponse({ status: 200, type: CatalogProductListDto })
+  listProducts(@Query() query: CatalogQueryDto): Promise<CatalogProductListDto> {
     return this.catalog.listProducts(query)
   }
 
   @Get('products/:slug')
   @ApiOperation({ summary: 'Get a product by its public id' })
-  @ApiResponse({ status: 200, type: ProductDto })
+  @ApiResponse({ status: 200, type: CatalogProductDto })
   @ApiResponse({ status: 404, description: 'Product not found' })
-  getProduct(@Param('slug') slug: string): Promise<ProductDto> {
+  getProduct(@Param('slug') slug: string): Promise<CatalogProductDto> {
     return this.catalog.getProduct(slug)
+  }
+
+  @Get('stats')
+  @ApiOperation({ summary: 'Marketplace activity over the last 30 days' })
+  @ApiResponse({ status: 200, type: MarketStatsDto })
+  getStats(): Promise<MarketStatsDto> {
+    return this.catalog.getStats()
+  }
+
+  @Get('activity')
+  @UseEnvelope()
+  @ApiOperation({ summary: 'Latest settled data calls (public)' })
+  @ApiResponse({ status: 200, type: ActivityListDto })
+  @ApiResponse({ status: 404, description: 'Product not found' })
+  async listActivity(@Query() query: ActivityQueryDto): Promise<ActivityListDto> {
+    return { object: 'list', data: await this.catalog.listActivity(query) }
   }
 
   @Get('categories')

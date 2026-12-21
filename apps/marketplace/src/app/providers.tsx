@@ -26,7 +26,7 @@ export function Providers({ children }: Readonly<{ children: ReactNode }>) {
   useClearCacheOnAccountChange()
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
         {children}
         <Toaster />
       </ThemeProvider>

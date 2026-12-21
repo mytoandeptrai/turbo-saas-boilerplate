@@ -2,7 +2,7 @@
 
 import { Button } from '@workspace/ui/components/button'
 import { Input } from '@workspace/ui/components/input'
-import { SearchIcon } from 'lucide-react'
+import { LayoutGridIcon, SearchIcon, TableIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
@@ -10,10 +10,16 @@ import { Suspense, useEffect, useState } from 'react'
 import { NativeSelect, PageHeader, Pager, QueryState } from '@/components/ui-kit'
 import { CatalogHero } from '@/features/catalog/hero'
 import { ProductGrid } from '@/features/catalog/product-card'
+import { CatalogTable } from '@/features/catalog/product-table'
 import { api } from '@/lib/api'
 
 const TYPES = ['ecommerce', 'api', 'prepaid_package'] as const
 const SOURCES = ['A', 'B', 'C'] as const
+const SORTS = ['newest', 'popular', 'price_asc', 'price_desc'] as const
+const VIEWS = [
+  { key: 'grid', icon: LayoutGridIcon },
+  { key: 'table', icon: TableIcon },
+] as const
 type ProductType = (typeof TYPES)[number]
 type Source = (typeof SOURCES)[number]
 
@@ -29,6 +35,8 @@ function Catalog() {
   const q = params.get('q') ?? ''
   const productType = oneOf<ProductType>(TYPES, params.get('type'))
   const source = oneOf<Source>(SOURCES, params.get('source'))
+  const sort = oneOf(SORTS, params.get('sort')) ?? 'newest'
+  const view = params.get('view') === 'table' ? 'table' : 'grid'
   const category = params.get('category') ?? ''
   const page = Math.max(1, Number(params.get('page')) || 1)
   const [search, setSearch] = useState(q)
@@ -38,7 +46,7 @@ function Catalog() {
     const next = new URLSearchParams(params)
     next.delete('page')
     for (const [key, value] of Object.entries(changes)) {
-      if (value) next.set(key, value)
+      if (value && !(key === 'page' && value === '1')) next.set(key, value)
       else next.delete(key)
     }
     router.replace(`${pathname}?${next.toString()}`, { scroll: false })
@@ -60,6 +68,7 @@ function Catalog() {
         productType,
         source: productType === 'api' || !productType ? source : undefined,
         category: category || undefined,
+        sort,
       },
     },
   })
@@ -106,19 +115,49 @@ function Catalog() {
             </option>
           ))}
         </NativeSelect>
+        <NativeSelect
+          aria-label={t('sort')}
+          value={sort}
+          onChange={(event) =>
+            update({ sort: event.target.value === 'newest' ? undefined : event.target.value })
+          }
+        >
+          {SORTS.map((item) => (
+            <option key={item} value={item}>
+              {t(`sortOption.${item}`)}
+            </option>
+          ))}
+        </NativeSelect>
       </div>
-      <div role="group" aria-label={t('productType')} className="flex flex-wrap gap-2">
-        {([undefined, ...TYPES] as const).map((type) => (
-          <Button
-            key={type ?? 'all'}
-            size="sm"
-            variant={productType === type ? 'default' : 'outline'}
-            aria-pressed={productType === type}
-            onClick={() => update({ type, source: type && type !== 'api' ? undefined : source })}
-          >
-            {type ? t(`type.${type}`) : t('allTypes')}
-          </Button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div role="group" aria-label={t('productType')} className="flex flex-wrap gap-2">
+          {([undefined, ...TYPES] as const).map((type) => (
+            <Button
+              key={type ?? 'all'}
+              size="sm"
+              variant={productType === type ? 'default' : 'outline'}
+              aria-pressed={productType === type}
+              onClick={() => update({ type, source: type && type !== 'api' ? undefined : source })}
+            >
+              {type ? t(`type.${type}`) : t('allTypes')}
+            </Button>
+          ))}
+        </div>
+        <div role="group" aria-label={t('view')} className="flex gap-1">
+          {VIEWS.map(({ key, icon: Icon }) => (
+            <Button
+              key={key}
+              size="icon-sm"
+              variant={view === key ? 'secondary' : 'ghost'}
+              aria-pressed={view === key}
+              aria-label={t(`viewOption.${key}`)}
+              title={t(`viewOption.${key}`)}
+              onClick={() => update({ view: key === 'grid' ? undefined : key, page: String(page) })}
+            >
+              <Icon />
+            </Button>
+          ))}
+        </div>
       </div>
       <QueryState
         query={products}
@@ -127,7 +166,11 @@ function Catalog() {
       >
         {products.data ? (
           <div className="space-y-4">
-            <ProductGrid products={products.data.data} />
+            {view === 'table' ? (
+              <CatalogTable products={products.data.data} />
+            ) : (
+              <ProductGrid products={products.data.data} />
+            )}
             <Pager
               page={products.data.page}
               hasMore={products.data.hasMore}

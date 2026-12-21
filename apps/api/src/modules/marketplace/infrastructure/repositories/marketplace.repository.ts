@@ -22,6 +22,8 @@ import type {
   OutstandingShare,
   Page,
   PayoutWithProvider,
+  MarketActivity,
+  ProductActivity,
   ProductFilter,
   ProductPatch,
   ProductWithRelations,
@@ -41,6 +43,8 @@ const PRODUCT_INCLUDE = {
   business: true,
   apiSource: { include: { provider: true, dataset: true } },
 } as const
+
+const POPULARITY_WINDOW_MS = 30 * 24 * 60 * 60 * 1000
 
 const TRANSACTION_INCLUDE = { business: true, product: true, costEntries: true } as const
 
@@ -136,17 +140,57 @@ export class MarketplaceRepositoryImpl implements MarketplaceRepository {
           }
         : {}),
     }
+    const skip = (filter.page - 1) * filter.pageSize
+    if (filter.sort === 'popular') return this.#listByPopularity(where, skip, filter.pageSize)
+
+    const orderBy: Prisma.MpProductOrderByWithRelationInput[] =
+      filter.sort === 'price_asc' || filter.sort === 'price_desc'
+        ? [{ price: filter.sort === 'price_asc' ? 'asc' : 'desc' }, { slug: 'asc' }]
+        : [{ createdAt: 'desc' }, { slug: 'asc' }]
     const [items, total] = await Promise.all([
       this.prisma.mpProduct.findMany({
         where,
         include: PRODUCT_INCLUDE,
-        orderBy: [{ createdAt: 'desc' }, { slug: 'asc' }],
-        skip: (filter.page - 1) * filter.pageSize,
+        orderBy,
+        skip,
         take: filter.pageSize,
       }),
       this.prisma.mpProduct.count({ where }),
     ])
     return { items, total }
+  }
+
+  /** Orders the matching products by settled payments in the last 30 days, busiest first */
+  async #listByPopularity(
+    where: Prisma.MpProductWhereInput,
+    skip: number,
+    take: number,
+  ): Promise<Page<ProductWithRelations>> {
+    const matches = await this.prisma.mpProduct.findMany({
+      where,
+      select: { id: true, slug: true },
+      orderBy: { slug: 'asc' },
+    })
+    const counts = await this.prisma.mpTransaction.groupBy({
+      by: ['productId'],
+      where: {
+        status: 'settled',
+        productId: { in: matches.map((match) => match.id) },
+        createdAt: { gte: new Date(Date.now() - POPULARITY_WINDOW_MS) },
+      },
+      _count: { _all: true },
+    })
+    const callsOf = new Map(counts.map((row) => [row.productId, row._count._all]))
+    const ids = matches
+      .toSorted((a, b) => (callsOf.get(b.id) ?? 0) - (callsOf.get(a.id) ?? 0))
+      .slice(skip, skip + take)
+      .map((match) => match.id)
+    const rows = await this.prisma.mpProduct.findMany({
+      where: { id: { in: ids } },
+      include: PRODUCT_INCLUDE,
+    })
+    const byId = new Map(rows.map((row) => [row.id, row]))
+    return { items: ids.flatMap((id) => byId.get(id) ?? []), total: matches.length }
   }
 
   async listCategories(): Promise<{ category: string; count: number }[]> {
@@ -383,6 +427,93 @@ export class MarketplaceRepositoryImpl implements MarketplaceRepository {
       _count: { _all: true },
     })
     return Object.fromEntries(rows.map((row) => [row.status, row._count._all]))
+  }
+
+  async productActivity(productIds: string[], from: Date): Promise<ProductActivity[]> {
+    if (productIds.length === 0) return []
+    const rows = await this.prisma.$queryRaw<
+      {
+        product_id: string
+        calls: bigint
+        volume: bigint | null
+        buyers: bigint
+        attempts: bigint
+        last_call_at: Date | null
+      }[]
+    >`
+      SELECT product_id,
+             COUNT(*) FILTER (WHERE status = 'settled') AS calls,
+             SUM(amount) FILTER (WHERE status = 'settled')::bigint AS volume,
+             COUNT(DISTINCT payer) FILTER (WHERE status = 'settled') AS buyers,
+             COUNT(*) AS attempts,
+             MAX(created_at) FILTER (WHERE status = 'settled') AS last_call_at
+      FROM mp_transactions
+      WHERE product_id = ANY(${productIds}::uuid[]) AND created_at >= ${from}
+      GROUP BY product_id`
+    return rows.map((row) => ({
+      productId: row.product_id,
+      calls: Number(row.calls),
+      volume: row.volume ?? 0n,
+      buyers: Number(row.buyers),
+      attempts: Number(row.attempts),
+      lastCallAt: row.last_call_at,
+    }))
+  }
+
+  async productDailyCalls(
+    productIds: string[],
+    from: Date,
+  ): Promise<{ productId: string; day: string; calls: number }[]> {
+    if (productIds.length === 0) return []
+    const rows = await this.prisma.$queryRaw<{ product_id: string; day: string; calls: bigint }[]>`
+      SELECT product_id,
+             to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day,
+             COUNT(*) AS calls
+      FROM mp_transactions
+      WHERE product_id = ANY(${productIds}::uuid[])
+        AND status = 'settled'
+        AND created_at >= ${from}
+      GROUP BY product_id, day`
+    return rows.map((row) => ({
+      productId: row.product_id,
+      day: row.day,
+      calls: Number(row.calls),
+    }))
+  }
+
+  async marketActivity(from: Date): Promise<MarketActivity> {
+    const where = { status: 'settled', createdAt: { gte: from } }
+    const [totals, buyers] = await Promise.all([
+      this.prisma.mpTransaction.aggregate({
+        where,
+        _count: { _all: true },
+        _sum: { amount: true },
+      }),
+      this.prisma.mpTransaction.findMany({ where, distinct: ['payer'], select: { payer: true } }),
+    ])
+    return {
+      transactions: totals._count._all,
+      volume: totals._sum.amount ?? 0n,
+      buyers: buyers.length,
+    }
+  }
+
+  listRecentCalls(filter: {
+    productId?: string
+    limit: number
+  }): Promise<TransactionWithRelations[]> {
+    return this.prisma.mpTransaction.findMany({
+      where: {
+        status: 'settled',
+        kind: { in: ['api_call', 'credit_call'] },
+        productId: filter.productId,
+        // Calls of hidden or suspended listings stay out of public feeds
+        product: { status: 'active', business: { status: 'active' } },
+      },
+      include: TRANSACTION_INCLUDE,
+      orderBy: { createdAt: 'desc' },
+      take: filter.limit,
+    })
   }
 
   createOrders(orders: NewOrder[]): Promise<MpOrder[]> {

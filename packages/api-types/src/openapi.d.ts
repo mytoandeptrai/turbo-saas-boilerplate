@@ -699,6 +699,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/marketplace/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Marketplace activity over the last 30 days */
+        get: operations["CatalogController_getStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Latest settled data calls (public) */
+        get: operations["CatalogController_listActivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/marketplace/categories": {
         parameters: {
             query?: never;
@@ -2048,7 +2082,24 @@ export interface components {
             signetBusinessId: string;
             isCompany: boolean;
         };
-        ProductDto: {
+        ProductStatsDto: {
+            /** @description Settled payments in the last 30 days */
+            calls30d: number;
+            /**
+             * @description USDC amount in base units (6 decimals)
+             * @example 50000
+             */
+            volume30d: string;
+            /** @description Distinct paying wallets in the last 30 days */
+            buyers30d: number;
+            /** @description Share of attempts that settled (0-1); null without any attempt */
+            successRate: number | null;
+            /** Format: date-time */
+            lastCallAt: string | null;
+            /** @description Settled payments per day, oldest first */
+            daily: number[];
+        };
+        CatalogProductDto: {
             id: string;
             slug: string;
             /** @enum {string} */
@@ -2078,8 +2129,9 @@ export interface components {
             business: components["schemas"]["ProductBusinessDto"];
             /** Format: date-time */
             createdAt: string;
+            stats: components["schemas"]["ProductStatsDto"];
         };
-        ProductListDto: {
+        CatalogProductListDto: {
             /**
              * @description Object type identifier
              * @example list
@@ -2087,7 +2139,7 @@ export interface components {
              */
             object: "list";
             /** @description Actual data array */
-            data: components["schemas"]["ProductDto"][];
+            data: components["schemas"]["CatalogProductDto"][];
             /**
              * @description Current page number (1-based)
              * @example 1
@@ -2108,6 +2160,50 @@ export interface components {
              * @example true
              */
             hasMore: boolean;
+        };
+        MarketStatsDto: {
+            /** @description Settled payments in the last 30 days */
+            transactions30d: number;
+            /**
+             * @description USDC amount in base units (6 decimals)
+             * @example 50000
+             */
+            volume30d: string;
+            buyers30d: number;
+            /** @description Active merchants */
+            sellers: number;
+            /** @description Active data APIs */
+            apis: number;
+            /** @description Active products of any type */
+            products: number;
+        };
+        ActivityDto: {
+            id: string;
+            /** @enum {string} */
+            kind: "api_call" | "credit_call";
+            productSlug: string;
+            productName: string;
+            payer: string;
+            /**
+             * @description USDC amount in base units (6 decimals)
+             * @example 50000
+             */
+            amount: string;
+            creditsUsed: number;
+            cacheHit: boolean;
+            txHash: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ActivityListDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["ActivityDto"][];
         };
         CategoryDto: {
             category: string;
@@ -4825,6 +4921,7 @@ export interface operations {
                 source?: "A" | "B" | "C";
                 /** @description Business slug */
                 business?: string;
+                sort?: "newest" | "popular" | "price_asc" | "price_desc";
             };
             header?: never;
             path?: never;
@@ -4837,7 +4934,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProductListDto"];
+                    "application/json": components["schemas"]["CatalogProductListDto"];
                 };
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
@@ -4867,7 +4964,74 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProductDto"];
+                    "application/json": components["schemas"]["CatalogProductDto"];
+                };
+            };
+            /** @description Product not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    CatalogController_getStats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketStatsDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    CatalogController_listActivity: {
+        parameters: {
+            query?: {
+                /** @description Product id (slug) to narrow the feed to */
+                product?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityListDto"];
                 };
             };
             /** @description Product not found */

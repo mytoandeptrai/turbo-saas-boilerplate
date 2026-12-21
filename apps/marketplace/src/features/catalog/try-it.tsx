@@ -1,0 +1,180 @@
+'use client'
+
+import { Button, buttonVariants } from '@workspace/ui/components/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@workspace/ui/components/dialog'
+import { cn } from '@workspace/ui/lib/utils'
+import { PlayIcon } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import Link from 'next/link'
+import { useState } from 'react'
+
+import { JsonBlock } from '@/components/ui-kit'
+import { API_URL, errorMessage, fetchClient, invalidate } from '@/lib/api'
+import { formatUsdc } from '@/lib/format'
+import { useSession } from '@/lib/session'
+
+import type { Schemas } from '@/lib/api'
+
+interface Result {
+  status: number
+  body: unknown
+  receipt?: unknown
+}
+
+function decodeReceipt(header: string | null): unknown {
+  if (!header) return undefined
+  try {
+    return JSON.parse(atob(header)) as unknown
+  } catch {
+    return undefined
+  }
+}
+
+async function call(endpoint: string, headers: Record<string, string> = {}): Promise<Result> {
+  const response = await fetch(`${API_URL}${endpoint}`, { headers })
+  return {
+    status: response.status,
+    body: (await response.json().catch(() => null)) as unknown,
+    receipt: decodeReceipt(response.headers.get('x-payment-response')),
+  }
+}
+
+function statusTone(status: number) {
+  if (status < 300) return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+  if (status === 402) return 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
+  return 'bg-destructive/15 text-destructive'
+}
+
+/** Calls a data API from wherever it is listed: the 402 challenge first, then a paid call */
+export function TryIt({
+  product,
+  size = 'sm',
+  className,
+}: Readonly<{
+  product: Schemas['CatalogProductDto']
+  size?: 'sm' | 'lg'
+  className?: string
+}>) {
+  const t = useTranslations('tryIt')
+  const session = useSession()
+  const [result, setResult] = useState<Result | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
+  const endpoint = product.endpoint ?? ''
+
+  const run = async (action: () => Promise<Result>) => {
+    setBusy(true)
+    setFailure(null)
+    try {
+      setResult(await action())
+    } catch (error) {
+      setFailure(errorMessage(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const pay = () =>
+    run(async () => {
+      const { data } = await fetchClient.POST('/api/marketplace/agent/sign', {
+        body: { slug: product.slug, scheme: 'exact' },
+      })
+      if (!data) throw new Error('Signing failed')
+      const paid = await call(endpoint, {
+        'X-PAYMENT': data.header,
+        'Idempotency-Key': crypto.randomUUID(),
+      })
+      void invalidate('/api/marketplace')
+      return paid
+    })
+
+  return (
+    <Dialog
+      onOpenChange={(open) => {
+        if (open) void run(() => call(endpoint))
+        else setResult(null)
+      }}
+    >
+      <DialogTrigger
+        render={<Button size={size} variant="outline" className={cn('relative z-10', className)} />}
+      >
+        <PlayIcon />
+        {t('button')}
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{product.name}</DialogTitle>
+          <DialogDescription>
+            {t('description', { price: formatUsdc(product.price) })}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="min-w-0 space-y-3">
+          <div className="flex items-center gap-2 rounded-md border px-3 py-2 font-mono text-xs">
+            <span className="font-semibold text-signal">GET</span>
+            <span className="truncate">{endpoint}</span>
+            {result ? (
+              <span
+                className={cn(
+                  'ml-auto shrink-0 rounded px-1.5 py-0.5 font-semibold',
+                  statusTone(result.status),
+                )}
+              >
+                {result.status}
+              </span>
+            ) : null}
+          </div>
+          {failure ? (
+            <p role="alert" className="text-sm text-destructive">
+              {failure}
+            </p>
+          ) : null}
+          {result ? (
+            <>
+              <p className="text-sm text-muted-foreground">
+                {result.status === 402 ? t('challengeHint') : null}
+                {result.status === 200 ? t('paidHint') : null}
+              </p>
+              <JsonBlock value={result.body} className="max-h-64" />
+              {result.receipt ? (
+                <div className="space-y-1.5">
+                  <p className="text-sm font-medium">{t('receipt')}</p>
+                  <JsonBlock value={result.receipt} className="max-h-40" />
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <div className="h-40 animate-pulse rounded-md bg-muted" />
+          )}
+        </div>
+        <DialogFooter>
+          <Link
+            href={`/playground?product=${product.slug}`}
+            className={buttonVariants({ variant: 'ghost' })}
+          >
+            {t('openPlayground')}
+          </Link>
+          {session ? (
+            <Button disabled={busy || !result} onClick={() => void pay()}>
+              {busy ? t('calling') : t('pay', { price: formatUsdc(product.price) })}
+            </Button>
+          ) : (
+            <Link
+              href={`/login?next=${encodeURIComponent(`/products/${product.slug}`)}`}
+              className={buttonVariants()}
+            >
+              {t('signInToPay')}
+            </Link>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}

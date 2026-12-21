@@ -48,7 +48,7 @@ function decodeReceipt(header: string | null): unknown {
 }
 
 async function callGateway(
-  product: Schemas['ProductDto'],
+  product: Schemas['CatalogProductDto'],
   options: { payment?: string; idempotencyKey?: string; simulateFailure: boolean },
 ): Promise<Omit<Exchange, 'id' | 'step'>> {
   const path = `${product.endpoint ?? ''}${options.simulateFailure ? '?simulate=upstream_error' : ''}`
@@ -126,7 +126,7 @@ function Playground() {
     }
   }
 
-  const sign = async (target: Schemas['ProductDto']) => {
+  const sign = async (target: Schemas['CatalogProductDto']) => {
     const { data } = await fetchClient.POST('/api/marketplace/agent/sign', {
       body: { slug: target.slug, scheme },
     })

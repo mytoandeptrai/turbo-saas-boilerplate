@@ -2,11 +2,15 @@
 
 import { buttonVariants } from '@workspace/ui/components/button'
 import { cn } from '@workspace/ui/lib/utils'
-import { ReceiptTextIcon, SearchIcon, WalletIcon } from 'lucide-react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { ArrowRightIcon, ReceiptTextIcon, SearchIcon, WalletIcon } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import Link from 'next/link'
+import { useSyncExternalStore } from 'react'
 
-import { ProductGrid } from '@/features/catalog/product-card'
+import { AgentTerminal } from '@/features/catalog/agent-terminal'
+import { CopyBox } from '@/features/catalog/copy-box'
+import { MarketStats } from '@/features/catalog/market-stats'
+import { CatalogTable } from '@/features/catalog/product-table'
 import { api } from '@/lib/api'
 
 const STEPS = [
@@ -15,70 +19,68 @@ const STEPS = [
   { key: 'Receive', icon: ReceiptTextIcon },
 ] as const
 
-/** Landing section of the catalog: what the marketplace is, live counts and featured data APIs */
+const noop = () => () => {}
+
+/** Site origin once mounted; empty during server rendering */
+function useOrigin() {
+  return useSyncExternalStore(
+    noop,
+    () => globalThis.location.origin,
+    () => '',
+  )
+}
+
+/** Landing section of the catalog: the pitch, a replayed agent run, live figures and the busiest APIs */
 export function CatalogHero() {
   const t = useTranslations('catalog')
-  const format = useFormatter()
-  const products = api.useQuery('get', '/api/marketplace/products', {
-    params: { query: { pageSize: 1 } },
+  const origin = useOrigin()
+  const top = api.useQuery('get', '/api/marketplace/products', {
+    params: { query: { productType: 'api', sort: 'popular', pageSize: 5 } },
   })
-  const apis = api.useQuery('get', '/api/marketplace/products', {
-    params: { query: { productType: 'api', pageSize: 4 } },
-  })
-  const merchants = api.useQuery('get', '/api/marketplace/businesses')
-  const stats = [
-    { label: t('statProducts'), value: products.data?.total },
-    { label: t('statApis'), value: apis.data?.total },
-    { label: t('statMerchants'), value: merchants.data?.data.length },
-  ]
 
   return (
     <section className="space-y-6">
-      <div className="grid gap-8 rounded-xl border bg-muted/40 p-6 sm:p-10 lg:grid-cols-[1fr_22rem]">
-        <div className="space-y-5">
-          <h1 className="max-w-xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-            {t('heroTitle')}
-          </h1>
-          <p className="max-w-xl text-muted-foreground">{t('heroSubtitle')}</p>
-          <div className="flex flex-wrap gap-2">
-            <Link href="/playground" className={buttonVariants({ size: 'lg' })}>
-              {t('heroCta')}
-            </Link>
-            <Link href="/?type=api" className={buttonVariants({ size: 'lg', variant: 'outline' })}>
-              {t('heroCtaSecondary')}
-            </Link>
+      <div className="relative overflow-hidden rounded-xl border bg-card">
+        <div className="pointer-events-none absolute inset-0 bg-grid" aria-hidden />
+        <div className="relative grid gap-8 p-6 sm:p-10 lg:grid-cols-[1fr_26rem]">
+          <div className="space-y-5">
+            <p className="inline-flex items-center gap-2 rounded-full border bg-background/70 px-3 py-1 font-mono text-xs text-muted-foreground">
+              <span className="size-1.5 animate-pulse-dot rounded-full bg-signal" aria-hidden />
+              {t('heroEyebrow')}
+            </p>
+            <h1 className="max-w-xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+              {t('heroTitle')}
+            </h1>
+            <p className="max-w-xl text-muted-foreground">{t('heroSubtitle')}</p>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/playground" className={buttonVariants({ size: 'lg' })}>
+                {t('heroCta')}
+                <ArrowRightIcon />
+              </Link>
+              <Link
+                href="/?type=api&sort=popular&view=table"
+                className={buttonVariants({ size: 'lg', variant: 'outline' })}
+              >
+                {t('heroCtaSecondary')}
+              </Link>
+            </div>
+            <div className="max-w-xl space-y-1.5 pt-2">
+              <p className="text-xs text-muted-foreground">{t('agentPromptLabel')}</p>
+              <CopyBox value={t('agentPrompt', { url: `${origin}/llms.txt` })} />
+            </div>
           </div>
-          <dl className="flex flex-wrap gap-x-10 gap-y-3 pt-2">
-            {stats.map((stat) => (
-              <div key={stat.label}>
-                <dd className="text-2xl font-semibold tabular-nums">
-                  {stat.value === undefined ? '–' : format.number(stat.value)}
-                </dd>
-                <dt className="text-sm text-muted-foreground">{stat.label}</dt>
-              </div>
-            ))}
-          </dl>
+          {top.data && top.data.data.length > 0 ? (
+            <AgentTerminal products={top.data.data.slice(0, 3)} />
+          ) : null}
         </div>
-        <pre
-          aria-hidden
-          className="self-center overflow-x-auto rounded-lg border bg-background p-4 font-mono text-xs leading-relaxed"
-        >
-          <span className="text-muted-foreground">{'> '}</span>GET /gateway/whale-top{'\n'}
-          <span className="text-amber-600 dark:text-amber-400">402 Payment Required</span>
-          {'\n'}
-          {'  accepts: exact 0.05 USDC | 5 credits\n\n'}
-          <span className="text-muted-foreground">{'> '}</span>GET /gateway/whale-top{'\n'}
-          {'  X-PAYMENT: <signed>\n'}
-          <span className="text-emerald-600 dark:text-emerald-400">200 OK</span>
-          {'\n'}
-          {'  X-PAYMENT-RESPONSE: <receipt>'}
-        </pre>
       </div>
+
+      <MarketStats />
 
       <ol className="grid gap-4 sm:grid-cols-3">
         {STEPS.map(({ key, icon: Icon }) => (
-          <li key={key} className="flex gap-3 rounded-lg border p-4">
-            <Icon className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
+          <li key={key} className="flex gap-3 rounded-lg border bg-card p-4">
+            <Icon className="mt-0.5 size-5 shrink-0 text-signal" aria-hidden />
             <div className="space-y-1">
               <div className="font-medium">{t(`step${key}`)}</div>
               <p className="text-sm text-muted-foreground">{t(`step${key}Hint`)}</p>
@@ -87,18 +89,21 @@ export function CatalogHero() {
         ))}
       </ol>
 
-      {apis.data && apis.data.data.length > 0 ? (
+      {top.data && top.data.data.length > 0 ? (
         <div className="space-y-3">
           <div className="flex items-end justify-between gap-3">
-            <h2 className="text-lg font-semibold tracking-tight">{t('featuredApis')}</h2>
+            <div>
+              <h2 className="text-lg font-semibold tracking-tight">{t('topApis')}</h2>
+              <p className="text-sm text-muted-foreground">{t('topApisHint')}</p>
+            </div>
             <Link
-              href="/?type=api"
+              href="/?type=api&sort=popular&view=table"
               className={cn(buttonVariants({ variant: 'link' }), 'h-auto p-0')}
             >
               {t('viewAllApis')}
             </Link>
           </div>
-          <ProductGrid products={apis.data.data} />
+          <CatalogTable products={top.data.data} ranked />
         </div>
       ) : null}
     </section>

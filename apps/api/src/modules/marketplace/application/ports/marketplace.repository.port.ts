@@ -44,6 +44,25 @@ export interface Page<T> {
   total: number
 }
 
+export type ProductSort = 'newest' | 'popular' | 'price_asc' | 'price_desc'
+
+/** Settled activity of one product since a point in time */
+export interface ProductActivity {
+  productId: string
+  calls: number
+  volume: bigint
+  buyers: number
+  /** Attempts of any outcome, to derive a success rate */
+  attempts: number
+  lastCallAt: Date | null
+}
+
+export interface MarketActivity {
+  transactions: number
+  volume: bigint
+  buyers: number
+}
+
 export interface ProductFilter {
   q?: string
   productType?: string
@@ -53,6 +72,7 @@ export interface ProductFilter {
   businessSlug?: string
   /** Only active products of active businesses */
   publicOnly?: boolean
+  sort?: ProductSort
   page: number
   pageSize: number
 }
@@ -227,6 +247,18 @@ export interface MarketplaceRepository {
   /** Settled transactions with cost lines, for reporting */
   listSettled(filter: { businessId?: string; from?: Date }): Promise<TransactionWithRelations[]>
   countByStatus(filter: { businessId?: string; from?: Date }): Promise<Record<string, number>>
+  productActivity(productIds: string[], from: Date): Promise<ProductActivity[]>
+  /** Settled calls per product and UTC day (YYYY-MM-DD) */
+  productDailyCalls(
+    productIds: string[],
+    from: Date,
+  ): Promise<{ productId: string; day: string; calls: number }[]>
+  marketActivity(from: Date): Promise<MarketActivity>
+  /** Latest settled payments for data products, newest first */
+  listRecentCalls(filter: {
+    productId?: string
+    limit: number
+  }): Promise<TransactionWithRelations[]>
 
   createOrders(orders: NewOrder[]): Promise<MpOrder[]>
   findOrder(id: string): Promise<(MpOrder & { business: MpBusiness }) | null>

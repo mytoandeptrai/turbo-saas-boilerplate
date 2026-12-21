@@ -22,10 +22,13 @@ import {
 } from '@/shared-kernel/infrastructure/decorators/validators'
 import { OffsetPaginationDto } from '@/shared-kernel/infrastructure/dtos/offset-pagination.dto'
 
+import type { ProductSort } from '@/modules/marketplace/application/ports/marketplace.repository.port'
+
 const USDC = /^\d+(\.\d{1,6})?$/
 const SLUG = /^[a-z0-9][a-z0-9-]{1,62}$/
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/
 const PRODUCT_TYPES = ['ecommerce', 'api', 'prepaid_package']
+const PRODUCT_SORTS = ['newest', 'popular', 'price_asc', 'price_desc']
 
 export class CatalogQueryDto extends OffsetPaginationDto {
   @ApiPropertyOptional() @IsOptional() @IsStringField() @MaxLengthField(100) q?: string
@@ -47,6 +50,27 @@ export class CatalogQueryDto extends OffsetPaginationDto {
   @IsStringField()
   @MaxLengthField(80)
   business?: string
+
+  @ApiPropertyOptional({ enum: PRODUCT_SORTS, default: 'newest' })
+  @IsOptional()
+  @IsInField(PRODUCT_SORTS)
+  sort?: ProductSort
+}
+
+export class ActivityQueryDto {
+  @ApiPropertyOptional({ description: 'Product id (slug) to narrow the feed to' })
+  @IsOptional()
+  @IsStringField()
+  @MaxLengthField(80)
+  product?: string
+
+  @ApiPropertyOptional({ default: 10, minimum: 1, maximum: 50 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsIntField()
+  @MinField(1)
+  @MaxField(50)
+  limit?: number
 }
 
 export class ManagedProductQueryDto extends OffsetPaginationDto {
