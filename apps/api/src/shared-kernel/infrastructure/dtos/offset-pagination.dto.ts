@@ -44,3 +44,24 @@ export class OffsetPaginationDto {
   @MaxField(100)
   pageSize?: number = 20
 }
+
+/**
+ * Offset pagination for lists that predate pagination: without `page` or `pageSize` the whole
+ * list is returned
+ */
+export class OptionalOffsetPaginationDto {
+  @ApiPropertyOptional({ example: 1 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsIntField()
+  @MinField(1)
+  page?: number
+
+  @ApiPropertyOptional({ example: 20, description: 'Omit both to get the whole list' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsIntField()
+  @MinField(1)
+  @MaxField(100)
+  pageSize?: number
+}

@@ -15,7 +15,7 @@ import { PURCHASE_ORDER_REPOSITORY } from '@/modules/commerce/application/ports/
 import { OrderViewAssembler } from '@/modules/commerce/application/services/order-view.assembler'
 import { PurchaseOrder } from '@/modules/commerce/domain/aggregates/purchase-order.aggregate'
 import { InvalidOrderTransitionError } from '@/modules/commerce/domain/errors'
-import { toOffsetList, toPageRequest } from '@/shared-kernel/application/pagination'
+import { toOffsetList, toOptionalPageRequest } from '@/shared-kernel/application/pagination'
 import { CATALOG_PORT, OutOfStockError } from '@/shared-kernel/application/ports/catalog.port'
 import { FACILITATOR_PORT } from '@/shared-kernel/application/ports/facilitator.port'
 import {
@@ -191,7 +191,7 @@ export class CheckoutService {
   }
 
   async listOrders(user: AuthUser, query: OrderListQuery = {}) {
-    const request = toPageRequest(query)
+    const request = toOptionalPageRequest(query)
     const { items, total } = await this.orders.listPage(
       { payer: this.facilitator.walletOf(user.id), status: query.status },
       request,

@@ -4,6 +4,7 @@ import { MpBusiness, MpProduct } from '@workspace/database'
 import { ILike, In } from 'typeorm'
 
 import { Business } from '@/modules/merchant/domain/aggregates/business.aggregate'
+import { toSkipTake } from '@/shared-kernel/application/pagination'
 import { escapeLike } from '@/shared-kernel/infrastructure/utils/escape-like'
 
 import type {
@@ -57,8 +58,7 @@ export class BusinessRepositoryImpl implements BusinessRepository {
   async listPage(filter: BusinessFilter, request: PageRequest): Promise<Page<BusinessListing>> {
     const [rows, total] = await this.#businesses.findAndCount({
       ...this.#listOptions(filter),
-      skip: (request.page - 1) * request.pageSize,
-      take: request.pageSize,
+      ...toSkipTake(request),
     })
     return { items: await this.#withProductCount(rows), total }
   }

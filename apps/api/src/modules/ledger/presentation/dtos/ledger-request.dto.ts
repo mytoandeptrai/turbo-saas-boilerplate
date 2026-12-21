@@ -11,7 +11,10 @@ import {
   MaxLengthField,
   MinField,
 } from '@/shared-kernel/infrastructure/decorators/validators'
-import { OffsetPaginationDto } from '@/shared-kernel/infrastructure/dtos/offset-pagination.dto'
+import {
+  OffsetPaginationDto,
+  OptionalOffsetPaginationDto,
+} from '@/shared-kernel/infrastructure/dtos/offset-pagination.dto'
 
 export class TransactionQueryDto extends OffsetPaginationDto {
   @ApiPropertyOptional({ enum: ['settled', 'not_charged', 'failed'] })
@@ -43,7 +46,7 @@ export class TransactionQueryDto extends OffsetPaginationDto {
   to?: string
 }
 
-export class PayoutQueryDto extends OffsetPaginationDto {
+export class PayoutQueryDto extends OptionalOffsetPaginationDto {
   @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUIDField() providerId?: string
 }
 

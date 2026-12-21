@@ -3,7 +3,7 @@ import { ConflictException, Inject, Injectable, NotFoundException } from '@nestj
 import { PURCHASE_ORDER_REPOSITORY } from '@/modules/commerce/application/ports/purchase-order.repository.port'
 import { OrderViewAssembler } from '@/modules/commerce/application/services/order-view.assembler'
 import { InvalidOrderTransitionError } from '@/modules/commerce/domain/errors'
-import { toOffsetList, toPageRequest } from '@/shared-kernel/application/pagination'
+import { toOffsetList, toOptionalPageRequest } from '@/shared-kernel/application/pagination'
 import { MERCHANT_PORT } from '@/shared-kernel/application/ports/merchant.port'
 
 import type {
@@ -25,7 +25,7 @@ export class FulfilmentService {
 
   async listOrders(user: AuthUser, businessId: string, query: OrderListQuery = {}) {
     await this.merchants.requireManagedBy(user, businessId)
-    const request = toPageRequest(query)
+    const request = toOptionalPageRequest(query)
     const { items, total } = await this.orders.listPage(
       { businessId, status: query.status },
       request,

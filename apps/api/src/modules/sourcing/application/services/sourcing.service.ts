@@ -8,7 +8,7 @@ import {
 import { isUUID } from 'class-validator'
 
 import { SOURCING_REPOSITORY } from '@/modules/sourcing/application/ports/sourcing.repository.port'
-import { toOffsetList, toPageRequest } from '@/shared-kernel/application/pagination'
+import { toOffsetList, toOptionalPageRequest } from '@/shared-kernel/application/pagination'
 import { MERCHANT_PORT } from '@/shared-kernel/application/ports/merchant.port'
 import { isUsdcAmount, parseUsdc } from '@/shared-kernel/domain/value-objects/usdc'
 
@@ -80,7 +80,7 @@ export class SourcingService implements SourcingPort {
   ) {}
 
   async listProviders(query: ProviderFilter & { page?: number; pageSize?: number } = {}) {
-    const request = toPageRequest(query)
+    const request = toOptionalPageRequest(query)
     const page = await this.repository.listProviderPage(
       { q: query.q?.trim() || undefined, status: query.status },
       request,
@@ -120,7 +120,7 @@ export class SourcingService implements SourcingPort {
   }
 
   async listDatasets(query: DatasetFilter & { page?: number; pageSize?: number } = {}) {
-    const request = toPageRequest(query)
+    const request = toOptionalPageRequest(query)
     const page = await this.repository.listDatasetPage(
       {
         q: query.q?.trim() || undefined,

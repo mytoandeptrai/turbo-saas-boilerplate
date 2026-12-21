@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common'
 import { MpDataset, MpProvider } from '@workspace/database'
 import { ILike, In } from 'typeorm'
 
+import { toSkipTake } from '@/shared-kernel/application/pagination'
 import { escapeLike } from '@/shared-kernel/infrastructure/utils/escape-like'
 
 import type {
@@ -41,8 +42,7 @@ export class SourcingRepositoryImpl implements SourcingRepository {
       },
       // The id breaks ties so pages never overlap
       order: { name: 'ASC', id: 'ASC' },
-      skip: (request.page - 1) * request.pageSize,
-      take: request.pageSize,
+      ...toSkipTake(request),
     })
     return { items, total }
   }
@@ -81,8 +81,7 @@ export class SourcingRepositoryImpl implements SourcingRepository {
       relations: { provider: true },
       // The id breaks ties so pages never overlap
       order: { createdAt: 'DESC', id: 'ASC' },
-      skip: (request.page - 1) * request.pageSize,
-      take: request.pageSize,
+      ...toSkipTake(request),
     })
     return { items, total }
   }

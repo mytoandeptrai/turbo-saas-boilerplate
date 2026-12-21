@@ -13,7 +13,7 @@ import { BUSINESS_REPOSITORY } from '@/modules/merchant/application/ports/busine
 import { Business } from '@/modules/merchant/domain/aggregates/business.aggregate'
 import { BusinessStatus } from '@/modules/merchant/domain/enums/business-status.enum'
 import { OperatorSuspensionError, SmartAccountExistsError } from '@/modules/merchant/domain/errors'
-import { toPageRequest } from '@/shared-kernel/application/pagination'
+import { toOptionalPageRequest } from '@/shared-kernel/application/pagination'
 import { FACILITATOR_PORT } from '@/shared-kernel/application/ports/facilitator.port'
 import { UNIT_OF_WORK } from '@/shared-kernel/application/ports/unit-of-work.port'
 import { isAdmin } from '@/shared-kernel/infrastructure/types/auth-user'
@@ -106,7 +106,7 @@ export class MerchantService implements MerchantPort {
     filter: { status?: string; q?: string },
     query: { page?: number; pageSize?: number },
   ): Promise<Page<BusinessListing> & PageRequest> {
-    const request = toPageRequest(query)
+    const request = toOptionalPageRequest(query)
     const page = await this.businesses.listPage(
       { status: filter.status, q: filter.q?.trim() || undefined },
       request,

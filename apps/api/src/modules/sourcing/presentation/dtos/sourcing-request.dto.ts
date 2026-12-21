@@ -12,12 +12,12 @@ import {
   MaxLengthField,
   MinField,
 } from '@/shared-kernel/infrastructure/decorators/validators'
-import { OffsetPaginationDto } from '@/shared-kernel/infrastructure/dtos/offset-pagination.dto'
+import { OptionalOffsetPaginationDto } from '@/shared-kernel/infrastructure/dtos/offset-pagination.dto'
 
 const USDC = /^\d+(\.\d{1,6})?$/
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/
 
-export class ProviderQueryDto extends OffsetPaginationDto {
+export class ProviderQueryDto extends OptionalOffsetPaginationDto {
   @ApiPropertyOptional() @IsOptional() @IsStringField() @MaxLengthField(100) q?: string
 
   @ApiPropertyOptional({ enum: ['active', 'suspended'] })
@@ -26,7 +26,7 @@ export class ProviderQueryDto extends OffsetPaginationDto {
   status?: string
 }
 
-export class DatasetQueryDto extends OffsetPaginationDto {
+export class DatasetQueryDto extends OptionalOffsetPaginationDto {
   @ApiPropertyOptional() @IsOptional() @IsStringField() @MaxLengthField(100) q?: string
 
   @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUIDField() providerId?: string

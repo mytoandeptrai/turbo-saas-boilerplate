@@ -7,13 +7,13 @@ import {
   IsStringField,
   MaxLengthField,
 } from '@/shared-kernel/infrastructure/decorators/validators'
-import { OffsetPaginationDto } from '@/shared-kernel/infrastructure/dtos/offset-pagination.dto'
+import { OptionalOffsetPaginationDto } from '@/shared-kernel/infrastructure/dtos/offset-pagination.dto'
 
-export class BusinessQueryDto extends OffsetPaginationDto {
+export class BusinessQueryDto extends OptionalOffsetPaginationDto {
   @ApiPropertyOptional() @IsOptional() @IsStringField() @MaxLengthField(100) q?: string
 }
 
-export class AdminBusinessQueryDto extends OffsetPaginationDto {
+export class AdminBusinessQueryDto extends OptionalOffsetPaginationDto {
   @ApiPropertyOptional() @IsOptional() @IsStringField() @MaxLengthField(100) q?: string
 
   @ApiPropertyOptional({ enum: ['pending', 'active', 'suspended'] })

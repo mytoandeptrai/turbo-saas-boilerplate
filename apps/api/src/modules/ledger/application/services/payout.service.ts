@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto'
 import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common'
 
 import { PAYOUT_REPOSITORY } from '@/modules/ledger/application/ports/payout.repository.port'
-import { toOffsetList, toPageRequest } from '@/shared-kernel/application/pagination'
+import { toOffsetList, toOptionalPageRequest } from '@/shared-kernel/application/pagination'
 import { FACILITATOR_PORT } from '@/shared-kernel/application/ports/facilitator.port'
 import { SOURCING_PORT } from '@/shared-kernel/application/ports/sourcing.port'
 
@@ -79,7 +79,7 @@ export class PayoutService {
   }
 
   async listPayouts(query: { providerId?: string; page?: number; pageSize?: number } = {}) {
-    const request = toPageRequest(query)
+    const request = toOptionalPageRequest(query)
     const { items, total } = await this.payouts.listPage({ providerId: query.providerId }, request)
     const providers = await this.#providersOf(items.map((payout) => payout.providerId))
     const views = items.flatMap((payout) => {

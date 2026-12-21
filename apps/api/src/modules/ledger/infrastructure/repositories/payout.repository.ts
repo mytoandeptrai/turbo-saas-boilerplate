@@ -3,6 +3,8 @@ import { Injectable } from '@nestjs/common'
 import { MpCostEntry, MpPayout } from '@workspace/database'
 import { In, IsNull } from 'typeorm'
 
+import { toSkipTake } from '@/shared-kernel/application/pagination'
+
 import type {
   OutstandingShare,
   PayoutRepository,
@@ -95,8 +97,7 @@ export class PayoutRepositoryImpl implements PayoutRepository {
       where: { providerId: filter.providerId },
       // The id breaks ties so pages never overlap
       order: { createdAt: 'DESC', id: 'ASC' },
-      skip: (request.page - 1) * request.pageSize,
-      take: request.pageSize,
+      ...toSkipTake(request),
     })
     return { items, total }
   }

@@ -5044,6 +5044,7 @@ export interface operations {
         parameters: {
             query?: {
                 page?: number;
+                /** @description Omit both to get the whole list */
                 pageSize?: number;
                 q?: string;
             };
@@ -5269,6 +5270,7 @@ export interface operations {
         parameters: {
             query?: {
                 page?: number;
+                /** @description Omit both to get the whole list */
                 pageSize?: number;
                 q?: string;
                 status?: "pending" | "active" | "suspended";
@@ -5336,6 +5338,7 @@ export interface operations {
         parameters: {
             query?: {
                 page?: number;
+                /** @description Omit both to get the whole list */
                 pageSize?: number;
                 q?: string;
                 status?: "active" | "suspended";
@@ -5435,6 +5438,7 @@ export interface operations {
         parameters: {
             query?: {
                 page?: number;
+                /** @description Omit both to get the whole list */
                 pageSize?: number;
                 q?: string;
                 providerId?: string;
@@ -6242,6 +6246,7 @@ export interface operations {
         parameters: {
             query?: {
                 page?: number;
+                /** @description Omit both to get the whole list */
                 pageSize?: number;
                 providerId?: string;
             };
@@ -6371,6 +6376,7 @@ export interface operations {
         parameters: {
             query?: {
                 page?: number;
+                /** @description Omit both to get the whole list */
                 pageSize?: number;
                 status?: "init" | "payment_pending" | "paid_tobeshipped" | "shipped" | "completed" | "cancelled";
             };
@@ -6502,6 +6508,7 @@ export interface operations {
         parameters: {
             query?: {
                 page?: number;
+                /** @description Omit both to get the whole list */
                 pageSize?: number;
                 status?: "init" | "payment_pending" | "paid_tobeshipped" | "shipped" | "completed" | "cancelled";
             };
