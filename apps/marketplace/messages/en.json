@@ -311,7 +311,7 @@
     "scheme": "Pay with",
     "schemeHint": {
       "exact": "A test USDC payment from the demo wallet is settled in the sandbox.",
-      "credit": "Prepaid test credits are deducted instead; no transfer happens."
+      "credit": "Prepaid credits are deducted from your credit balance instead; no transfer happens."
     },
     "schemeOption": {
       "exact": "USDC",
@@ -341,7 +341,7 @@
     "sandbox": {
       "badge": "Sandbox",
       "title": "Test mode: no real money moves",
-      "body": "Payments here are signed by a demo agent wallet and settled by a simulated Signet. Nothing reaches a blockchain and nothing is taken from your account or wallet.",
+      "body": "Payments here are signed by a demo agent wallet and settled by a simulated Signet. Nothing reaches a blockchain and no money is taken from your account or wallet.",
       "points": {
         "wallet": "Demo wallet pays",
         "chain": "No blockchain transfer",
@@ -356,7 +356,9 @@
       "sign": "The demo wallet authorizes exactly that price. Still nothing is paid.",
       "paid": "The gateway verifies, fetches the data, then settles the test payment.",
       "replay": "Proves a payment cannot be charged twice."
-    }
+    },
+    "creditPrice": "{count} credits",
+    "ownCredits": "Your prepaid credits"
   },
   "seller": {
     "title": "Seller portal",
@@ -782,7 +784,8 @@
     "paidRequest": {
       "title": "Send the test payment?",
       "description": "The sandbox payment signed for {name} is settled if the gateway delivers the data. Nothing is taken from your account.",
-      "confirm": "Send test payment"
+      "confirm": "Send test payment",
+      "descriptionCredit": "{count} of your prepaid credits for {name} are deducted if the gateway delivers the data. No money moves."
     }
   }
 }

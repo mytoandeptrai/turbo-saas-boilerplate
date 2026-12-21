@@ -311,7 +311,7 @@
     "scheme": "Trả bằng",
     "schemeHint": {
       "exact": "Một khoản USDC thử từ ví demo được quyết toán trong sandbox.",
-      "credit": "Trừ credit thử đã nạp trước; không có chuyển tiền nào."
+      "credit": "Trừ credit trả trước trong số dư credit của bạn; không có chuyển tiền nào."
     },
     "schemeOption": {
       "exact": "USDC",
@@ -341,7 +341,7 @@
     "sandbox": {
       "badge": "Sandbox",
       "title": "Chế độ thử nghiệm: không có tiền thật",
-      "body": "Thanh toán ở đây do một ví agent demo ký và được Signet giả lập quyết toán. Không có gì lên blockchain và không trừ gì từ tài khoản hay ví của bạn.",
+      "body": "Thanh toán ở đây do một ví agent demo ký và được Signet giả lập quyết toán. Không có gì lên blockchain và không trừ tiền nào từ tài khoản hay ví của bạn.",
       "points": {
         "wallet": "Ví demo trả tiền",
         "chain": "Không chuyển tiền trên blockchain",
@@ -356,7 +356,9 @@
       "sign": "Ví demo uỷ quyền đúng số tiền đó. Vẫn chưa trả gì.",
       "paid": "Gateway xác minh, lấy dữ liệu, rồi quyết toán khoản thanh toán thử.",
       "replay": "Chứng minh một thanh toán không bị tính hai lần."
-    }
+    },
+    "creditPrice": "{count} credit",
+    "ownCredits": "Credit trả trước của bạn"
   },
   "seller": {
     "title": "Cổng người bán",
@@ -782,7 +784,8 @@
     "paidRequest": {
       "title": "Gửi thanh toán thử?",
       "description": "Khoản thanh toán sandbox đã ký cho {name} sẽ được quyết toán nếu gateway trả dữ liệu. Không trừ gì từ tài khoản của bạn.",
-      "confirm": "Gửi thanh toán thử"
+      "confirm": "Gửi thanh toán thử",
+      "descriptionCredit": "{count} credit trả trước của bạn cho {name} sẽ bị trừ nếu gateway trả dữ liệu. Không có tiền nào được chuyển."
     }
   }
 }
