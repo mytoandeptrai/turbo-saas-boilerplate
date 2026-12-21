@@ -71,7 +71,7 @@ export function TryIt({
   const endpoint = product.endpoint ?? ''
   // A signed payment is kept until the gateway answers, so a retry after a lost
   // response replays the same authorization instead of paying a second time
-  const pending = useRef<{ header: string; key: string } | null>(null)
+  const pending = useRef<{ header: string; key: string; payer: string } | null>(null)
 
   const run = async (action: () => Promise<Result>) => {
     setBusy(true)
@@ -87,7 +87,10 @@ export function TryIt({
 
   const pay = () =>
     run(async () => {
-      if (!pending.current) {
+      const payer = session?.user.id
+      if (!payer) throw new Error('Not signed in')
+      // An authorization signed for another account is never replayed
+      if (pending.current?.payer !== payer) {
         const { data } = await fetchClient.POST('/api/marketplace/agent/sign', {
           body: { slug: product.slug, scheme: 'exact' },
         })
@@ -97,7 +100,7 @@ export function TryIt({
           void invalidate('/api/marketplace/products')
           throw new Error(t('priceChanged', { price: formatUsdc(data.payment.value) }))
         }
-        pending.current = { header: data.header, key: crypto.randomUUID() }
+        pending.current = { header: data.header, key: crypto.randomUUID(), payer }
       }
       const paid = await call(endpoint, {
         'X-PAYMENT': pending.current.header,
