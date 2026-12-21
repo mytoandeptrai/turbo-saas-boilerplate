@@ -12,12 +12,18 @@ import {
 } from '@workspace/ui/components/dialog'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@workspace/ui/components/field'
 import { Input } from '@workspace/ui/components/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@workspace/ui/components/select'
 import { Textarea } from '@workspace/ui/components/textarea'
 import { useTranslations } from 'next-intl'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import * as z from 'zod'
 
-import { NativeSelect } from '@/components/native-select'
 import { useCreateProduct } from '@/features/seller/hooks/use-create-product'
 import { useUpdateProduct } from '@/features/seller/hooks/use-update-product'
 import { $api } from '@/lib/api'
@@ -129,12 +135,29 @@ export function ProductFormDialog({
   })
   const [productType, source] = useWatch({ control, name: ['productType', 'source'] })
 
+  const typeItems = (['ecommerce', 'api', 'prepaid_package'] as const).map((value) => ({
+    label: t(`typeOption.${value}`),
+    value,
+  }))
+  const sourceItems = (['A', 'B', 'C'] as const).map((value) => ({
+    label: t(`sourceOption.${value}`),
+    value,
+  }))
+  const statusItems = (['active', 'draft'] as const).map((value) => ({
+    label: t(`statusOption.${value}`),
+    value,
+  }))
+
   const providers = $api.useQuery(
     'get',
     '/api/marketplace/seller/businesses/{businessId}/providers',
     { params: { path: { businessId: business.id } } },
     { enabled: business.isCompany },
   )
+  const providerItems = (providers.data?.data ?? []).map((provider) => ({
+    label: provider.name,
+    value: provider.name,
+  }))
   const create = useCreateProduct()
   const update = useUpdateProduct()
   const pending = create.isPending || update.isPending
@@ -222,16 +245,23 @@ export function ProductFormDialog({
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid} className="gap-1.5">
                 <FieldLabel htmlFor="pf-type">{t('type')}</FieldLabel>
-                <NativeSelect
-                  {...field}
-                  aria-invalid={fieldState.invalid}
-                  id="pf-type"
+                <Select
+                  items={typeItems}
+                  value={field.value}
+                  onValueChange={field.onChange}
                   disabled={Boolean(product)}
                 >
-                  <option value="ecommerce">{t('typeOption.ecommerce')}</option>
-                  <option value="api">{t('typeOption.api')}</option>
-                  <option value="prepaid_package">{t('typeOption.prepaid_package')}</option>
-                </NativeSelect>
+                  <SelectTrigger id="pf-type" className="w-full" aria-invalid={fieldState.invalid}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {typeItems.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
               </Field>
             )}
@@ -379,16 +409,27 @@ export function ProductFormDialog({
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid} className="gap-1.5">
                     <FieldLabel htmlFor="pf-source">{t('source')}</FieldLabel>
-                    <NativeSelect
-                      {...field}
-                      aria-invalid={fieldState.invalid}
-                      id="pf-source"
+                    <Select
+                      items={sourceItems}
+                      value={field.value}
+                      onValueChange={field.onChange}
                       disabled={Boolean(product) || !business.isCompany}
                     >
-                      <option value="A">{t('sourceOption.A')}</option>
-                      <option value="B">{t('sourceOption.B')}</option>
-                      <option value="C">{t('sourceOption.C')}</option>
-                    </NativeSelect>
+                      <SelectTrigger
+                        id="pf-source"
+                        className="w-full"
+                        aria-invalid={fieldState.invalid}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {sourceItems.map((item) => (
+                          <SelectItem key={item.value} value={item.value}>
+                            {item.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FieldDescription className="text-xs">
                       {business.isCompany ? t(`sourceHint.${source}`) : t('sourceLocked')}
                     </FieldDescription>
@@ -434,19 +475,27 @@ export function ProductFormDialog({
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid} className="gap-1.5">
                       <FieldLabel htmlFor="pf-provider">{t('provider')}</FieldLabel>
-                      <NativeSelect
-                        {...field}
-                        aria-invalid={fieldState.invalid}
-                        id="pf-provider"
+                      <Select
+                        items={providerItems}
+                        value={field.value}
+                        onValueChange={field.onChange}
                         disabled={Boolean(product)}
                       >
-                        <option value="">{t('selectProvider')}</option>
-                        {providers.data?.data.map((provider) => (
-                          <option key={provider.id} value={provider.name}>
-                            {provider.name}
-                          </option>
-                        ))}
-                      </NativeSelect>
+                        <SelectTrigger
+                          id="pf-provider"
+                          className="w-full"
+                          aria-invalid={fieldState.invalid}
+                        >
+                          <SelectValue placeholder={t('selectProvider')} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {providerItems.map((item) => (
+                            <SelectItem key={item.value} value={item.value}>
+                              {item.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                     </Field>
                   )}
@@ -504,10 +553,22 @@ export function ProductFormDialog({
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid} className="gap-1.5">
                   <FieldLabel htmlFor="pf-status">{t('status')}</FieldLabel>
-                  <NativeSelect {...field} aria-invalid={fieldState.invalid} id="pf-status">
-                    <option value="active">{t('statusOption.active')}</option>
-                    <option value="draft">{t('statusOption.draft')}</option>
-                  </NativeSelect>
+                  <Select items={statusItems} value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger
+                      id="pf-status"
+                      className="w-full"
+                      aria-invalid={fieldState.invalid}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {statusItems.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )}

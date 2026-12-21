@@ -4,11 +4,17 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@workspace/ui/components/button'
 import { Field, FieldError, FieldLabel } from '@workspace/ui/components/field'
 import { Input } from '@workspace/ui/components/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@workspace/ui/components/select'
 import { useTranslations } from 'next-intl'
 import { Controller, useForm } from 'react-hook-form'
 import * as z from 'zod'
 
-import { NativeSelect } from '@/components/native-select'
 import { useCreateDataset } from '@/features/admin/hooks/use-create-dataset'
 import { applyFieldErrors } from '@/lib/form-errors'
 
@@ -29,6 +35,7 @@ export function CreateDatasetForm({
   providers,
 }: Readonly<{ providers: Schemas['ProviderDto'][] }>) {
   const t = useTranslations('admin.datasets')
+  const providerItems = providers.map((provider) => ({ label: provider.name, value: provider.id }))
   const create = useCreateDataset()
 
   const { control, handleSubmit, reset, setError } = useForm<CreateDatasetValues>({
@@ -58,14 +65,22 @@ export function CreateDatasetForm({
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid} className="gap-1.5">
             <FieldLabel htmlFor="dataset-provider">{t('provider')}</FieldLabel>
-            <NativeSelect {...field} id="dataset-provider" aria-invalid={fieldState.invalid}>
-              <option value="">{t('selectProvider')}</option>
-              {providers.map((provider) => (
-                <option key={provider.id} value={provider.id}>
-                  {provider.name}
-                </option>
-              ))}
-            </NativeSelect>
+            <Select items={providerItems} value={field.value} onValueChange={field.onChange}>
+              <SelectTrigger
+                id="dataset-provider"
+                className="w-full"
+                aria-invalid={fieldState.invalid}
+              >
+                <SelectValue placeholder={t('selectProvider')} />
+              </SelectTrigger>
+              <SelectContent>
+                {providerItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>
         )}

@@ -21,9 +21,11 @@ type Product = Schemas['CatalogProductDto']
 
 /** Dense, explorer-style listing: one row per product with its 30-day activity */
 export function CatalogTable({
-  products,
+  data,
+  isLoading,
+  emptyText,
   ranked = false,
-}: Readonly<{ products: Product[]; ranked?: boolean }>) {
+}: Readonly<{ data: Product[]; isLoading?: boolean; emptyText?: string; ranked?: boolean }>) {
   const t = useTranslations('catalog')
   const format = useFormatter()
   const timeAgo = useTimeAgo()
@@ -138,7 +140,7 @@ export function CatalogTable({
 
   return (
     <div className="rounded-md bg-card">
-      <DataTable columns={columns} data={products} />
+      <DataTable columns={columns} data={data} isLoading={isLoading} emptyText={emptyText} />
     </div>
   )
 }

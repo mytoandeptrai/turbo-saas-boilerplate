@@ -104,7 +104,7 @@ export function CatalogHero() {
               {t('viewAllApis')}
             </Link>
           </div>
-          <CatalogTable products={top.data.data} ranked />
+          <CatalogTable data={top.data.data} ranked />
         </div>
       ) : null}
     </section>

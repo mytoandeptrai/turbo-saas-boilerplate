@@ -12,8 +12,7 @@
     "previous": "Previous",
     "next": "Next",
     "page": "Page {page}",
-    "notFound": "Page not found",
-    "backToCatalog": "Back to the catalog"
+    "totalRecords": "{count, plural, one {# record} other {# records}} total"
   },
   "status": {
     "active": "Active",
@@ -222,7 +221,9 @@
     "productCount": "{count, plural, one {# product} other {# products}}",
     "businessId": "Business ID",
     "merchantId": "Merchant ID",
-    "smartAccounts": "Smart accounts"
+    "smartAccounts": "Smart accounts",
+    "search": "Search merchants",
+    "noResults": "No merchants match this search."
   },
   "cart": {
     "title": "Cart",
@@ -492,7 +493,8 @@
     "credits": "{count, number} credits",
     "share": "provider share {share}",
     "cost": "cost {cost}",
-    "ttl": "TTL {ttl}"
+    "ttl": "TTL {ttl}",
+    "allTypes": "All types"
   },
   "admin": {
     "title": "Marketplace admin",
@@ -651,5 +653,20 @@
     "note": "Sandbox: payments are simulated and never touch a blockchain.",
     "playground": "Playground",
     "merchants": "Merchants"
+  },
+  "errors": {
+    "badge": "Something went wrong",
+    "title": "Unexpected error",
+    "fallback": "An unexpected error occurred. Please try again or return to the homepage.",
+    "criticalBadge": "Critical error",
+    "criticalTitle": "Application failed to load",
+    "criticalFallback": "A critical error occurred. Please refresh the page.",
+    "errorId": "Error ID: {id}",
+    "retry": "Try again",
+    "home": "Back to home",
+    "notFoundBadge": "Page not found",
+    "notFoundTitle": "Oops! Wrong turn.",
+    "notFoundDescription": "The page you're looking for doesn't exist or has been moved. Double-check the URL or head back to the catalog.",
+    "back": "Go back"
   }
 }

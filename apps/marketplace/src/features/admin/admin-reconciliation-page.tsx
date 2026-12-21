@@ -9,7 +9,6 @@ import {
 } from '@workspace/ui/components/card'
 import { useTranslations } from 'next-intl'
 
-import { QueryState } from '@/components/query-state'
 import {
   OutstandingSharesTable,
   PayoutsTable,
@@ -29,13 +28,11 @@ export function AdminReconciliationPage() {
           <CardDescription>{t('outstandingHint')}</CardDescription>
         </CardHeader>
         <CardContent>
-          <QueryState
-            query={outstanding}
-            isEmpty={outstanding.data?.data.length === 0}
-            emptyLabel={t('nothingOwed')}
-          >
-            <OutstandingSharesTable shares={outstanding.data?.data ?? []} />
-          </QueryState>
+          <OutstandingSharesTable
+            data={outstanding.data?.data ?? []}
+            isLoading={outstanding.isLoading}
+            emptyText={t('nothingOwed')}
+          />
         </CardContent>
       </Card>
 
@@ -45,13 +42,11 @@ export function AdminReconciliationPage() {
           <CardDescription>{t('historyHint')}</CardDescription>
         </CardHeader>
         <CardContent>
-          <QueryState
-            query={payouts}
-            isEmpty={payouts.data?.data.length === 0}
-            emptyLabel={t('noPayouts')}
-          >
-            <PayoutsTable payouts={payouts.data?.data ?? []} />
-          </QueryState>
+          <PayoutsTable
+            data={payouts.data?.data ?? []}
+            isLoading={payouts.isLoading}
+            emptyText={t('noPayouts')}
+          />
         </CardContent>
       </Card>
     </div>

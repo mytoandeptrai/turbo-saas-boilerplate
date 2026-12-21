@@ -1,8 +1,10 @@
 'use client'
 
 import { Badge } from '@workspace/ui/components/badge'
+import { Input } from '@workspace/ui/components/input'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
+import { useDeferredValue, useState } from 'react'
 
 import { QueryState } from '@/components/query-state'
 import { TablePageHeader } from '@/components/table-page-header'
@@ -11,12 +13,33 @@ import { $api } from '@/lib/api'
 
 export function MerchantsPage() {
   const t = useTranslations('merchants')
-  const query = $api.useQuery('get', '/api/marketplace/businesses')
+  const [search, setSearch] = useState('')
+  const q = useDeferredValue(search.trim())
+  const query = $api.useQuery('get', '/api/marketplace/businesses', {
+    params: { query: q ? { q } : {} },
+  })
 
   return (
     <>
-      <TablePageHeader title={t('title')} description={t('description')} />
-      <QueryState query={query} isEmpty={query.data?.data.length === 0}>
+      <TablePageHeader
+        title={t('title')}
+        description={t('description')}
+        actions={
+          <Input
+            type="search"
+            aria-label={t('search')}
+            placeholder={t('search')}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            className="w-[220px]"
+          />
+        }
+      />
+      <QueryState
+        query={query}
+        isEmpty={query.data?.data.length === 0}
+        emptyLabel={q ? t('noResults') : undefined}
+      >
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {query.data?.data.map((business) => (
             <Link

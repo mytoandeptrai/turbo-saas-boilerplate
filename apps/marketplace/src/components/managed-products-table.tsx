@@ -17,11 +17,15 @@ type Product = Schemas['ManagedProductDto']
 
 /** Product list with upstream configuration, for sellers and admins */
 export function ManagedProductsTable({
-  products,
+  data,
+  isLoading,
+  emptyText,
   showBusiness = false,
   actions,
 }: Readonly<{
-  products: Product[]
+  data: Product[]
+  isLoading?: boolean
+  emptyText?: string
   showBusiness?: boolean
   actions: (product: Product) => ReactNode
 }>) {
@@ -118,5 +122,5 @@ export function ManagedProductsTable({
     },
   ]
 
-  return <DataTable columns={columns} data={products} />
+  return <DataTable columns={columns} data={data} isLoading={isLoading} emptyText={emptyText} />
 }

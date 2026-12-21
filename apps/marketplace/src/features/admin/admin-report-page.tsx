@@ -114,7 +114,7 @@ export function AdminReportPage() {
                   <CardDescription>{t('bySourceHint')}</CardDescription>
                 </CardHeader>
                 <CardContent className="overflow-x-auto">
-                  <SourceReportTable rows={report.bySource} />
+                  <SourceReportTable data={report.bySource} />
                 </CardContent>
               </Card>
               <Card>
@@ -123,7 +123,7 @@ export function AdminReportPage() {
                   <CardDescription>{t('byMerchantHint')}</CardDescription>
                 </CardHeader>
                 <CardContent className="max-h-96 overflow-auto">
-                  <BusinessReportTable rows={report.byBusiness} />
+                  <BusinessReportTable data={report.byBusiness} />
                 </CardContent>
               </Card>
             </div>

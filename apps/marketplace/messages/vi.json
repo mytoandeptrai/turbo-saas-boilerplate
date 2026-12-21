@@ -12,8 +12,7 @@
     "previous": "Trước",
     "next": "Sau",
     "page": "Trang {page}",
-    "notFound": "Không tìm thấy trang",
-    "backToCatalog": "Về danh mục"
+    "totalRecords": "Tổng {count, number} bản ghi"
   },
   "status": {
     "active": "Hoạt động",
@@ -222,7 +221,9 @@
     "productCount": "{count, number} sản phẩm",
     "businessId": "Business ID",
     "merchantId": "Merchant ID",
-    "smartAccounts": "Smart account"
+    "smartAccounts": "Smart account",
+    "search": "Tìm người bán",
+    "noResults": "Không có người bán nào khớp."
   },
   "cart": {
     "title": "Giỏ hàng",
@@ -492,7 +493,8 @@
     "credits": "{count, number} credit",
     "share": "provider nhận {share}",
     "cost": "chi phí {cost}",
-    "ttl": "TTL {ttl}"
+    "ttl": "TTL {ttl}",
+    "allTypes": "Tất cả loại"
   },
   "admin": {
     "title": "Quản trị sàn",
@@ -651,5 +653,20 @@
     "note": "Sandbox: thanh toán được giả lập, không đụng tới blockchain.",
     "playground": "Playground",
     "merchants": "Người bán"
+  },
+  "errors": {
+    "badge": "Đã có lỗi xảy ra",
+    "title": "Lỗi không mong muốn",
+    "fallback": "Đã xảy ra lỗi không mong muốn. Vui lòng thử lại hoặc quay về trang chủ.",
+    "criticalBadge": "Lỗi nghiêm trọng",
+    "criticalTitle": "Không tải được ứng dụng",
+    "criticalFallback": "Đã xảy ra lỗi nghiêm trọng. Vui lòng tải lại trang.",
+    "errorId": "Mã lỗi: {id}",
+    "retry": "Thử lại",
+    "home": "Về trang chủ",
+    "notFoundBadge": "Không tìm thấy trang",
+    "notFoundTitle": "Ối! Nhầm đường rồi.",
+    "notFoundDescription": "Trang bạn tìm không tồn tại hoặc đã được chuyển đi. Hãy kiểm tra lại URL hoặc quay về danh mục.",
+    "back": "Quay lại"
   }
 }
