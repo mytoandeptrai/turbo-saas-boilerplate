@@ -665,6 +665,230 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/marketplace/businesses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active merchants */
+        get: operations["MerchantController_listBusinesses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/businesses/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a merchant storefront */
+        get: operations["MerchantController_getBusiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Marketplace profile: wallet, role and owned businesses */
+        get: operations["ProfileController_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/seller/businesses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the businesses I own */
+        get: operations["SellerBusinessController_listBusinesses"];
+        put?: never;
+        /** Register a business (pending admin approval) */
+        post: operations["SellerBusinessController_registerBusiness"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/seller/businesses/{businessId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a business profile */
+        patch: operations["SellerBusinessController_updateBusiness"];
+        trace?: never;
+    };
+    "/api/marketplace/seller/businesses/{businessId}/smart-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register a smart account on another network */
+        post: operations["SellerBusinessController_addSmartAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/admin/businesses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all merchants */
+        get: operations["AdminMerchantController_listBusinesses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/admin/businesses/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Approve, suspend or reinstate a merchant */
+        patch: operations["AdminMerchantController_setBusinessStatus"];
+        trace?: never;
+    };
+    "/api/marketplace/admin/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List data providers */
+        get: operations["AdminSourcingController_listProviders"];
+        put?: never;
+        /** Onboard a data provider */
+        post: operations["AdminSourcingController_createProvider"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/admin/providers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a provider contract or status */
+        patch: operations["AdminSourcingController_updateProvider"];
+        trace?: never;
+    };
+    "/api/marketplace/admin/datasets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List purchased datasets */
+        get: operations["AdminSourcingController_listDatasets"];
+        put?: never;
+        /** Register a purchased dataset */
+        post: operations["AdminSourcingController_createDataset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/admin/datasets/{id}/rights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Approve or reject redistribution rights */
+        patch: operations["AdminSourcingController_setDatasetRights"];
+        trace?: never;
+    };
+    "/api/marketplace/seller/businesses/{businessId}/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Providers available for model B / C products */
+        get: operations["SellerProviderController_listProviders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/marketplace/products": {
         parameters: {
             query?: never;
@@ -750,15 +974,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/marketplace/businesses": {
+    "/api/marketplace/seller/businesses/{businessId}/products": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List active merchants */
-        get: operations["CatalogController_listBusinesses"];
+        /** List products of a business, including upstream config */
+        get: operations["SellerProductController_listProducts"];
+        put?: never;
+        /** Create a product */
+        post: operations["SellerProductController_createProduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/seller/businesses/{businessId}/products/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bulk-create products from CSV */
+        post: operations["SellerProductController_importCsv"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/seller/products/{productId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a product */
+        delete: operations["SellerProductController_deleteProduct"];
+        options?: never;
+        head?: never;
+        /** Update a product */
+        patch: operations["SellerProductController_updateProduct"];
+        trace?: never;
+    };
+    "/api/marketplace/admin/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all products */
+        get: operations["AdminProductController_listProducts"];
         put?: never;
         post?: never;
         delete?: never;
@@ -767,21 +1044,295 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/marketplace/businesses/{slug}": {
+    "/api/marketplace/admin/products/{id}/status": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get a merchant storefront */
-        get: operations["CatalogController_getBusiness"];
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Hide or restore a product */
+        patch: operations["AdminProductController_setProductStatus"];
+        trace?: never;
+    };
+    "/api/marketplace/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List my payments */
+        get: operations["BuyerTransactionController_listTransactions"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/seller/businesses/{businessId}/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List transactions of a business */
+        get: operations["SellerLedgerController_listTransactions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/seller/businesses/{businessId}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Revenue summary of a business */
+        get: operations["SellerLedgerController_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get fee settings */
+        get: operations["AdminLedgerController_getSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update fee settings */
+        patch: operations["AdminLedgerController_updateSettings"];
+        trace?: never;
+    };
+    "/api/marketplace/admin/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List transactions across the marketplace */
+        get: operations["AdminLedgerController_listTransactions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/admin/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GMV, revenue, costs, fees and margin */
+        get: operations["AdminLedgerController_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/admin/reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Provider shares that are owed and unpaid */
+        get: operations["AdminLedgerController_listOutstanding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/admin/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List provider payouts */
+        get: operations["AdminLedgerController_listPayouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/admin/providers/{id}/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay a provider everything that is owed */
+        post: operations["AdminLedgerController_payProvider"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/credits/top-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Buy a prepaid credit package */
+        post: operations["CreditController_topUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/credits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List my credit balances per merchant */
+        get: operations["CreditController_listCredits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List my orders */
+        get: operations["PurchaseOrderController_listOrders"];
+        put?: never;
+        /** Check out a cart; creates one order per merchant */
+        post: operations["PurchaseOrderController_checkout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/orders/{id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay an order */
+        post: operations["PurchaseOrderController_payOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel an unpaid order */
+        post: operations["PurchaseOrderController_cancelOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/seller/businesses/{businessId}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List orders of a business */
+        get: operations["SellerOrderController_listOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketplace/seller/orders/{orderId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Mark an order shipped or completed */
+        patch: operations["SellerOrderController_advanceOrder"];
         trace?: never;
     };
     "/api/marketplace/gateway/{slug}": {
@@ -818,557 +1369,6 @@ export interface paths {
          * @description Stands in for the Signet session key of the signed-in user.
          */
         post: operations["GatewayController_sign"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Marketplace profile: wallet, role and owned businesses */
-        get: operations["BuyerController_me"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List my orders */
-        get: operations["BuyerController_listOrders"];
-        put?: never;
-        /** Check out a cart; creates one order per merchant */
-        post: operations["BuyerController_checkout"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/orders/{id}/pay": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Pay an order */
-        post: operations["BuyerController_payOrder"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/orders/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel an unpaid order */
-        post: operations["BuyerController_cancelOrder"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/credits/top-up": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Buy a prepaid credit package */
-        post: operations["BuyerController_topUp"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/credits": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List my credit balances per merchant */
-        get: operations["BuyerController_listCredits"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/transactions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List my payments */
-        get: operations["BuyerController_listTransactions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/seller/businesses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List the businesses I own */
-        get: operations["SellerController_listBusinesses"];
-        put?: never;
-        /** Register a business (pending admin approval) */
-        post: operations["SellerController_registerBusiness"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/seller/businesses/{businessId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update a business profile */
-        patch: operations["SellerController_updateBusiness"];
-        trace?: never;
-    };
-    "/api/marketplace/seller/businesses/{businessId}/smart-accounts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Register a smart account on another network */
-        post: operations["SellerController_addSmartAccount"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/seller/businesses/{businessId}/providers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Providers available for model B / C products */
-        get: operations["SellerController_listProviders"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/seller/businesses/{businessId}/products": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List products of a business, including upstream config */
-        get: operations["SellerController_listProducts"];
-        put?: never;
-        /** Create a product */
-        post: operations["SellerController_createProduct"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/seller/businesses/{businessId}/products/import": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Bulk-create products from CSV */
-        post: operations["SellerController_importCsv"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/seller/products/{productId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete a product */
-        delete: operations["SellerController_deleteProduct"];
-        options?: never;
-        head?: never;
-        /** Update a product */
-        patch: operations["SellerController_updateProduct"];
-        trace?: never;
-    };
-    "/api/marketplace/seller/businesses/{businessId}/orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List orders of a business */
-        get: operations["SellerController_listOrders"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/seller/orders/{orderId}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Mark an order shipped or completed */
-        patch: operations["SellerController_advanceOrder"];
-        trace?: never;
-    };
-    "/api/marketplace/seller/businesses/{businessId}/transactions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List transactions of a business */
-        get: operations["SellerController_listTransactions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/seller/businesses/{businessId}/summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Revenue summary of a business */
-        get: operations["SellerController_summary"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/admin/businesses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List all merchants */
-        get: operations["AdminController_listBusinesses"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/admin/businesses/{id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Approve, suspend or reinstate a merchant */
-        patch: operations["AdminController_setBusinessStatus"];
-        trace?: never;
-    };
-    "/api/marketplace/admin/products": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List all products */
-        get: operations["AdminController_listProducts"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/admin/products/{id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Hide or restore a product */
-        patch: operations["AdminController_setProductStatus"];
-        trace?: never;
-    };
-    "/api/marketplace/admin/providers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List data providers */
-        get: operations["AdminController_listProviders"];
-        put?: never;
-        /** Onboard a data provider */
-        post: operations["AdminController_createProvider"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/admin/providers/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update a provider contract or status */
-        patch: operations["AdminController_updateProvider"];
-        trace?: never;
-    };
-    "/api/marketplace/admin/datasets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List purchased datasets */
-        get: operations["AdminController_listDatasets"];
-        put?: never;
-        /** Register a purchased dataset */
-        post: operations["AdminController_createDataset"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/admin/datasets/{id}/rights": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Approve or reject redistribution rights */
-        patch: operations["AdminController_setDatasetRights"];
-        trace?: never;
-    };
-    "/api/marketplace/admin/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get fee settings */
-        get: operations["AdminController_getSettings"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update fee settings */
-        patch: operations["AdminController_updateSettings"];
-        trace?: never;
-    };
-    "/api/marketplace/admin/transactions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List transactions across the marketplace */
-        get: operations["AdminController_listTransactions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/admin/report": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** GMV, revenue, costs, fees and margin */
-        get: operations["AdminController_report"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/admin/reconciliation": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Provider shares that are owed and unpaid */
-        get: operations["AdminController_listOutstanding"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/admin/payouts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List provider payouts */
-        get: operations["AdminController_listPayouts"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/marketplace/admin/providers/{id}/payouts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Pay a provider everything that is owed */
-        post: operations["AdminController_payProvider"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2075,6 +2075,138 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        BusinessDto: {
+            id: string;
+            slug: string;
+            name: string;
+            description: string;
+            category: string;
+            isCompany: boolean;
+            /** @enum {string} */
+            status: "pending" | "active" | "suspended";
+            signetBusinessId: string;
+            merchantId: string;
+            smartAccounts: {
+                [key: string]: string;
+            };
+            productCount: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        BusinessListDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["BusinessDto"][];
+        };
+        MeDto: {
+            email: string;
+            /** @description Sandbox wallet used as the payer address */
+            wallet: string;
+            isAdmin: boolean;
+            businesses: components["schemas"]["BusinessDto"][];
+        };
+        RegisterBusinessDto: {
+            /** @example Saigon Coffee Roasters */
+            name: string;
+            description?: string;
+            category?: string;
+        };
+        UpdateBusinessDto: {
+            name?: string;
+            description?: string;
+            category?: string;
+        };
+        AddSmartAccountDto: {
+            /** @enum {string} */
+            network: "base-sepolia" | "base";
+        };
+        SetBusinessStatusDto: {
+            /** @enum {string} */
+            status: "active" | "suspended";
+        };
+        ProviderDto: {
+            id: string;
+            name: string;
+            contractRef: string;
+            /** @description Provider revenue share in basis points */
+            shareBps: number;
+            payoutAddress: string;
+            /** @enum {string} */
+            status: "active" | "suspended";
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ProviderListDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["ProviderDto"][];
+        };
+        CreateProviderDto: {
+            name: string;
+            contractRef?: string;
+            /**
+             * @description Provider share in basis points
+             * @example 9000
+             */
+            shareBps: number;
+            payoutAddress?: string;
+        };
+        UpdateProviderDto: {
+            contractRef?: string;
+            shareBps?: number;
+            payoutAddress?: string;
+            /** @enum {string} */
+            status?: "active" | "suspended";
+        };
+        DatasetDto: {
+            id: string;
+            providerId: string;
+            providerName: string;
+            name: string;
+            /**
+             * @description USDC amount in base units (6 decimals)
+             * @example 50000
+             */
+            acquisitionCost: string;
+            rights: string;
+            /** @enum {string} */
+            rightsStatus: "pending" | "approved" | "rejected";
+            storageRef: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        DatasetListDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["DatasetDto"][];
+        };
+        CreateDatasetDto: {
+            providerId: string;
+            name: string;
+            /** @example 1000 */
+            acquisitionCost: string;
+            rights?: string;
+            storageRef: string;
+        };
+        SetDatasetRightsDto: {
+            /** @enum {string} */
+            rightsStatus: "approved" | "rejected";
+        };
         ProductBusinessDto: {
             id: string;
             slug: string;
@@ -2219,290 +2351,6 @@ export interface components {
             /** @description Actual data array */
             data: components["schemas"]["CategoryDto"][];
         };
-        BusinessDto: {
-            id: string;
-            slug: string;
-            name: string;
-            description: string;
-            category: string;
-            isCompany: boolean;
-            /** @enum {string} */
-            status: "pending" | "active" | "suspended";
-            signetBusinessId: string;
-            merchantId: string;
-            smartAccounts: {
-                [key: string]: string;
-            };
-            productCount: number;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        BusinessListDto: {
-            /**
-             * @description Object type identifier
-             * @example list
-             * @enum {string}
-             */
-            object: "list";
-            /** @description Actual data array */
-            data: components["schemas"]["BusinessDto"][];
-        };
-        PaymentRequirementExtraDto: {
-            productId: string;
-            businessId: string;
-            decimals: number;
-        };
-        PaymentRequirementDto: {
-            /** @enum {string} */
-            scheme: "exact" | "credit";
-            network: string;
-            maxAmountRequired: string;
-            asset: string;
-            payTo: string;
-            resource: string;
-            description: string;
-            mimeType: string;
-            maxTimeoutSeconds: number;
-            extra: components["schemas"]["PaymentRequirementExtraDto"];
-        };
-        PaymentRequiredDto: {
-            x402Version: number;
-            error: string;
-            accepts: components["schemas"]["PaymentRequirementDto"][];
-        };
-        SignPaymentDto: {
-            slug: string;
-            /** @enum {string} */
-            scheme: "exact" | "credit";
-        };
-        SignedPaymentDto: {
-            x402Version: number;
-            /** @enum {string} */
-            scheme: "exact" | "credit";
-            network: string;
-            from: string;
-            to: string;
-            value: string;
-            resource: string;
-            nonce: string;
-            validBefore: number;
-            signature: string;
-        };
-        SignResultDto: {
-            /** @description Base64 value for the X-PAYMENT header */
-            header: string;
-            payment: components["schemas"]["SignedPaymentDto"];
-        };
-        MeDto: {
-            email: string;
-            /** @description Sandbox wallet used as the payer address */
-            wallet: string;
-            isAdmin: boolean;
-            businesses: components["schemas"]["BusinessDto"][];
-        };
-        CheckoutItemDto: {
-            slug: string;
-            quantity: number;
-        };
-        CheckoutDto: {
-            items: components["schemas"]["CheckoutItemDto"][];
-            customerName: string;
-            customerEmail: string;
-            shippingAddress: string;
-        };
-        OrderLineDto: {
-            productId: string;
-            slug: string;
-            name: string;
-            quantity: number;
-            /**
-             * @description USDC amount in base units (6 decimals)
-             * @example 50000
-             */
-            unitPrice: string;
-        };
-        OrderDto: {
-            id: string;
-            orderNo: string;
-            businessId: string;
-            businessName: string;
-            payer: string;
-            customerName: string;
-            customerEmail: string;
-            shippingAddress: string;
-            /** @enum {string} */
-            status: "init" | "payment_pending" | "paid_tobeshipped" | "shipped" | "completed" | "cancelled";
-            items: components["schemas"]["OrderLineDto"][];
-            /**
-             * @description USDC amount in base units (6 decimals)
-             * @example 50000
-             */
-            total: string;
-            txHash: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        OrderListDto: {
-            /**
-             * @description Object type identifier
-             * @example list
-             * @enum {string}
-             */
-            object: "list";
-            /** @description Actual data array */
-            data: components["schemas"]["OrderDto"][];
-        };
-        TopUpDto: {
-            /** @description Slug of a prepaid_package product */
-            slug: string;
-        };
-        TopUpResultDto: {
-            businessId: string;
-            creditsAdded: number;
-            balance: number;
-            txHash: string | null;
-        };
-        CreditLedgerEntryDto: {
-            id: string;
-            /** @enum {string} */
-            kind: "deposit" | "settle";
-            amount: number;
-            reference: string;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        CreditAccountDto: {
-            id: string;
-            businessId: string;
-            businessName: string;
-            businessSlug: string;
-            balance: number;
-            ledger: components["schemas"]["CreditLedgerEntryDto"][];
-        };
-        CreditAccountListDto: {
-            /**
-             * @description Object type identifier
-             * @example list
-             * @enum {string}
-             */
-            object: "list";
-            /** @description Actual data array */
-            data: components["schemas"]["CreditAccountDto"][];
-        };
-        CostLineDto: {
-            /** @enum {string} */
-            kind: "production" | "acquisition" | "provider_share";
-            /**
-             * @description USDC amount in base units (6 decimals)
-             * @example 50000
-             */
-            amount: string;
-        };
-        TransactionDto: {
-            id: string;
-            bizTxId: string;
-            /** @enum {string} */
-            kind: "api_call" | "credit_call" | "credit_topup" | "order";
-            source: string | null;
-            payer: string;
-            payTo: string;
-            /**
-             * @description USDC amount in base units (6 decimals)
-             * @example 50000
-             */
-            amount: string;
-            creditsUsed: number;
-            /**
-             * @description USDC amount in base units (6 decimals)
-             * @example 50000
-             */
-            revenue: string;
-            /**
-             * @description USDC amount in base units (6 decimals)
-             * @example 50000
-             */
-            signetFee: string;
-            /** @enum {string} */
-            status: "settled" | "not_charged" | "failed";
-            cacheHit: boolean;
-            txHash: string | null;
-            failureReason: string | null;
-            businessName: string;
-            productName: string | null;
-            productSlug: string | null;
-            costs: components["schemas"]["CostLineDto"][];
-            /** Format: date-time */
-            createdAt: string;
-        };
-        TransactionListDto: {
-            /**
-             * @description Object type identifier
-             * @example list
-             * @enum {string}
-             */
-            object: "list";
-            /** @description Actual data array */
-            data: components["schemas"]["TransactionDto"][];
-            /**
-             * @description Current page number (1-based)
-             * @example 1
-             */
-            page: number;
-            /**
-             * @description Number of items per page
-             * @example 20
-             */
-            pageSize: number;
-            /**
-             * @description Total number of items
-             * @example 100
-             */
-            total: number;
-            /**
-             * @description Whether there are more items
-             * @example true
-             */
-            hasMore: boolean;
-        };
-        RegisterBusinessDto: {
-            /** @example Saigon Coffee Roasters */
-            name: string;
-            description?: string;
-            category?: string;
-        };
-        UpdateBusinessDto: {
-            name?: string;
-            description?: string;
-            category?: string;
-        };
-        AddSmartAccountDto: {
-            /** @enum {string} */
-            network: "base-sepolia" | "base";
-        };
-        ProviderDto: {
-            id: string;
-            name: string;
-            contractRef: string;
-            /** @description Provider revenue share in basis points */
-            shareBps: number;
-            payoutAddress: string;
-            /** @enum {string} */
-            status: "active" | "suspended";
-            /** Format: date-time */
-            createdAt: string;
-        };
-        ProviderListDto: {
-            /**
-             * @description Object type identifier
-             * @example list
-             * @enum {string}
-             */
-            object: "list";
-            /** @description Actual data array */
-            data: components["schemas"]["ProviderDto"][];
-        };
         ApiSourceDto: {
             upstreamUrl: string;
             providerName: string | null;
@@ -2643,9 +2491,84 @@ export interface components {
             cost?: string;
             shareBps?: number;
         };
-        AdvanceOrderDto: {
+        SetProductStatusDto: {
             /** @enum {string} */
-            status: "shipped" | "completed";
+            status: "active" | "hidden";
+        };
+        CostLineDto: {
+            /** @enum {string} */
+            kind: "production" | "acquisition" | "provider_share";
+            /**
+             * @description USDC amount in base units (6 decimals)
+             * @example 50000
+             */
+            amount: string;
+        };
+        TransactionDto: {
+            id: string;
+            bizTxId: string;
+            /** @enum {string} */
+            kind: "api_call" | "credit_call" | "credit_topup" | "order";
+            source: string | null;
+            payer: string;
+            payTo: string;
+            /**
+             * @description USDC amount in base units (6 decimals)
+             * @example 50000
+             */
+            amount: string;
+            creditsUsed: number;
+            /**
+             * @description USDC amount in base units (6 decimals)
+             * @example 50000
+             */
+            revenue: string;
+            /**
+             * @description USDC amount in base units (6 decimals)
+             * @example 50000
+             */
+            signetFee: string;
+            /** @enum {string} */
+            status: "settled" | "not_charged" | "failed";
+            cacheHit: boolean;
+            txHash: string | null;
+            failureReason: string | null;
+            businessName: string;
+            productName: string | null;
+            productSlug: string | null;
+            costs: components["schemas"]["CostLineDto"][];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        TransactionListDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["TransactionDto"][];
+            /**
+             * @description Current page number (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total number of items
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Whether there are more items
+             * @example true
+             */
+            hasMore: boolean;
         };
         SellerDailyDto: {
             /** @example 2026-01-31 */
@@ -2693,70 +2616,6 @@ export interface components {
             creditsUsed: number;
             daily: components["schemas"]["SellerDailyDto"][];
             topProducts: components["schemas"]["TopProductDto"][];
-        };
-        SetBusinessStatusDto: {
-            /** @enum {string} */
-            status: "active" | "suspended";
-        };
-        SetProductStatusDto: {
-            /** @enum {string} */
-            status: "active" | "hidden";
-        };
-        CreateProviderDto: {
-            name: string;
-            contractRef?: string;
-            /**
-             * @description Provider share in basis points
-             * @example 9000
-             */
-            shareBps: number;
-            payoutAddress?: string;
-        };
-        UpdateProviderDto: {
-            contractRef?: string;
-            shareBps?: number;
-            payoutAddress?: string;
-            /** @enum {string} */
-            status?: "active" | "suspended";
-        };
-        DatasetDto: {
-            id: string;
-            providerId: string;
-            providerName: string;
-            name: string;
-            /**
-             * @description USDC amount in base units (6 decimals)
-             * @example 50000
-             */
-            acquisitionCost: string;
-            rights: string;
-            /** @enum {string} */
-            rightsStatus: "pending" | "approved" | "rejected";
-            storageRef: string;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        DatasetListDto: {
-            /**
-             * @description Object type identifier
-             * @example list
-             * @enum {string}
-             */
-            object: "list";
-            /** @description Actual data array */
-            data: components["schemas"]["DatasetDto"][];
-        };
-        CreateDatasetDto: {
-            providerId: string;
-            name: string;
-            /** @example 1000 */
-            acquisitionCost: string;
-            rights?: string;
-            storageRef: string;
-        };
-        SetDatasetRightsDto: {
-            /** @enum {string} */
-            rightsStatus: "approved" | "rejected";
         };
         SettingsDto: {
             /** @description Fee on other merchants, basis points */
@@ -2939,6 +2798,147 @@ export interface components {
             object: "list";
             /** @description Actual data array */
             data: components["schemas"]["PayoutDto"][];
+        };
+        TopUpDto: {
+            /** @description Slug of a prepaid_package product */
+            slug: string;
+        };
+        TopUpResultDto: {
+            businessId: string;
+            creditsAdded: number;
+            balance: number;
+            txHash: string | null;
+        };
+        CreditLedgerEntryDto: {
+            id: string;
+            /** @enum {string} */
+            kind: "deposit" | "settle";
+            amount: number;
+            reference: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CreditAccountDto: {
+            id: string;
+            businessId: string;
+            businessName: string;
+            businessSlug: string;
+            balance: number;
+            ledger: components["schemas"]["CreditLedgerEntryDto"][];
+        };
+        CreditAccountListDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["CreditAccountDto"][];
+        };
+        CheckoutItemDto: {
+            slug: string;
+            quantity: number;
+        };
+        CheckoutDto: {
+            items: components["schemas"]["CheckoutItemDto"][];
+            customerName: string;
+            customerEmail: string;
+            shippingAddress: string;
+        };
+        OrderLineDto: {
+            productId: string;
+            slug: string;
+            name: string;
+            quantity: number;
+            /**
+             * @description USDC amount in base units (6 decimals)
+             * @example 50000
+             */
+            unitPrice: string;
+        };
+        OrderDto: {
+            id: string;
+            orderNo: string;
+            businessId: string;
+            businessName: string;
+            payer: string;
+            customerName: string;
+            customerEmail: string;
+            shippingAddress: string;
+            /** @enum {string} */
+            status: "init" | "payment_pending" | "paid_tobeshipped" | "shipped" | "completed" | "cancelled";
+            items: components["schemas"]["OrderLineDto"][];
+            /**
+             * @description USDC amount in base units (6 decimals)
+             * @example 50000
+             */
+            total: string;
+            txHash: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        OrderListDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["OrderDto"][];
+        };
+        AdvanceOrderDto: {
+            /** @enum {string} */
+            status: "shipped" | "completed";
+        };
+        PaymentRequirementExtraDto: {
+            productId: string;
+            businessId: string;
+            decimals: number;
+        };
+        PaymentRequirementDto: {
+            /** @enum {string} */
+            scheme: "exact" | "credit";
+            network: string;
+            maxAmountRequired: string;
+            asset: string;
+            payTo: string;
+            resource: string;
+            description: string;
+            mimeType: string;
+            maxTimeoutSeconds: number;
+            extra: components["schemas"]["PaymentRequirementExtraDto"];
+        };
+        PaymentRequiredDto: {
+            x402Version: number;
+            error: string;
+            accepts: components["schemas"]["PaymentRequirementDto"][];
+        };
+        SignPaymentDto: {
+            slug: string;
+            /** @enum {string} */
+            scheme: "exact" | "credit";
+        };
+        SignedPaymentDto: {
+            x402Version: number;
+            /** @enum {string} */
+            scheme: "exact" | "credit";
+            network: string;
+            from: string;
+            to: string;
+            value: string;
+            resource: string;
+            nonce: string;
+            validBefore: number;
+            signature: string;
+        };
+        SignResultDto: {
+            /** @description Base64 value for the X-PAYMENT header */
+            header: string;
+            payment: components["schemas"]["SignedPaymentDto"];
         };
         AnalyticsSummaryDto: {
             /** @description Number of articles published today */
@@ -4910,6 +4910,511 @@ export interface operations {
             };
         };
     };
+    MerchantController_listBusinesses: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessListDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    MerchantController_getBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessDto"];
+                };
+            };
+            /** @description Business not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    ProfileController_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerBusinessController_listBusinesses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessListDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerBusinessController_registerBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterBusinessDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerBusinessController_updateBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBusinessDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerBusinessController_addSmartAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddSmartAccountDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    AdminMerchantController_listBusinesses: {
+        parameters: {
+            query?: {
+                status?: "pending" | "active" | "suspended";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessListDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    AdminMerchantController_setBusinessStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetBusinessStatusDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    AdminSourcingController_listProviders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderListDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    AdminSourcingController_createProvider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProviderDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    AdminSourcingController_updateProvider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProviderDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    AdminSourcingController_listDatasets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetListDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    AdminSourcingController_createDataset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDatasetDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    AdminSourcingController_setDatasetRights: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetDatasetRightsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerProviderController_listProviders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderListDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
     CatalogController_listProducts: {
         parameters: {
             query?: {
@@ -5080,13 +5585,18 @@ export interface operations {
             };
         };
     };
-    CatalogController_listBusinesses: {
+    SellerProductController_listProducts: {
         parameters: {
             query?: {
+                page?: number;
+                pageSize?: number;
                 q?: string;
+                productType?: "ecommerce" | "api" | "prepaid_package";
             };
             header?: never;
-            path?: never;
+            path: {
+                businessId: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -5096,7 +5606,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BusinessListDto"];
+                    "application/json": components["schemas"]["ManagedProductListDto"];
                 };
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
@@ -5110,12 +5620,243 @@ export interface operations {
             };
         };
     };
-    CatalogController_getBusiness: {
+    SellerProductController_createProduct: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                slug: string;
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProductDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedProductDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerProductController_importCsv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportCsvDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CsvImportResultDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerProductController_deleteProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerProductController_updateProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProductDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedProductDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    AdminProductController_listProducts: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                productType?: "ecommerce" | "api" | "prepaid_package";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedProductListDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    AdminProductController_setProductStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetProductStatusDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedProductDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    BuyerTransactionController_listTransactions: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionListDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerLedgerController_listTransactions: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                businessId: string;
             };
             cookie?: never;
         };
@@ -5126,11 +5867,510 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BusinessDto"];
+                    "application/json": components["schemas"]["TransactionListDto"];
                 };
             };
-            /** @description Business not found */
-            404: {
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerLedgerController_summary: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerSummaryDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    AdminLedgerController_getSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    AdminLedgerController_updateSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSettingsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    AdminLedgerController_listTransactions: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                status?: "settled" | "not_charged" | "failed";
+                kind?: "api_call" | "credit_call" | "credit_topup" | "order";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionListDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    AdminLedgerController_report: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformReportDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    AdminLedgerController_listOutstanding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutstandingShareListDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    AdminLedgerController_listPayouts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutListDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    AdminLedgerController_payProvider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutDto"];
+                };
+            };
+            /** @description Nothing is owed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    CreditController_topUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TopUpDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopUpResultDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    CreditController_listCredits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditAccountListDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    PurchaseOrderController_listOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderListDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    PurchaseOrderController_checkout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderListDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    PurchaseOrderController_payOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDto"];
+                };
+            };
+            /** @description Order not payable or out of stock */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    PurchaseOrderController_cancelOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerOrderController_listOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderListDto"];
+                };
+            };
+            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
+                };
+            };
+        };
+    };
+    SellerOrderController_advanceOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdvanceOrderDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDto"];
+                };
+            };
+            /** @description Transition not allowed */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5222,1246 +6462,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SignResultDto"];
                 };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    BuyerController_me: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MeDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    BuyerController_listOrders: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderListDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    BuyerController_checkout: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CheckoutDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderListDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    BuyerController_payOrder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderDto"];
-                };
-            };
-            /** @description Order not payable or out of stock */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    BuyerController_cancelOrder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    BuyerController_topUp: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TopUpDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TopUpResultDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    BuyerController_listCredits: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CreditAccountListDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    BuyerController_listTransactions: {
-        parameters: {
-            query?: {
-                page?: number;
-                pageSize?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TransactionListDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    SellerController_listBusinesses: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BusinessListDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    SellerController_registerBusiness: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RegisterBusinessDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BusinessDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    SellerController_updateBusiness: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                businessId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateBusinessDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BusinessDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    SellerController_addSmartAccount: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                businessId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddSmartAccountDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BusinessDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    SellerController_listProviders: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                businessId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProviderListDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    SellerController_listProducts: {
-        parameters: {
-            query?: {
-                page?: number;
-                pageSize?: number;
-                q?: string;
-                productType?: "ecommerce" | "api" | "prepaid_package";
-            };
-            header?: never;
-            path: {
-                businessId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ManagedProductListDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    SellerController_createProduct: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                businessId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateProductDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ManagedProductDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    SellerController_importCsv: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                businessId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ImportCsvDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CsvImportResultDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    SellerController_deleteProduct: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                productId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    SellerController_updateProduct: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                productId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateProductDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ManagedProductDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    SellerController_listOrders: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                businessId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderListDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    SellerController_advanceOrder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orderId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdvanceOrderDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderDto"];
-                };
-            };
-            /** @description Transition not allowed */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    SellerController_listTransactions: {
-        parameters: {
-            query?: {
-                page?: number;
-                pageSize?: number;
-            };
-            header?: never;
-            path: {
-                businessId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TransactionListDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    SellerController_summary: {
-        parameters: {
-            query?: {
-                days?: number;
-            };
-            header?: never;
-            path: {
-                businessId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SellerSummaryDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AdminController_listBusinesses: {
-        parameters: {
-            query?: {
-                status?: "pending" | "active" | "suspended";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BusinessListDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AdminController_setBusinessStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetBusinessStatusDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BusinessDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AdminController_listProducts: {
-        parameters: {
-            query?: {
-                page?: number;
-                pageSize?: number;
-                q?: string;
-                productType?: "ecommerce" | "api" | "prepaid_package";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ManagedProductListDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AdminController_setProductStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetProductStatusDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ManagedProductDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AdminController_listProviders: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProviderListDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AdminController_createProvider: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateProviderDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProviderDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AdminController_updateProvider: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateProviderDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProviderDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AdminController_listDatasets: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DatasetListDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AdminController_createDataset: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateDatasetDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DatasetDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AdminController_setDatasetRights: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetDatasetRightsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DatasetDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AdminController_getSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SettingsDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AdminController_updateSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateSettingsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SettingsDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AdminController_listTransactions: {
-        parameters: {
-            query?: {
-                page?: number;
-                pageSize?: number;
-                status?: "settled" | "not_charged" | "failed";
-                kind?: "api_call" | "credit_call" | "credit_topup" | "order";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TransactionListDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AdminController_report: {
-        parameters: {
-            query?: {
-                days?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlatformReportDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AdminController_listOutstanding: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OutstandingShareListDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AdminController_listPayouts: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PayoutListDto"];
-                };
-            };
-            /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetailsDto"];
-                };
-            };
-        };
-    };
-    AdminController_payProvider: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PayoutDto"];
-                };
-            };
-            /** @description Nothing is owed */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
             default: {

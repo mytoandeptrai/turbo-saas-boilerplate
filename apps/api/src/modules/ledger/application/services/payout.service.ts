@@ -1,0 +1,100 @@
+import { randomBytes } from 'node:crypto'
+
+import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common'
+
+import { PAYOUT_REPOSITORY } from '@/modules/ledger/application/ports/payout.repository.port'
+import { FACILITATOR_PORT } from '@/shared-kernel/application/ports/facilitator.port'
+import { SOURCING_PORT } from '@/shared-kernel/application/ports/sourcing.port'
+
+import type { PayoutRepository } from '@/modules/ledger/application/ports/payout.repository.port'
+import type { FacilitatorPort } from '@/shared-kernel/application/ports/facilitator.port'
+import type {
+  ProviderSnapshot,
+  SourcingPort,
+} from '@/shared-kernel/application/ports/sourcing.port'
+import type { MpPayout } from '@workspace/database'
+
+const TREASURY = `0x${'7'.repeat(40)}`
+const PAYOUT_NETWORK = 'base-sepolia'
+
+const toPayoutView = (payout: MpPayout, provider: ProviderSnapshot) => ({
+  id: payout.id,
+  providerId: payout.providerId,
+  providerName: provider.name,
+  periodStart: payout.periodStart,
+  periodEnd: payout.periodEnd,
+  amount: payout.amount.toString(),
+  entryCount: payout.entryCount,
+  txHash: payout.txHash,
+  createdAt: payout.createdAt,
+})
+
+/** Reconciliation: what is owed to providers of brokered (model C) data, and paying it out */
+@Injectable()
+export class PayoutService {
+  constructor(
+    @Inject(PAYOUT_REPOSITORY) private readonly payouts: PayoutRepository,
+    @Inject(SOURCING_PORT) private readonly sourcing: SourcingPort,
+    @Inject(FACILITATOR_PORT) private readonly facilitator: FacilitatorPort,
+  ) {}
+
+  /** Provider shares accrued from model C sales that are not paid out yet */
+  async listOutstanding() {
+    const shares = await this.#outstanding()
+    return shares.map(({ share, provider }) => ({
+      providerId: provider.id,
+      providerName: provider.name,
+      payoutAddress: provider.payoutAddress,
+      amount: share.amount.toString(),
+      entryCount: share.entryCount,
+      periodStart: share.periodStart,
+      periodEnd: share.periodEnd,
+    }))
+  }
+
+  /** Settles everything owed to one provider in a single transfer */
+  async payProvider(providerId: string) {
+    const outstanding = await this.#outstanding()
+    const owed = outstanding.find((candidate) => candidate.provider.id === providerId)
+    if (!owed) throw new ConflictException('Nothing is owed to this provider')
+    if (!owed.provider.payoutAddress) {
+      throw new BadRequestException('The provider has no payout address')
+    }
+    const settlement = await this.facilitator.transfer({
+      from: TREASURY,
+      to: owed.provider.payoutAddress,
+      value: owed.share.amount,
+      network: PAYOUT_NETWORK,
+    })
+    const payout = await this.payouts.create(
+      providerId,
+      settlement.txHash ?? `0x${randomBytes(32).toString('hex')}`,
+      owed.share.periodEnd,
+    )
+    if (!payout) throw new ConflictException('Nothing is owed to this provider')
+    return toPayoutView(payout, owed.provider)
+  }
+
+  async listPayouts() {
+    const payouts = await this.payouts.list()
+    const providers = await this.#providersOf(payouts.map((payout) => payout.providerId))
+    return payouts.flatMap((payout) => {
+      const provider = providers.get(payout.providerId)
+      return provider ? [toPayoutView(payout, provider)] : []
+    })
+  }
+
+  async #outstanding() {
+    const shares = await this.payouts.listOutstandingShares()
+    const providers = await this.#providersOf(shares.map((share) => share.providerId))
+    return shares.flatMap((share) => {
+      const provider = providers.get(share.providerId)
+      return provider ? [{ share, provider }] : []
+    })
+  }
+
+  async #providersOf(ids: string[]): Promise<Map<string, ProviderSnapshot>> {
+    const providers = await this.sourcing.findProvidersByIds(ids)
+    return new Map(providers.map((provider) => [provider.id, provider]))
+  }
+}

@@ -1,0 +1,193 @@
+import { randomBytes, randomUUID } from 'node:crypto'
+
+import {
+  ConflictException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common'
+
+import { DomainEventPublisher } from '@/app/events/domain-event-publisher'
+import { BUSINESS_REPOSITORY } from '@/modules/merchant/application/ports/business.repository.port'
+import { Business } from '@/modules/merchant/domain/aggregates/business.aggregate'
+import { BusinessStatus } from '@/modules/merchant/domain/enums/business-status.enum'
+import { OperatorSuspensionError, SmartAccountExistsError } from '@/modules/merchant/domain/errors'
+import { FACILITATOR_PORT } from '@/shared-kernel/application/ports/facilitator.port'
+import { isAdmin } from '@/shared-kernel/infrastructure/types/auth-user'
+
+import type {
+  BusinessListing,
+  BusinessRepository,
+} from '@/modules/merchant/application/ports/business.repository.port'
+import type { FacilitatorPort } from '@/shared-kernel/application/ports/facilitator.port'
+import type {
+  MerchantPort,
+  MerchantSnapshot,
+} from '@/shared-kernel/application/ports/merchant.port'
+import type { AuthUser } from '@/shared-kernel/infrastructure/types/auth-user'
+
+export const NETWORKS = ['base-sepolia', 'base'] as const
+const DEFAULT_NETWORK = 'base-sepolia'
+
+export interface BusinessInput {
+  name: string
+  description?: string
+  category?: string
+}
+
+const slugify = (value: string) =>
+  value
+    .toLowerCase()
+    .normalize('NFD')
+    .replaceAll(/[\u0300-\u036F]/g, '')
+    .replaceAll(/[^a-z0-9]+/g, '-')
+    .replaceAll(/^-+|-+$/g, '')
+    .slice(0, 48)
+
+/** Sandbox stand-in for deploying a Signet smart account */
+const newSmartAccount = () => `0x${randomBytes(20).toString('hex')}`
+
+const toSnapshot = (business: Business): MerchantSnapshot => ({
+  id: business.id,
+  ownerId: business.ownerId,
+  slug: business.slug,
+  name: business.name,
+  category: business.category,
+  signetBusinessId: business.signetBusinessId,
+  isCompany: business.isCompany,
+  status: business.status,
+  smartAccounts: business.smartAccounts,
+})
+
+/** Business registration and lifecycle; also answers other contexts through MERCHANT_PORT */
+@Injectable()
+export class MerchantService implements MerchantPort {
+  constructor(
+    @Inject(BUSINESS_REPOSITORY) private readonly businesses: BusinessRepository,
+    @Inject(FACILITATOR_PORT) private readonly facilitator: FacilitatorPort,
+    private readonly eventPublisher: DomainEventPublisher,
+  ) {}
+
+  async me(user: AuthUser) {
+    return {
+      email: user.email,
+      wallet: this.facilitator.walletOf(user.id),
+      isAdmin: isAdmin(user),
+      businesses: await this.businesses.list({ ownerId: user.id }),
+    }
+  }
+
+  /** Public directory: active merchants only */
+  listDirectory(q?: string): Promise<BusinessListing[]> {
+    return this.businesses.list({ status: BusinessStatus.ACTIVE, q })
+  }
+
+  async getStorefront(slug: string): Promise<BusinessListing> {
+    const listing = await this.businesses.findListingBySlug(slug)
+    if (!listing?.business.isActive) throw new NotFoundException('Business not found')
+    return listing
+  }
+
+  listOwned(user: AuthUser): Promise<BusinessListing[]> {
+    return this.businesses.list({ ownerId: user.id })
+  }
+
+  listAll(status?: string): Promise<BusinessListing[]> {
+    return this.businesses.list({ status })
+  }
+
+  /** Registers a business; it stays pending until an admin approves it */
+  async register(user: AuthUser, input: BusinessInput): Promise<Business> {
+    const base = slugify(input.name) || 'shop'
+    const taken = await this.businesses.findBySlug(base)
+    const business = Business.register({
+      id: randomUUID(),
+      ownerId: user.id,
+      signetBusinessId: `biz_${randomUUID().replaceAll('-', '').slice(0, 16)}`,
+      merchantId: `mer_${randomUUID().replaceAll('-', '').slice(0, 12)}`,
+      name: input.name,
+      slug: taken ? `${base}-${randomBytes(3).toString('hex')}` : base,
+      description: input.description ?? '',
+      category: input.category ?? 'general',
+      smartAccounts: { [DEFAULT_NETWORK]: newSmartAccount() },
+    })
+    return this.#save(business)
+  }
+
+  async updateProfile(
+    user: AuthUser,
+    businessId: string,
+    input: Partial<BusinessInput>,
+  ): Promise<Business> {
+    const business = await this.#requireManaged(user, businessId)
+    business.updateProfile(input)
+    return this.#save(business)
+  }
+
+  async addSmartAccount(user: AuthUser, businessId: string, network: string): Promise<Business> {
+    const business = await this.#requireManaged(user, businessId)
+    try {
+      business.addSmartAccount(network, newSmartAccount())
+    } catch (error) {
+      if (error instanceof SmartAccountExistsError) throw new ConflictException(error.message)
+      throw error
+    }
+    return this.#save(business)
+  }
+
+  /** Admin moderation: approve, suspend or reinstate */
+  async setStatus(id: string, status: 'active' | 'suspended'): Promise<Business> {
+    const business = await this.businesses.findById(id)
+    if (!business) throw new NotFoundException('Business not found')
+    try {
+      if (status === 'active') business.activate()
+      else business.suspend()
+    } catch (error) {
+      if (error instanceof OperatorSuspensionError) throw new ConflictException(error.message)
+      throw error
+    }
+    return this.#save(business)
+  }
+
+  // ----- MERCHANT_PORT -----
+
+  async findById(id: string): Promise<MerchantSnapshot | null> {
+    const business = await this.businesses.findById(id)
+    return business ? toSnapshot(business) : null
+  }
+
+  async findBySlug(slug: string): Promise<MerchantSnapshot | null> {
+    const business = await this.businesses.findBySlug(slug)
+    return business ? toSnapshot(business) : null
+  }
+
+  async findByIds(ids: string[]): Promise<MerchantSnapshot[]> {
+    return (await this.businesses.findByIds([...new Set(ids)])).map(toSnapshot)
+  }
+
+  async listActive(): Promise<MerchantSnapshot[]> {
+    const listings = await this.businesses.list({ status: BusinessStatus.ACTIVE })
+    return listings.map((listing) => toSnapshot(listing.business))
+  }
+
+  async requireManagedBy(user: AuthUser, businessId: string): Promise<MerchantSnapshot> {
+    return toSnapshot(await this.#requireManaged(user, businessId))
+  }
+
+  /** Every business-scoped operation goes through here to prevent cross-tenant access */
+  async #requireManaged(user: AuthUser, businessId: string): Promise<Business> {
+    const business = await this.businesses.findById(businessId)
+    if (!business) throw new NotFoundException('Business not found')
+    if (!business.isOwnedBy(user.id) && !isAdmin(user)) {
+      throw new ForbiddenException('You do not manage this business')
+    }
+    return business
+  }
+
+  async #save(business: Business): Promise<Business> {
+    await this.businesses.save(business)
+    await this.eventPublisher.publishEventsForAggregate(business)
+    return business
+  }
+}
