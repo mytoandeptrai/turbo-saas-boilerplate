@@ -1,15 +1,16 @@
 import { getTranslations } from 'next-intl/server'
 import Link from 'next/link'
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000'
+import { appPaths } from '@/config/app-paths'
+import { env } from '@/config/env'
 
 export async function SiteFooter() {
   const t = await getTranslations('footer')
   const links = [
-    { href: '/llms.txt', label: 'llms.txt' },
-    { href: `${API_URL}/openapi.yaml`, label: 'OpenAPI' },
-    { href: '/playground', label: t('playground') },
-    { href: '/merchants', label: t('merchants') },
+    { href: appPaths.llms.href, label: 'llms.txt' },
+    { href: `${env.NEXT_PUBLIC_API_URL}/openapi.yaml`, label: 'OpenAPI' },
+    { href: appPaths.playground.href, label: t('playground') },
+    { href: appPaths.merchants.href, label: t('merchants') },
   ]
   return (
     <footer className="border-t">

@@ -8,14 +8,17 @@ import { useTheme } from 'next-themes'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 
+import { appPaths } from '@/config/app-paths'
+import { useCurrentUser } from '@/hooks/use-has-role'
+import { useLogout } from '@/hooks/use-logout'
 import { LOCALE_COOKIE } from '@/i18n/config'
-import { queryClient } from '@/lib/api'
 import { useCart } from '@/lib/cart'
-import { setSession, useSession } from '@/lib/session'
+import { ROLES } from '@/lib/rbac'
 
 export function SiteHeader() {
   const t = useTranslations('nav')
-  const session = useSession()
+  const user = useCurrentUser()
+  const signOut = useLogout()
   const pathname = usePathname()
   const router = useRouter()
   const locale = useLocale()
@@ -23,13 +26,13 @@ export function SiteHeader() {
   const cartCount = useCart().reduce((sum, line) => sum + line.quantity, 0)
 
   const links = [
-    { href: '/', label: t('catalog'), show: true },
-    { href: '/merchants', label: t('merchants'), show: true },
-    { href: '/playground', label: t('playground'), show: true },
-    { href: '/orders', label: t('orders'), show: Boolean(session) },
-    { href: '/wallet', label: t('wallet'), show: Boolean(session) },
-    { href: '/seller', label: t('seller'), show: Boolean(session) },
-    { href: '/admin', label: t('admin'), show: session?.user.role === 'ADMIN' },
+    { href: appPaths.home.href, label: t('catalog'), show: true },
+    { href: appPaths.merchants.href, label: t('merchants'), show: true },
+    { href: appPaths.playground.href, label: t('playground'), show: true },
+    { href: appPaths.orders.href, label: t('orders'), show: Boolean(user) },
+    { href: appPaths.wallet.href, label: t('wallet'), show: Boolean(user) },
+    { href: appPaths.seller.href, label: t('seller'), show: Boolean(user) },
+    { href: appPaths.admin.href, label: t('admin'), show: user?.role === ROLES.ADMIN },
   ].filter((link) => link.show)
 
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href))
@@ -40,16 +43,10 @@ export function SiteHeader() {
     router.refresh()
   }
 
-  const signOut = () => {
-    setSession(null)
-    queryClient.clear()
-    router.push('/')
-  }
-
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
       <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-4 px-4">
-        <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold">
+        <Link href={appPaths.home.href} className="flex shrink-0 items-center gap-2 font-semibold">
           <StoreIcon className="size-5 text-primary" />
           <span className="hidden sm:inline">{t('brand')}</span>
         </Link>
@@ -82,7 +79,7 @@ export function SiteHeader() {
             <MoonIcon className="dark:hidden" />
           </Button>
           <Link
-            href="/cart"
+            href={appPaths.cart.href}
             aria-label={t('cart', { count: cartCount })}
             className={cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }), 'relative')}
           >
@@ -93,20 +90,20 @@ export function SiteHeader() {
               </span>
             ) : null}
           </Link>
-          {session ? (
+          {user ? (
             <>
               <span className="hidden max-w-40 truncate text-xs text-muted-foreground lg:inline">
-                {session.user.email}
+                {user.email}
               </span>
               <Button variant="ghost" size="icon-sm" onClick={signOut} aria-label={t('signOut')}>
                 <LogOutIcon />
               </Button>
             </>
-          ) : session === null ? (
-            <Link href="/login" className={buttonVariants({ size: 'sm' })}>
+          ) : (
+            <Link href={appPaths.auth.login.href} className={buttonVariants({ size: 'sm' })}>
               {t('signIn')}
             </Link>
-          ) : null}
+          )}
         </div>
       </div>
     </header>

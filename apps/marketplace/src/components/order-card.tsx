@@ -2,7 +2,8 @@
 
 import { useFormatter, useTranslations } from 'next-intl'
 
-import { Mono, StatusBadge } from '@/components/ui-kit'
+import { CopyableText } from '@/components/copyable-text'
+import { StatusBadge } from '@/components/status-badge'
 import { formatUsdc } from '@/lib/format'
 
 import type { Schemas } from '@/lib/api'
@@ -48,7 +49,7 @@ export function OrderCard({
         <div className="sm:text-right">{order.shippingAddress}</div>
         {order.txHash ? (
           <div className="flex items-center gap-1">
-            {t('txHash')}: <Mono value={order.txHash} />
+            {t('txHash')}: <CopyableText value={order.txHash} />
           </div>
         ) : null}
       </dl>
