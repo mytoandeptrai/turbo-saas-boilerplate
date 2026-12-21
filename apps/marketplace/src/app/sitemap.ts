@@ -44,6 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     { url: url(appPaths.home.href), lastModified, changeFrequency: 'hourly', priority: 1 },
+    { url: url(appPaths.catalog.href), lastModified, changeFrequency: 'hourly', priority: 0.9 },
     { url: url(appPaths.merchants.href), lastModified, changeFrequency: 'daily', priority: 0.7 },
     { url: url(appPaths.playground.href), lastModified, changeFrequency: 'monthly', priority: 0.5 },
     { url: url(appPaths.llms.href), lastModified, changeFrequency: 'hourly', priority: 0.5 },

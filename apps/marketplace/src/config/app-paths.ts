@@ -12,9 +12,11 @@ function withQuery(pathname: string, query?: Query): string {
 }
 
 export const appPaths = {
-  home: {
-    href: '/',
-    getHref: (query?: { type?: string; sort?: string; view?: string }) => withQuery('/', query),
+  home: { href: '/' },
+  catalog: {
+    href: '/catalog',
+    getHref: (query?: { type?: string; sort?: string; view?: string }) =>
+      withQuery('/catalog', query),
   },
   products: {
     detail: { getHref: (slug: string) => `/products/${slug}` },

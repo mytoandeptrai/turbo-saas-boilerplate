@@ -18,7 +18,6 @@ import { ProductGrid } from '@/components/product-card'
 import { QueryState } from '@/components/query-state'
 import { TablePageHeader } from '@/components/table-page-header'
 import { TablePagination, getTotalPages } from '@/components/table-pagination'
-import { CatalogHero } from '@/features/catalog/components/catalog-hero'
 import { CatalogTable } from '@/features/catalog/components/catalog-table'
 import { $api } from '@/lib/api'
 
@@ -102,7 +101,6 @@ function Catalog() {
 
   return (
     <>
-      {params.size === 0 ? <CatalogHero /> : null}
       <TablePageHeader title={t('title')} description={t('description')} />
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-56 flex-1">
