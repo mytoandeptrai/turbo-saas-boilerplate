@@ -124,7 +124,8 @@ export class TransactionRepositoryImpl implements TransactionRepository {
     const base: FindOptionsWhere<MpTransaction> = {
       businessId: filter.businessId,
       payer: filter.payer,
-      payTo: filter.payTo,
+      // Addresses are hex, so the same wallet may arrive in another casing
+      payTo: filter.payTo ? ILike(escapeLike(filter.payTo)) : undefined,
       status: filter.status,
       kind: filter.kind,
       ...createdBetween(filter.from, filter.to),
