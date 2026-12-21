@@ -15,7 +15,8 @@ import { applyFieldErrors } from '@/lib/form-errors'
 const createProviderSchema = z.object({
   name: z.string().trim().min(1).max(80),
   contractRef: z.string(),
-  sharePercent: z.coerce.number<string>().min(0).max(100),
+  // A blank field must not be read as 0%
+  sharePercent: z.string().trim().min(1).pipe(z.coerce.number<string>().min(0).max(100)),
   payoutAddress: z.union([z.literal(''), z.string().regex(ADDRESS_PATTERN)]),
 })
 

@@ -16,7 +16,8 @@ import type { Schemas } from '@/lib/api'
 const FIELDS = ['platformFeeBps', 'signetFeeBps', 'commissionBps'] as const
 
 // Edited as percentages, stored as basis points
-const percent = z.coerce.number<string>().min(0).max(100)
+// A blank field must not be read as 0%
+const percent = z.string().trim().min(1).pipe(z.coerce.number<string>().min(0).max(100))
 
 const settingsSchema = z.object({
   platformFeeBps: percent,
