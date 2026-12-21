@@ -29,7 +29,12 @@ export class SignetKeyringImpl implements SignetKeyring {
       where: { apiKeyEnc: Not(IsNull()) },
       order: { createdAt: 'ASC', id: 'ASC' },
     })
-    return rows.map((row) => this.#toTarget(row))
+    const targets: SignetSyncTarget[] = []
+    for (const row of rows) {
+      const target = await this.#toTarget(row)
+      if (target) targets.push(target)
+    }
+    return targets
   }
 
   async findSyncTarget(businessId: string): Promise<SignetSyncTarget | null> {
@@ -57,11 +62,17 @@ export class SignetKeyringImpl implements SignetKeyring {
     }
   }
 
-  #toTarget(row: MpBusiness): SignetSyncTarget {
-    return {
-      businessId: row.id,
-      apiKey: this.cipher.decrypt(row.apiKeyEnc!),
-      cursor: row.syncCursor,
+  /** A key that no longer decrypts is reported on its business and skipped, not thrown */
+  async #toTarget(row: MpBusiness): Promise<SignetSyncTarget | null> {
+    try {
+      return {
+        businessId: row.id,
+        apiKey: this.cipher.decrypt(row.apiKeyEnc!),
+        cursor: row.syncCursor,
+      }
+    } catch {
+      await this.finishSync(row.id, 'The stored Signet API key cannot be read; connect again')
+      return null
     }
   }
 }
