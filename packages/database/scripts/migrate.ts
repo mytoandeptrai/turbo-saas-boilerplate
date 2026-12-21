@@ -60,6 +60,11 @@ ${statements(downQueries.toReversed())}
 
 async function main() {
   const command = process.argv[2] ?? 'run'
+  if (!process.env.DATABASE_URL) {
+    throw new Error(
+      'DATABASE_URL is not set; refusing to fall back to the default PostgreSQL connection',
+    )
+  }
   const dataSource = await createDataSource().initialize()
 
   try {
