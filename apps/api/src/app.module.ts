@@ -8,7 +8,7 @@ import { ClsModule } from 'nestjs-cls'
 
 import { createClsConfig } from '@/app/config/cls.config'
 import { validateEnv } from '@/app/config/env.schema'
-import { PrismaModule } from '@/app/database/prisma.module'
+import { DatabaseModule } from '@/app/database/database.module'
 import { DomainEventsModule } from '@/app/events/domain-events.module'
 import { AllExceptionsFilter } from '@/app/filters/all-exceptions.filter'
 import { ProblemDetailsFilter } from '@/app/filters/problem-details.filter'
@@ -25,10 +25,18 @@ import { AuthModule } from '@/modules/auth/auth.module'
 import { JwtAuthGuard } from '@/modules/auth/presentation/guards/jwt-auth.guard'
 import { RolesGuard } from '@/modules/auth/presentation/guards/roles.guard'
 import { CacheModule } from '@/modules/cache/cache.module'
+import { CatalogModule } from '@/modules/catalog/catalog.module'
+import { CommerceModule } from '@/modules/commerce/commerce.module'
+import { CreditModule } from '@/modules/credit/credit.module'
+import { GatewayModule } from '@/modules/gateway/gateway.module'
 import { HealthModule } from '@/modules/health/health.module'
 import { IdentityModule } from '@/modules/identity/identity.module'
+import { LedgerModule } from '@/modules/ledger/ledger.module'
+import { MerchantModule } from '@/modules/merchant/merchant.module'
 import { OrderModule } from '@/modules/order/order.module'
+import { PaymentModule } from '@/modules/payment/payment.module'
 import { ScheduledTasksModule } from '@/modules/scheduled-tasks/scheduled-tasks.module'
+import { SourcingModule } from '@/modules/sourcing/sourcing.module'
 import { TodoModule } from '@/modules/todo/todo.module'
 import { UploadModule } from '@/modules/upload/upload.module'
 
@@ -66,8 +74,8 @@ import type { NestModule, MiddlewareConsumer } from '@nestjs/common'
       verboseMemoryLeak: true, // warn when maxListeners is exceeded
       ignoreErrors: false, // do not suppress errors from event handlers
     }),
-    // Database module: global Prisma instance
-    PrismaModule,
+    // Database module: global TypeORM DataSource
+    DatabaseModule,
     // Domain events module: global domain event publisher
     DomainEventsModule,
     // Rate limiting module: prevent API abuse (read from env vars; unlimited by default locally)
@@ -90,6 +98,15 @@ import type { NestModule, MiddlewareConsumer } from '@nestjs/common'
     AuthModule, // Auth module (authentication + DDD example)
     IdentityModule, // Identity module (user identity shared subdomain, @Global)
     OrderModule, // Order module (rich model DDD + 4 advanced HTTP features)
+    // Agent data marketplace, one module per bounded context
+    PaymentModule, // Signet facilitator (@Global: FACILITATOR_PORT)
+    MerchantModule, // businesses and smart accounts (@Global: MERCHANT_PORT)
+    SourcingModule, // data providers and datasets (@Global: SOURCING_PORT)
+    CatalogModule, // products and discovery (@Global: CATALOG_PORT)
+    LedgerModule, // transactions, fees, reports, payouts (@Global: LEDGER_PORT)
+    CreditModule, // prepaid credit wallets (@Global: CREDIT_PORT)
+    CommerceModule, // physical goods orders
+    GatewayModule, // x402 pay-per-call gateway
     ScheduledTasksModule, // Scheduled tasks (cron, interval, timeout examples)
     UploadModule, // File upload (Multer + local storage)
     AnalyticsModule, // Analytics dashboard data endpoints

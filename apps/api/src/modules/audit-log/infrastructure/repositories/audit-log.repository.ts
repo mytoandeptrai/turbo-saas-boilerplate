@@ -1,8 +1,9 @@
+import { TransactionHost } from '@nestjs-cls/transactional'
 import { Injectable } from '@nestjs/common'
-import { Prisma } from '@workspace/database'
+import { AuditLog } from '@workspace/database'
 
-import { PrismaService } from '@/app/database/prisma.service'
 
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm'
 import type {
   AuditLogData,
   AuditLogListQuery,
@@ -10,56 +11,51 @@ import type {
   AuditLogRecord,
   AuditLogRepository,
 } from '@/modules/audit-log/application/ports/audit-log.repository.port'
+import type { JsonValue } from '@workspace/database'
+import type { FindOptionsWhere } from 'typeorm'
 
 @Injectable()
 export class AuditLogRepositoryImpl implements AuditLogRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>) {}
+
+  private get auditLogs() {
+    return this.txHost.tx.getRepository(AuditLog)
+  }
 
   async create(data: AuditLogData): Promise<void> {
-    await this.prisma.auditLog.create({
-      data: {
-        action: data.action,
-        actorId: data.actorId ?? null,
-        actorEmail: data.actorEmail ?? null,
-        actorName: data.actorName ?? null,
-        resourceType: data.resourceType ?? null,
-        resourceId: data.resourceId ?? null,
-        before:
-          data.before === undefined || data.before === null
-            ? Prisma.JsonNull
-            : (data.before as Prisma.InputJsonValue),
-        after:
-          data.after === undefined || data.after === null
-            ? Prisma.JsonNull
-            : (data.after as Prisma.InputJsonValue),
-        detail:
-          data.detail === undefined || data.detail === null
-            ? Prisma.JsonNull
-            : (data.detail as Prisma.InputJsonValue),
-        ipAddress: data.ipAddress ?? null,
-        userAgent: data.userAgent ?? null,
-        requestId: data.requestId ?? null,
-        occurredAt: data.occurredAt ?? null,
-      },
+    await this.auditLogs.insert({
+      action: data.action,
+      actorId: data.actorId ?? null,
+      actorEmail: data.actorEmail ?? null,
+      actorName: data.actorName ?? null,
+      resourceType: data.resourceType ?? null,
+      resourceId: data.resourceId ?? null,
+      before:
+        (data.before as JsonValue | undefined) ?? null,
+      after:
+        (data.after as JsonValue | undefined) ?? null,
+      detail:
+        (data.detail as JsonValue | undefined) ?? null,
+      ipAddress: data.ipAddress ?? null,
+      userAgent: data.userAgent ?? null,
+      requestId: data.requestId ?? null,
+      occurredAt: data.occurredAt ?? null,
     })
   }
 
   async findAll(query: AuditLogListQuery): Promise<AuditLogListResult> {
     const { page, pageSize, actorId, action } = query
 
-    const where: Prisma.AuditLogWhereInput = {}
+    const where: FindOptionsWhere<AuditLog> = {}
     if (actorId) where.actorId = actorId
     if (action) where.action = action
 
-    const [rows, total] = await Promise.all([
-      this.prisma.auditLog.findMany({
-        where,
-        orderBy: { createdAt: 'desc' },
-        take: pageSize,
-        skip: (page - 1) * pageSize,
-      }),
-      this.prisma.auditLog.count({ where }),
-    ])
+    const [rows, total] = await this.auditLogs.findAndCount({
+      where,
+      order: { createdAt: 'DESC' },
+      take: pageSize,
+      skip: (page - 1) * pageSize,
+    })
 
     const data: AuditLogRecord[] = rows.map((row) => ({
       id: row.id,

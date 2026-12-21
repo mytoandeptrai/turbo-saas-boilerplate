@@ -1,0 +1,791 @@
+{
+  "meta": {
+    "title": "Agent Data Marketplace",
+    "description": "API dữ liệu và hàng hoá mà AI agent tự tìm và trả tiền theo từng lượt gọi bằng USDC."
+  },
+  "common": {
+    "loadFailed": "Không tải được dữ liệu",
+    "retry": "Thử lại",
+    "empty": "Chưa có dữ liệu.",
+    "copy": "Sao chép",
+    "totalItems": "{count, number} mục",
+    "previous": "Trước",
+    "next": "Sau",
+    "page": "Trang {page}",
+    "totalRecords": "Tổng {count, number} bản ghi"
+  },
+  "status": {
+    "active": "Hoạt động",
+    "approved": "Đã duyệt",
+    "settled": "Đã thanh toán",
+    "completed": "Hoàn tất",
+    "shipped": "Đã giao vận",
+    "paid_tobeshipped": "Đã trả, chờ giao",
+    "pending": "Chờ duyệt",
+    "payment_pending": "Chờ thanh toán",
+    "draft": "Nháp",
+    "init": "Mới tạo",
+    "not_charged": "Không thu tiền",
+    "hidden": "Đã ẩn",
+    "suspended": "Tạm khoá",
+    "rejected": "Từ chối",
+    "cancelled": "Đã huỷ",
+    "failed": "Thất bại"
+  },
+  "source": {
+    "A": {
+      "label": "A · Tự sản xuất",
+      "hint": "Model A: dữ liệu do sàn tự sản xuất (indexer, model, LLM)."
+    },
+    "B": {
+      "label": "B · Mua bản quyền",
+      "hint": "Model B: bộ dữ liệu mua một lần, có quyền phân phối lại."
+    },
+    "C": {
+      "label": "C · Môi giới",
+      "hint": "Model C: API của bên thứ ba, sàn bán lại và hưởng hoa hồng."
+    }
+  },
+  "nav": {
+    "brand": "Agent Data Marketplace",
+    "main": "Điều hướng chính",
+    "catalog": "Danh mục",
+    "merchants": "Người bán",
+    "playground": "Agent playground",
+    "orders": "Đơn hàng",
+    "wallet": "Ví",
+    "seller": "Bán hàng",
+    "admin": "Quản trị",
+    "switchLanguage": "Đổi ngôn ngữ",
+    "toggleTheme": "Bật/tắt giao diện tối",
+    "cart": "Giỏ hàng, {count, number} sản phẩm",
+    "signOut": "Đăng xuất",
+    "signIn": "Đăng nhập"
+  },
+  "auth": {
+    "adminOnly": "Khu vực này chỉ dành cho quản trị viên của sàn.",
+    "title": "Đăng nhập",
+    "description": "Đăng nhập để mua, bán hoặc quản trị sàn.",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "signingIn": "Đang đăng nhập…",
+    "signIn": "Đăng nhập",
+    "demo": "Hoặc dùng tài khoản demo:",
+    "demoAccount": {
+      "buyer": "Người mua",
+      "merchant": "Người bán",
+      "admin": "Quản trị"
+    }
+  },
+  "catalog": {
+    "heroTitle": "Chợ dữ liệu nơi AI agent trả tiền theo từng lượt gọi",
+    "heroSubtitle": "Không cần API key, không cần gói thuê bao. Agent tìm sản phẩm, đọc giá từ phản hồi HTTP 402 và trả đúng lượt gọi đó bằng USDC.",
+    "heroCta": "Chạy thử luồng agent",
+    "heroCtaSecondary": "Khám phá API dữ liệu",
+    "statProducts": "Sản phẩm",
+    "statApis": "API dữ liệu",
+    "stepDiscover": "1. Tìm kiếm",
+    "stepDiscoverHint": "Tìm trong danh mục theo từ khoá, loại sản phẩm hoặc nguồn dữ liệu.",
+    "stepPay": "2. Trả theo lượt gọi",
+    "stepPayHint": "Ký yêu cầu thanh toán 402 bằng USDC hoặc credit trả trước.",
+    "stepReceive": "3. Nhận dữ liệu",
+    "stepReceiveHint": "Nhận dữ liệu kèm biên nhận. Nguồn dữ liệu lỗi thì không bị thu tiền.",
+    "title": "Danh mục",
+    "description": "API dữ liệu, gói credit trả trước và hàng hoá vật lý từ mọi người bán.",
+    "search": "Tìm sản phẩm",
+    "category": "Danh mục",
+    "allCategories": "Tất cả danh mục",
+    "dataSource": "Nguồn dữ liệu",
+    "allSources": "Tất cả nguồn dữ liệu",
+    "sourceOption": {
+      "A": "A · Tự sản xuất",
+      "B": "B · Bộ dữ liệu mua bản quyền",
+      "C": "C · API môi giới"
+    },
+    "productType": "Loại sản phẩm",
+    "type": {
+      "ecommerce": "Hàng hoá",
+      "api": "API dữ liệu",
+      "prepaid_package": "Gói credit"
+    },
+    "allTypes": "Tất cả",
+    "noResults": "Không có sản phẩm nào khớp bộ lọc.",
+    "soldOut": "Hết hàng",
+    "perCall": "mỗi lượt gọi",
+    "creditsIncluded": "{count, number} credit",
+    "inStock": "Còn {count, number}",
+    "viewAllApis": "Xem tất cả API dữ liệu",
+    "heroEyebrow": "x402 · USDC · trả theo lượt gọi",
+    "agentPromptLabel": "Đưa câu này cho agent của bạn",
+    "agentPrompt": "Đọc {url} và mua dữ liệu cần cho nhiệm vụ.",
+    "demoTask": "tóm tắt thị trường",
+    "demoMatches": "{count} API",
+    "demoReceipt": "biên lai",
+    "demoTotal": "{count} lượt gọi đã thanh toán · {total}",
+    "marketActivity": "Hoạt động toàn sàn",
+    "last30Days": "Trực tiếp · 30 ngày qua",
+    "latestCalls": "Lượt gọi trả tiền mới nhất",
+    "statTransactions": "Giao dịch",
+    "statVolume": "Khối lượng",
+    "statBuyers": "Người mua",
+    "statSellers": "Người bán",
+    "creditsPaid": "{count, number} credit",
+    "topApis": "API dữ liệu được dùng nhiều nhất",
+    "topApisHint": "Xếp theo số lượt gọi đã thanh toán trong 30 ngày qua.",
+    "sort": "Sắp xếp",
+    "sortOption": {
+      "newest": "Mới nhất",
+      "popular": "Dùng nhiều nhất",
+      "price_asc": "Rẻ nhất",
+      "price_desc": "Đắt nhất"
+    },
+    "view": "Chế độ xem",
+    "viewOption": {
+      "grid": "Dạng thẻ",
+      "table": "Dạng bảng"
+    },
+    "colProduct": "Sản phẩm",
+    "colMerchant": "Người bán",
+    "colPrice": "Giá",
+    "colCalls": "Lượt gọi (30 ngày)",
+    "colBuyers": "Người mua",
+    "colActivity": "Hoạt động 14 ngày",
+    "colLastCall": "Lần gọi gần nhất",
+    "colAction": "Thao tác",
+    "verified": "Đã thanh toán",
+    "verifiedHint": "Endpoint này có thanh toán đã quyết toán trong 30 ngày qua.",
+    "calls30d": "lượt gọi · 30 ngày",
+    "buyers": "người mua",
+    "lastCall": "Lần gọi gần nhất {when}",
+    "noCallsYet": "Chưa có lượt gọi trả tiền"
+  },
+  "product": {
+    "tryInPlayground": "Gọi thử trong playground",
+    "creditsAdded": "Đã cộng {count, number} credit. Số dư: {balance, number}.",
+    "paying": "Đang thanh toán…",
+    "buyCredits": "Mua {count, number} credit",
+    "soldOut": "Hết hàng",
+    "quantity": "Số lượng",
+    "addedToCart": "Đã thêm {name} vào giỏ",
+    "viewCart": "Xem giỏ",
+    "addToCart": "Thêm vào giỏ",
+    "howToCall": "Agent gọi API này thế nào",
+    "howToCallHint": "Gọi endpoint không kèm thanh toán để nhận yêu cầu 402, ký yêu cầu đó, rồi gọi lại kèm header X-PAYMENT.",
+    "challenge": "402 Payment Required",
+    "sampleResponse": "Phản hồi mẫu",
+    "orCredits": "hoặc {count, number} credit",
+    "merchant": "Người bán",
+    "businessId": "Business ID",
+    "productId": "Mã sản phẩm",
+    "network": "Mạng",
+    "payTo": "Trả về",
+    "statCalls": "Lượt gọi (30 ngày)",
+    "statBuyers": "Người mua",
+    "statVolume": "Khối lượng (30 ngày)",
+    "statSuccess": "Tỉ lệ thành công",
+    "statLastCall": "Lần gọi gần nhất",
+    "trend": "14 ngày",
+    "codeSamples": "Code mẫu",
+    "agentPromptLabel": "Hoặc giao cho agent",
+    "agentPrompt": "Gọi {name} tại {url}. API trả HTTP 402 trước: ký yêu cầu thanh toán rồi gọi lại với header X-PAYMENT.",
+    "request": "Request",
+    "header": "Header",
+    "required": "Bắt buộc",
+    "descriptionColumn": "Mô tả",
+    "afterChallenge": "Sau khi nhận 402",
+    "optional": "Tùy chọn",
+    "headerPayment": "Thanh toán đã ký (base64), tạo từ một trong các yêu cầu được chấp nhận.",
+    "headerIdempotency": "Giúp gọi lại an toàn: cùng một key không bao giờ bị trừ tiền hai lần.",
+    "response": "Response",
+    "field": "Trường",
+    "type": "Kiểu",
+    "example": "Ví dụ",
+    "recentCalls": "Lượt gọi trả tiền gần đây",
+    "when": "Thời điểm",
+    "payer": "Người trả",
+    "paid": "Đã trả",
+    "cache": "Cache",
+    "settlement": "Quyết toán",
+    "creditLedger": "Sổ credit",
+    "creditsPaid": "{count, number} credit",
+    "noCalls": "Chưa có lượt gọi trả tiền.",
+    "protocol": "Thanh toán",
+    "facilitator": "Facilitator",
+    "upstream": "Nguồn dữ liệu",
+    "upstreamPrivate": "Không công khai"
+  },
+  "merchants": {
+    "title": "Người bán",
+    "description": "Các doanh nghiệp đang bán hàng trên sàn.",
+    "operator": "Chủ sàn",
+    "productCount": "{count, number} sản phẩm",
+    "businessId": "Business ID",
+    "merchantId": "Merchant ID",
+    "smartAccounts": "Smart account",
+    "search": "Tìm người bán",
+    "noResults": "Không có người bán nào khớp."
+  },
+  "cart": {
+    "title": "Giỏ hàng",
+    "description": "Hàng được giao riêng từ từng người bán.",
+    "empty": "Giỏ hàng đang trống.",
+    "browse": "Xem hàng hoá",
+    "ordersCreated": "Đã tạo {count, number} đơn hàng. Hãy thanh toán để xác nhận.",
+    "quantityOf": "Số lượng {name}",
+    "remove": "Xoá {name}",
+    "checkout": "Đặt hàng",
+    "name": "Họ tên",
+    "email": "Email",
+    "address": "Địa chỉ giao hàng",
+    "total": "Tổng cộng",
+    "placing": "Đang đặt hàng…",
+    "placeOrder": "Đặt hàng",
+    "signInToOrder": "Đăng nhập để đặt hàng",
+    "splitHint": "Mỗi người bán sẽ có một đơn riêng. Bạn thanh toán từng đơn bằng ví ở trang Đơn hàng."
+  },
+  "orders": {
+    "title": "Đơn hàng của tôi",
+    "description": "Thanh toán đơn đang chờ và theo dõi giao hàng.",
+    "empty": "Bạn chưa có đơn hàng nào.",
+    "txHash": "Thanh toán",
+    "cancelled": "Đã huỷ đơn",
+    "cancel": "Huỷ",
+    "paid": "Đã thanh toán đơn",
+    "pay": "Thanh toán",
+    "orderNo": "Đơn hàng",
+    "items": "Sản phẩm",
+    "customer": "Khách hàng",
+    "merchant": "Người bán",
+    "shippingAddress": "Giao đến",
+    "total": "Tổng",
+    "status": "Trạng thái",
+    "actions": "Thao tác"
+  },
+  "transactions": {
+    "time": "Thời gian",
+    "kind": "Loại",
+    "product": "Sản phẩm",
+    "merchant": "Người bán",
+    "payer": "Người trả",
+    "amount": "Số tiền",
+    "revenue": "Doanh thu",
+    "costs": "Chi phí",
+    "signetFee": "Phí Signet",
+    "status": "Trạng thái",
+    "txHash": "Tx hash",
+    "kindLabel": {
+      "api_call": "Gọi API",
+      "credit_call": "Gọi bằng credit",
+      "credit_topup": "Nạp credit",
+      "order": "Đơn hàng"
+    },
+    "cache": "Cache",
+    "credits": "{count, number} credit"
+  },
+  "wallet": {
+    "title": "Ví",
+    "description": "Ví agent, credit trả trước và lịch sử thanh toán của bạn.",
+    "agentWallet": "Ví agent",
+    "agentWalletHint": "Smart account sandbox dùng để ký các khoản thanh toán của bạn.",
+    "creditBalance": "Số dư credit",
+    "creditBalanceHint": "Credit được giữ theo từng người bán và trừ dần theo mỗi lượt gọi API.",
+    "packages": "Gói credit",
+    "creditCount": "{count, number} credit",
+    "toppedUp": "Đã cộng {count, number} credit",
+    "buy": "Mua",
+    "accounts": "Tài khoản credit",
+    "noCredits": "Chưa có credit. Mua một gói để trả tiền gọi API mà không cần chuyển khoản cho từng lượt.",
+    "ledger": {
+      "deposit": "Nạp",
+      "settle": "Gọi API"
+    },
+    "payments": "Thanh toán",
+    "noPayments": "Chưa có thanh toán nào."
+  },
+  "playground": {
+    "title": "Agent playground",
+    "description": "Xem một AI agent làm gì để mua dữ liệu: gọi thử, nhận giá qua 402, ký, trả tiền và nhận dữ liệu. Bạn chỉ đang quan sát: agent tự làm các bước này.",
+    "setup": "Lượt gọi thử",
+    "setupHint": "Chọn một data API rồi chạy các bước mà agent sẽ chạy.",
+    "product": "API dữ liệu",
+    "scheme": "Trả bằng",
+    "schemeHint": {
+      "exact": "Một khoản USDC thử từ ví demo được quyết toán trong sandbox.",
+      "credit": "Trừ credit trả trước trong số dư credit của bạn; không có chuyển tiền nào."
+    },
+    "schemeOption": {
+      "exact": "USDC",
+      "credit": "Credit ({count} mỗi lượt)"
+    },
+    "simulateFailure": "Giả lập nguồn dữ liệu lỗi",
+    "simulateFailureHint": "Nguồn dữ liệu lỗi nên khoản thanh toán không được quyết toán.",
+    "step": {
+      "challenge": "Gọi mà chưa trả tiền",
+      "sign": "Ký bằng ví demo",
+      "paid": "Gửi thanh toán thử",
+      "replay": "Gửi lại đúng thanh toán đó"
+    },
+    "signInToSign": "Đăng nhập để dùng ví demo",
+    "reset": "Làm lại từ đầu",
+    "emptyLog": "Chạy bước 1 để xem gateway trả lời gì.",
+    "explain": {
+      "signed": "Ví agent demo đã ký uỷ quyền cho đúng API, số tiền và người nhận này. Chưa có tiền nào được chuyển.",
+      "ok": "Đã xác minh, trả dữ liệu, rồi quyết toán trong sandbox. Biên lai nằm ở X-PAYMENT-RESPONSE; mã giao dịch trong đó là giả lập.",
+      "replayed": "Cùng một thanh toán: trả lại kết quả lần đầu và không quyết toán lần hai.",
+      "paymentRequired": "Gateway yêu cầu thanh toán và liệt kê các cách trả được chấp nhận. Trường error cho biết lý do.",
+      "conflict": "Uỷ quyền này đã được dùng nên gateway từ chối quyết toán lần hai.",
+      "upstream": "Nguồn dữ liệu lỗi. Không có dữ liệu thì không quyết toán: uỷ quyền vẫn chưa bị dùng.",
+      "other": "Gateway từ chối yêu cầu."
+    },
+    "receipt": "Biên lai sandbox (X-PAYMENT-RESPONSE)",
+    "sandbox": {
+      "badge": "Sandbox",
+      "title": "Chế độ thử nghiệm: không có tiền thật",
+      "body": "Thanh toán ở đây do một ví agent demo ký và được Signet giả lập quyết toán. Không có gì lên blockchain và không trừ tiền nào từ tài khoản hay ví của bạn.",
+      "points": {
+        "wallet": "Ví demo trả tiền",
+        "chain": "Không chuyển tiền trên blockchain",
+        "free": "Chạy bao nhiêu lần cũng miễn phí"
+      }
+    },
+    "price": "Giá thử",
+    "payer": "Người trả",
+    "demoWallet": "Ví agent demo",
+    "stepHint": {
+      "challenge": "Gateway trả 402 kèm giá và địa chỉ nhận tiền.",
+      "sign": "Ví demo uỷ quyền đúng số tiền đó. Vẫn chưa trả gì.",
+      "paid": "Gateway xác minh, lấy dữ liệu, rồi quyết toán khoản thanh toán thử.",
+      "replay": "Chứng minh một thanh toán không bị tính hai lần."
+    },
+    "creditPrice": "{count} credit",
+    "ownCredits": "Credit trả trước của bạn"
+  },
+  "seller": {
+    "title": "Cổng người bán",
+    "description": "Quản lý doanh nghiệp, sản phẩm, đơn hàng và doanh thu.",
+    "selectBusiness": "Doanh nghiệp",
+    "nav": {
+      "overview": "Tổng quan",
+      "products": "Sản phẩm",
+      "orders": "Đơn hàng",
+      "transactions": "Giao dịch",
+      "business": "Doanh nghiệp"
+    },
+    "notice": {
+      "pending": "Doanh nghiệp này đang chờ sàn duyệt. Bạn có thể đăng sản phẩm sau khi được duyệt.",
+      "suspended": "Doanh nghiệp này đang bị tạm khoá. Sản phẩm bị ẩn khỏi danh mục."
+    },
+    "onboarding": {
+      "title": "Bắt đầu bán hàng",
+      "description": "Đăng ký doanh nghiệp để nhận Signet business ID và smart account nhận tiền thanh toán."
+    },
+    "noTransactions": "Chưa có giao dịch nào.",
+    "business": {
+      "registered": "Đã đăng ký doanh nghiệp, đang chờ duyệt.",
+      "name": "Tên doanh nghiệp",
+      "category": "Ngành hàng",
+      "descriptionField": "Mô tả",
+      "register": "Đăng ký doanh nghiệp",
+      "registerHint": "Quản trị viên của sàn duyệt doanh nghiệp mới trước khi được đăng sản phẩm.",
+      "saved": "Đã cập nhật doanh nghiệp",
+      "save": "Lưu",
+      "profile": "Hồ sơ",
+      "identity": "Định danh Signet",
+      "identityHint": "Tiền bán hàng được chuyển về smart account trên mạng của sản phẩm.",
+      "businessId": "Business ID",
+      "merchantId": "Merchant ID",
+      "smartAccounts": "Smart account",
+      "accountAdded": "Đã thêm smart account",
+      "addAccount": "Thêm smart account trên {network}",
+      "another": "Đăng ký thêm doanh nghiệp"
+    },
+    "overview": {
+      "gmv": "Doanh số",
+      "lastDays": "{days} ngày gần nhất",
+      "net": "Thực nhận",
+      "netHint": "Sau {signet} phí Signet và {platform} phí sàn",
+      "transactions": "Giao dịch",
+      "creditsUsed": "Credit đã dùng",
+      "creditsUsedHint": "Lượt gọi API trả bằng credit trả trước",
+      "dailyGmv": "Doanh số theo ngày (USDC)",
+      "topProducts": "Sản phẩm bán chạy",
+      "noSales": "Chưa có doanh số trong kỳ này.",
+      "sales": "{count, number} lượt bán"
+    },
+    "orders": {
+      "empty": "Chưa có đơn hàng nào.",
+      "updated": "Đã cập nhật đơn hàng",
+      "mark": {
+        "shipped": "Đánh dấu đã giao vận",
+        "completed": "Đánh dấu hoàn tất"
+      }
+    },
+    "products": {
+      "search": "Tìm sản phẩm của bạn",
+      "importCsv": "Nhập CSV",
+      "add": "Thêm sản phẩm",
+      "empty": "Chưa có sản phẩm. Hãy thêm mới hoặc nhập từ CSV.",
+      "edit": "Sửa {name}",
+      "delete": "Xoá {name}",
+      "deleteTitle": "Xoá sản phẩm?",
+      "deleteConfirm": "{name} sẽ bị gỡ khỏi danh mục. Giao dịch cũ vẫn được giữ lại.",
+      "keep": "Giữ sản phẩm",
+      "deleted": "Đã xoá sản phẩm",
+      "confirmDelete": "Xoá sản phẩm",
+      "form": {
+        "saved": "Đã lưu sản phẩm",
+        "editTitle": "Sửa sản phẩm",
+        "createTitle": "Thêm sản phẩm",
+        "payToHint": "Tiền được chuyển về smart account của doanh nghiệp; không thể tự nhập địa chỉ nhận tiền.",
+        "type": "Loại sản phẩm",
+        "typeOption": {
+          "ecommerce": "Hàng hoá vật lý",
+          "api": "API dữ liệu",
+          "prepaid_package": "Gói credit trả trước"
+        },
+        "slug": "Mã sản phẩm",
+        "slugHint": "Chữ thường, số và dấu gạch ngang. Dùng trong URL endpoint.",
+        "name": "Tên",
+        "category": "Danh mục",
+        "description": "Mô tả",
+        "pricePerCall": "Giá mỗi lượt gọi (USDC)",
+        "price": "Giá (USDC)",
+        "priceHint": "Tối đa 6 chữ số thập phân, ví dụ 0.05",
+        "stock": "Tồn kho",
+        "imageUrl": "URL hình ảnh",
+        "credits": "Credit",
+        "creditsPerCallHint": "Số credit cho một lượt gọi. Để trống nếu chỉ nhận USDC.",
+        "creditsPackageHint": "Số credit người mua nhận được.",
+        "source": "Model nguồn dữ liệu",
+        "sourceHint": {
+          "A": "Bạn tự sản xuất dữ liệu. Hưởng toàn bộ doanh thu; chi phí sản xuất tính khi cache miss.",
+          "B": "Bộ dữ liệu mua bản quyền. Hưởng toàn bộ doanh thu; chi phí mua được phân bổ theo lượt gọi.",
+          "C": "API của bên thứ ba. Bạn giữ hoa hồng và phải trả phần của provider."
+        },
+        "sourceLocked": "Chỉ chủ sàn mới được bán dữ liệu mua bản quyền (B) hoặc môi giới (C).",
+        "sourceOption": {
+          "A": "A · Tự sản xuất",
+          "B": "B · Bộ dữ liệu mua bản quyền",
+          "C": "C · API môi giới"
+        },
+        "cacheTtl": "Cache TTL (giây)",
+        "cacheTtlHint": "0 là tắt cache.",
+        "upstreamUrl": "Upstream URL",
+        "upstreamHint": "Bí mật. Không bao giờ hiển thị trong danh mục hay cho người mua.",
+        "provider": "Provider",
+        "selectProvider": "Chọn provider",
+        "share": "Phần của provider (%)",
+        "shareHint": "Để trống để dùng tỷ lệ trong hợp đồng của provider.",
+        "cost": "Chi phí mỗi lượt gọi (USDC)",
+        "costHint": {
+          "A": "Chi phí tính toán để tạo một kết quả.",
+          "B": "Chi phí bộ dữ liệu phân bổ cho mỗi lượt gọi."
+        },
+        "status": "Trạng thái",
+        "statusOption": {
+          "active": "Hoạt động (đang bán)",
+          "draft": "Nháp (chưa bán)"
+        },
+        "cancel": "Huỷ",
+        "saving": "Đang lưu…",
+        "save": "Lưu sản phẩm"
+      },
+      "csv": {
+        "title": "Nhập sản phẩm từ CSV",
+        "description": "Dòng hợp lệ sẽ được tạo; dòng lỗi được báo kèm số dòng.",
+        "file": "File CSV",
+        "useTemplate": "Dùng dữ liệu mẫu",
+        "content": "Nội dung CSV",
+        "created": "{count, plural, =0 {Không tạo sản phẩm nào} other {Đã tạo # sản phẩm}}",
+        "rowIssue": "Dòng {row}",
+        "close": "Đóng",
+        "importing": "Đang nhập…",
+        "import": "Nhập"
+      }
+    }
+  },
+  "productTable": {
+    "product": "Sản phẩm",
+    "merchant": "Người bán",
+    "type": "Loại",
+    "price": "Giá",
+    "details": "Chi tiết",
+    "status": "Trạng thái",
+    "actions": "Thao tác",
+    "typeLabel": {
+      "ecommerce": "Hàng hoá",
+      "api": "API",
+      "prepaid_package": "Credit"
+    },
+    "stock": "Còn {count, number}",
+    "credits": "{count, number} credit",
+    "share": "provider nhận {share}",
+    "cost": "chi phí {cost}",
+    "ttl": "TTL {ttl}",
+    "allTypes": "Tất cả loại"
+  },
+  "admin": {
+    "title": "Quản trị sàn",
+    "description": "Người bán, sản phẩm, provider, kế toán và đối soát.",
+    "nav": {
+      "report": "Báo cáo",
+      "merchants": "Người bán",
+      "products": "Sản phẩm",
+      "providers": "Provider",
+      "transactions": "Giao dịch",
+      "reconciliation": "Đối soát",
+      "settings": "Phí"
+    },
+    "report": {
+      "range": "Kỳ báo cáo",
+      "days": "{days} ngày",
+      "gmv": "GMV",
+      "gmvHint": "Tổng số tiền người mua đã trả qua sàn",
+      "revenue": "Doanh thu",
+      "revenueHint": "Doanh số tự bán, hoa hồng model C và phí sàn",
+      "netProfit": "Lợi nhuận ròng",
+      "margin": "{margin} doanh thu",
+      "transactions": "Giao dịch",
+      "notCharged": "{count, number} lượt không thu tiền (nguồn lỗi)",
+      "cogs": "Giá vốn",
+      "cogsHint": "Chi phí sản xuất (A) và bộ dữ liệu (B)",
+      "providerShare": "Phần của provider",
+      "providerShareHint": "Phải trả cho provider model C",
+      "signetFees": "Phí Signet",
+      "signetFeesHint": "Phí quyết toán trên doanh số của chủ sàn",
+      "cacheHitRate": "Tỷ lệ cache hit",
+      "cacheHitRateHint": "Lượt gọi API được trả từ cache",
+      "trend": "GMV, doanh thu và lợi nhuận ròng theo ngày (USDC)",
+      "bySource": "API dữ liệu của chủ sàn theo model",
+      "bySourceHint": "Model A và B ghi nhận toàn bộ giá bán; model C chỉ ghi nhận hoa hồng.",
+      "model": "Model",
+      "calls": "Lượt gọi",
+      "costs": "Chi phí",
+      "marginShort": "Biên LN",
+      "byMerchant": "Theo người bán",
+      "byMerchantHint": "Với người bán khác, doanh thu chỉ là phí sàn.",
+      "merchant": "Người bán",
+      "operator": "Chủ sàn"
+    },
+    "merchants": {
+      "updated": "Đã cập nhật người bán",
+      "filter": "Lọc theo trạng thái",
+      "all": "Tất cả trạng thái",
+      "merchant": "Người bán",
+      "businessId": "Business ID",
+      "products": "Sản phẩm",
+      "registered": "Ngày đăng ký",
+      "status": "Trạng thái",
+      "actions": "Thao tác",
+      "operator": "Chủ sàn",
+      "approve": "Duyệt",
+      "reinstate": "Mở khoá",
+      "suspend": "Tạm khoá"
+    },
+    "products": {
+      "search": "Tìm trong tất cả sản phẩm",
+      "updated": "Đã cập nhật sản phẩm",
+      "hide": "Ẩn",
+      "restore": "Khôi phục"
+    },
+    "transactions": {
+      "status": "Trạng thái",
+      "allStatuses": "Tất cả trạng thái",
+      "kind": "Loại",
+      "allKinds": "Tất cả loại"
+    },
+    "reconciliation": {
+      "outstanding": "Phần provider chưa thanh toán",
+      "outstandingHint": "Doanh thu model C đã thu hộ provider nhưng chưa chi trả.",
+      "nothingOwed": "Không còn khoản nào phải trả cho provider.",
+      "provider": "Provider",
+      "period": "Kỳ",
+      "calls": "Lượt gọi",
+      "amount": "Số tiền",
+      "payoutAddress": "Địa chỉ nhận",
+      "actions": "Thao tác",
+      "paid": "Đã trả {amount} cho {provider}",
+      "pay": "Chi trả",
+      "history": "Lịch sử chi trả",
+      "historyHint": "Mỗi lần chi trả là một giao dịch chuyển tiền cho mọi lượt gọi trong kỳ.",
+      "noPayouts": "Chưa có lần chi trả nào.",
+      "paidAt": "Thời điểm trả",
+      "txHash": "Tx hash"
+    },
+    "settings": {
+      "saved": "Đã cập nhật phí",
+      "save": "Lưu phí",
+      "title": "Phí",
+      "description": "Chỉ áp dụng cho giao dịch mới; giao dịch cũ giữ nguyên mức phí đã ghi nhận.",
+      "platformFeeBps": {
+        "label": "Phí sàn (%)",
+        "hint": "Thu trên doanh số của người bán khác."
+      },
+      "signetFeeBps": {
+        "label": "Phí Signet (%)",
+        "hint": "Phí quyết toán Signet thu trên mỗi khoản thanh toán."
+      },
+      "commissionBps": {
+        "label": "Hoa hồng model C (%)",
+        "hint": "Hoa hồng mặc định khi provider không có tỷ lệ trong hợp đồng."
+      }
+    },
+    "providers": {
+      "saved": "Đã lưu provider",
+      "title": "Provider dữ liệu",
+      "description": "Các công ty có bộ dữ liệu (model B) hoặc API (model C) mà chủ sàn bán lại.",
+      "name": "Tên",
+      "contract": "Hợp đồng",
+      "share": "Tỷ lệ",
+      "payoutAddress": "Địa chỉ nhận",
+      "status": "Trạng thái",
+      "actions": "Thao tác",
+      "suspend": "Tạm khoá",
+      "reinstate": "Mở khoá",
+      "sharePercent": "Tỷ lệ (%)",
+      "add": "Thêm provider",
+      "setAddress": "Lưu"
+    },
+    "datasets": {
+      "saved": "Đã lưu bộ dữ liệu",
+      "title": "Bộ dữ liệu đã mua",
+      "description": "Sản phẩm model B chỉ dùng được provider có bộ dữ liệu đã duyệt quyền.",
+      "dataset": "Bộ dữ liệu",
+      "provider": "Provider",
+      "cost": "Chi phí",
+      "rights": "Quyền sử dụng",
+      "status": "Trạng thái quyền",
+      "actions": "Thao tác",
+      "approve": "Duyệt",
+      "reject": "Từ chối",
+      "selectProvider": "Chọn",
+      "costUsdc": "Chi phí (USDC)",
+      "storage": "Nơi lưu trữ",
+      "add": "Thêm bộ dữ liệu"
+    }
+  },
+  "tryIt": {
+    "button": "Gọi thử",
+    "description": "Gọi thử gateway ở chế độ sandbox. Giá niêm yết là {price}; ví demo trả, không trừ gì của bạn.",
+    "challengeHint": "Chưa trả tiền nên gateway trả về mức giá nó chấp nhận. Chạy thanh toán thử để nhận dữ liệu.",
+    "paidHint": "Thanh toán thử đã quyết toán trong sandbox. Đây là dữ liệu agent nhận được.",
+    "receipt": "Biên lai sandbox (X-PAYMENT-RESPONSE)",
+    "openPlayground": "Mở trong playground",
+    "calling": "Đang gọi…",
+    "pay": "Chạy thanh toán thử ({price})",
+    "priceChanged": "Giá đã đổi thành {price}. Mở lại hộp thoại này để thử giá mới.",
+    "signInToPay": "Đăng nhập để chạy thanh toán thử",
+    "sandbox": "Sandbox"
+  },
+  "footer": {
+    "label": "Chân trang",
+    "note": "Sandbox: thanh toán được giả lập, không đụng tới blockchain.",
+    "playground": "Playground",
+    "merchants": "Người bán"
+  },
+  "errors": {
+    "badge": "Đã có lỗi xảy ra",
+    "title": "Lỗi không mong muốn",
+    "fallback": "Đã xảy ra lỗi không mong muốn. Vui lòng thử lại hoặc quay về trang chủ.",
+    "criticalBadge": "Lỗi nghiêm trọng",
+    "criticalTitle": "Không tải được ứng dụng",
+    "criticalFallback": "Đã xảy ra lỗi nghiêm trọng. Vui lòng tải lại trang.",
+    "errorId": "Mã lỗi: {id}",
+    "retry": "Thử lại",
+    "home": "Về trang chủ",
+    "notFoundBadge": "Không tìm thấy trang",
+    "notFoundTitle": "Ối! Nhầm đường rồi.",
+    "notFoundDescription": "Trang bạn tìm không tồn tại hoặc đã được chuyển đi. Hãy kiểm tra lại URL hoặc quay về danh mục.",
+    "back": "Quay lại"
+  },
+  "confirm": {
+    "cancel": "Hủy",
+    "payOrder": {
+      "title": "Thanh toán đơn hàng này?",
+      "description": "{amount} sẽ được trừ từ ví của bạn cho đơn {orderNo}."
+    },
+    "cancelOrder": {
+      "title": "Hủy đơn hàng này?",
+      "description": "Đơn {orderNo} sẽ bị hủy và không thể thanh toán sau đó.",
+      "confirm": "Hủy đơn",
+      "keep": "Giữ đơn"
+    },
+    "markShipped": {
+      "title": "Đánh dấu đã giao vận?",
+      "description": "Đơn {orderNo} chuyển sang trạng thái đã gửi. Không thể hoàn tác."
+    },
+    "markCompleted": {
+      "title": "Đánh dấu hoàn tất?",
+      "description": "Đơn {orderNo} được đóng ở trạng thái hoàn tất. Không thể hoàn tác."
+    },
+    "approveMerchant": {
+      "title": "Duyệt người bán?",
+      "description": "{name} có thể đăng và bán sản phẩm."
+    },
+    "reinstateMerchant": {
+      "title": "Khôi phục người bán?",
+      "description": "{name} được bán trở lại và sản phẩm quay lại danh mục."
+    },
+    "suspendMerchant": {
+      "title": "Đình chỉ người bán?",
+      "description": "{name} ngừng bán và sản phẩm bị gỡ khỏi danh mục."
+    },
+    "hideProduct": {
+      "title": "Ẩn sản phẩm?",
+      "description": "{name} bị gỡ khỏi danh mục và không thể mua được nữa."
+    },
+    "restoreProduct": {
+      "title": "Khôi phục sản phẩm?",
+      "description": "{name} được hiển thị lại trong danh mục."
+    },
+    "suspendProvider": {
+      "title": "Đình chỉ nhà cung cấp?",
+      "description": "{name} bị đình chỉ vai trò nhà cung cấp dữ liệu."
+    },
+    "reinstateProvider": {
+      "title": "Khôi phục nhà cung cấp?",
+      "description": "{name} hoạt động trở lại với vai trò nhà cung cấp dữ liệu."
+    },
+    "setPayoutAddress": {
+      "title": "Đặt địa chỉ nhận tiền?",
+      "description": "Phần chia doanh thu của {name} sẽ được trả về {address}. Sau đó không thể đổi địa chỉ tại đây.",
+      "confirm": "Đặt địa chỉ"
+    },
+    "approveDataset": {
+      "title": "Duyệt quyền dữ liệu?",
+      "description": "{name} được đánh dấu đủ điều kiện bán."
+    },
+    "rejectDataset": {
+      "title": "Từ chối quyền dữ liệu?",
+      "description": "{name} được đánh dấu không đủ điều kiện bán."
+    },
+    "payProvider": {
+      "title": "Chi trả cho nhà cung cấp?",
+      "description": "{amount} sẽ được gửi cho {name}. Không thể hoàn lại khoản chi trả."
+    },
+    "buyCredits": {
+      "title": "Mua credit?",
+      "description": "{amount} sẽ được trừ từ ví của bạn cho {name}.",
+      "confirm": "Mua"
+    },
+    "addAccount": {
+      "title": "Thêm smart account?",
+      "description": "Một smart account trên {network} sẽ được tạo cho {name}.",
+      "confirm": "Thêm tài khoản"
+    },
+    "checkout": {
+      "title": "Đặt đơn hàng này?",
+      "description": "Một đơn hàng trị giá {amount} sẽ được tạo và giao đến {address}. Bạn thanh toán tại trang đơn hàng."
+    },
+    "paidCall": {
+      "title": "Chạy thanh toán thử?",
+      "description": "Ví demo trả {amount} trong sandbox cho một lượt gọi {name}. Không trừ gì từ tài khoản của bạn."
+    },
+    "paidRequest": {
+      "title": "Gửi thanh toán thử?",
+      "description": "Khoản thanh toán sandbox đã ký cho {name} sẽ được quyết toán nếu gateway trả dữ liệu. Không trừ gì từ tài khoản của bạn.",
+      "confirm": "Gửi thanh toán thử",
+      "descriptionCredit": "{count} credit trả trước của bạn cho {name} sẽ bị trừ nếu gateway trả dữ liệu. Không có tiền nào được chuyển."
+    }
+  }
+}

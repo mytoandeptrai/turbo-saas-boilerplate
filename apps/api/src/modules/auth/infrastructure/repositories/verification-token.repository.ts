@@ -1,9 +1,12 @@
 import { randomUUID } from 'node:crypto'
 
+import { TransactionHost } from '@nestjs-cls/transactional'
 import { Injectable } from '@nestjs/common'
+import { Verification } from '@workspace/database'
+import { LessThan } from 'typeorm'
 
-import { PrismaService } from '@/app/database/prisma.service'
 
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm'
 import type {
   VerificationToken,
   VerificationTokenRepository,
@@ -11,7 +14,7 @@ import type {
 import type { VerificationTokenDatabase } from '@workspace/database'
 
 /**
- * Prisma VerificationToken Repository implementation
+ * TypeORM VerificationToken Repository implementation
  *
  * Manages persistence of temporary verification tokens.
  * Adapts the better-auth verifications table.
@@ -19,7 +22,11 @@ import type { VerificationTokenDatabase } from '@workspace/database'
  */
 @Injectable()
 export class VerificationTokenRepositoryImpl implements VerificationTokenRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>) {}
+
+  private get verifications() {
+    return this.txHost.tx.getRepository(Verification)
+  }
 
   async create(data: {
     identifier: string
@@ -28,47 +35,40 @@ export class VerificationTokenRepositoryImpl implements VerificationTokenReposit
   }): Promise<VerificationToken> {
     await this.deleteByIdentifier(data.identifier)
 
-    const record = await this.prisma.verification.create({
-      data: {
-        id: randomUUID(),
-        identifier: data.identifier.toLowerCase(),
-        value: data.value,
-        expiresAt: data.expiresAt,
-      },
+    const id = randomUUID()
+    await this.verifications.insert({
+      id,
+      identifier: data.identifier.toLowerCase(),
+      value: data.value,
+      expiresAt: data.expiresAt,
     })
 
-    return this.toEntity(record)
+    return this.toEntity(await this.verifications.findOneByOrFail({ id }))
   }
 
   async findByValue(value: string): Promise<VerificationToken | null> {
-    const result = await this.prisma.verification.findFirst({ where: { value } })
+    const result = await this.verifications.findOneBy({ value })
     return result ? this.toEntity(result) : null
   }
 
   async findByIdentifier(identifier: string): Promise<VerificationToken | null> {
-    const result = await this.prisma.verification.findFirst({
-      where: { identifier: identifier.toLowerCase() },
-    })
+    const result = await this.verifications.findOneBy({ identifier: identifier.toLowerCase() })
     return result ? this.toEntity(result) : null
   }
 
   async delete(id: string): Promise<boolean> {
-    const result = await this.prisma.verification.deleteMany({ where: { id } })
-    return result.count > 0
+    const result = await this.verifications.delete({ id })
+    return (result.affected ?? 0) > 0
   }
 
   async deleteByIdentifier(identifier: string): Promise<boolean> {
-    const result = await this.prisma.verification.deleteMany({
-      where: { identifier: identifier.toLowerCase() },
-    })
-    return result.count > 0
+    const result = await this.verifications.delete({ identifier: identifier.toLowerCase() })
+    return (result.affected ?? 0) > 0
   }
 
   async deleteExpired(): Promise<number> {
-    const result = await this.prisma.verification.deleteMany({
-      where: { expiresAt: { lt: new Date() } },
-    })
-    return result.count
+    const result = await this.verifications.delete({ expiresAt: LessThan(new Date()) })
+    return result.affected ?? 0
   }
 
   async isValid(value: string): Promise<boolean> {

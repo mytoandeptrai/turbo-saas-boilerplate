@@ -1,11 +1,15 @@
 import { randomUUID } from 'node:crypto'
 
+import { TransactionHost } from '@nestjs-cls/transactional'
 import { Injectable } from '@nestjs/common'
+import { Account, User } from '@workspace/database'
+import { ILike, MoreThanOrEqual } from 'typeorm'
+
+import { escapeLike } from '@/shared-kernel/infrastructure/utils/escape-like'
 import * as bcrypt from 'bcrypt'
-import { Prisma, type UserDatabase } from '@workspace/database'
 
-import { PrismaService } from '@/app/database/prisma.service'
 
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm'
 import type {
   CreateUserData,
   UpdateUserData,
@@ -15,48 +19,53 @@ import type {
   IdentityRepository,
   UserSummary,
 } from '@/modules/identity/application/ports/user.repository.port'
+import type { UserDatabase } from '@workspace/database'
+import type { FindOptionsWhere } from 'typeorm'
 
 const BCRYPT_ROUNDS = 12
 
 /**
- * Prisma User Management Repository implementation
+ * TypeORM User Management Repository implementation
  *
  * users: core user entity (identity + extended fields)
  * accounts: authentication credentials
  */
 @Injectable()
 export class UserRepositoryImpl implements IdentityRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>) {}
+
+  private get users() {
+    return this.txHost.tx.getRepository(User)
+  }
 
   async findAll(query: UserListQuery): Promise<UserListResult> {
     const { page, pageSize, search, role, banned } = query
 
-    const where: Prisma.UserWhereInput = {}
+    const filters: FindOptionsWhere<User> = {}
 
     if (banned !== undefined) {
-      where.banned = banned
+      filters.banned = banned
     }
 
     if (role) {
-      where.role = role
+      filters.role = role
     }
 
-    if (search) {
-      where.OR = [
-        { name: { contains: search, mode: 'insensitive' } },
-        { email: { contains: search, mode: 'insensitive' } },
-      ]
-    }
+    // Search matches the name OR the email; the other filters apply to both branches
+    const pattern = search ? ILike(`%${escapeLike(search)}%`) : null
+    const where = pattern
+      ? [
+          { ...filters, name: pattern },
+          { ...filters, email: pattern },
+        ]
+      : filters
 
-    const [usersData, total] = await Promise.all([
-      this.prisma.user.findMany({
-        where,
-        take: pageSize,
-        skip: (page - 1) * pageSize,
-        orderBy: { createdAt: 'asc' },
-      }),
-      this.prisma.user.count({ where }),
-    ])
+    const [usersData, total] = await this.users.findAndCount({
+      where,
+      take: pageSize,
+      skip: (page - 1) * pageSize,
+      order: { createdAt: 'ASC' },
+    })
 
     return {
       data: usersData.map((user) => this.toUserInfo(user)),
@@ -65,23 +74,17 @@ export class UserRepositoryImpl implements IdentityRepository {
   }
 
   async findById(id: string): Promise<UserInfo | null> {
-    const result = await this.prisma.user.findUnique({ where: { id } })
+    const result = await this.users.findOneBy({ id })
     return result ? this.toUserInfo(result) : null
   }
 
   async findByEmail(email: string): Promise<UserInfo | null> {
-    const result = await this.prisma.user.findFirst({
-      where: { email: email.toLowerCase() },
-    })
+    const result = await this.users.findOneBy({ email: email.toLowerCase() })
     return result ? this.toUserInfo(result) : null
   }
 
   async existsByEmail(email: string): Promise<boolean> {
-    const result = await this.prisma.user.findFirst({
-      where: { email: email.toLowerCase() },
-      select: { id: true },
-    })
-    return result !== null
+    return this.users.existsBy({ email: email.toLowerCase() })
   }
 
   async create(data: CreateUserData): Promise<UserInfo> {
@@ -89,29 +92,25 @@ export class UserRepositoryImpl implements IdentityRepository {
     const accountId = randomUUID()
     const passwordHash = await bcrypt.hash(data.password, BCRYPT_ROUNDS)
 
-    await this.prisma.$transaction(async (tx) => {
-      await tx.user.create({
-        data: {
-          id: userId,
-          name: data.name,
-          email: data.email.toLowerCase(),
-          username: data.email.split('@')[0] ?? data.email,
-          displayUsername: data.name,
-          displayName: data.displayName ?? null,
-          role: data.role ?? 'USER',
-          emailVerified: false,
-          banned: false,
-        },
+    await this.txHost.withTransaction(async () => {
+      await this.users.insert({
+        id: userId,
+        name: data.name,
+        email: data.email.toLowerCase(),
+        username: data.email.split('@')[0] ?? data.email,
+        displayUsername: data.name,
+        displayName: data.displayName ?? null,
+        role: data.role ?? 'USER',
+        emailVerified: false,
+        banned: false,
       })
 
-      await tx.account.create({
-        data: {
-          id: accountId,
-          userId,
-          providerId: 'email',
-          accountId: data.email.toLowerCase(),
-          password: passwordHash,
-        },
+      await this.txHost.tx.getRepository(Account).insert({
+        id: accountId,
+        userId,
+        providerId: 'email',
+        accountId: data.email.toLowerCase(),
+        password: passwordHash,
       })
     })
 
@@ -124,7 +123,7 @@ export class UserRepositoryImpl implements IdentityRepository {
       return null
     }
 
-    const updates: Prisma.UserUpdateInput = {}
+    const updates: Partial<UserDatabase> = {}
 
     if (data.name !== undefined) updates.name = data.name
     if (data.displayName !== undefined) updates.displayName = data.displayName
@@ -132,25 +131,18 @@ export class UserRepositoryImpl implements IdentityRepository {
     if (data.banReason !== undefined) updates.banReason = data.banReason
     if (data.role !== undefined) updates.role = data.role
 
-    const result = await this.prisma.user.update({
-      where: { id },
-      data: updates,
-    })
+    if (Object.keys(updates).length > 0) await this.users.update({ id }, updates)
 
-    return this.toUserInfo(result)
+    return this.findById(id)
   }
 
   async existsAndActive(id: string): Promise<boolean> {
-    const result = await this.prisma.user.findFirst({
-      where: { id, banned: false },
-      select: { id: true },
-    })
-    return result !== null
+    return this.users.existsBy({ id, banned: false })
   }
 
   async hardDelete(id: string): Promise<boolean> {
-    const result = await this.prisma.user.deleteMany({ where: { id } })
-    return result.count > 0
+    const result = await this.users.delete({ id })
+    return (result.affected ?? 0) > 0
   }
 
   async getSummary(): Promise<UserSummary> {
@@ -158,10 +150,10 @@ export class UserRepositoryImpl implements IdentityRepository {
     today.setHours(0, 0, 0, 0)
 
     const [total, active, adminCount, newToday] = await Promise.all([
-      this.prisma.user.count(),
-      this.prisma.user.count({ where: { banned: false } }),
-      this.prisma.user.count({ where: { role: 'ADMIN' } }),
-      this.prisma.user.count({ where: { createdAt: { gte: today } } }),
+      this.users.count(),
+      this.users.countBy({ banned: false }),
+      this.users.countBy({ role: 'ADMIN' }),
+      this.users.countBy({ createdAt: MoreThanOrEqual(today) }),
     ])
 
     return { total, active, adminCount, newToday }

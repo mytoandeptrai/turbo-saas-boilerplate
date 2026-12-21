@@ -16,7 +16,7 @@ import { TodoController } from '@/modules/todo/presentation/controllers/todo.con
     TodoService, // business logic service
     {
       provide: TODO_REPOSITORY, // Repository interface token
-      useClass: TodoRepositoryImpl, // Prisma implementation
+      useClass: TodoRepositoryImpl, // TypeORM implementation
     },
   ],
 })

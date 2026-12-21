@@ -7,7 +7,7 @@
 | Category  | Technology                                           |
 | --------- | ---------------------------------------------------- |
 | Framework | NestJS 11 + TypeScript 5                             |
-| Database  | PostgreSQL · Prisma (via `@workspace/database`) |
+| Database  | PostgreSQL · TypeORM (via `@workspace/database`) |
 | Auth      | JWT · Passport · OAuth2 (Google / GitHub)            |
 | Cache     | Redis · cache-manager · Keyv                         |
 | Docs      | Swagger + Scalar (available at `/docs`)              |
@@ -20,7 +20,7 @@
 # Start infrastructure (PostgreSQL + Redis)
 docker compose -f docker/docker-compose.yml up -d
 
-# Apply Prisma migrations (first time or after schema changes)
+# Apply migrations (first time or after schema changes)
 pnpm --filter @workspace/database db:migrate:deploy
 pnpm --filter @workspace/database db:seed
 
@@ -62,7 +62,7 @@ src/
   │   │   ├── ports/           # Repository interface definitions
   │   │   └── services/
   │   ├── infrastructure/
-  │   │   └── repositories/    # Implements port interfaces via Prisma
+  │   │   └── repositories/    # Implements port interfaces via TypeORM
   │   ├── presentation/
   │   │   ├── controllers/
   │   │   └── dtos/
@@ -74,7 +74,7 @@ src/
   │
   └── app/                     # Cross-cutting concerns (no business logic)
       ├── config/              # CLS, security, Swagger, validation config
-      ├── database/            # PrismaModule / PrismaService
+      ├── database/            # DatabaseModule (TypeORM DataSource, unit of work)
       ├── filters/             # Global exception filters (RFC 9457)
       ├── interceptors/        # Request ID, Link header, timeout, transform
       ├── logger/              # Pino configuration
@@ -122,7 +122,7 @@ AllExceptionsFilter → ProblemDetailsFilter → ThrottlerExceptionFilter
 ## Key Conventions
 
 - **Imports**: always use `@/*` absolute path alias
-- **Service layer**: never inject PrismaService directly in services — always go through a Repository Port
+- **Service layer**: never inject the DataSource or a TypeORM repository directly in services — always go through a Repository Port
 - **Controllers**: HTTP concerns only, no business logic
 - **Simple CRUD**: use anemic model by default, do not force DDD
 - **Cross-module**: communicate via domain events or shared-kernel; never import internal implementations directly

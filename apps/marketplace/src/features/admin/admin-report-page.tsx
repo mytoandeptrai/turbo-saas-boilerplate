@@ -1,0 +1,136 @@
+'use client'
+
+import { Button } from '@workspace/ui/components/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@workspace/ui/components/card'
+import { useFormatter, useTranslations } from 'next-intl'
+
+import { QueryState } from '@/components/query-state'
+import { StatCard } from '@/components/stat-card'
+import { TrendChart } from '@/components/trend-chart'
+import { BusinessReportTable, SourceReportTable } from '@/features/admin/components/report-tables'
+import { useUrlFilters } from '@/hooks/use-url-filters'
+import { $api } from '@/lib/api'
+import { formatBps, formatUsdc, toNumber } from '@/lib/format'
+
+const RANGES = [7, 30, 90] as const
+
+export function AdminReportPage() {
+  const t = useTranslations('admin.report')
+  const format = useFormatter()
+  const { params, update } = useUrlFilters()
+  const days = RANGES.find((range) => String(range) === params.get('days')) ?? 30
+  const query = $api.useQuery('get', '/api/marketplace/admin/report', {
+    params: { query: { days } },
+  })
+  const report = query.data
+
+  return (
+    <div className="space-y-6">
+      <div role="group" aria-label={t('range')} className="flex gap-2">
+        {RANGES.map((range) => (
+          <Button
+            key={range}
+            size="sm"
+            variant={range === days ? 'default' : 'outline'}
+            aria-pressed={range === days}
+            onClick={() => update({ days: range === 30 ? undefined : String(range) })}
+          >
+            {t('days', { days: range })}
+          </Button>
+        ))}
+      </div>
+      <QueryState query={query}>
+        {report ? (
+          <>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <StatCard
+                label={t('gmv')}
+                value={formatUsdc(report.summary.gmv)}
+                hint={t('gmvHint')}
+              />
+              <StatCard
+                label={t('revenue')}
+                value={formatUsdc(report.summary.revenue)}
+                hint={t('revenueHint')}
+              />
+              <StatCard
+                label={t('netProfit')}
+                value={formatUsdc(report.summary.netProfit)}
+                hint={t('margin', { margin: formatBps(report.summary.marginBps) })}
+              />
+              <StatCard
+                label={t('transactions')}
+                value={format.number(report.transactionCount)}
+                hint={t('notCharged', { count: report.notChargedCount })}
+              />
+              <StatCard
+                label={t('cogs')}
+                value={formatUsdc(report.summary.cogs)}
+                hint={t('cogsHint')}
+              />
+              <StatCard
+                label={t('providerShare')}
+                value={formatUsdc(report.summary.providerShare)}
+                hint={t('providerShareHint')}
+              />
+              <StatCard
+                label={t('signetFees')}
+                value={formatUsdc(report.summary.signetFees)}
+                hint={t('signetFeesHint')}
+              />
+              <StatCard
+                label={t('cacheHitRate')}
+                value={formatBps(report.cacheHitRateBps)}
+                hint={t('cacheHitRateHint')}
+              />
+            </div>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>{t('trend')}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <TrendChart
+                  data={report.daily.map((day) => ({
+                    date: day.date,
+                    gmv: toNumber(day.gmv),
+                    revenue: toNumber(day.revenue),
+                    netProfit: toNumber(day.netProfit),
+                  }))}
+                  series={{ gmv: t('gmv'), revenue: t('revenue'), netProfit: t('netProfit') }}
+                />
+              </CardContent>
+            </Card>
+
+            <div className="grid gap-6 lg:grid-cols-2">
+              <Card>
+                <CardHeader>
+                  <CardTitle>{t('bySource')}</CardTitle>
+                  <CardDescription>{t('bySourceHint')}</CardDescription>
+                </CardHeader>
+                <CardContent className="overflow-x-auto">
+                  <SourceReportTable data={report.bySource} />
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle>{t('byMerchant')}</CardTitle>
+                  <CardDescription>{t('byMerchantHint')}</CardDescription>
+                </CardHeader>
+                <CardContent className="max-h-96 overflow-auto">
+                  <BusinessReportTable data={report.byBusiness} />
+                </CardContent>
+              </Card>
+            </div>
+          </>
+        ) : null}
+      </QueryState>
+    </div>
+  )
+}

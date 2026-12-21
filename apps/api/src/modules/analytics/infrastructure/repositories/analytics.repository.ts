@@ -1,7 +1,10 @@
+import { TransactionHost } from '@nestjs-cls/transactional'
 import { Injectable } from '@nestjs/common'
+import { Article, Order } from '@workspace/database'
+import { And, LessThan, MoreThanOrEqual } from 'typeorm'
 
-import { PrismaService } from '@/app/database/prisma.service'
 
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm'
 import type {
   AnalyticsSummary,
   ArticleCategoryStatItem,
@@ -15,7 +18,9 @@ const ARTICLE_CATEGORIES = ['tech', 'design', 'product', 'other'] as const
 
 @Injectable()
 export class AnalyticsRepositoryImpl implements IAnalyticsQuery {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>) {}
+
+
 
   async getSummary(): Promise<AnalyticsSummary> {
     const today = new Date()
@@ -24,15 +29,11 @@ export class AnalyticsRepositoryImpl implements IAnalyticsQuery {
     tomorrow.setDate(tomorrow.getDate() + 1)
 
     const [publishedToday, completedOrders] = await Promise.all([
-      this.prisma.article.count({
-        where: {
-          status: 'published',
-          publishedAt: { gte: today, lt: tomorrow },
-        },
+      this.txHost.tx.getRepository(Article).countBy({
+        status: 'published',
+        publishedAt: And(MoreThanOrEqual(today), LessThan(tomorrow)),
       }),
-      this.prisma.order.count({
-        where: { status: 'completed' },
-      }),
+      this.txHost.tx.getRepository(Order).countBy({ status: 'completed' }),
     ])
 
     return {
@@ -48,31 +49,40 @@ export class AnalyticsRepositoryImpl implements IAnalyticsQuery {
     twelveMonthsAgo.setHours(0, 0, 0, 0)
 
     const [newUsersRows, publishedArticlesRows, loginAttemptsRows] = await Promise.all([
-      this.prisma.$queryRaw<{ month: string; count: number }[]>`
+      this.txHost.tx.query<{ month: string; count: number }[]>(
+        `
         SELECT TO_CHAR(DATE_TRUNC('month', created_at), 'YYYY-MM') AS month,
                COUNT(*)::int AS count
         FROM users
-        WHERE created_at >= ${twelveMonthsAgo}
+        WHERE created_at >= $1
         GROUP BY DATE_TRUNC('month', created_at)
         ORDER BY DATE_TRUNC('month', created_at)
       `,
-      this.prisma.$queryRaw<{ month: string; count: number }[]>`
+        [twelveMonthsAgo],
+      ),
+      this.txHost.tx.query<{ month: string; count: number }[]>(
+        `
         SELECT TO_CHAR(DATE_TRUNC('month', published_at), 'YYYY-MM') AS month,
                COUNT(*)::int AS count
         FROM articles
         WHERE status = 'published'
-          AND published_at >= ${twelveMonthsAgo}
+          AND published_at >= $1
         GROUP BY DATE_TRUNC('month', published_at)
         ORDER BY DATE_TRUNC('month', published_at)
       `,
-      this.prisma.$queryRaw<{ month: string; count: number }[]>`
+        [twelveMonthsAgo],
+      ),
+      this.txHost.tx.query<{ month: string; count: number }[]>(
+        `
         SELECT TO_CHAR(DATE_TRUNC('month', created_at), 'YYYY-MM') AS month,
                COUNT(*)::int AS count
         FROM login_logs
-        WHERE created_at >= ${twelveMonthsAgo}
+        WHERE created_at >= $1
         GROUP BY DATE_TRUNC('month', created_at)
         ORDER BY DATE_TRUNC('month', created_at)
       `,
+        [twelveMonthsAgo],
+      ),
     ])
 
     const months: MonthlyOverviewItem[] = []
@@ -107,11 +117,14 @@ export class AnalyticsRepositoryImpl implements IAnalyticsQuery {
   }
 
   async getArticleCategoryStats(): Promise<ArticleCategoryStats> {
-    const rows = await this.prisma.article.groupBy({
-      by: ['category'],
-      _count: { _all: true },
-      _sum: { viewCount: true },
-    })
+    const rows = await this.txHost.tx
+      .getRepository(Article)
+      .createQueryBuilder('article')
+      .select('article.category', 'category')
+      .addSelect('COUNT(*)::int', 'count')
+      .addSelect('COALESCE(SUM(article.viewCount), 0)::int', 'viewCount')
+      .groupBy('article.category')
+      .getRawMany<{ category: string; count: number; viewCount: number }>()
 
     const rowMap = new Map(rows.map((r) => [r.category, r]))
 
@@ -119,8 +132,8 @@ export class AnalyticsRepositoryImpl implements IAnalyticsQuery {
       const row = rowMap.get(cat)
       return {
         category: cat,
-        count: row?._count._all ?? 0,
-        viewCount: Number(row?._sum.viewCount ?? 0),
+        count: row?.count ?? 0,
+        viewCount: Number(row?.viewCount ?? 0),
       }
     })
 

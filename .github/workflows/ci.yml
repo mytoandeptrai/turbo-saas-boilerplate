@@ -89,7 +89,7 @@ jobs:
       - name: Build database package
         run: pnpm --filter @workspace/database build
 
-      - name: Apply Prisma migrations
+      - name: Apply database migrations
         run: pnpm --filter @workspace/database db:migrate:deploy
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres

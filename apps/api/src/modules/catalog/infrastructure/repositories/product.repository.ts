@@ -1,0 +1,220 @@
+import { TransactionHost } from '@nestjs-cls/transactional'
+import { Injectable } from '@nestjs/common'
+import { MpApiSource, MpProduct } from '@workspace/database'
+import { Brackets, In } from 'typeorm'
+
+import { Product } from '@/modules/catalog/domain/aggregates/product.aggregate'
+import { escapeLike } from '@/shared-kernel/infrastructure/utils/escape-like'
+
+import type {
+  Page,
+  ProductFilter,
+  ProductRepository,
+  ProductSort,
+} from '@/modules/catalog/application/ports/product.repository.port'
+import type { ProductStatus } from '@/modules/catalog/domain/enums/product-status.enum'
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm'
+import type { JsonValue } from '@workspace/database'
+import type { SelectQueryBuilder } from 'typeorm'
+
+const WITH_SOURCE = { apiSource: true } as const
+
+/** Restricts a `product` query (already joined to `business`) to the filter */
+function applyFilter(
+  query: SelectQueryBuilder<MpProduct>,
+  filter: ProductFilter,
+): SelectQueryBuilder<MpProduct> {
+  if (filter.productType !== undefined) {
+    query.andWhere('product.productType = :productType', { productType: filter.productType })
+  }
+  if (filter.category !== undefined) {
+    query.andWhere('product.category = :category', { category: filter.category })
+  }
+  if (filter.source !== undefined) {
+    query.andWhere('product.source = :source', { source: filter.source })
+  }
+  if (filter.businessId !== undefined) {
+    query.andWhere('product.businessId = :businessId', { businessId: filter.businessId })
+  }
+  if (filter.status !== undefined) {
+    query.andWhere('product.status = :status', { status: filter.status })
+  }
+  if (filter.businessSlug) {
+    query.andWhere('business.slug = :businessSlug', { businessSlug: filter.businessSlug })
+  }
+  // A listing is public only while its merchant is active (checked through the foreign key)
+  if (filter.publicOnly) {
+    query.andWhere("product.status = 'active'").andWhere("business.status = 'active'")
+  }
+  if (filter.q) {
+    query.andWhere(
+      new Brackets((any) => {
+        any
+          .where('product.name ILIKE :q')
+          .orWhere('product.description ILIKE :q')
+          .orWhere('product.slug ILIKE :q')
+      }),
+      { q: `%${escapeLike(filter.q)}%` },
+    )
+  }
+  return query
+}
+
+@Injectable()
+export class ProductRepositoryImpl implements ProductRepository {
+  constructor(private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>) {}
+
+  get #products() {
+    return this.txHost.tx.getRepository(MpProduct)
+  }
+
+  #filtered(filter: ProductFilter): SelectQueryBuilder<MpProduct> {
+    return applyFilter(
+      this.#products.createQueryBuilder('product').innerJoin('product.business', 'business'),
+      filter,
+    )
+  }
+
+  async findById(id: string): Promise<Product | null> {
+    const row = await this.#products.findOne({ where: { id }, relations: WITH_SOURCE })
+    return row ? this.#toDomain(row) : null
+  }
+
+  async findBySlug(slug: string): Promise<Product | null> {
+    const row = await this.#products.findOne({ where: { slug }, relations: WITH_SOURCE })
+    return row ? this.#toDomain(row) : null
+  }
+
+  async findBySlugs(slugs: string[]): Promise<Product[]> {
+    if (slugs.length === 0) return []
+    const rows = await this.#products.find({ where: { slug: In(slugs) }, relations: WITH_SOURCE })
+    return rows.map((row) => this.#toDomain(row))
+  }
+
+  async findByIds(ids: string[]): Promise<Product[]> {
+    if (ids.length === 0) return []
+    const rows = await this.#products.find({ where: { id: In(ids) }, relations: WITH_SOURCE })
+    const byId = new Map(rows.map((row) => [row.id, row]))
+    return ids.flatMap((id) => {
+      const row = byId.get(id)
+      return row ? [this.#toDomain(row)] : []
+    })
+  }
+
+  async search(
+    filter: ProductFilter,
+    sort: ProductSort,
+    page: number,
+    pageSize: number,
+  ): Promise<Page<Product>> {
+    const query = this.#filtered(filter).leftJoinAndSelect('product.apiSource', 'apiSource')
+    if (sort === 'newest') {
+      query.orderBy('product.createdAt', 'DESC')
+    } else {
+      query.orderBy('product.price', sort === 'price_asc' ? 'ASC' : 'DESC')
+    }
+    // The source is one-to-one, so row-level paging is exact
+    const [rows, total] = await query
+      .addOrderBy('product.slug', 'ASC')
+      .offset((page - 1) * pageSize)
+      .limit(pageSize)
+      .getManyAndCount()
+    return { items: rows.map((row) => this.#toDomain(row)), total }
+  }
+
+  async searchIds(filter: ProductFilter): Promise<string[]> {
+    const rows = await this.#filtered(filter)
+      .select('product.id', 'id')
+      .orderBy('product.slug', 'ASC')
+      .getRawMany<{ id: string }>()
+    return rows.map((row) => row.id)
+  }
+
+  count(filter: ProductFilter): Promise<number> {
+    return this.#filtered(filter).getCount()
+  }
+
+  countByCategory(): Promise<{ category: string; count: number }[]> {
+    return this.#filtered({ publicOnly: true })
+      .select('product.category', 'category')
+      .addSelect('COUNT(*)::int', 'count')
+      .groupBy('product.category')
+      .orderBy('product.category', 'ASC')
+      .getRawMany<{ category: string; count: number }>()
+  }
+
+  async save(product: Product): Promise<void> {
+    if (!product.isNew) {
+      const { apiSource, ...changes } = product.changes
+      // One transaction: the listing and its source change together or not at all
+      await this.txHost.withTransaction(async () => {
+        // Also bumps updated_at when only the source changed
+        await this.#products.update({ id: product.id }, changes)
+        if (apiSource && Object.keys(apiSource).length > 0) {
+          await this.txHost.tx
+            .getRepository(MpApiSource)
+            .update({ productId: product.id }, apiSource)
+        }
+      })
+      return
+    }
+    const { apiSource, sample, ...data } = product.toProps()
+    await this.txHost.withTransaction(async () => {
+      await this.#products.insert({ ...data, sample: (sample as JsonValue | undefined) ?? null })
+      if (apiSource) {
+        await this.txHost.tx
+          .getRepository(MpApiSource)
+          .insert({ ...apiSource, productId: product.id })
+      }
+    })
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.#products.delete({ id })
+  }
+
+  async takeStock(productId: string, quantity: number): Promise<boolean> {
+    // Guarded decrement: concurrent orders cannot oversell; null stock is unlimited
+    const result = await this.#products
+      .createQueryBuilder()
+      .update()
+      .set({ stock: () => 'stock - :quantity' })
+      .where('id = :productId AND (stock IS NULL OR stock >= :quantity)', { productId, quantity })
+      .execute()
+    return (result.affected ?? 0) > 0
+  }
+
+  #toDomain({ apiSource, ...row }: MpProduct): Product {
+    return Product.reconstitute({
+      id: row.id,
+      businessId: row.businessId,
+      slug: row.slug,
+      productType: row.productType,
+      name: row.name,
+      description: row.description,
+      category: row.category,
+      price: row.price,
+      currency: row.currency,
+      network: row.network,
+      payTo: row.payTo,
+      source: row.source,
+      status: row.status as ProductStatus,
+      stock: row.stock,
+      imageUrl: row.imageUrl,
+      credits: row.credits,
+      sample: row.sample,
+      apiSource: apiSource
+        ? {
+            upstreamUrl: apiSource.upstreamUrl,
+            providerId: apiSource.providerId,
+            datasetId: apiSource.datasetId,
+            shareBps: apiSource.shareBps,
+            unitCost: apiSource.unitCost,
+            cacheTtl: apiSource.cacheTtl,
+            timeoutMs: apiSource.timeoutMs,
+          }
+        : null,
+      createdAt: row.createdAt,
+    })
+  }
+}

@@ -1,7 +1,6 @@
 import fs from 'node:fs'
 import { glob } from 'node:fs/promises'
 import path from 'node:path'
-
 /**
  * Architecture guard: @Global() usage
  *
@@ -14,12 +13,18 @@ import path from 'node:path'
 
 import { beforeAll, describe, expect, it } from 'vitest'
 const APPROVED_GLOBAL_MODULES = new Set([
-  'src/app/database/prisma.module.ts',
+  'src/app/database/database.module.ts',
   'src/app/events/domain-events.module.ts',
   'src/modules/cache/cache.module.ts',
   'src/modules/audit-log/audit-log.module.ts',
   'src/modules/auth/auth.module.ts',
   'src/modules/identity/identity.module.ts',
+  'src/modules/payment/payment.module.ts',
+  'src/modules/merchant/merchant.module.ts',
+  'src/modules/sourcing/sourcing.module.ts',
+  'src/modules/catalog/catalog.module.ts',
+  'src/modules/ledger/ledger.module.ts',
+  'src/modules/credit/credit.module.ts',
 ])
 
 const SRC_ROOT = path.resolve(import.meta.dirname, '../../../')

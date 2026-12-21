@@ -236,14 +236,10 @@ listUsers() { ... }
 
 ### Role source of truth
 
-The `UserRole` enum in `packages/database/prisma/schema.prisma` (mapped to PostgreSQL `user_role`) is the source of truth:
+The `UserRole` enum in `packages/database/src/entities/enums.ts` (mapped to PostgreSQL `user_role`) is the source of truth:
 
-```prisma
-enum UserRole {
-  ADMIN
-  USER
-  @@map("user_role")
-}
+```ts
+export const UserRole = { ADMIN: 'ADMIN', USER: 'USER' } as const
 ```
 
 `RoleType` is derived — never hand-written:
@@ -255,7 +251,7 @@ export const ROLES = { ADMIN: 'ADMIN', USER: 'USER' } as const
 export const ROLE_HIERARCHY = ['USER', 'ADMIN']  // higher index = more privileges
 ```
 
-Add a new role in **one place**: the Prisma `UserRole` enum. Run `db:generate`, rebuild `@workspace/database`, and TypeScript will error-propagate the change everywhere.
+Add a new role in **one place**: the `UserRole` enum. Generate a migration (`db:migrate:generate`), rebuild `@workspace/database`, and TypeScript will error-propagate the change everywhere.
 
 ### No role on a route → authenticated users pass
 
@@ -408,4 +404,4 @@ See [`CONTRIBUTING.md`](../CONTRIBUTING.md#3-sync-api-types-to-the-frontend) for
 - **New mutation that must be safe to retry?** → Add `Idempotency-Key` handling; follow `OrderService.createOrder` as the reference.
 - **New versioned resource?** → Give the aggregate a `#version`; surface via ETag; require `If-Match` on writes.
 - **New audited action?** → Emit a domain event; add a listener under `audit-log/`.
-- **New role?** → Add to the Prisma `UserRole` enum, `db:generate` + rebuild `@workspace/database`. Everything else falls out of the type system.
+- **New role?** → Add to the `UserRole` enum, `db:migrate:generate` + rebuild `@workspace/database`. Everything else falls out of the type system.

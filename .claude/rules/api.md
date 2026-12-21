@@ -93,7 +93,7 @@ When stuck: wanting to import a file from another context → check whether it's
 
 Database, cache, external HTTP, message queues, file system, and HTTP entry/exit are isolated via ports — a Service should never know which database or HTTP library it uses, only an abstract port.
 
-- Service constructors MUST NOT inject concrete clients: `@Inject(PrismaService)` / `@Inject(Redis)` / `@Inject(HttpService)`
+- Service constructors MUST NOT inject concrete clients: `@InjectDataSource()` / `@InjectRepository()` / `@Inject(Redis)` / `@Inject(HttpService)`
 - Services MAY `import type { InsertX, X } from '@workspace/database'` (pure types only)
 - Repository interface → `application/ports/`; implementation → `infrastructure/repositories/`
 - External APIs → `application/ports/` + `infrastructure/adapters/`

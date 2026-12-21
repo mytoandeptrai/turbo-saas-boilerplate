@@ -1,0 +1,791 @@
+{
+  "meta": {
+    "title": "Agent Data Marketplace",
+    "description": "Data APIs and goods that AI agents discover and pay for per call in USDC."
+  },
+  "common": {
+    "loadFailed": "Could not load this",
+    "retry": "Retry",
+    "empty": "Nothing here yet.",
+    "copy": "Copy",
+    "totalItems": "{count, plural, one {# item} other {# items}}",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page}",
+    "totalRecords": "{count, plural, one {# record} other {# records}} total"
+  },
+  "status": {
+    "active": "Active",
+    "approved": "Approved",
+    "settled": "Settled",
+    "completed": "Completed",
+    "shipped": "Shipped",
+    "paid_tobeshipped": "Paid, to ship",
+    "pending": "Pending",
+    "payment_pending": "Awaiting payment",
+    "draft": "Draft",
+    "init": "Created",
+    "not_charged": "Not charged",
+    "hidden": "Hidden",
+    "suspended": "Suspended",
+    "rejected": "Rejected",
+    "cancelled": "Cancelled",
+    "failed": "Failed"
+  },
+  "source": {
+    "A": {
+      "label": "A · First-party",
+      "hint": "Model A: data produced by the operator (indexers, models, LLMs)."
+    },
+    "B": {
+      "label": "B · Licensed",
+      "hint": "Model B: a dataset bought once with redistribution rights."
+    },
+    "C": {
+      "label": "C · Brokered",
+      "hint": "Model C: a third-party API resold for a commission."
+    }
+  },
+  "nav": {
+    "brand": "Agent Data Marketplace",
+    "main": "Main",
+    "catalog": "Catalog",
+    "merchants": "Merchants",
+    "playground": "Agent playground",
+    "orders": "Orders",
+    "wallet": "Wallet",
+    "seller": "Seller",
+    "admin": "Admin",
+    "switchLanguage": "Switch language",
+    "toggleTheme": "Toggle dark mode",
+    "cart": "Cart, {count, plural, one {# item} other {# items}}",
+    "signOut": "Sign out",
+    "signIn": "Sign in"
+  },
+  "auth": {
+    "adminOnly": "This area is for marketplace administrators.",
+    "title": "Sign in",
+    "description": "Sign in to buy, sell or run the marketplace.",
+    "email": "Email",
+    "password": "Password",
+    "signingIn": "Signing in…",
+    "signIn": "Sign in",
+    "demo": "Or use a demo account:",
+    "demoAccount": {
+      "buyer": "Buyer",
+      "merchant": "Merchant",
+      "admin": "Admin"
+    }
+  },
+  "catalog": {
+    "heroTitle": "The data market where AI agents pay per call",
+    "heroSubtitle": "No API keys and no subscriptions. An agent finds a product, reads the price from an HTTP 402 and pays that one call in USDC.",
+    "heroCta": "Run the agent flow",
+    "heroCtaSecondary": "Explore data APIs",
+    "statProducts": "Products",
+    "statApis": "Data APIs",
+    "stepDiscover": "1. Discover",
+    "stepDiscoverHint": "Search the catalog by keyword, type or data source.",
+    "stepPay": "2. Pay per call",
+    "stepPayHint": "Sign the 402 challenge with USDC or prepaid credits.",
+    "stepReceive": "3. Receive data",
+    "stepReceiveHint": "Get the payload and a receipt. Upstream failed? You are not charged.",
+    "title": "Catalog",
+    "description": "Data APIs, prepaid credit packages and physical goods from every merchant.",
+    "search": "Search products",
+    "category": "Category",
+    "allCategories": "All categories",
+    "dataSource": "Data source",
+    "allSources": "All data sources",
+    "sourceOption": {
+      "A": "A · First-party",
+      "B": "B · Licensed dataset",
+      "C": "C · Brokered API"
+    },
+    "productType": "Product type",
+    "type": {
+      "ecommerce": "Goods",
+      "api": "Data API",
+      "prepaid_package": "Credit package"
+    },
+    "allTypes": "All",
+    "noResults": "No products match these filters.",
+    "soldOut": "Sold out",
+    "perCall": "per call",
+    "creditsIncluded": "{count, number} credits",
+    "inStock": "{count, number} in stock",
+    "viewAllApis": "View all data APIs",
+    "heroEyebrow": "x402 · USDC · pay per call",
+    "agentPromptLabel": "Give this to your agent",
+    "agentPrompt": "Read {url} and buy the data you need for the task.",
+    "demoTask": "brief me on the market",
+    "demoMatches": "{count} APIs",
+    "demoReceipt": "receipt",
+    "demoTotal": "{count} calls settled · {total}",
+    "marketActivity": "Marketplace activity",
+    "last30Days": "Live · last 30 days",
+    "latestCalls": "Latest paid calls",
+    "statTransactions": "Transactions",
+    "statVolume": "Volume",
+    "statBuyers": "Buyers",
+    "statSellers": "Sellers",
+    "creditsPaid": "{count, plural, one {# credit} other {# credits}}",
+    "topApis": "Most used data APIs",
+    "topApisHint": "Ranked by settled calls in the last 30 days.",
+    "sort": "Sort by",
+    "sortOption": {
+      "newest": "Newest",
+      "popular": "Most used",
+      "price_asc": "Cheapest",
+      "price_desc": "Most expensive"
+    },
+    "view": "View",
+    "viewOption": {
+      "grid": "Card view",
+      "table": "Table view"
+    },
+    "colProduct": "Product",
+    "colMerchant": "Merchant",
+    "colPrice": "Price",
+    "colCalls": "Calls (30d)",
+    "colBuyers": "Buyers",
+    "colActivity": "14-day activity",
+    "colLastCall": "Last call",
+    "colAction": "Action",
+    "verified": "Settled",
+    "verifiedHint": "This endpoint has settled payments in the last 30 days.",
+    "calls30d": "calls · 30d",
+    "buyers": "buyers",
+    "lastCall": "Last call {when}",
+    "noCallsYet": "No paid calls yet"
+  },
+  "product": {
+    "tryInPlayground": "Call it in the playground",
+    "creditsAdded": "{count, number} credits added. Balance: {balance, number}.",
+    "paying": "Paying…",
+    "buyCredits": "Buy {count, number} credits",
+    "soldOut": "Sold out",
+    "quantity": "Quantity",
+    "addedToCart": "{name} added to the cart",
+    "viewCart": "View cart",
+    "addToCart": "Add to cart",
+    "howToCall": "How an agent calls this API",
+    "howToCallHint": "Call the endpoint without payment to get the 402 challenge, sign it, then repeat the call with the X-PAYMENT header.",
+    "challenge": "402 Payment Required",
+    "sampleResponse": "Sample response",
+    "orCredits": "or {count, plural, one {# credit} other {# credits}}",
+    "merchant": "Merchant",
+    "businessId": "Business ID",
+    "productId": "Product ID",
+    "network": "Network",
+    "payTo": "Pay to",
+    "statCalls": "Calls (30d)",
+    "statBuyers": "Buyers",
+    "statVolume": "Volume (30d)",
+    "statSuccess": "Success rate",
+    "statLastCall": "Last call",
+    "trend": "14 days",
+    "codeSamples": "Code samples",
+    "agentPromptLabel": "Or hand it to an agent",
+    "agentPrompt": "Call {name} at {url}. It answers HTTP 402 first: sign the payment requirement and retry with the X-PAYMENT header.",
+    "request": "Request",
+    "header": "Header",
+    "required": "Required",
+    "descriptionColumn": "Description",
+    "afterChallenge": "After the 402",
+    "optional": "Optional",
+    "headerPayment": "Base64 signed payment built from one of the accepted requirements.",
+    "headerIdempotency": "Makes a retry safe: the same key never charges twice.",
+    "response": "Response",
+    "field": "Field",
+    "type": "Type",
+    "example": "Example",
+    "recentCalls": "Recent paid calls",
+    "when": "When",
+    "payer": "Payer",
+    "paid": "Paid",
+    "cache": "Cache",
+    "settlement": "Settlement",
+    "creditLedger": "Credit ledger",
+    "creditsPaid": "{count, plural, one {# credit} other {# credits}}",
+    "noCalls": "No paid calls yet.",
+    "protocol": "Payment",
+    "facilitator": "Facilitator",
+    "upstream": "Upstream",
+    "upstreamPrivate": "Private"
+  },
+  "merchants": {
+    "title": "Merchants",
+    "description": "Every active business selling on the marketplace.",
+    "operator": "Operator",
+    "productCount": "{count, plural, one {# product} other {# products}}",
+    "businessId": "Business ID",
+    "merchantId": "Merchant ID",
+    "smartAccounts": "Smart accounts",
+    "search": "Search merchants",
+    "noResults": "No merchants match this search."
+  },
+  "cart": {
+    "title": "Cart",
+    "description": "Goods ship from each merchant separately.",
+    "empty": "Your cart is empty.",
+    "browse": "Browse goods",
+    "ordersCreated": "{count, plural, one {# order created} other {# orders created}}. Pay to confirm.",
+    "quantityOf": "Quantity of {name}",
+    "remove": "Remove {name}",
+    "checkout": "Checkout",
+    "name": "Full name",
+    "email": "Email",
+    "address": "Shipping address",
+    "total": "Total",
+    "placing": "Placing order…",
+    "placeOrder": "Place order",
+    "signInToOrder": "Sign in to order",
+    "splitHint": "One order is created per merchant. You pay each order from your wallet on the Orders page."
+  },
+  "orders": {
+    "title": "My orders",
+    "description": "Pay pending orders and follow shipping.",
+    "empty": "You have no orders yet.",
+    "txHash": "Payment",
+    "cancelled": "Order cancelled",
+    "cancel": "Cancel",
+    "paid": "Order paid",
+    "pay": "Pay now",
+    "orderNo": "Order",
+    "items": "Items",
+    "customer": "Customer",
+    "merchant": "Merchant",
+    "shippingAddress": "Ship to",
+    "total": "Total",
+    "status": "Status",
+    "actions": "Actions"
+  },
+  "transactions": {
+    "time": "Time",
+    "kind": "Kind",
+    "product": "Product",
+    "merchant": "Merchant",
+    "payer": "Payer",
+    "amount": "Amount",
+    "revenue": "Revenue",
+    "costs": "Costs",
+    "signetFee": "Signet fee",
+    "status": "Status",
+    "txHash": "Tx hash",
+    "kindLabel": {
+      "api_call": "API call",
+      "credit_call": "Credit call",
+      "credit_topup": "Top-up",
+      "order": "Order"
+    },
+    "cache": "Cache",
+    "credits": "{count, plural, one {# credit} other {# credits}}"
+  },
+  "wallet": {
+    "title": "Wallet",
+    "description": "Your agent wallet, prepaid credits and payment history.",
+    "agentWallet": "Agent wallet",
+    "agentWalletHint": "Sandbox smart account that signs your payments.",
+    "creditBalance": "Credit balance",
+    "creditBalanceHint": "Credits are held per merchant and spent one API call at a time.",
+    "packages": "Credit packages",
+    "creditCount": "{count, plural, one {# credit} other {# credits}}",
+    "toppedUp": "{count, number} credits added",
+    "buy": "Buy",
+    "accounts": "Credit accounts",
+    "noCredits": "No credits yet. Buy a package to pay for API calls without a transfer per call.",
+    "ledger": {
+      "deposit": "Top-up",
+      "settle": "API call"
+    },
+    "payments": "Payments",
+    "noPayments": "No payments yet."
+  },
+  "playground": {
+    "title": "Agent playground",
+    "description": "See what an AI agent does to buy data: ask, get the 402 price, sign, pay and receive the data. You are only watching: agents do this on their own.",
+    "setup": "Test call",
+    "setupHint": "Pick a data API and run the steps an agent would run.",
+    "product": "Data API",
+    "scheme": "Pay with",
+    "schemeHint": {
+      "exact": "A test USDC payment from the demo wallet is settled in the sandbox.",
+      "credit": "Prepaid credits are deducted from your credit balance instead; no transfer happens."
+    },
+    "schemeOption": {
+      "exact": "USDC",
+      "credit": "Credits ({count} per call)"
+    },
+    "simulateFailure": "Simulate an upstream failure",
+    "simulateFailureHint": "The data source fails, so the payment must not be settled.",
+    "step": {
+      "challenge": "Ask without paying",
+      "sign": "Sign with the demo wallet",
+      "paid": "Send the test payment",
+      "replay": "Send the same payment again"
+    },
+    "signInToSign": "Sign in to use the demo wallet",
+    "reset": "Start over",
+    "emptyLog": "Run step 1 to see what the gateway answers.",
+    "explain": {
+      "signed": "The demo agent wallet signed an authorization for exactly this API, amount and recipient. No money has moved.",
+      "ok": "Verified, data delivered, then settled in the sandbox. The receipt comes back in X-PAYMENT-RESPONSE; its transaction hash is simulated.",
+      "replayed": "Same payment: the first answer is returned and nothing is settled a second time.",
+      "paymentRequired": "The gateway asks for payment and lists what it accepts. The error field says why.",
+      "conflict": "This authorization was already used, so the gateway refuses to settle it twice.",
+      "upstream": "The data source failed. No data, no settlement: the authorization is still unused.",
+      "other": "The gateway rejected the request."
+    },
+    "receipt": "Sandbox receipt (X-PAYMENT-RESPONSE)",
+    "sandbox": {
+      "badge": "Sandbox",
+      "title": "Test mode: no real money moves",
+      "body": "Payments here are signed by a demo agent wallet and settled by a simulated Signet. Nothing reaches a blockchain and no money is taken from your account or wallet.",
+      "points": {
+        "wallet": "Demo wallet pays",
+        "chain": "No blockchain transfer",
+        "free": "Free to run as often as you like"
+      }
+    },
+    "price": "Test price",
+    "payer": "Paid by",
+    "demoWallet": "Demo agent wallet",
+    "stepHint": {
+      "challenge": "The gateway answers 402 with the price and where to pay.",
+      "sign": "The demo wallet authorizes exactly that price. Still nothing is paid.",
+      "paid": "The gateway verifies, fetches the data, then settles the test payment.",
+      "replay": "Proves a payment cannot be charged twice."
+    },
+    "creditPrice": "{count} credits",
+    "ownCredits": "Your prepaid credits"
+  },
+  "seller": {
+    "title": "Seller portal",
+    "description": "Manage your business, products, orders and revenue.",
+    "selectBusiness": "Business",
+    "nav": {
+      "overview": "Overview",
+      "products": "Products",
+      "orders": "Orders",
+      "transactions": "Transactions",
+      "business": "Business"
+    },
+    "notice": {
+      "pending": "This business is waiting for marketplace approval. You can list products once it is approved.",
+      "suspended": "This business is suspended. Its products are hidden from the catalog."
+    },
+    "onboarding": {
+      "title": "Start selling",
+      "description": "Register a business to get a Signet business ID and a smart account that receives your payments."
+    },
+    "noTransactions": "No transactions yet.",
+    "business": {
+      "registered": "Business registered. It is waiting for approval.",
+      "name": "Business name",
+      "category": "Category",
+      "descriptionField": "Description",
+      "register": "Register business",
+      "registerHint": "A marketplace admin approves new businesses before they can list products.",
+      "saved": "Business updated",
+      "save": "Save",
+      "profile": "Profile",
+      "identity": "Signet identity",
+      "identityHint": "Payments for your products go to the smart account on the product's network.",
+      "businessId": "Business ID",
+      "merchantId": "Merchant ID",
+      "smartAccounts": "Smart accounts",
+      "accountAdded": "Smart account added",
+      "addAccount": "Add a smart account on {network}",
+      "another": "Register another business"
+    },
+    "overview": {
+      "gmv": "Sales",
+      "lastDays": "Last {days} days",
+      "net": "Net earnings",
+      "netHint": "After {signet} Signet fees and {platform} marketplace fees",
+      "transactions": "Transactions",
+      "creditsUsed": "Credits redeemed",
+      "creditsUsedHint": "API calls paid with prepaid credits",
+      "dailyGmv": "Daily sales (USDC)",
+      "topProducts": "Top products",
+      "noSales": "No sales in this period.",
+      "sales": "{count, plural, one {# sale} other {# sales}}"
+    },
+    "orders": {
+      "empty": "No orders yet.",
+      "updated": "Order updated",
+      "mark": {
+        "shipped": "Mark shipped",
+        "completed": "Mark completed"
+      }
+    },
+    "products": {
+      "search": "Search your products",
+      "importCsv": "Import CSV",
+      "add": "Add product",
+      "empty": "No products yet. Add one or import a CSV.",
+      "edit": "Edit {name}",
+      "delete": "Delete {name}",
+      "deleteTitle": "Delete product?",
+      "deleteConfirm": "{name} is removed from the catalog. Past transactions are kept.",
+      "keep": "Keep product",
+      "deleted": "Product deleted",
+      "confirmDelete": "Delete product",
+      "form": {
+        "saved": "Product saved",
+        "editTitle": "Edit product",
+        "createTitle": "Add product",
+        "payToHint": "Payments go to your business smart account; the pay-to address cannot be typed in.",
+        "type": "Product type",
+        "typeOption": {
+          "ecommerce": "Physical goods",
+          "api": "Data API",
+          "prepaid_package": "Prepaid credit package"
+        },
+        "slug": "Product ID",
+        "slugHint": "Lowercase letters, digits and dashes. Used in the endpoint URL.",
+        "name": "Name",
+        "category": "Category",
+        "description": "Description",
+        "pricePerCall": "Price per call (USDC)",
+        "price": "Price (USDC)",
+        "priceHint": "Up to 6 decimals, e.g. 0.05",
+        "stock": "Stock",
+        "imageUrl": "Image URL",
+        "credits": "Credits",
+        "creditsPerCallHint": "Credits one call costs. Leave empty to accept USDC only.",
+        "creditsPackageHint": "Credits the buyer receives.",
+        "source": "Data source model",
+        "sourceHint": {
+          "A": "You produce the data. All revenue is yours; production cost applies on a cache miss.",
+          "B": "A licensed dataset. All revenue is yours; the acquisition cost is amortized per call.",
+          "C": "A third-party API. You keep a commission and owe the provider its share."
+        },
+        "sourceLocked": "Only the marketplace operator can sell licensed (B) or brokered (C) data.",
+        "sourceOption": {
+          "A": "A · First-party",
+          "B": "B · Licensed dataset",
+          "C": "C · Brokered API"
+        },
+        "cacheTtl": "Cache TTL (seconds)",
+        "cacheTtlHint": "0 disables caching.",
+        "upstreamUrl": "Upstream URL",
+        "upstreamHint": "Private. Never shown in the catalog or to buyers.",
+        "provider": "Provider",
+        "selectProvider": "Select a provider",
+        "share": "Provider share (%)",
+        "shareHint": "Leave empty to use the provider's contract share.",
+        "cost": "Cost per call (USDC)",
+        "costHint": {
+          "A": "Compute cost of producing one answer.",
+          "B": "Amortized dataset cost per call."
+        },
+        "status": "Status",
+        "statusOption": {
+          "active": "Active (listed)",
+          "draft": "Draft (not listed)"
+        },
+        "cancel": "Cancel",
+        "saving": "Saving…",
+        "save": "Save product"
+      },
+      "csv": {
+        "title": "Import products from CSV",
+        "description": "Valid rows are created; rows with problems are reported with their line number.",
+        "file": "CSV file",
+        "useTemplate": "Use sample rows",
+        "content": "CSV content",
+        "created": "{count, plural, =0 {No products created} one {# product created} other {# products created}}",
+        "rowIssue": "Row {row}",
+        "close": "Close",
+        "importing": "Importing…",
+        "import": "Import"
+      }
+    }
+  },
+  "productTable": {
+    "product": "Product",
+    "merchant": "Merchant",
+    "type": "Type",
+    "price": "Price",
+    "details": "Details",
+    "status": "Status",
+    "actions": "Actions",
+    "typeLabel": {
+      "ecommerce": "Goods",
+      "api": "API",
+      "prepaid_package": "Credits"
+    },
+    "stock": "{count, number} in stock",
+    "credits": "{count, number} credits",
+    "share": "provider share {share}",
+    "cost": "cost {cost}",
+    "ttl": "TTL {ttl}",
+    "allTypes": "All types"
+  },
+  "admin": {
+    "title": "Marketplace admin",
+    "description": "Merchants, products, providers, accounting and reconciliation.",
+    "nav": {
+      "report": "Report",
+      "merchants": "Merchants",
+      "products": "Products",
+      "providers": "Providers",
+      "transactions": "Transactions",
+      "reconciliation": "Reconciliation",
+      "settings": "Fees"
+    },
+    "report": {
+      "range": "Period",
+      "days": "{days} days",
+      "gmv": "GMV",
+      "gmvHint": "Everything buyers paid through the marketplace",
+      "revenue": "Revenue",
+      "revenueHint": "Own sales, model C commission and platform fees",
+      "netProfit": "Net profit",
+      "margin": "{margin} of revenue",
+      "transactions": "Transactions",
+      "notCharged": "{count, number} not charged (upstream failed)",
+      "cogs": "COGS",
+      "cogsHint": "Production (A) and dataset (B) costs",
+      "providerShare": "Provider share",
+      "providerShareHint": "Owed to model C providers",
+      "signetFees": "Signet fees",
+      "signetFeesHint": "Settlement fees on operator sales",
+      "cacheHitRate": "Cache hit rate",
+      "cacheHitRateHint": "API calls answered from cache",
+      "trend": "Daily GMV, revenue and net profit (USDC)",
+      "bySource": "Operator data APIs by model",
+      "bySourceHint": "Model A and B recognise the full price; model C only the commission.",
+      "model": "Model",
+      "calls": "Calls",
+      "costs": "Costs",
+      "marginShort": "Margin",
+      "byMerchant": "By merchant",
+      "byMerchantHint": "For other merchants, revenue is the platform fee only.",
+      "merchant": "Merchant",
+      "operator": "Operator"
+    },
+    "merchants": {
+      "updated": "Merchant updated",
+      "filter": "Filter by status",
+      "all": "All statuses",
+      "merchant": "Merchant",
+      "businessId": "Business ID",
+      "products": "Products",
+      "registered": "Registered",
+      "status": "Status",
+      "actions": "Actions",
+      "operator": "Operator",
+      "approve": "Approve",
+      "reinstate": "Reinstate",
+      "suspend": "Suspend"
+    },
+    "products": {
+      "search": "Search all products",
+      "updated": "Product updated",
+      "hide": "Hide",
+      "restore": "Restore"
+    },
+    "transactions": {
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "kind": "Kind",
+      "allKinds": "All kinds"
+    },
+    "reconciliation": {
+      "outstanding": "Outstanding provider shares",
+      "outstandingHint": "Model C revenue collected for providers and not yet paid out.",
+      "nothingOwed": "Nothing is owed to providers.",
+      "provider": "Provider",
+      "period": "Period",
+      "calls": "Calls",
+      "amount": "Amount",
+      "payoutAddress": "Payout address",
+      "actions": "Actions",
+      "paid": "Paid {amount} to {provider}",
+      "pay": "Pay out",
+      "history": "Payout history",
+      "historyHint": "Each payout is one transfer covering every call in its period.",
+      "noPayouts": "No payouts yet.",
+      "paidAt": "Paid at",
+      "txHash": "Tx hash"
+    },
+    "settings": {
+      "saved": "Fees updated",
+      "save": "Save fees",
+      "title": "Fees",
+      "description": "Applied to new transactions only; past transactions keep the fees they were booked with.",
+      "platformFeeBps": {
+        "label": "Platform fee (%)",
+        "hint": "Taken from sales of other merchants."
+      },
+      "signetFeeBps": {
+        "label": "Signet fee (%)",
+        "hint": "Settlement fee charged by Signet per payment."
+      },
+      "commissionBps": {
+        "label": "Model C commission (%)",
+        "hint": "Default commission when a provider has no contract share."
+      }
+    },
+    "providers": {
+      "saved": "Provider saved",
+      "title": "Data providers",
+      "description": "Companies whose datasets (model B) or APIs (model C) the operator resells.",
+      "name": "Name",
+      "contract": "Contract",
+      "share": "Share",
+      "payoutAddress": "Payout address",
+      "status": "Status",
+      "actions": "Actions",
+      "suspend": "Suspend",
+      "reinstate": "Reinstate",
+      "sharePercent": "Share (%)",
+      "add": "Add provider",
+      "setAddress": "Set"
+    },
+    "datasets": {
+      "saved": "Dataset saved",
+      "title": "Purchased datasets",
+      "description": "Model B products can only use a provider with an approved dataset.",
+      "dataset": "Dataset",
+      "provider": "Provider",
+      "cost": "Cost",
+      "rights": "Rights",
+      "status": "Rights status",
+      "actions": "Actions",
+      "approve": "Approve",
+      "reject": "Reject",
+      "selectProvider": "Select",
+      "costUsdc": "Cost (USDC)",
+      "storage": "Storage location",
+      "add": "Add dataset"
+    }
+  },
+  "tryIt": {
+    "button": "Try it",
+    "description": "Test call to the gateway in sandbox mode. The listed price is {price}; a demo wallet pays it, nothing is taken from you.",
+    "challengeHint": "Unpaid, so the gateway answers with the price it accepts. Run a test payment to get the data.",
+    "paidHint": "Test payment settled in the sandbox. This is the data an agent receives.",
+    "receipt": "Sandbox receipt (X-PAYMENT-RESPONSE)",
+    "openPlayground": "Open in playground",
+    "calling": "Calling…",
+    "pay": "Run test payment ({price})",
+    "priceChanged": "The price changed to {price}. Reopen this dialog to test the new price.",
+    "signInToPay": "Sign in to run a test payment",
+    "sandbox": "Sandbox"
+  },
+  "footer": {
+    "label": "Footer",
+    "note": "Sandbox: payments are simulated and never touch a blockchain.",
+    "playground": "Playground",
+    "merchants": "Merchants"
+  },
+  "errors": {
+    "badge": "Something went wrong",
+    "title": "Unexpected error",
+    "fallback": "An unexpected error occurred. Please try again or return to the homepage.",
+    "criticalBadge": "Critical error",
+    "criticalTitle": "Application failed to load",
+    "criticalFallback": "A critical error occurred. Please refresh the page.",
+    "errorId": "Error ID: {id}",
+    "retry": "Try again",
+    "home": "Back to home",
+    "notFoundBadge": "Page not found",
+    "notFoundTitle": "Oops! Wrong turn.",
+    "notFoundDescription": "The page you're looking for doesn't exist or has been moved. Double-check the URL or head back to the catalog.",
+    "back": "Go back"
+  },
+  "confirm": {
+    "cancel": "Cancel",
+    "payOrder": {
+      "title": "Pay this order?",
+      "description": "{amount} is charged to your wallet for order {orderNo}."
+    },
+    "cancelOrder": {
+      "title": "Cancel this order?",
+      "description": "Order {orderNo} is cancelled and cannot be paid afterwards.",
+      "confirm": "Cancel order",
+      "keep": "Keep order"
+    },
+    "markShipped": {
+      "title": "Mark as shipped?",
+      "description": "Order {orderNo} moves to shipped. This cannot be undone."
+    },
+    "markCompleted": {
+      "title": "Mark as completed?",
+      "description": "Order {orderNo} is closed as completed. This cannot be undone."
+    },
+    "approveMerchant": {
+      "title": "Approve merchant?",
+      "description": "{name} can list and sell products."
+    },
+    "reinstateMerchant": {
+      "title": "Reinstate merchant?",
+      "description": "{name} can sell again and its products return to the catalog."
+    },
+    "suspendMerchant": {
+      "title": "Suspend merchant?",
+      "description": "{name} stops selling and its products leave the catalog."
+    },
+    "hideProduct": {
+      "title": "Hide product?",
+      "description": "{name} is removed from the catalog and can no longer be bought."
+    },
+    "restoreProduct": {
+      "title": "Restore product?",
+      "description": "{name} is listed in the catalog again."
+    },
+    "suspendProvider": {
+      "title": "Suspend provider?",
+      "description": "{name} is suspended as a data provider."
+    },
+    "reinstateProvider": {
+      "title": "Reinstate provider?",
+      "description": "{name} is active as a data provider again."
+    },
+    "setPayoutAddress": {
+      "title": "Set payout address?",
+      "description": "Revenue share for {name} is paid to {address}. The address cannot be changed here afterwards.",
+      "confirm": "Set address"
+    },
+    "approveDataset": {
+      "title": "Approve dataset rights?",
+      "description": "{name} is marked as cleared for sale."
+    },
+    "rejectDataset": {
+      "title": "Reject dataset rights?",
+      "description": "{name} is marked as not cleared for sale."
+    },
+    "payProvider": {
+      "title": "Pay out provider?",
+      "description": "{amount} is sent to {name}. A payout cannot be reversed."
+    },
+    "buyCredits": {
+      "title": "Buy credits?",
+      "description": "{amount} is charged to your wallet for {name}.",
+      "confirm": "Buy"
+    },
+    "addAccount": {
+      "title": "Add smart account?",
+      "description": "A smart account on {network} is created for {name}.",
+      "confirm": "Add account"
+    },
+    "checkout": {
+      "title": "Place this order?",
+      "description": "An order for {amount} is created and ships to {address}. You pay for it from your orders."
+    },
+    "paidCall": {
+      "title": "Run a test payment?",
+      "description": "A demo wallet pays {amount} in the sandbox for one call to {name}. Nothing is taken from your account."
+    },
+    "paidRequest": {
+      "title": "Send the test payment?",
+      "description": "The sandbox payment signed for {name} is settled if the gateway delivers the data. Nothing is taken from your account.",
+      "confirm": "Send test payment",
+      "descriptionCredit": "{count} of your prepaid credits for {name} are deducted if the gateway delivers the data. No money moves."
+    }
+  }
+}

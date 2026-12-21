@@ -28,6 +28,9 @@ export function createCorsConfig(allowedOrigins?: string[]): CorsOptions {
       'X-Correlation-Id',
       'Traceparent',
       'Tracestate',
+      // x402 gateway
+      'X-PAYMENT',
+      'Idempotency-Key',
     ],
     exposedHeaders: [
       'X-Request-Id',
@@ -40,6 +43,10 @@ export function createCorsConfig(allowedOrigins?: string[]): CorsOptions {
       'X-RateLimit-Limit',
       'X-RateLimit-Remaining',
       'X-RateLimit-Reset',
+      // x402 gateway
+      'X-PAYMENT-RESPONSE',
+      'X-Cache',
+      'Idempotent-Replayed',
     ],
     credentials: true,
     maxAge: 3600,
