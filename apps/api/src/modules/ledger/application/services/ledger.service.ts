@@ -88,6 +88,7 @@ export interface TransactionListQuery {
 const toFilter = (query: TransactionListQuery): TransactionFilter => ({
   status: query.status,
   kind: query.kind,
+  payTo: query.payTo,
   q: query.q?.trim() || undefined,
   from: query.from ? new Date(query.from) : undefined,
   to: query.to ? new Date(query.to) : undefined,
