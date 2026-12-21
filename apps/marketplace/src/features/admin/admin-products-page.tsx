@@ -10,13 +10,14 @@ import {
   SelectValue,
 } from '@workspace/ui/components/select'
 import { useTranslations } from 'next-intl'
-import { useDeferredValue, useState } from 'react'
+import { useState } from 'react'
 
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { ManagedProductsTable } from '@/components/managed-products-table'
 import { TablePageHeader } from '@/components/table-page-header'
 import { TablePagination } from '@/components/table-pagination'
 import { useSetProductStatus } from '@/features/admin/hooks/use-set-product-status'
+import { oneOf, useUrlFilters } from '@/hooks/use-url-filters'
 import { $api } from '@/lib/api'
 
 import type { ConfirmAction } from '@/components/confirm-dialog'
@@ -32,10 +33,8 @@ export function AdminProductsPage() {
   const tc = useTranslations('common')
   const tf = useTranslations('confirm')
   const [confirm, setConfirm] = useState<ConfirmAction | null>(null)
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
-  const [productType, setProductType] = useState<TypeFilter>('all')
-  const q = useDeferredValue(search.trim())
+  const { params, q, page, search, setSearch, setPage, update } = useUrlFilters()
+  const productType: TypeFilter = oneOf(TYPES, params.get('type')) ?? 'all'
 
   const { data, isLoading } = $api.useQuery('get', '/api/marketplace/admin/products', {
     params: {
@@ -59,12 +58,10 @@ export function AdminProductsPage() {
 
   function handleSearchChange(event: React.ChangeEvent<HTMLInputElement>) {
     setSearch(event.target.value)
-    setPage(1)
   }
 
   function handleTypeChange(value: TypeFilter | null) {
-    setProductType(value ?? 'all')
-    setPage(1)
+    update({ type: value && value !== 'all' ? value : undefined })
   }
 
   return (

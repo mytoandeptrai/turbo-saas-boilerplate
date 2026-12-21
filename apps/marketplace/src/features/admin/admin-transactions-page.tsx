@@ -8,11 +8,11 @@ import {
   SelectValue,
 } from '@workspace/ui/components/select'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
 
 import { TablePageHeader } from '@/components/table-page-header'
 import { TablePagination } from '@/components/table-pagination'
 import { TransactionsTable } from '@/components/transactions-table'
+import { oneOf, useUrlFilters } from '@/hooks/use-url-filters'
 import { $api } from '@/lib/api'
 
 const PAGE_SIZE = 25
@@ -27,9 +27,9 @@ export function AdminTransactionsPage() {
   const ts = useTranslations('status')
   const tk = useTranslations('transactions.kindLabel')
   const tc = useTranslations('common')
-  const [page, setPage] = useState(1)
-  const [status, setStatus] = useState<StatusFilter>('all')
-  const [kind, setKind] = useState<KindFilter>('all')
+  const { params, page, setPage, update } = useUrlFilters()
+  const status: StatusFilter = oneOf(STATUSES, params.get('status')) ?? 'all'
+  const kind: KindFilter = oneOf(KINDS, params.get('kind')) ?? 'all'
 
   const { data, isLoading } = $api.useQuery('get', '/api/marketplace/admin/transactions', {
     params: {
@@ -55,13 +55,11 @@ export function AdminTransactionsPage() {
   ]
 
   function handleStatusChange(value: StatusFilter | null) {
-    setStatus(value ?? 'all')
-    setPage(1)
+    update({ status: value && value !== 'all' ? value : undefined })
   }
 
   function handleKindChange(value: KindFilter | null) {
-    setKind(value ?? 'all')
-    setPage(1)
+    update({ kind: value && value !== 'all' ? value : undefined })
   }
 
   return (

@@ -3,19 +3,19 @@
 import { Badge } from '@workspace/ui/components/badge'
 import { useTranslations } from 'next-intl'
 import { useParams } from 'next/navigation'
-import { useState } from 'react'
 
 import { CopyableText } from '@/components/copyable-text'
 import { ProductGrid } from '@/components/product-card'
 import { QueryState } from '@/components/query-state'
 import { TablePageHeader } from '@/components/table-page-header'
 import { TablePagination, getTotalPages } from '@/components/table-pagination'
+import { useUrlFilters } from '@/hooks/use-url-filters'
 import { $api } from '@/lib/api'
 
 export function MerchantDetailPage() {
   const t = useTranslations('merchants')
   const { slug } = useParams<{ slug: string }>()
-  const [page, setPage] = useState(1)
+  const { page, setPage } = useUrlFilters()
   const business = $api.useQuery('get', '/api/marketplace/businesses/{slug}', {
     params: { path: { slug } },
   })

@@ -20,6 +20,7 @@ import { TablePageHeader } from '@/components/table-page-header'
 import { TablePagination, getTotalPages } from '@/components/table-pagination'
 import { TransactionsTable } from '@/components/transactions-table'
 import { useTopUp } from '@/hooks/use-top-up'
+import { useUrlFilters } from '@/hooks/use-url-filters'
 import { $api } from '@/lib/api'
 import { formatUsdc } from '@/lib/format'
 
@@ -30,7 +31,7 @@ function Wallet() {
   const tf = useTranslations('confirm')
   const [confirm, setConfirm] = useState<ConfirmAction | null>(null)
   const format = useFormatter()
-  const [page, setPage] = useState(1)
+  const { page, setPage } = useUrlFilters()
   const me = $api.useQuery('get', '/api/marketplace/me')
   const credits = $api.useQuery('get', '/api/marketplace/credits')
   const packages = $api.useQuery('get', '/api/marketplace/products', {
