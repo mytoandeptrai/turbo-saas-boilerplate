@@ -27,6 +27,7 @@ import { RolesGuard } from '@/modules/auth/presentation/guards/roles.guard'
 import { CacheModule } from '@/modules/cache/cache.module'
 import { HealthModule } from '@/modules/health/health.module'
 import { IdentityModule } from '@/modules/identity/identity.module'
+import { MarketplaceModule } from '@/modules/marketplace/marketplace.module'
 import { OrderModule } from '@/modules/order/order.module'
 import { ScheduledTasksModule } from '@/modules/scheduled-tasks/scheduled-tasks.module'
 import { TodoModule } from '@/modules/todo/todo.module'
@@ -90,6 +91,7 @@ import type { NestModule, MiddlewareConsumer } from '@nestjs/common'
     AuthModule, // Auth module (authentication + DDD example)
     IdentityModule, // Identity module (user identity shared subdomain, @Global)
     OrderModule, // Order module (rich model DDD + 4 advanced HTTP features)
+    MarketplaceModule, // agent data marketplace
     ScheduledTasksModule, // Scheduled tasks (cron, interval, timeout examples)
     UploadModule, // File upload (Multer + local storage)
     AnalyticsModule, // Analytics dashboard data endpoints
