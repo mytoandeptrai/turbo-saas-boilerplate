@@ -1,9 +1,15 @@
 'use client'
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@workspace/ui/components/select'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
-import { NativeSelect } from '@/components/native-select'
 import { QueryState } from '@/components/query-state'
 import { SectionNav } from '@/components/section-nav'
 import { StatusBadge } from '@/components/status-badge'
@@ -21,6 +27,7 @@ export function SellerShell({ children }: Readonly<{ children: ReactNode }>) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const businesses = query.data?.data ?? []
   const business = businesses.find((item) => item.id === selectedId) ?? businesses[0]
+  const businessItems = businesses.map((item) => ({ label: item.name, value: item.id }))
 
   return (
     <QueryState query={query}>
@@ -32,17 +39,22 @@ export function SellerShell({ children }: Readonly<{ children: ReactNode }>) {
             actions={
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={business.status} />
-                <NativeSelect
-                  aria-label={t('selectBusiness')}
+                <Select
+                  items={businessItems}
                   value={business.id}
-                  onChange={(event) => setSelectedId(event.target.value)}
+                  onValueChange={(value) => setSelectedId(value)}
                 >
-                  {businesses.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-                </NativeSelect>
+                  <SelectTrigger className="w-[220px]" aria-label={t('selectBusiness')}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {businessItems.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             }
           />

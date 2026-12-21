@@ -17,7 +17,11 @@ type BusinessRow = Schemas['BusinessReportDto']
 
 const numeric = (value: ReactNode) => <div className="text-right tabular-nums">{value}</div>
 
-export function SourceReportTable({ rows }: Readonly<{ rows: SourceRow[] }>) {
+export function SourceReportTable({
+  data,
+  isLoading,
+  emptyText,
+}: Readonly<{ data: SourceRow[]; isLoading?: boolean; emptyText?: string }>) {
   const t = useTranslations('admin.report')
   const format = useFormatter()
 
@@ -55,10 +59,14 @@ export function SourceReportTable({ rows }: Readonly<{ rows: SourceRow[] }>) {
     },
   ]
 
-  return <DataTable columns={columns} data={rows} />
+  return <DataTable columns={columns} data={data} isLoading={isLoading} emptyText={emptyText} />
 }
 
-export function BusinessReportTable({ rows }: Readonly<{ rows: BusinessRow[] }>) {
+export function BusinessReportTable({
+  data,
+  isLoading,
+  emptyText,
+}: Readonly<{ data: BusinessRow[]; isLoading?: boolean; emptyText?: string }>) {
   const t = useTranslations('admin.report')
   const format = useFormatter()
 
@@ -90,5 +98,5 @@ export function BusinessReportTable({ rows }: Readonly<{ rows: BusinessRow[] }>)
     },
   ]
 
-  return <DataTable columns={columns} data={rows} />
+  return <DataTable columns={columns} data={data} isLoading={isLoading} emptyText={emptyText} />
 }

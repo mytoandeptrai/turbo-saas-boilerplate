@@ -14,7 +14,11 @@ import type { ColumnDef } from '@tanstack/react-table'
 
 type Business = Schemas['BusinessDto']
 
-export function MerchantsTable({ businesses }: Readonly<{ businesses: Business[] }>) {
+export function MerchantsTable({
+  data,
+  isLoading,
+  emptyText,
+}: Readonly<{ data: Business[]; isLoading?: boolean; emptyText?: string }>) {
   const t = useTranslations('admin.merchants')
   const format = useFormatter()
   const setBusinessStatus = useSetBusinessStatus()
@@ -89,5 +93,5 @@ export function MerchantsTable({ businesses }: Readonly<{ businesses: Business[]
     },
   ]
 
-  return <DataTable columns={columns} data={businesses} />
+  return <DataTable columns={columns} data={data} isLoading={isLoading} emptyText={emptyText} />
 }

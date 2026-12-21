@@ -12,6 +12,13 @@ import {
 import { Checkbox } from '@workspace/ui/components/checkbox'
 import { Field, FieldDescription, FieldLabel } from '@workspace/ui/components/field'
 import { Label } from '@workspace/ui/components/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@workspace/ui/components/select'
 import { cn } from '@workspace/ui/lib/utils'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
@@ -19,7 +26,6 @@ import { useSearchParams } from 'next/navigation'
 import { Suspense, useState } from 'react'
 
 import { JsonBlock } from '@/components/json-block'
-import { NativeSelect } from '@/components/native-select'
 import { QueryState } from '@/components/query-state'
 import { TablePageHeader } from '@/components/table-page-header'
 import { appPaths } from '@/config/app-paths'
@@ -110,6 +116,18 @@ function Playground() {
 
   const product =
     products.data?.data.find((item) => item.slug === slug) ?? products.data?.data[0] ?? null
+  const productItems = (products.data?.data ?? []).map((item) => ({
+    label: `${item.name} — ${formatUsdc(item.price)}`,
+    value: item.slug,
+  }))
+  const schemeItems = [
+    { label: t('schemeOption.exact'), value: 'exact', disabled: false },
+    {
+      label: t('schemeOption.credit', { count: product?.credits ?? 0 }),
+      value: 'credit',
+      disabled: !product?.credits,
+    },
+  ]
   const hasChallenge = log.some((entry) => entry.step === 'challenge')
   const wasPaid = log.some((entry) => entry.step === 'paid' && entry.status === 200)
 
@@ -164,36 +182,48 @@ function Playground() {
               <CardContent className="grid grid-cols-1 gap-4">
                 <Field className="gap-1.5">
                   <FieldLabel htmlFor="product">{t('product')}</FieldLabel>
-                  <NativeSelect
-                    id="product"
+                  <Select
+                    items={productItems}
                     value={product.slug}
-                    onChange={(event) => {
-                      setSlug(event.target.value)
+                    onValueChange={(value) => {
+                      if (!value) return
+                      setSlug(value)
                       reset()
                     }}
                   >
-                    {products.data?.data.map((item) => (
-                      <option key={item.id} value={item.slug}>
-                        {item.name} — {formatUsdc(item.price)}
-                      </option>
-                    ))}
-                  </NativeSelect>
+                    <SelectTrigger id="product" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {productItems.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </Field>
                 <Field className="gap-1.5">
                   <FieldLabel htmlFor="scheme">{t('scheme')}</FieldLabel>
-                  <NativeSelect
-                    id="scheme"
+                  <Select
+                    items={schemeItems}
                     value={scheme}
-                    onChange={(event) => {
-                      setScheme(event.target.value === 'credit' ? 'credit' : 'exact')
+                    onValueChange={(value) => {
+                      setScheme(value === 'credit' ? 'credit' : 'exact')
                       setPayment(null)
                     }}
                   >
-                    <option value="exact">{t('schemeOption.exact')}</option>
-                    <option value="credit" disabled={!product.credits}>
-                      {t('schemeOption.credit', { count: product.credits ?? 0 })}
-                    </option>
-                  </NativeSelect>
+                    <SelectTrigger id="scheme" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {schemeItems.map((item) => (
+                        <SelectItem key={item.value} value={item.value} disabled={item.disabled}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FieldDescription className="text-xs">
                     {t(`schemeHint.${scheme}`)}
                   </FieldDescription>

@@ -2,12 +2,18 @@
 
 import { Button } from '@workspace/ui/components/button'
 import { Input } from '@workspace/ui/components/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@workspace/ui/components/select'
 import { LayoutGridIcon, SearchIcon, TableIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
 
-import { NativeSelect } from '@/components/native-select'
 import { ProductGrid } from '@/components/product-card'
 import { QueryState } from '@/components/query-state'
 import { TablePageHeader } from '@/components/table-page-header'
@@ -25,6 +31,10 @@ const VIEWS = [
 ] as const
 type ProductType = (typeof TYPES)[number]
 type Source = (typeof SOURCES)[number]
+
+/** Select value standing for "no filter"; never sent to the API */
+const ALL = 'all'
+const toParam = (value: string | null) => (value && value !== ALL ? value : undefined)
 
 const oneOf = <T extends string>(options: readonly T[], value: string | null): T | undefined =>
   options.find((option) => option === value)
@@ -77,6 +87,19 @@ function Catalog() {
   })
   const categories = $api.useQuery('get', '/api/marketplace/categories')
 
+  const categoryItems = [
+    { label: t('allCategories'), value: ALL },
+    ...(categories.data?.data ?? []).map((item) => ({
+      label: `${item.category} (${item.count})`,
+      value: item.category,
+    })),
+  ]
+  const sourceItems = [
+    { label: t('allSources'), value: ALL },
+    ...SOURCES.map((value) => ({ label: t(`sourceOption.${value}`), value: value as string })),
+  ]
+  const sortItems = SORTS.map((value) => ({ label: t(`sortOption.${value}`), value }))
+
   return (
     <>
       {params.size === 0 ? <CatalogHero /> : null}
@@ -93,44 +116,57 @@ function Catalog() {
             onChange={(event) => setSearch(event.target.value)}
           />
         </div>
-        <NativeSelect
-          aria-label={t('category')}
-          value={category}
-          onChange={(event) => update({ category: event.target.value || undefined })}
+        <Select
+          items={categoryItems}
+          value={category || ALL}
+          onValueChange={(value) => update({ category: toParam(value) })}
         >
-          <option value="">{t('allCategories')}</option>
-          {categories.data?.data.map((item) => (
-            <option key={item.category} value={item.category}>
-              {item.category} ({item.count})
-            </option>
-          ))}
-        </NativeSelect>
-        <NativeSelect
-          aria-label={t('dataSource')}
-          value={source ?? ''}
+          <SelectTrigger className="w-[180px]" aria-label={t('category')}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {categoryItems.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select
+          items={sourceItems}
+          value={source ?? ALL}
           disabled={Boolean(productType) && productType !== 'api'}
-          onChange={(event) => update({ source: event.target.value || undefined })}
+          onValueChange={(value) => update({ source: toParam(value) })}
         >
-          <option value="">{t('allSources')}</option>
-          {SOURCES.map((item) => (
-            <option key={item} value={item}>
-              {t(`sourceOption.${item}`)}
-            </option>
-          ))}
-        </NativeSelect>
-        <NativeSelect
-          aria-label={t('sort')}
+          <SelectTrigger className="w-[220px]" aria-label={t('dataSource')}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {sourceItems.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select
+          items={sortItems}
           value={sort}
-          onChange={(event) =>
-            update({ sort: event.target.value === 'newest' ? undefined : event.target.value })
+          onValueChange={(value) =>
+            update({ sort: !value || value === 'newest' ? undefined : value })
           }
         >
-          {SORTS.map((item) => (
-            <option key={item} value={item}>
-              {t(`sortOption.${item}`)}
-            </option>
-          ))}
-        </NativeSelect>
+          <SelectTrigger className="w-[180px]" aria-label={t('sort')}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {sortItems.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div role="group" aria-label={t('productType')} className="flex flex-wrap gap-2">
@@ -162,26 +198,26 @@ function Catalog() {
           ))}
         </div>
       </div>
-      <QueryState
-        query={products}
-        isEmpty={products.data?.data.length === 0}
-        emptyLabel={t('noResults')}
-      >
-        {products.data ? (
-          <div className="space-y-4">
-            {view === 'table' ? (
-              <CatalogTable products={products.data.data} />
-            ) : (
-              <ProductGrid products={products.data.data} />
-            )}
-            <TablePagination
-              page={products.data.page}
-              totalPages={getTotalPages(products.data)}
-              onPageChange={(next) => update({ page: next > 1 ? String(next) : undefined })}
-            />
-          </div>
-        ) : null}
-      </QueryState>
+      {view === 'table' ? (
+        <CatalogTable
+          data={products.data?.data ?? []}
+          isLoading={products.isLoading}
+          emptyText={t('noResults')}
+        />
+      ) : (
+        <QueryState
+          query={products}
+          isEmpty={products.data?.data.length === 0}
+          emptyLabel={t('noResults')}
+        >
+          <ProductGrid products={products.data?.data ?? []} />
+        </QueryState>
+      )}
+      <TablePagination
+        page={page}
+        totalPages={getTotalPages(products.data)}
+        onPageChange={(next) => update({ page: next > 1 ? String(next) : undefined })}
+      />
     </>
   )
 }

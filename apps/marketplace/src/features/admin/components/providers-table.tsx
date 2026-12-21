@@ -57,7 +57,11 @@ function PayoutAddress({
   )
 }
 
-export function ProvidersTable({ providers }: Readonly<{ providers: Provider[] }>) {
+export function ProvidersTable({
+  data,
+  isLoading,
+  emptyText,
+}: Readonly<{ data: Provider[]; isLoading?: boolean; emptyText?: string }>) {
   const t = useTranslations('admin.providers')
   const update = useUpdateProvider()
 
@@ -122,5 +126,5 @@ export function ProvidersTable({ providers }: Readonly<{ providers: Provider[] }
     },
   ]
 
-  return <DataTable columns={columns} data={providers} />
+  return <DataTable columns={columns} data={data} isLoading={isLoading} emptyText={emptyText} />
 }

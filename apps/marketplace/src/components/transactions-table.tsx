@@ -21,11 +21,15 @@ const amountCell = (value: ReactNode) => (
 
 /** `accounting` adds the marketplace revenue, cost and fee columns (admin view) */
 export function TransactionsTable({
-  transactions,
+  data,
+  isLoading,
+  emptyText,
   accounting = false,
   showBusiness = false,
 }: Readonly<{
-  transactions: Transaction[]
+  data: Transaction[]
+  isLoading?: boolean
+  emptyText?: string
   accounting?: boolean
   showBusiness?: boolean
 }>) {
@@ -127,5 +131,5 @@ export function TransactionsTable({
     },
   ]
 
-  return <DataTable columns={columns} data={transactions} />
+  return <DataTable columns={columns} data={data} isLoading={isLoading} emptyText={emptyText} />
 }

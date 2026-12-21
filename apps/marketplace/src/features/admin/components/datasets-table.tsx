@@ -13,7 +13,11 @@ import type { ColumnDef } from '@tanstack/react-table'
 
 type Dataset = Schemas['DatasetDto']
 
-export function DatasetsTable({ datasets }: Readonly<{ datasets: Dataset[] }>) {
+export function DatasetsTable({
+  data,
+  isLoading,
+  emptyText,
+}: Readonly<{ data: Dataset[]; isLoading?: boolean; emptyText?: string }>) {
   const t = useTranslations('admin.datasets')
   const setRights = useSetDatasetRights()
 
@@ -84,5 +88,5 @@ export function DatasetsTable({ datasets }: Readonly<{ datasets: Dataset[] }>) {
     },
   ]
 
-  return <DataTable columns={columns} data={datasets} />
+  return <DataTable columns={columns} data={data} isLoading={isLoading} emptyText={emptyText} />
 }

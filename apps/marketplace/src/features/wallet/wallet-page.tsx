@@ -142,22 +142,17 @@ function Wallet() {
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{t('payments')}</h2>
-        <QueryState
-          query={transactions}
-          isEmpty={transactions.data?.data.length === 0}
-          emptyLabel={t('noPayments')}
-        >
-          {transactions.data ? (
-            <div className="space-y-3">
-              <TransactionsTable transactions={transactions.data.data} showBusiness />
-              <TablePagination
-                page={transactions.data.page}
-                totalPages={getTotalPages(transactions.data)}
-                onPageChange={setPage}
-              />
-            </div>
-          ) : null}
-        </QueryState>
+        <TransactionsTable
+          showBusiness
+          data={transactions.data?.data ?? []}
+          isLoading={transactions.isLoading}
+          emptyText={t('noPayments')}
+        />
+        <TablePagination
+          page={page}
+          totalPages={getTotalPages(transactions.data)}
+          onPageChange={setPage}
+        />
       </section>
     </>
   )

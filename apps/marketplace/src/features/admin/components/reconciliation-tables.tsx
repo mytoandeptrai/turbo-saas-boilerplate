@@ -22,7 +22,11 @@ function usePeriodFormatter() {
 }
 
 /** Revenue share owed to each source C provider, with a pay action */
-export function OutstandingSharesTable({ shares }: Readonly<{ shares: Share[] }>) {
+export function OutstandingSharesTable({
+  data,
+  isLoading,
+  emptyText,
+}: Readonly<{ data: Share[]; isLoading?: boolean; emptyText?: string }>) {
   const t = useTranslations('admin.reconciliation')
   const format = useFormatter()
   const period = usePeriodFormatter()
@@ -79,10 +83,14 @@ export function OutstandingSharesTable({ shares }: Readonly<{ shares: Share[] }>
     },
   ]
 
-  return <DataTable columns={columns} data={shares} />
+  return <DataTable columns={columns} data={data} isLoading={isLoading} emptyText={emptyText} />
 }
 
-export function PayoutsTable({ payouts }: Readonly<{ payouts: Payout[] }>) {
+export function PayoutsTable({
+  data,
+  isLoading,
+  emptyText,
+}: Readonly<{ data: Payout[]; isLoading?: boolean; emptyText?: string }>) {
   const t = useTranslations('admin.reconciliation')
   const format = useFormatter()
   const period = usePeriodFormatter()
@@ -135,5 +143,5 @@ export function PayoutsTable({ payouts }: Readonly<{ payouts: Payout[] }>) {
     },
   ]
 
-  return <DataTable columns={columns} data={payouts} />
+  return <DataTable columns={columns} data={data} isLoading={isLoading} emptyText={emptyText} />
 }
