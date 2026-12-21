@@ -1,10 +1,10 @@
 import { TransactionHost } from '@nestjs-cls/transactional'
 import { Injectable } from '@nestjs/common'
-import { Prisma } from '@workspace/database'
 
 import type {
   OutstandingShare,
   PayoutRepository,
+  UnpaidShare,
 } from '@/modules/ledger/application/ports/payout.repository.port'
 import type { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma'
 import type { MpPayout } from '@workspace/database'
@@ -36,52 +36,45 @@ export class PayoutRepositoryImpl implements PayoutRepository {
     })
   }
 
-  create(
-    providerId: string,
-    txHash: string,
-    until: Date,
-    entryCount: number,
-  ): Promise<MpPayout | null> {
-    // `until` is truncated to milliseconds while rows keep microseconds
-    const cutoff = new Date(until.getTime() + 1)
-    return this.txHost.withTransaction(
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-      async () => {
-        const tx = this.txHost.tx
-        const entries = await tx.mpCostEntry.findMany({
-          where: {
-            kind: 'provider_share',
-            payoutId: null,
-            providerId,
-            createdAt: { lt: cutoff },
-          },
-          select: { id: true, amount: true, createdAt: true },
-          orderBy: { createdAt: 'asc' },
-          // A share recorded after the transfer was sized waits for the next payout
-          take: entryCount,
-        })
-        const first = entries[0]
-        const last = entries.at(-1)
-        if (!first || !last) return null
+  findUnpaidShares(providerId: string): Promise<UnpaidShare[]> {
+    return this.txHost.tx.mpCostEntry.findMany({
+      where: { kind: 'provider_share', payoutId: null, providerId },
+      select: { id: true, amount: true, createdAt: true },
+      orderBy: { createdAt: 'asc' },
+    })
+  }
 
-        const payout = await tx.mpPayout.create({
-          data: {
-            providerId,
-            periodStart: first.createdAt,
-            periodEnd: last.createdAt,
-            amount: entries.reduce((sum, entry) => sum + entry.amount, 0n),
-            entryCount: entries.length,
-            txHash,
-          },
-        })
-        // Serializable isolation guarantees an entry is swept into one payout only
-        await tx.mpCostEntry.updateMany({
-          where: { id: { in: entries.map((entry) => entry.id) }, payoutId: null },
-          data: { payoutId: payout.id },
-        })
-        return payout
-      },
-    )
+  create(providerId: string, txHash: string, shares: UnpaidShare[]): Promise<MpPayout | null> {
+    const first = shares[0]
+    const last = shares.at(-1)
+    if (!first || !last) return Promise.resolve(null)
+    const ids = shares.map((share) => share.id)
+    return this.txHost.withTransaction(async () => {
+      const tx = this.txHost.tx
+      // Lock the entries; a concurrent payout that swept one of them first wins
+      const unpaid = await tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM mp_cost_entries
+        WHERE id = ANY(${ids}::uuid[]) AND payout_id IS NULL
+        FOR UPDATE`
+      if (unpaid.length !== ids.length) return null
+
+      const payout = await tx.mpPayout.create({
+        data: {
+          providerId,
+          periodStart: first.createdAt,
+          periodEnd: last.createdAt,
+          amount: shares.reduce((sum, share) => sum + share.amount, 0n),
+          entryCount: shares.length,
+          txHash,
+        },
+      })
+      // Only the entries the transfer was sized for
+      await tx.mpCostEntry.updateMany({
+        where: { id: { in: ids } },
+        data: { payoutId: payout.id },
+      })
+      return payout
+    })
   }
 
   list(): Promise<MpPayout[]> {

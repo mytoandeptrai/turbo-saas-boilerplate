@@ -11,15 +11,17 @@ export interface OutstandingShare {
   periodEnd: Date
 }
 
+export interface UnpaidShare {
+  id: string
+  amount: bigint
+  createdAt: Date
+}
+
 export interface PayoutRepository {
   listOutstandingShares(): Promise<OutstandingShare[]>
-  /** Sweeps the provider's unpaid share entries created up to `until` into one payout */
-  /** Sweeps only the `entryCount` oldest shares, the ones the transfer was sized for */
-  create(
-    providerId: string,
-    txHash: string,
-    until: Date,
-    entryCount: number,
-  ): Promise<MpPayout | null>
+  /** The provider's unpaid share entries, oldest first */
+  findUnpaidShares(providerId: string): Promise<UnpaidShare[]>
+  /** Sweeps exactly these entries into one payout; null when any of them was already paid */
+  create(providerId: string, txHash: string, shares: UnpaidShare[]): Promise<MpPayout | null>
   list(): Promise<MpPayout[]>
 }
