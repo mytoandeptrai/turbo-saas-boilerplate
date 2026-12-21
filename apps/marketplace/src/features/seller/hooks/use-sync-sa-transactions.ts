@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 
 import { $api } from '@/lib/api'
-import { invalidateByPath } from '@/lib/react-query'
+import { invalidateByPath, queryClient } from '@/lib/react-query'
 
 /** How often the status is read again while a sync is queued or running */
 const POLL_MS = 2000
@@ -14,6 +14,9 @@ const POLL_MS = 2000
  */
 export function useSaSync(businessId: string) {
   const t = useTranslations('seller.revenue.sync')
+  const options = $api.queryOptions('get', '/api/marketplace/seller/businesses/{businessId}/sync', {
+    params: { path: { businessId } },
+  })
   const status = $api.useQuery(
     'get',
     '/api/marketplace/seller/businesses/{businessId}/sync',
@@ -21,7 +24,11 @@ export function useSaSync(businessId: string) {
     { refetchInterval: (query) => (query.state.data?.syncing ? POLL_MS : false) },
   )
   const request = $api.useMutation('post', '/api/marketplace/seller/businesses/{businessId}/sync', {
-    onSuccess: () => status.refetch(),
+    // The answer says `syncing: true`. Keeping it starts the polling at once, so a sync
+    // that ends before the first status read is still seen to end.
+    onSuccess: (queued) => {
+      queryClient.setQueryData(options.queryKey, queued)
+    },
   })
 
   const syncing = status.data?.syncing ?? false

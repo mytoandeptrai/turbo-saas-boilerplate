@@ -39,6 +39,8 @@ export class SaSyncService {
   readonly #logger = new Logger(SaSyncService.name)
   /** The single worker: runs queue up behind each other, so Signet is read by one at a time */
   #worker: Promise<void> = Promise.resolve()
+  /** The sweep that has not started yet, if any */
+  #sweep: Promise<void> | null = null
 
   constructor(
     @Inject(SIGNET_CLIENT) private readonly signet: SignetClient,
@@ -47,14 +49,20 @@ export class SaSyncService {
     @Inject(MERCHANT_PORT) private readonly merchants: MerchantPort,
   ) {}
 
-  /** The periodic job: the businesses asked for first, then every business with a key */
+  /**
+   * The periodic job: the businesses asked for first, then every business with a key.
+   * A tick that finds the previous sweep still waiting or running joins it, so slow
+   * sweeps do not pile up in front of the "Sync now" requests.
+   */
   syncAll(): Promise<void> {
-    return this.#enqueue(async () => {
+    this.#sweep ??= this.#enqueue(async () => {
+      this.#sweep = null
       const requested = await this.#syncRequested()
       for (const target of await this.keyring.listSyncTargets()) {
         if (!requested.has(target.businessId)) await this.#sync(target)
       }
     })
+    return this.#sweep
   }
 
   /** Serves the "Sync now" requests that are waiting */
