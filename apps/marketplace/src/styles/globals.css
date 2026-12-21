@@ -1,11 +1,14 @@
 @import '@workspace/ui/globals.css';
 
-/* Marketplace brand: a settlement-green accent on a near-black explorer surface */
+/* Marketplace brand: deep teal on light, bright cyan on a near-black explorer surface */
 :root {
-  --primary: oklch(0.52 0.14 160);
+  --brand: #06343a;
+  --brand-hover: #0a4a52;
+  --primary: var(--brand);
+  --primary-hover: var(--brand-hover);
   --primary-foreground: oklch(0.99 0 0);
-  --ring: oklch(0.62 0.14 160);
-  --signal: oklch(0.52 0.14 160);
+  --ring: var(--brand-hover);
+  --signal: var(--brand);
 }
 
 .dark {
@@ -16,10 +19,19 @@
   --secondary: oklch(0.245 0.014 250);
   --accent: oklch(0.245 0.014 250);
   --border: oklch(1 0 0 / 9%);
-  --primary: oklch(0.8 0.17 160);
-  --primary-foreground: oklch(0.17 0.03 160);
-  --ring: oklch(0.7 0.15 160);
-  --signal: oklch(0.8 0.17 160);
+  --brand: #60f2ff;
+  --brand-hover: #8af6ff;
+  --primary: var(--brand);
+  --primary-hover: var(--brand-hover);
+  --primary-foreground: #06343a;
+  --ring: var(--brand);
+  --signal: var(--brand);
+}
+
+/* The shared UI package fades primary on hover; the brand defines an explicit hover color */
+[data-slot='button'].bg-primary:hover,
+a[data-slot='badge'].bg-primary:hover {
+  background-color: var(--primary-hover);
 }
 
 @theme inline {
