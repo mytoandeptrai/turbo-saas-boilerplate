@@ -11,6 +11,7 @@ import type {
   BusinessFilter,
   BusinessListing,
   BusinessRepository,
+  HiddenProducts,
 } from '@/modules/merchant/application/ports/business.repository.port'
 import type { BusinessStatus } from '@/modules/merchant/domain/enums/business-status.enum'
 import type { Page, PageRequest } from '@/shared-kernel/application/pagination'
@@ -60,13 +61,16 @@ export class BusinessRepositoryImpl implements BusinessRepository {
     return this.#lock({ merchantId, connected: true })
   }
 
-  async findConnected(merchantId: string): Promise<BusinessListing | null> {
+  async findConnected(
+    merchantId: string,
+    hidden?: HiddenProducts,
+  ): Promise<BusinessListing | null> {
     const row = await this.#businesses.findOne({
       where: { merchantId, connected: true },
       relations: WITH_WALLETS,
     })
     if (!row) return null
-    const [listing] = await this.#withProductCount([row])
+    const [listing] = await this.#withProductCount([row], hidden)
     return listing ?? null
   }
 
@@ -177,16 +181,24 @@ export class BusinessRepositoryImpl implements BusinessRepository {
   }
 
   /** Read-model projection: the catalog size is counted through the foreign key */
-  async #withProductCount(rows: MpBusiness[]): Promise<BusinessListing[]> {
+  async #withProductCount(rows: MpBusiness[], hidden?: HiddenProducts): Promise<BusinessListing[]> {
     if (rows.length === 0) return []
-    const counts = await this.txHost.tx
+    const query = this.txHost.tx
       .getRepository(MpProduct)
       .createQueryBuilder('product')
       .select('product.businessId', 'businessId')
       .addSelect('COUNT(*)::int', 'count')
       .where('product.businessId IN (:...ids)', { ids: rows.map((row) => row.id) })
       .groupBy('product.businessId')
-      .getRawMany<{ businessId: string; count: number }>()
+    if (hidden?.excludeTypes.length) {
+      query.andWhere('product.productType NOT IN (:...types)', { types: hidden.excludeTypes })
+    }
+    if (hidden?.excludeSources.length) {
+      query.andWhere('(product.source IS NULL OR product.source NOT IN (:...sources))', {
+        sources: hidden.excludeSources,
+      })
+    }
+    const counts = await query.getRawMany<{ businessId: string; count: number }>()
     const byBusiness = new Map(counts.map((row) => [row.businessId, row.count]))
     return rows.map((row) => ({
       business: this.#toDomain(row),

@@ -8,6 +8,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common'
 
+import { FeatureFlags } from '@/app/features/feature-flags.service'
 import { BUSINESS_REPOSITORY } from '@/modules/merchant/application/ports/business.repository.port'
 import { MERCHANT_ACCOUNT_REPOSITORY } from '@/modules/merchant/application/ports/merchant-account.repository.port'
 import { slugify } from '@/modules/merchant/application/services/merchant.service'
@@ -50,11 +51,17 @@ export class SignetConnectionService {
     @Inject(SIGNET_CLIENT) private readonly signet: SignetClient,
     @Inject(SECRET_CIPHER) private readonly cipher: SecretCipher,
     @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
+    private readonly features: FeatureFlags,
   ) {}
 
   async status(user: AuthUser): Promise<SignetConnection> {
     const merchant = await this.#requireMerchant(user)
-    return { merchant, business: await this.businesses.findConnected(merchant.id) }
+    // Counts what the products page lists
+    const business = await this.businesses.findConnected(
+      merchant.id,
+      this.features.hiddenProducts(),
+    )
+    return { merchant, business }
   }
 
   async connect(user: AuthUser, apiKey: string): Promise<SignetConnection> {
