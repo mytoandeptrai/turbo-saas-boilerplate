@@ -65,7 +65,13 @@ export class HttpDataSource implements DataSourcePort {
         url,
         {
           method: 'GET',
-          headers: { accept: 'application/json', ...request.headers },
+          headers: {
+            'accept': 'application/json',
+            // The body is parsed as received, so it must not come compressed
+            'accept-encoding': 'identity',
+            'user-agent': 'agent-marketplace-gateway',
+            ...request.headers,
+          },
           lookup: publicLookup as never,
           signal: AbortSignal.timeout(request.timeoutMs),
         },
