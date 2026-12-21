@@ -563,7 +563,7 @@
       "products": "Sản phẩm",
       "disconnect": "Ngắt kết nối",
       "disconnectTitle": "Ngắt kết nối business này?",
-      "disconnectConfirm": "API key của {name} sẽ bị xoá. Sản phẩm và giao dịch được giữ lại, sản phẩm vẫn tiếp tục được bán.",
+      "disconnectConfirm": "{name} sẽ bị tắt ở đây. Sản phẩm và giao dịch được giữ lại, sản phẩm vẫn tiếp tục được bán, và API key vẫn được lưu (đã mã hoá) để tiếp tục sync giao dịch SA.",
       "disconnected": "Đã ngắt kết nối business",
       "wallets": "Ví nhận tiền",
       "walletsHint": "Sản phẩm chỉ được nhận tiền vào một trong các ví này.",

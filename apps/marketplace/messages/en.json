@@ -563,7 +563,7 @@
       "products": "Products",
       "disconnect": "Disconnect",
       "disconnectTitle": "Disconnect this business?",
-      "disconnectConfirm": "The API key of {name} is forgotten. Its products and transactions are kept, and the products stay on sale.",
+      "disconnectConfirm": "{name} is switched off here. Its products and transactions are kept, the products stay on sale, and its API key is kept encrypted so its SA transactions keep syncing.",
       "disconnected": "Business disconnected",
       "wallets": "Receiving wallets",
       "walletsHint": "A product can only be paid to one of these wallets.",
