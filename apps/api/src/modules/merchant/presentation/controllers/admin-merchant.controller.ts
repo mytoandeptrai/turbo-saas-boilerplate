@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common'
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
 
+import { RequiresFeature } from '@/app/features/requires-feature.decorator'
 import { MerchantService } from '@/modules/merchant/application/services/merchant.service'
 import {
   AdminBusinessQueryDto,
@@ -28,6 +29,7 @@ import { RevalidateInterceptor } from '@/shared-kernel/infrastructure/intercepto
 @ApiBearerAuth()
 @Roles('ADMIN')
 @UseInterceptors(RevalidateInterceptor)
+@RequiresFeature('multiMerchant')
 @Controller('marketplace/admin/businesses')
 export class AdminMerchantController {
   constructor(private readonly merchants: MerchantService) {}

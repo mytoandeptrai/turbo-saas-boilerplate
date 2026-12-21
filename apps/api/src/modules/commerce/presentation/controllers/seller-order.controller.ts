@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common'
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
 
+import { RequiresFeature } from '@/app/features/requires-feature.decorator'
 import { FulfilmentService } from '@/modules/commerce/application/services/fulfilment.service'
 import {
   AdvanceOrderDto,
@@ -25,6 +26,7 @@ import type { AuthUser } from '@/shared-kernel/infrastructure/types/auth-user'
 @ApiTags('marketplace-seller')
 @ApiBearerAuth()
 @UseInterceptors(RevalidateInterceptor)
+@RequiresFeature('ecommerce')
 @Controller('marketplace/seller')
 export class SellerOrderController {
   constructor(private readonly fulfilment: FulfilmentService) {}

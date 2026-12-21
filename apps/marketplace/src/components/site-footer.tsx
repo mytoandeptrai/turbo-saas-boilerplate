@@ -3,6 +3,7 @@ import Link from 'next/link'
 
 import { appPaths } from '@/config/app-paths'
 import { env } from '@/config/env'
+import { features } from '@/config/features'
 
 export async function SiteFooter() {
   const t = await getTranslations('footer')
@@ -10,7 +11,7 @@ export async function SiteFooter() {
     { href: appPaths.llms.href, label: 'llms.txt' },
     { href: `${env.NEXT_PUBLIC_API_URL}/openapi.yaml`, label: 'OpenAPI' },
     { href: appPaths.playground.href, label: t('playground') },
-    { href: appPaths.merchants.href, label: t('merchants') },
+    ...(features.multiMerchant ? [{ href: appPaths.merchants.href, label: t('merchants') }] : []),
   ]
   return (
     <footer className="border-t">

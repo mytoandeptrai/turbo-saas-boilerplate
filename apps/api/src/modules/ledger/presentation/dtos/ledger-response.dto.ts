@@ -143,3 +143,11 @@ export class SellerSummaryDto {
   @ApiProperty({ type: () => SellerDailyDto, isArray: true }) daily: SellerDailyDto[]
   @ApiProperty({ type: () => TopProductDto, isArray: true }) topProducts: TopProductDto[]
 }
+
+export class BusinessRevenueDto {
+  @ApiProperty() businessId: string
+  @ApiProperty({ enum: ['USDC'] }) currency: string
+  @ApiProperty({ ...AMOUNT, description: 'Sum of settled payments, in base units' })
+  revenue: string
+  @ApiProperty({ description: 'Number of settled payments' }) settled: number
+}

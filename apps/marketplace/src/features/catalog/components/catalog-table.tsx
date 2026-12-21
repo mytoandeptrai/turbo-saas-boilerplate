@@ -70,7 +70,7 @@ export function CatalogTable({
               )}
             </div>
             <div className="font-mono text-xs text-muted-foreground">
-              {isApi ? `GET /gateway/${product.slug}` : product.category}
+              {isApi ? `GET /x402/${product.slug}` : product.category}
             </div>
           </div>
         )

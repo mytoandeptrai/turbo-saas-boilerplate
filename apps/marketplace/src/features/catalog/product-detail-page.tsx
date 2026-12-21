@@ -18,6 +18,7 @@ import { QueryState } from '@/components/query-state'
 import { SourceBadge } from '@/components/status-badge'
 import { TryIt } from '@/components/try-it'
 import { appPaths } from '@/config/app-paths'
+import { features } from '@/config/features'
 import { ApiDocs, ApiStats } from '@/features/catalog/components/api-docs'
 import { useCurrentUser } from '@/hooks/use-has-role'
 import { useTopUp } from '@/hooks/use-top-up'
@@ -222,12 +223,16 @@ export function ProductDetailPage() {
               <Purchase product={product} />
               <dl className="divide-y border-t">
                 <Row label={t('merchant')}>
-                  <Link
-                    href={appPaths.merchants.detail.getHref(product.business.slug)}
-                    className="text-primary underline-offset-4 hover:underline"
-                  >
-                    {product.business.name}
-                  </Link>
+                  {features.multiMerchant ? (
+                    <Link
+                      href={appPaths.merchants.detail.getHref(product.business.slug)}
+                      className="text-primary underline-offset-4 hover:underline"
+                    >
+                      {product.business.name}
+                    </Link>
+                  ) : (
+                    product.business.name
+                  )}
                 </Row>
                 <Row label={t('businessId')}>
                   <CopyableText value={product.business.signetBusinessId} />
@@ -241,7 +246,7 @@ export function ProductDetailPage() {
                     <Row label={t('protocol')}>
                       x402 · exact{product.credits ? ' · credit' : ''}
                     </Row>
-                    <Row label={t('facilitator')}>Signet (sandbox)</Row>
+                    <Row label={t('facilitator')}>Signet (mock)</Row>
                     <Row label={t('upstream')}>{t('upstreamPrivate')}</Row>
                   </>
                 ) : null}

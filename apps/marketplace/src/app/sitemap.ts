@@ -1,5 +1,6 @@
 import { appPaths } from '@/config/app-paths'
 import { env } from '@/config/env'
+import { features } from '@/config/features'
 
 import type { Schemas } from '@/lib/api'
 import type { MetadataRoute } from 'next'
@@ -37,14 +38,25 @@ async function fetchProducts(): Promise<Schemas['CatalogProductDto'][]> {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, businesses] = await Promise.all([
     fetchProducts(),
-    fetchList<Schemas['BusinessDto']>('/api/marketplace/businesses'),
+    features.multiMerchant
+      ? fetchList<Schemas['BusinessDto']>('/api/marketplace/businesses')
+      : Promise.resolve([]),
   ])
   const lastModified = new Date()
   const url = (path: string) => new URL(path, env.NEXT_PUBLIC_APP_URL).toString()
 
   return [
     { url: url(appPaths.home.href), lastModified, changeFrequency: 'hourly', priority: 1 },
-    { url: url(appPaths.merchants.href), lastModified, changeFrequency: 'daily', priority: 0.7 },
+    ...(features.multiMerchant
+      ? [
+          {
+            url: url(appPaths.merchants.href),
+            lastModified,
+            changeFrequency: 'daily' as const,
+            priority: 0.7,
+          },
+        ]
+      : []),
     { url: url(appPaths.playground.href), lastModified, changeFrequency: 'monthly', priority: 0.5 },
     { url: url(appPaths.llms.href), lastModified, changeFrequency: 'hourly', priority: 0.5 },
     ...products.map((product) => ({

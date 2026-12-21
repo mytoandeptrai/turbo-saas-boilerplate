@@ -44,6 +44,25 @@ export class TransactionRepositoryImpl implements TransactionRepository {
     return this.#transactions.findOneBy({ idempotencyKey: key })
   }
 
+  findByBizTxId(bizTxId: string): Promise<MpTransaction | null> {
+    return this.#transactions.findOneBy({ bizTxId })
+  }
+
+  async businessTotals(
+    businessId: string,
+    kind?: string,
+  ): Promise<{ revenue: bigint; settled: number }> {
+    const query = this.#transactions
+      .createQueryBuilder('transaction')
+      .select('COALESCE(SUM(transaction.amount), 0)', 'revenue')
+      .addSelect('COUNT(*)::int', 'settled')
+      .where('transaction.businessId = :businessId', { businessId })
+      .andWhere("transaction.status = 'settled'")
+    if (kind) query.andWhere('transaction.kind = :kind', { kind })
+    const row = await query.getRawOne<{ revenue: string; settled: number }>()
+    return { revenue: BigInt(row?.revenue ?? 0), settled: row?.settled ?? 0 }
+  }
+
   async record({ costs, ...data }: NewTransaction): Promise<MpTransaction> {
     try {
       return await this.txHost.withTransaction(async () => {
@@ -79,6 +98,7 @@ export class TransactionRepositoryImpl implements TransactionRepository {
             ...(filter.payer === undefined ? [{ ...base, payer: like }] : []),
             { ...base, txHash: like },
             { ...base, product: { name: like } },
+            { ...base, productName: like },
           ]
         : base,
       relations: TRANSACTION_RELATIONS,
@@ -193,15 +213,21 @@ export class TransactionRepositoryImpl implements TransactionRepository {
 
   async marketActivity(
     from: Date,
+    kind?: string,
   ): Promise<{ transactions: number; volume: bigint; buyers: number }> {
-    const totals = await this.#transactions
+    const query = this.#transactions
       .createQueryBuilder('transaction')
       .select('COUNT(*)::int', 'transactions')
       .addSelect('SUM(transaction.amount)::bigint', 'volume')
       .addSelect('COUNT(DISTINCT transaction.payer)::int', 'buyers')
       .where("transaction.status = 'settled'")
       .andWhere('transaction.createdAt >= :from', { from })
-      .getRawOne<{ transactions: number; volume: string | null; buyers: number }>()
+    if (kind) query.andWhere('transaction.kind = :kind', { kind })
+    const totals = await query.getRawOne<{
+      transactions: number
+      volume: string | null
+      buyers: number
+    }>()
     return {
       transactions: totals?.transactions ?? 0,
       volume: BigInt(totals?.volume ?? 0),

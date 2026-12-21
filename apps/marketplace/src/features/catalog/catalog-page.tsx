@@ -18,6 +18,7 @@ import { ProductGrid } from '@/components/product-card'
 import { QueryState } from '@/components/query-state'
 import { TablePageHeader } from '@/components/table-page-header'
 import { TablePagination, getTotalPages } from '@/components/table-pagination'
+import { features } from '@/config/features'
 import { CatalogHero } from '@/features/catalog/components/catalog-hero'
 import { CatalogTable } from '@/features/catalog/components/catalog-table'
 import { $api } from '@/lib/api'
@@ -103,7 +104,10 @@ function Catalog() {
   return (
     <>
       {params.size === 0 ? <CatalogHero /> : null}
-      <TablePageHeader title={t('title')} description={t('description')} />
+      <TablePageHeader
+        title={t('title')}
+        description={ONLY_DATA_APIS ? t('descriptionApis') : t('description')}
+      />
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-56 flex-1">
           <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -132,23 +136,25 @@ function Catalog() {
             ))}
           </SelectContent>
         </Select>
-        <Select
-          items={sourceItems}
-          value={source ?? ALL}
-          disabled={Boolean(productType) && productType !== 'api'}
-          onValueChange={(value) => update({ source: toParam(value) })}
-        >
-          <SelectTrigger className="w-[220px]" aria-label={t('dataSource')}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {sourceItems.map((item) => (
-              <SelectItem key={item.value} value={item.value}>
-                {item.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        {features.sourcing ? (
+          <Select
+            items={sourceItems}
+            value={source ?? ALL}
+            disabled={Boolean(productType) && productType !== 'api'}
+            onValueChange={(value) => update({ source: toParam(value) })}
+          >
+            <SelectTrigger className="w-[220px]" aria-label={t('dataSource')}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {sourceItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : null}
         <Select
           items={sortItems}
           value={sort}
@@ -169,19 +175,25 @@ function Catalog() {
         </Select>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="group" aria-label={t('productType')} className="flex flex-wrap gap-2">
-          {([undefined, ...TYPES] as const).map((type) => (
-            <Button
-              key={type ?? 'all'}
-              size="sm"
-              variant={productType === type ? 'default' : 'outline'}
-              aria-pressed={productType === type}
-              onClick={() => update({ type, source: type && type !== 'api' ? undefined : source })}
-            >
-              {type ? t(`type.${type}`) : t('allTypes')}
-            </Button>
-          ))}
-        </div>
+        {ONLY_DATA_APIS ? (
+          <span />
+        ) : (
+          <div role="group" aria-label={t('productType')} className="flex flex-wrap gap-2">
+            {([undefined, ...TYPES] as const).map((type) => (
+              <Button
+                key={type ?? 'all'}
+                size="sm"
+                variant={productType === type ? 'default' : 'outline'}
+                aria-pressed={productType === type}
+                onClick={() =>
+                  update({ type, source: type && type !== 'api' ? undefined : source })
+                }
+              >
+                {type ? t(`type.${type}`) : t('allTypes')}
+              </Button>
+            ))}
+          </div>
+        )}
         <div role="group" aria-label={t('view')} className="flex gap-1">
           {VIEWS.map(({ key, icon: Icon }) => (
             <Button
@@ -221,6 +233,8 @@ function Catalog() {
     </>
   )
 }
+
+const ONLY_DATA_APIS = !features.ecommerce && !features.credits
 
 export function CatalogPage() {
   return (

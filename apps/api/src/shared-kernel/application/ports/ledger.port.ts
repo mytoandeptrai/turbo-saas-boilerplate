@@ -58,6 +58,8 @@ export interface RecordedTransaction {
 
 export interface LedgerPort {
   findByIdempotencyKey(key: string): Promise<RecordedTransaction | null>
+  /** Looks a payment up by its own reference, whatever idempotency key carried it */
+  findByBizTxId(bizTxId: string): Promise<RecordedTransaction | null>
   /** @throws DuplicateTransactionError when the payment was already recorded */
   recordSale(sale: SettledSale): Promise<RecordedTransaction>
   /** Best-effort audit row; a repeated attempt is ignored */

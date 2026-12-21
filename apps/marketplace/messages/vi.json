@@ -157,7 +157,9 @@
     "calls30d": "lượt gọi · 30 ngày",
     "buyers": "người mua",
     "lastCall": "Lần gọi gần nhất {when}",
-    "noCallsYet": "Chưa có lượt gọi trả tiền"
+    "noCallsYet": "Chưa có lượt gọi trả tiền",
+    "descriptionApis": "Các API dữ liệu mà AI agent tự tìm và trả tiền theo từng lượt gọi.",
+    "stepPayHintUsdc": "Ký yêu cầu thanh toán 402 và trả bằng USDC trên Base."
   },
   "product": {
     "tryInPlayground": "Gọi thử trong playground",
@@ -337,7 +339,23 @@
       "upstream": "Nguồn dữ liệu lỗi. Không có dữ liệu thì không thu tiền: uỷ quyền vẫn chưa bị dùng.",
       "other": "Gateway từ chối yêu cầu."
     },
-    "receipt": "Biên nhận (X-PAYMENT-RESPONSE)"
+    "receipt": "Biên nhận (X-PAYMENT-RESPONSE)",
+    "value": "Giá trị trên đường dẫn",
+    "valueHint": "Được nối vào endpoint. Ví dụ: {examples}",
+    "valueRequired": "Được nối vào endpoint.",
+    "simulate": "Giả lập",
+    "simulation": {
+      "none": "Không: gọi bình thường",
+      "upstream_error": "Nguồn dữ liệu lỗi",
+      "verify_failure": "Signet từ chối thanh toán",
+      "settle_failure": "Signet settle thất bại"
+    },
+    "simulationHint": {
+      "none": "Signet giả sẽ verify và settle thanh toán.",
+      "upstream_error": "Nguồn dữ liệu lỗi: cổng trả 503 và không settle.",
+      "verify_failure": "Ký lại sau khi chọn mục này: thanh toán được ký bởi ví mà Signet giả từ chối.",
+      "settle_failure": "Ký lại sau khi chọn mục này: thanh toán verify được nhưng Signet giả không settle được."
+    }
   },
   "seller": {
     "title": "Cổng người bán",
@@ -348,7 +366,8 @@
       "products": "Sản phẩm",
       "orders": "Đơn hàng",
       "transactions": "Giao dịch",
-      "business": "Doanh nghiệp"
+      "business": "Doanh nghiệp",
+      "settings": "Cài đặt"
     },
     "notice": {
       "pending": "Doanh nghiệp này đang chờ sàn duyệt. Bạn có thể đăng sản phẩm sau khi được duyệt.",
@@ -481,6 +500,73 @@
         "importing": "Đang nhập…",
         "import": "Nhập"
       }
+    },
+    "settings": {
+      "shellDescription": "Kết nối một business Signet, tải lên các API dữ liệu và theo dõi thanh toán.",
+      "connectedTo": "Đã kết nối: {name}",
+      "notConnected": "Chưa kết nối business",
+      "title": "Kết nối Signet",
+      "description": "Dán API key của một business Signet. Signet trả về business và các ví nhận thanh toán của nó.",
+      "apiKey": "API key",
+      "apiKeyHint": "Key được lưu mã hoá và không hiển thị lại; chỉ giữ 4 ký tự cuối. Mỗi lúc chỉ kết nối được một business.",
+      "connect": "Kết nối",
+      "connecting": "Đang kết nối…",
+      "connected": "Đã kết nối {name}",
+      "business": "Business",
+      "businessId": "Signet business ID",
+      "merchantId": "Signet merchant ID",
+      "products": "Sản phẩm",
+      "disconnect": "Ngắt kết nối",
+      "disconnectTitle": "Ngắt kết nối business này?",
+      "disconnectConfirm": "API key của {name} sẽ bị xoá và các API dữ liệu của nó ngừng bán. Sản phẩm và giao dịch vẫn được giữ.",
+      "disconnected": "Đã ngắt kết nối business",
+      "wallets": "Ví nhận tiền",
+      "walletsHint": "Sản phẩm chỉ được nhận tiền vào một trong các ví này.",
+      "noWallets": "Ví sẽ hiện ở đây sau khi kết nối business.",
+      "connectFirst": "Kết nối một business Signet để tải sản phẩm lên và xem giao dịch.",
+      "openSettings": "Mở cài đặt"
+    },
+    "sheet": {
+      "hint": "Mỗi lần tải CSV sẽ thay toàn bộ danh mục của {name}. Giao dịch cũ vẫn được giữ.",
+      "search": "Tìm sản phẩm",
+      "allStatuses": "Mọi trạng thái",
+      "uploadCsv": "Tải CSV",
+      "empty": "Chưa có sản phẩm. Tải CSV để đăng API dữ liệu.",
+      "columns": {
+        "product": "Sản phẩm",
+        "category": "Danh mục và tag",
+        "price": "Giá mỗi lượt gọi",
+        "payTo": "Ví nhận",
+        "upstream": "Upstream",
+        "status": "Trạng thái",
+        "auth": "Auth header: {header}",
+        "dynamic": "Động"
+      },
+      "upload": {
+        "title": "Tải sản phẩm lên",
+        "description": "Các dòng hợp lệ sẽ thành toàn bộ danh mục của {name}. Dòng lỗi được báo lại và bỏ qua.",
+        "file": "File CSV",
+        "useSample": "Dùng file mẫu",
+        "content": "Nội dung CSV",
+        "accepted": "{count} sản phẩm hiện là danh mục.",
+        "untouched": "Không có dòng nào hợp lệ nên danh mục được giữ nguyên.",
+        "rejected": "{count} dòng bị từ chối:",
+        "rowIssue": "Dòng {row}",
+        "close": "Đóng",
+        "uploading": "Đang tải lên…",
+        "submit": "Tải lên và thay thế"
+      }
+    },
+    "revenue": {
+      "business": "Business đang kết nối",
+      "total": "Tổng doanh thu",
+      "totalHint": "Các thanh toán USDC đã settle trên Base",
+      "settled": "Thanh toán đã settle",
+      "settledHint": "Lượt gọi lỗi upstream không bị tính tiền",
+      "search": "Tìm theo ví trả, tx hash hoặc sản phẩm",
+      "status": "Trạng thái",
+      "allStatuses": "Mọi trạng thái",
+      "empty": "Chưa có giao dịch."
     }
   },
   "productTable": {

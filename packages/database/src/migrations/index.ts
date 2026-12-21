@@ -4,3 +4,6 @@ import type { MigrationInterface } from 'typeorm'
 
 /** Every migration, oldest first; `db:migrate:generate` appends to this list */
 export const migrations: (new () => MigrationInterface)[] = [Init1797840000000]
+
+import { MarketplacePhase11797844870427 } from './1797844870427-marketplace-phase1'
+migrations.push(MarketplacePhase11797844870427)

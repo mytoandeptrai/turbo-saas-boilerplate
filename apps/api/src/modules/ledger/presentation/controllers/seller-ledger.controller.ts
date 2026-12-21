@@ -8,6 +8,7 @@ import {
   TransactionQueryDto,
 } from '@/modules/ledger/presentation/dtos/ledger-request.dto'
 import {
+  BusinessRevenueDto,
   SellerSummaryDto,
   TransactionListDto,
 } from '@/modules/ledger/presentation/dtos/ledger-response.dto'
@@ -37,6 +38,16 @@ export class SellerLedgerController {
     @Query() query: TransactionQueryDto,
   ): Promise<TransactionListDto> {
     return this.ledger.listOfBusiness(user, businessId, query)
+  }
+
+  @Get('revenue')
+  @ApiOperation({ summary: 'Total revenue of a business' })
+  @ApiResponse({ status: 200, type: BusinessRevenueDto })
+  revenue(
+    @User() user: AuthUser,
+    @Param('businessId', ParseUUIDPipe) businessId: string,
+  ): Promise<BusinessRevenueDto> {
+    return this.ledger.revenueOfBusiness(user, businessId)
   }
 
   @Get('summary')

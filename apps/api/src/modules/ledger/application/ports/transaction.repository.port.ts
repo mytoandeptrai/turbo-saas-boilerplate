@@ -19,6 +19,7 @@ export interface Page<T> {
 }
 
 export interface NewTransaction {
+  merchantId: string
   bizTxId: string
   idempotencyKey: string
   businessId: string
@@ -67,6 +68,9 @@ export interface ProductActivityRow {
 
 export interface TransactionRepository {
   findByIdempotencyKey(key: string): Promise<MpTransaction | null>
+  findByBizTxId(bizTxId: string): Promise<MpTransaction | null>
+  /** All-time settled takings of a business */
+  businessTotals(businessId: string, kind?: string): Promise<{ revenue: bigint; settled: number }>
   /**
    * Appends a transaction with its cost lines.
    * @throws DuplicateTransactionError
@@ -85,7 +89,10 @@ export interface TransactionRepository {
   ): Promise<{ productId: string; day: string; calls: number }[]>
   /** Settled payments per product */
   settledCounts(productIds: string[], from: Date): Promise<Map<string, number>>
-  marketActivity(from: Date): Promise<{ transactions: number; volume: bigint; buyers: number }>
+  marketActivity(
+    from: Date,
+    kind?: string,
+  ): Promise<{ transactions: number; volume: bigint; buyers: number }>
   /** Latest settled data calls of publicly visible products, newest first */
   listRecentCalls(filter: {
     productId?: string

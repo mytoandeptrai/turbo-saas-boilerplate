@@ -39,6 +39,16 @@ function applyFilter(
   if (filter.status !== undefined) {
     query.andWhere('product.status = :status', { status: filter.status })
   }
+  if (filter.excludeTypes?.length) {
+    query.andWhere('product.productType NOT IN (:...excludeTypes)', {
+      excludeTypes: filter.excludeTypes,
+    })
+  }
+  if (filter.excludeSources?.length) {
+    query.andWhere('(product.source IS NULL OR product.source NOT IN (:...excludeSources))', {
+      excludeSources: filter.excludeSources,
+    })
+  }
   if (filter.businessSlug) {
     query.andWhere('business.slug = :businessSlug', { businessSlug: filter.businessSlug })
   }
@@ -134,8 +144,8 @@ export class ProductRepositoryImpl implements ProductRepository {
     return this.#filtered(filter).getCount()
   }
 
-  countByCategory(): Promise<{ category: string; count: number }[]> {
-    return this.#filtered({ publicOnly: true })
+  countByCategory(filter: ProductFilter = {}): Promise<{ category: string; count: number }[]> {
+    return this.#filtered({ ...filter, publicOnly: true })
       .select('product.category', 'category')
       .addSelect('COUNT(*)::int', 'count')
       .groupBy('product.category')
@@ -158,19 +168,59 @@ export class ProductRepositoryImpl implements ProductRepository {
       })
       return
     }
+    await this.txHost.withTransaction(() => this.#insert(product))
+  }
+
+  async #insert(product: Product): Promise<void> {
     const { apiSource, sample, ...data } = product.toProps()
+    await this.#products.insert({ ...data, sample: (sample as JsonValue | undefined) ?? null })
+    if (apiSource) {
+      await this.txHost.tx
+        .getRepository(MpApiSource)
+        .insert({ ...apiSource, productId: product.id })
+    }
+  }
+
+  async replaceAllOfBusiness(businessId: string, products: Product[]): Promise<void> {
     await this.txHost.withTransaction(async () => {
-      await this.#products.insert({ ...data, sample: (sample as JsonValue | undefined) ?? null })
-      if (apiSource) {
-        await this.txHost.tx
-          .getRepository(MpApiSource)
-          .insert({ ...apiSource, productId: product.id })
+      const current = await this.#products.find({ where: { businessId }, select: { id: true } })
+      const kept = new Set(products.map((product) => product.id))
+      const removed = current.filter((row) => !kept.has(row.id)).map((row) => row.id)
+      await this.#remove(removed)
+
+      const existing = new Set(current.map((row) => row.id))
+      const sources = this.txHost.tx.getRepository(MpApiSource)
+      for (const product of products) {
+        if (!existing.has(product.id)) {
+          await this.#insert(product)
+          continue
+        }
+        // Same product_id as before: the row is overwritten so its history stays linked
+        const { apiSource, sample, createdAt: _createdAt, ...data } = product.toProps()
+        await this.#products.update(
+          { id: product.id },
+          { ...data, sample: (sample as JsonValue | undefined) ?? null },
+        )
+        await sources.delete({ productId: product.id })
+        if (apiSource) await sources.insert({ ...apiSource, productId: product.id })
       }
     })
   }
 
   async delete(id: string): Promise<void> {
-    await this.#products.delete({ id })
+    await this.txHost.withTransaction(() => this.#remove([id]))
+  }
+
+  /** Transactions of a removed product keep their row and its name, and lose the product link */
+  async #remove(ids: string[]): Promise<void> {
+    if (ids.length === 0) return
+    await this.txHost.tx.query(
+      `UPDATE mp_transactions AS t SET product_name = p.name
+       FROM mp_products AS p
+       WHERE t.product_id = p.id AND p.id = ANY($1::uuid[])`,
+      [ids],
+    )
+    await this.#products.delete({ id: In(ids) })
   }
 
   async takeStock(productId: string, quantity: number): Promise<boolean> {
@@ -187,6 +237,7 @@ export class ProductRepositoryImpl implements ProductRepository {
   #toDomain({ apiSource, ...row }: MpProduct): Product {
     return Product.reconstitute({
       id: row.id,
+      merchantId: row.merchantId,
       businessId: row.businessId,
       slug: row.slug,
       productType: row.productType,
@@ -198,6 +249,10 @@ export class ProductRepositoryImpl implements ProductRepository {
       network: row.network,
       payTo: row.payTo,
       source: row.source,
+      tags: row.tags,
+      httpMethod: row.httpMethod,
+      dynamic: row.dynamic,
+      dynamicExamples: row.dynamicExamples,
       status: row.status as ProductStatus,
       stock: row.stock,
       imageUrl: row.imageUrl,
@@ -206,6 +261,8 @@ export class ProductRepositoryImpl implements ProductRepository {
       apiSource: apiSource
         ? {
             upstreamUrl: apiSource.upstreamUrl,
+            authHeader: apiSource.authHeader,
+            authValueEnc: apiSource.authValueEnc,
             providerId: apiSource.providerId,
             datasetId: apiSource.datasetId,
             shareBps: apiSource.shareBps,

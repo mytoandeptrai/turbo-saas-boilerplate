@@ -9,6 +9,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 
 import { appPaths } from '@/config/app-paths'
+import { features } from '@/config/features'
 import { useCurrentUser } from '@/hooks/use-has-role'
 import { useLogout } from '@/hooks/use-logout'
 import { LOCALE_COOKIE } from '@/i18n/config'
@@ -27,12 +28,16 @@ export function SiteHeader() {
 
   const links = [
     { href: appPaths.home.href, label: t('catalog'), show: true },
-    { href: appPaths.merchants.href, label: t('merchants'), show: true },
+    { href: appPaths.merchants.href, label: t('merchants'), show: features.multiMerchant },
     { href: appPaths.playground.href, label: t('playground'), show: true },
-    { href: appPaths.orders.href, label: t('orders'), show: Boolean(user) },
-    { href: appPaths.wallet.href, label: t('wallet'), show: Boolean(user) },
+    { href: appPaths.orders.href, label: t('orders'), show: Boolean(user) && features.ecommerce },
+    { href: appPaths.wallet.href, label: t('wallet'), show: Boolean(user) && features.credits },
     { href: appPaths.seller.href, label: t('seller'), show: Boolean(user) },
-    { href: appPaths.admin.href, label: t('admin'), show: user?.role === ROLES.ADMIN },
+    {
+      href: appPaths.admin.href,
+      label: t('admin'),
+      show: user?.role === ROLES.ADMIN && features.accounting,
+    },
   ].filter((link) => link.show)
 
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href))
@@ -78,18 +83,20 @@ export function SiteHeader() {
             <SunIcon className="hidden dark:block" />
             <MoonIcon className="dark:hidden" />
           </Button>
-          <Link
-            href={appPaths.cart.href}
-            aria-label={t('cart', { count: cartCount })}
-            className={cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }), 'relative')}
-          >
-            <ShoppingCartIcon />
-            {cartCount > 0 ? (
-              <span className="absolute -top-1 -right-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] leading-4 text-primary-foreground">
-                {cartCount}
-              </span>
-            ) : null}
-          </Link>
+          {features.ecommerce ? (
+            <Link
+              href={appPaths.cart.href}
+              aria-label={t('cart', { count: cartCount })}
+              className={cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }), 'relative')}
+            >
+              <ShoppingCartIcon />
+              {cartCount > 0 ? (
+                <span className="absolute -top-1 -right-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] leading-4 text-primary-foreground">
+                  {cartCount}
+                </span>
+              ) : null}
+            </Link>
+          ) : null}
           {user ? (
             <>
               <span className="hidden max-w-40 truncate text-xs text-muted-foreground lg:inline">

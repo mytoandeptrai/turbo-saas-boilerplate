@@ -1,7 +1,7 @@
 export const CATALOG_PORT = Symbol('CATALOG_PORT')
 
 /** Public path of the x402 gateway; a data product is served at `${DATA_GATEWAY_PATH}/<slug>` */
-export const DATA_GATEWAY_PATH = '/api/marketplace/gateway'
+export const DATA_GATEWAY_PATH = '/api/x402'
 
 export class OutOfStockError extends Error {
   constructor(readonly productName: string) {
@@ -12,6 +12,9 @@ export class OutOfStockError extends Error {
 /** How a data product is sourced; never leaves the backend */
 export interface ApiSourceSnapshot {
   upstreamUrl: string
+  authHeader: string | null
+  /** Encrypted upstream credential */
+  authValueEnc: string | null
   providerId: string | null
   /** Provider share override in basis points (model C) */
   shareBps: number | null
@@ -34,6 +37,8 @@ export interface ProductSnapshot {
   payTo: string
   /** Data source model for api products: A | B | C */
   source: string | null
+  /** The caller supplies one path value: `${DATA_GATEWAY_PATH}/<slug>/<value>` */
+  dynamic: boolean
   status: string
   stock: number | null
   credits: number | null

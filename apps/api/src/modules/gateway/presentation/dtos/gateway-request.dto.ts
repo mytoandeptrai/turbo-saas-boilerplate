@@ -1,4 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger'
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
+import { IsOptional } from 'class-validator'
 
 import { IsInField, MatchesField } from '@/shared-kernel/infrastructure/decorators/validators'
 
@@ -9,4 +10,12 @@ export class SignPaymentDto {
   @ApiProperty({ enum: ['exact', 'credit'] }) @IsInField(['exact', 'credit']) scheme:
     | 'exact'
     | 'credit'
+
+  @ApiPropertyOptional({
+    enum: ['verify_failure', 'settle_failure'],
+    description: 'Mock Signet only: sign as the payer that fails verification or settlement',
+  })
+  @IsOptional()
+  @IsInField(['verify_failure', 'settle_failure'])
+  simulate?: 'verify_failure' | 'settle_failure'
 }

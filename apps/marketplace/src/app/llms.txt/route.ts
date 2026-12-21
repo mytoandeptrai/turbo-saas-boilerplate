@@ -36,12 +36,12 @@ export async function GET(request: Request) {
   const lines = [
     '# Agent Data Marketplace',
     '',
-    '> Paid data APIs for AI agents. No API keys: each call is paid with x402 in USDC or prepaid credits.',
+    '> Paid data APIs for AI agents. No API keys: each call is paid with x402 in USDC on Base.',
     '',
     '## How to buy',
     '',
-    `1. Discover: GET ${env.NEXT_PUBLIC_API_URL}/api/marketplace/products?productType=api (filters: q, category, source, sort)`,
-    `2. Call the endpoint without payment: GET ${env.NEXT_PUBLIC_API_URL}/api/marketplace/gateway/{id} answers 402 with the accepted payment requirements`,
+    `1. Discover: GET ${env.NEXT_PUBLIC_API_URL}/api/discovery?q=<query> lists every data API with its price and endpoint`,
+    `2. Call the endpoint without payment: GET ${env.NEXT_PUBLIC_API_URL}/api/x402/{product_id} answers 402 with the accepted payment requirements (dynamic products take a value: /api/x402/{product_id}/{value})`,
     '3. Sign one of the requirements and repeat the call with the base64 payload in the X-PAYMENT header',
     '4. Read the data from the body and the receipt from the X-PAYMENT-RESPONSE header',
     '',
@@ -53,15 +53,17 @@ export async function GET(request: Request) {
     '',
     ...data.map(
       (product) =>
-        `- [${plain(product.name)}](${env.NEXT_PUBLIC_API_URL}${product.endpoint ?? ''}): "${plain(product.description)}" ` +
+        `- [${plain(product.name)}](${env.NEXT_PUBLIC_API_URL}${product.endpoint ?? ''}${product.dynamic ? '/{value}' : ''}): "${plain(product.description)}" ` +
         `Price ${usdc(product.price)} ${product.currency} per call on ${product.network}` +
         `${product.credits ? ` or ${product.credits} credits` : ''}. ` +
+        `${product.dynamic && product.dynamicExamples.length > 0 ? `Example values: ${product.dynamicExamples.map(plain).join(', ')}. ` : ''}` +
         `${product.stats.calls30d} paid calls in the last 30 days. Docs: ${origin}/products/${product.slug}`,
     ),
     '',
     '## Reference',
     '',
     `- [OpenAPI specification](${env.NEXT_PUBLIC_API_URL}/openapi.yaml)`,
+    `- [Discovery](${env.NEXT_PUBLIC_API_URL}/api/discovery)`,
     `- [Marketplace statistics](${env.NEXT_PUBLIC_API_URL}/api/marketplace/stats)`,
     `- [Interactive playground](${origin}/playground)`,
     '',

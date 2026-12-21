@@ -95,6 +95,7 @@ pnpm --filter api test:e2e
 - [Architecture](./docs/architecture.md) — monorepo layout, layering, request lifecycle
 - [API Conventions](./docs/api-conventions.md) — URLs, errors, auth, idempotency, locking
 - [Technology Choices](./docs/technology-choices.md) — TypeORM, Base UI, opt-in DDD, oxlint
+- [Marketplace Phase 1](./docs/marketplace-phase1.md) — run, fake Signet keys, switches, sample CSV, what is mocked
 - [Contributing](./CONTRIBUTING.md) — setup, workflows, troubleshooting
 
 ## License

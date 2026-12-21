@@ -1,0 +1,63 @@
+import type { MigrationInterface, QueryRunner } from 'typeorm'
+
+export class MarketplacePhase11797844870427 implements MigrationInterface {
+  name = 'MarketplacePhase11797844870427'
+
+  async up(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`CREATE TABLE "mp_business_wallets" ("id" uuid NOT NULL DEFAULT gen_random_uuid(), "business_id" uuid NOT NULL, "network" text NOT NULL, "address" text NOT NULL, "created_at" TIMESTAMP(6) WITH TIME ZONE NOT NULL DEFAULT now(), CONSTRAINT "mp_business_wallets_pkey" PRIMARY KEY ("id"))`)
+    await queryRunner.query(`CREATE UNIQUE INDEX "mp_business_wallets_business_network_address_key" ON "mp_business_wallets" ("business_id", "network", "address") `)
+    await queryRunner.query(`CREATE TABLE "mp_merchant_members" ("user_id" text NOT NULL, "merchant_id" uuid NOT NULL, "created_at" TIMESTAMP(6) WITH TIME ZONE NOT NULL DEFAULT now(), CONSTRAINT "mp_merchant_members_pkey" PRIMARY KEY ("user_id"))`)
+    await queryRunner.query(`CREATE INDEX "mp_merchant_members_merchant_id_idx" ON "mp_merchant_members" ("merchant_id") `)
+    await queryRunner.query(`CREATE TABLE "mp_merchants" ("id" uuid NOT NULL DEFAULT gen_random_uuid(), "signet_merchant_id" text, "name" text NOT NULL, "created_at" TIMESTAMP(6) WITH TIME ZONE NOT NULL DEFAULT now(), "updated_at" TIMESTAMP(6) WITH TIME ZONE NOT NULL DEFAULT now(), CONSTRAINT "mp_merchants_pkey" PRIMARY KEY ("id"))`)
+    await queryRunner.query(`CREATE UNIQUE INDEX "mp_merchants_signet_merchant_id_key" ON "mp_merchants" ("signet_merchant_id") `)
+    await queryRunner.query(`ALTER TABLE "mp_products" ADD "merchant_id" uuid NOT NULL`)
+    await queryRunner.query(`ALTER TABLE "mp_products" ADD "tags" text array NOT NULL DEFAULT '{}'`)
+    await queryRunner.query(`ALTER TABLE "mp_products" ADD "http_method" character varying(8) NOT NULL DEFAULT 'GET'`)
+    await queryRunner.query(`ALTER TABLE "mp_products" ADD "dynamic_examples" text array NOT NULL DEFAULT '{}'`)
+    await queryRunner.query(`ALTER TABLE "mp_businesses" ADD "signet_merchant_id" text NOT NULL`)
+    await queryRunner.query(`ALTER TABLE "mp_businesses" ADD "api_key_enc" text`)
+    await queryRunner.query(`ALTER TABLE "mp_businesses" ADD "api_key_last4" character varying(4)`)
+    await queryRunner.query(`ALTER TABLE "mp_businesses" ADD "connected" boolean NOT NULL DEFAULT false`)
+    await queryRunner.query(`ALTER TABLE "mp_transactions" ADD "merchant_id" uuid NOT NULL`)
+    await queryRunner.query(`ALTER TABLE "mp_transactions" ADD "product_name" text`)
+    await queryRunner.query(`ALTER TABLE "mp_api_sources" ADD "auth_header" text`)
+    await queryRunner.query(`ALTER TABLE "mp_api_sources" ADD "auth_value_enc" text`)
+    await queryRunner.query(`ALTER TABLE "mp_businesses" DROP COLUMN "merchant_id"`)
+    await queryRunner.query(`ALTER TABLE "mp_businesses" ADD "merchant_id" uuid NOT NULL`)
+    await queryRunner.query(`CREATE INDEX "mp_products_merchant_id_idx" ON "mp_products" ("merchant_id") `)
+    await queryRunner.query(`CREATE INDEX "mp_businesses_merchant_id_idx" ON "mp_businesses" ("merchant_id") `)
+    await queryRunner.query(`CREATE INDEX "mp_transactions_merchant_idx" ON "mp_transactions" ("merchant_id", "created_at") `)
+    await queryRunner.query(`ALTER TABLE "mp_business_wallets" ADD CONSTRAINT "mp_business_wallets_business_id_fkey" FOREIGN KEY ("business_id") REFERENCES "mp_businesses"("id") ON DELETE CASCADE ON UPDATE CASCADE`)
+    await queryRunner.query(`ALTER TABLE "mp_merchant_members" ADD CONSTRAINT "mp_merchant_members_merchant_id_fkey" FOREIGN KEY ("merchant_id") REFERENCES "mp_merchants"("id") ON DELETE CASCADE ON UPDATE CASCADE`)
+    await queryRunner.query(`ALTER TABLE "mp_businesses" ADD CONSTRAINT "mp_businesses_merchant_id_fkey" FOREIGN KEY ("merchant_id") REFERENCES "mp_merchants"("id") ON DELETE CASCADE ON UPDATE CASCADE`)
+  }
+
+  async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`ALTER TABLE "mp_businesses" DROP CONSTRAINT "mp_businesses_merchant_id_fkey"`)
+    await queryRunner.query(`ALTER TABLE "mp_merchant_members" DROP CONSTRAINT "mp_merchant_members_merchant_id_fkey"`)
+    await queryRunner.query(`ALTER TABLE "mp_business_wallets" DROP CONSTRAINT "mp_business_wallets_business_id_fkey"`)
+    await queryRunner.query(`DROP INDEX "public"."mp_transactions_merchant_idx"`)
+    await queryRunner.query(`DROP INDEX "public"."mp_businesses_merchant_id_idx"`)
+    await queryRunner.query(`DROP INDEX "public"."mp_products_merchant_id_idx"`)
+    await queryRunner.query(`ALTER TABLE "mp_businesses" DROP COLUMN "merchant_id"`)
+    await queryRunner.query(`ALTER TABLE "mp_businesses" ADD "merchant_id" text NOT NULL`)
+    await queryRunner.query(`ALTER TABLE "mp_api_sources" DROP COLUMN "auth_value_enc"`)
+    await queryRunner.query(`ALTER TABLE "mp_api_sources" DROP COLUMN "auth_header"`)
+    await queryRunner.query(`ALTER TABLE "mp_transactions" DROP COLUMN "product_name"`)
+    await queryRunner.query(`ALTER TABLE "mp_transactions" DROP COLUMN "merchant_id"`)
+    await queryRunner.query(`ALTER TABLE "mp_businesses" DROP COLUMN "connected"`)
+    await queryRunner.query(`ALTER TABLE "mp_businesses" DROP COLUMN "api_key_last4"`)
+    await queryRunner.query(`ALTER TABLE "mp_businesses" DROP COLUMN "api_key_enc"`)
+    await queryRunner.query(`ALTER TABLE "mp_businesses" DROP COLUMN "signet_merchant_id"`)
+    await queryRunner.query(`ALTER TABLE "mp_products" DROP COLUMN "dynamic_examples"`)
+    await queryRunner.query(`ALTER TABLE "mp_products" DROP COLUMN "http_method"`)
+    await queryRunner.query(`ALTER TABLE "mp_products" DROP COLUMN "tags"`)
+    await queryRunner.query(`ALTER TABLE "mp_products" DROP COLUMN "merchant_id"`)
+    await queryRunner.query(`DROP INDEX "public"."mp_merchants_signet_merchant_id_key"`)
+    await queryRunner.query(`DROP TABLE "mp_merchants"`)
+    await queryRunner.query(`DROP INDEX "public"."mp_merchant_members_merchant_id_idx"`)
+    await queryRunner.query(`DROP TABLE "mp_merchant_members"`)
+    await queryRunner.query(`DROP INDEX "public"."mp_business_wallets_business_network_address_key"`)
+    await queryRunner.query(`DROP TABLE "mp_business_wallets"`)
+  }
+}

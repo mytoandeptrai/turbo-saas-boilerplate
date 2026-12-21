@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common'
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
 
+import { RequiresFeature } from '@/app/features/requires-feature.decorator'
 import { LedgerService } from '@/modules/ledger/application/services/ledger.service'
 import { PayoutService } from '@/modules/ledger/application/services/payout.service'
 import { ReportService } from '@/modules/ledger/application/services/report.service'
@@ -38,6 +39,7 @@ import { RevalidateInterceptor } from '@/shared-kernel/infrastructure/intercepto
 @ApiBearerAuth()
 @Roles('ADMIN')
 @UseInterceptors(RevalidateInterceptor)
+@RequiresFeature('accounting')
 @Controller('marketplace/admin')
 export class AdminLedgerController {
   constructor(

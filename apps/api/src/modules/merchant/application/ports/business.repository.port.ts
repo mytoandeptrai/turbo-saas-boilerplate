@@ -5,6 +5,8 @@ export const BUSINESS_REPOSITORY = Symbol('BUSINESS_REPOSITORY')
 
 export interface BusinessFilter {
   ownerId?: string
+  /** Businesses the user owns or that belong to the user's merchant */
+  managedBy?: { userId: string; merchantId: string | null }
   status?: string
   /** Case-insensitive match on the name */
   q?: string
@@ -22,6 +24,10 @@ export interface BusinessRepository {
   findByIdForUpdate(id: string): Promise<Business | null>
   findByIds(ids: string[]): Promise<Business[]>
   findBySlug(slug: string): Promise<Business | null>
+  findBySignetBusinessId(signetBusinessId: string): Promise<Business | null>
+  /** The one business of a merchant that holds a Signet key, locked for the transaction */
+  findConnectedForUpdate(merchantId: string): Promise<Business | null>
+  findConnected(merchantId: string): Promise<BusinessListing | null>
   /** Operator first, then by name */
   list(filter: BusinessFilter): Promise<BusinessListing[]>
   /** Same order as `list` */

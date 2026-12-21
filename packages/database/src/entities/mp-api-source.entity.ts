@@ -19,6 +19,13 @@ export class MpApiSource {
   @Column({ type: 'text', name: 'upstream_url' })
   upstreamUrl: string
 
+  @Column({ type: 'text', name: 'auth_header', nullable: true })
+  authHeader: string | null
+
+  /** Upstream credential, encrypted */
+  @Column({ type: 'text', name: 'auth_value_enc', nullable: true })
+  authValueEnc: string | null
+
   @Column({ type: 'uuid', name: 'provider_id', nullable: true })
   providerId: string | null
 

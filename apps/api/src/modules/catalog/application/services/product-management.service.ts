@@ -8,34 +8,45 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common'
+import { parse } from 'csv-parse/sync'
 
 import { DomainEventPublisher } from '@/app/events/domain-event-publisher'
+import { FeatureFlags } from '@/app/features/feature-flags.service'
 import { PRODUCT_REPOSITORY } from '@/modules/catalog/application/ports/product.repository.port'
 import { ProductViewAssembler } from '@/modules/catalog/application/services/product-view.assembler'
 import { Product } from '@/modules/catalog/domain/aggregates/product.aggregate'
+import { ProductStatus } from '@/modules/catalog/domain/enums/product-status.enum'
 import { ProductHiddenError } from '@/modules/catalog/domain/errors'
 import { parseCsv, toProductDrafts } from '@/modules/catalog/domain/product-csv'
+import { missingColumns, toSheetProducts } from '@/modules/catalog/domain/product-sheet'
 import { OutOfStockError } from '@/shared-kernel/application/ports/catalog.port'
 import { MERCHANT_PORT } from '@/shared-kernel/application/ports/merchant.port'
+import { SECRET_CIPHER } from '@/shared-kernel/application/ports/secret-cipher.port'
 import { SOURCING_PORT } from '@/shared-kernel/application/ports/sourcing.port'
+import { UNIT_OF_WORK } from '@/shared-kernel/application/ports/unit-of-work.port'
 import { isUsdcAmount, parseUsdc } from '@/shared-kernel/domain/value-objects/usdc'
 
 import type {
   ProductRepository,
+  ProductFilter,
   ProductSort,
 } from '@/modules/catalog/application/ports/product.repository.port'
 import type { ProductListing } from '@/modules/catalog/domain/aggregates/product.aggregate'
-import type { ProductStatus } from '@/modules/catalog/domain/enums/product-status.enum'
 import type { CsvIssue, ProductDraft } from '@/modules/catalog/domain/product-csv'
+import type { SheetIssue, SheetProduct } from '@/modules/catalog/domain/product-sheet'
 import type { CatalogPort, ProductSnapshot } from '@/shared-kernel/application/ports/catalog.port'
 import type {
   MerchantPort,
   MerchantSnapshot,
 } from '@/shared-kernel/application/ports/merchant.port'
+import type { SecretCipher } from '@/shared-kernel/application/ports/secret-cipher.port'
 import type { SourcingPort } from '@/shared-kernel/application/ports/sourcing.port'
+import type { UnitOfWork } from '@/shared-kernel/application/ports/unit-of-work.port'
 import type { AuthUser } from '@/shared-kernel/infrastructure/types/auth-user'
 
-const DEFAULT_NETWORK = 'base-sepolia'
+const DEFAULT_NETWORK = 'base'
+/** Phase 1 sells on Base only */
+const SHEET_NETWORK = 'base'
 const DEFAULT_TIMEOUT_MS = 10_000
 const MAX_CSV_ROWS = 500
 
@@ -80,6 +91,7 @@ const toSnapshot = (product: Product): ProductSnapshot => {
     network: props.network,
     payTo: props.payTo,
     source: props.source,
+    dynamic: props.dynamic,
     status: props.status,
     stock: props.stock,
     credits: props.credits,
@@ -87,6 +99,8 @@ const toSnapshot = (product: Product): ProductSnapshot => {
     apiSource: props.apiSource
       ? {
           upstreamUrl: props.apiSource.upstreamUrl,
+          authHeader: props.apiSource.authHeader,
+          authValueEnc: props.apiSource.authValueEnc,
           providerId: props.apiSource.providerId,
           shareBps: props.apiSource.shareBps,
           unitCost: props.apiSource.unitCost,
@@ -104,6 +118,9 @@ export class ProductManagementService implements CatalogPort {
     @Inject(PRODUCT_REPOSITORY) private readonly products: ProductRepository,
     @Inject(MERCHANT_PORT) private readonly merchants: MerchantPort,
     @Inject(SOURCING_PORT) private readonly sourcing: SourcingPort,
+    @Inject(SECRET_CIPHER) private readonly cipher: SecretCipher,
+    @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
+    private readonly features: FeatureFlags,
     private readonly views: ProductViewAssembler,
     private readonly eventPublisher: DomainEventPublisher,
   ) {}
@@ -154,6 +171,120 @@ export class ProductManagementService implements CatalogPort {
       slugs: created,
       issues: failures.toSorted((a, b) => a.row - b.row),
     }
+  }
+
+  /** Products of the business my merchant is connected to */
+  async listOfConnected(user: AuthUser, query: ManagedProductQuery) {
+    const business = await this.merchants.requireConnected(user)
+    return this.#list({ ...query, ...this.features.hiddenProducts(), businessId: business.id })
+  }
+
+  /**
+   * Phase 1 upload: the valid rows become the whole catalog of the connected business.
+   * Invalid rows are reported with their line number; when no row is valid nothing changes.
+   */
+  async replaceFromSheet(user: AuthUser, csv: string) {
+    const business = await this.merchants.requireConnected(user)
+    const records = this.#readSheet(csv)
+    const wallets = business.wallets
+      .filter((wallet) => wallet.network === SHEET_NETWORK)
+      .map((wallet) => wallet.address)
+    const { products: rows, issues } = toSheetProducts(records, wallets)
+    const errors: SheetIssue[] = [...issues]
+
+    const accepted = await this.unitOfWork.run(async () => {
+      const taken = await this.products.findBySlugs(rows.map((row) => row.slug))
+      const owner = new Map(taken.map((product) => [product.slug, product]))
+      const products: Product[] = []
+      for (const row of rows) {
+        const current = owner.get(row.slug)
+        // The gateway addresses a product by its id alone, so ids are unique marketplace-wide
+        if (current && current.businessId !== business.id) {
+          errors.push({ row: row.row, message: `product_id "${row.slug}" is already taken` })
+          continue
+        }
+        products.push(this.#fromSheet(business, row, current?.id ?? randomUUID()))
+      }
+      if (products.length > 0) await this.products.replaceAllOfBusiness(business.id, products)
+      return products
+    })
+    for (const product of accepted) await this.eventPublisher.publishEventsForAggregate(product)
+
+    return {
+      accepted: accepted.length,
+      replaced: accepted.length > 0,
+      productIds: accepted.map((product) => product.slug),
+      errors: errors.toSorted((a, b) => a.row - b.row),
+    }
+  }
+
+  #readSheet(csv: string): Record<string, string>[] {
+    let header: string[] = []
+    let records: Record<string, string>[]
+    try {
+      records = parse(csv, {
+        bom: true,
+        skip_empty_lines: true,
+        trim: true,
+        columns: (columns: string[]) => {
+          header = columns.map((column) => column.trim().toLowerCase())
+          return header
+        },
+      })
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : 'unreadable file'
+      throw new BadRequestException(`The CSV file could not be read: ${reason}`)
+    }
+    const missing = missingColumns(header)
+    if (missing.length > 0) {
+      throw new BadRequestException(`The CSV file is missing the columns: ${missing.join(', ')}`)
+    }
+    if (records.length === 0) throw new BadRequestException('The CSV file has no data rows')
+    if (records.length > MAX_CSV_ROWS) {
+      throw new BadRequestException(`A CSV file may contain at most ${MAX_CSV_ROWS} rows`)
+    }
+    return records
+  }
+
+  #fromSheet(business: MerchantSnapshot, row: SheetProduct, id: string): Product {
+    return Product.list(
+      {
+        id,
+        merchantId: business.merchantId,
+        businessId: business.id,
+        slug: row.slug,
+        productType: 'api',
+        name: row.name,
+        description: row.description,
+        category: row.category ?? business.category,
+        price: row.price,
+        network: SHEET_NETWORK,
+        payTo: row.payTo,
+        // Phase 1 sells the merchant's own API: model A, no provider and no sourcing cost
+        source: 'A',
+        tags: row.tags,
+        httpMethod: 'GET',
+        dynamic: row.dynamic,
+        dynamicExamples: row.dynamicExamples,
+        stock: null,
+        imageUrl: null,
+        credits: null,
+        sample: null,
+        apiSource: {
+          upstreamUrl: row.upstreamUrl,
+          authHeader: row.auth?.header ?? null,
+          authValueEnc: row.auth ? this.cipher.encrypt(row.auth.value) : null,
+          providerId: null,
+          datasetId: null,
+          shareBps: null,
+          unitCost: 0n,
+          // Every call is paid for, so every call reaches the upstream
+          cacheTtl: 0,
+          timeoutMs: DEFAULT_TIMEOUT_MS,
+        },
+      },
+      row.active ? ProductStatus.ACTIVE : ProductStatus.DRAFT,
+    )
   }
 
   async update(user: AuthUser, productId: string, input: ProductUpdate) {
@@ -226,12 +357,17 @@ export class ProductManagementService implements CatalogPort {
     }
   }
 
-  async #list(query: ManagedProductQuery & { businessId?: string }) {
+  async #list(
+    query: ManagedProductQuery &
+      Pick<ProductFilter, 'businessId' | 'excludeTypes' | 'excludeSources'>,
+  ) {
     const page = query.page ?? 1
     const pageSize = query.pageSize ?? 20
     const { items, total } = await this.products.search(
       {
         businessId: query.businessId,
+        excludeTypes: query.excludeTypes,
+        excludeSources: query.excludeSources,
         q: query.q?.trim() || undefined,
         productType: query.productType,
         status: query.status,
@@ -288,6 +424,7 @@ export class ProductManagementService implements CatalogPort {
 
     const listing: ProductListing = {
       id: randomUUID(),
+      merchantId: business.merchantId,
       businessId: business.id,
       slug: draft.slug,
       productType: draft.productType,
@@ -299,6 +436,10 @@ export class ProductManagementService implements CatalogPort {
       // pay_to always comes from the registered smart account, never from user input
       payTo,
       source: null,
+      tags: [],
+      httpMethod: 'GET',
+      dynamic: false,
+      dynamicExamples: [],
       stock: draft.productType === 'ecommerce' ? (draft.stock ?? 0) : null,
       imageUrl: draft.imageUrl ?? null,
       credits: draft.productType === 'ecommerce' ? null : (draft.credits ?? null),
@@ -337,6 +478,8 @@ export class ProductManagementService implements CatalogPort {
         source,
         apiSource: {
           upstreamUrl: draft.upstreamUrl,
+          authHeader: null,
+          authValueEnc: null,
           providerId,
           datasetId,
           shareBps: source === 'C' ? (draft.shareBps ?? null) : null,

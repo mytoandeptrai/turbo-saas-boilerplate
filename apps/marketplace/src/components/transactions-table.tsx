@@ -26,12 +26,15 @@ export function TransactionsTable({
   emptyText,
   accounting = false,
   showBusiness = false,
+  showKind = true,
 }: Readonly<{
   data: Transaction[]
   isLoading?: boolean
   emptyText?: string
   accounting?: boolean
   showBusiness?: boolean
+  /** Off where every row is a data call, so the column says nothing */
+  showKind?: boolean
 }>) {
   const t = useTranslations('transactions')
   const format = useFormatter()
@@ -82,17 +85,23 @@ export function TransactionsTable({
         </div>
       ),
     },
-    {
-      accessorKey: 'kind',
-      header: t('kind'),
-      cell: ({ row: { original: transaction } }) => (
-        <div className="flex items-center gap-1">
-          <Badge variant="outline">{t(`kindLabel.${transaction.kind}`)}</Badge>
-          {transaction.source ? <Badge variant="secondary">{transaction.source}</Badge> : null}
-          {transaction.cacheHit ? <Badge variant="secondary">{t('cache')}</Badge> : null}
-        </div>
-      ),
-    },
+    ...(showKind
+      ? [
+          {
+            accessorKey: 'kind',
+            header: t('kind'),
+            cell: ({ row: { original: transaction } }) => (
+              <div className="flex items-center gap-1">
+                <Badge variant="outline">{t(`kindLabel.${transaction.kind}`)}</Badge>
+                {transaction.source ? (
+                  <Badge variant="secondary">{transaction.source}</Badge>
+                ) : null}
+                {transaction.cacheHit ? <Badge variant="secondary">{t('cache')}</Badge> : null}
+              </div>
+            ),
+          } satisfies ColumnDef<Transaction>,
+        ]
+      : []),
     {
       accessorKey: 'productName',
       header: t('product'),

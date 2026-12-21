@@ -15,6 +15,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 const APPROVED_GLOBAL_MODULES = new Set([
   'src/app/database/database.module.ts',
   'src/app/events/domain-events.module.ts',
+  'src/app/features/features.module.ts',
   'src/modules/cache/cache.module.ts',
   'src/modules/audit-log/audit-log.module.ts',
   'src/modules/auth/auth.module.ts',

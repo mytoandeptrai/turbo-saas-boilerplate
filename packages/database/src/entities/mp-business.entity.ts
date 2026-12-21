@@ -3,12 +3,16 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm'
 
+import { MpBusinessWallet } from './mp-business-wallet.entity'
 import { MpCreditAccount } from './mp-credit-account.entity'
+import { MpMerchant } from './mp-merchant.entity'
 import { MpOrder } from './mp-order.entity'
 import { MpProduct } from './mp-product.entity'
 import { MpTransaction } from './mp-transaction.entity'
@@ -16,6 +20,7 @@ import { MpTransaction } from './mp-transaction.entity'
 import type { JsonValue } from './json'
 import type { Relation } from 'typeorm'
 
+@Index('mp_businesses_merchant_id_idx', ['merchantId'])
 @Index('mp_businesses_owner_id_idx', ['ownerId'])
 @Index('mp_businesses_signet_business_id_key', ['signetBusinessId'], { unique: true })
 @Index('mp_businesses_slug_key', ['slug'], { unique: true })
@@ -31,8 +36,22 @@ export class MpBusiness {
   @Column({ type: 'text', name: 'signet_business_id' })
   signetBusinessId: string
 
-  @Column({ type: 'text', name: 'merchant_id' })
+  @Column({ type: 'text', name: 'signet_merchant_id' })
+  signetMerchantId: string
+
+  @Column({ type: 'uuid', name: 'merchant_id' })
   merchantId: string
+
+  /** Signet API key, encrypted; never returned by the API */
+  @Column({ type: 'text', name: 'api_key_enc', nullable: true })
+  apiKeyEnc: string | null
+
+  @Column({ type: 'varchar', length: 4, name: 'api_key_last4', nullable: true })
+  apiKeyLast4: string | null
+
+  /** At most one business of a merchant is connected at a time */
+  @Column({ type: 'boolean', default: false })
+  connected: boolean
 
   @Column({ type: 'text' })
   name: string
@@ -68,6 +87,16 @@ export class MpBusiness {
     name: 'updated_at',
   })
   updatedAt: Date
+
+  @ManyToOne(() => MpMerchant, (item) => item.businesses, {
+    onDelete: 'CASCADE',
+    onUpdate: 'CASCADE',
+  })
+  @JoinColumn({ name: 'merchant_id', foreignKeyConstraintName: 'mp_businesses_merchant_id_fkey' })
+  merchant: Relation<MpMerchant>
+
+  @OneToMany(() => MpBusinessWallet, (item) => item.business)
+  wallets: Relation<MpBusinessWallet[]>
 
   @OneToMany(() => MpProduct, (item) => item.business)
   products: Relation<MpProduct[]>

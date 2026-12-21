@@ -1,12 +1,16 @@
 import { Global, Module } from '@nestjs/common'
 
 import { BUSINESS_REPOSITORY } from '@/modules/merchant/application/ports/business.repository.port'
+import { MERCHANT_ACCOUNT_REPOSITORY } from '@/modules/merchant/application/ports/merchant-account.repository.port'
 import { MerchantService } from '@/modules/merchant/application/services/merchant.service'
+import { SignetConnectionService } from '@/modules/merchant/application/services/signet-connection.service'
 import { BusinessRepositoryImpl } from '@/modules/merchant/infrastructure/repositories/business.repository'
+import { MerchantAccountRepositoryImpl } from '@/modules/merchant/infrastructure/repositories/merchant-account.repository'
 import { AdminMerchantController } from '@/modules/merchant/presentation/controllers/admin-merchant.controller'
 import { MerchantController } from '@/modules/merchant/presentation/controllers/merchant.controller'
 import { ProfileController } from '@/modules/merchant/presentation/controllers/profile.controller'
 import { SellerBusinessController } from '@/modules/merchant/presentation/controllers/seller-business.controller'
+import { SignetConnectionController } from '@/modules/merchant/presentation/controllers/signet-connection.controller'
 import { MERCHANT_PORT } from '@/shared-kernel/application/ports/merchant.port'
 
 /**
@@ -20,10 +24,13 @@ import { MERCHANT_PORT } from '@/shared-kernel/application/ports/merchant.port'
     MerchantController,
     ProfileController,
     SellerBusinessController,
+    SignetConnectionController,
     AdminMerchantController,
   ],
   providers: [
     MerchantService,
+    SignetConnectionService,
+    { provide: MERCHANT_ACCOUNT_REPOSITORY, useClass: MerchantAccountRepositoryImpl },
     { provide: BUSINESS_REPOSITORY, useClass: BusinessRepositoryImpl },
     { provide: MERCHANT_PORT, useExisting: MerchantService },
   ],

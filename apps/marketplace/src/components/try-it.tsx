@@ -76,7 +76,9 @@ export function TryIt({
   const [result, setResult] = useState<Result | null>(null)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
-  const endpoint = product.endpoint ?? ''
+  // A dynamic product needs a value in the path; the listing's first example stands in
+  const example = product.dynamic ? product.dynamicExamples[0] : undefined
+  const endpoint = `${product.endpoint ?? ''}${example ? `/${encodeURIComponent(example)}` : ''}`
   // A signed payment is kept until the gateway answers, so a retry after a lost
   // response replays the same authorization instead of paying a second time
   const pending = useRef<{ header: string; key: string; payer: string } | null>(null)

@@ -56,3 +56,11 @@ export class SetBusinessStatusDto {
   @IsInField(['active', 'suspended'])
   status: 'active' | 'suspended'
 }
+
+export class ConnectSignetDto {
+  @ApiProperty({ example: 'sk_test_signet_data_0001', description: 'Signet API key of a business' })
+  @IsStringField()
+  @IsNotEmptyField()
+  @MaxLengthField(200)
+  apiKey: string
+}

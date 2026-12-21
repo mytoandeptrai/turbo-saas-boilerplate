@@ -7,6 +7,10 @@ import { BaseAggregateRoot } from '@/shared-kernel/domain/base-aggregate-root'
 /** How a data product is sourced; never leaves the backend */
 export interface ApiSource {
   upstreamUrl: string
+  /** Header sent to the upstream with the decrypted credential */
+  authHeader: string | null
+  /** Upstream credential, encrypted */
+  authValueEnc: string | null
   providerId: string | null
   datasetId: string | null
   /** Provider share override in basis points (model C) */
@@ -19,6 +23,8 @@ export interface ApiSource {
 
 export interface ProductProps {
   id: string
+  /** Tenant, copied from the business */
+  merchantId: string
   businessId: string
   slug: string
   productType: string
@@ -32,6 +38,11 @@ export interface ProductProps {
   payTo: string
   /** Data source model for api products: A | B | C */
   source: string | null
+  tags: string[]
+  httpMethod: string
+  /** The caller supplies one path value that fills the upstream URL placeholder */
+  dynamic: boolean
+  dynamicExamples: string[]
   status: ProductStatus
   stock: number | null
   imageUrl: string | null
@@ -78,9 +89,9 @@ export class Product extends BaseAggregateRoot {
     this.#isNew = isNew
   }
 
-  static list(listing: ProductListing): Product {
+  static list(listing: ProductListing, status = ProductStatus.ACTIVE): Product {
     const product = new Product(
-      { ...listing, status: ProductStatus.ACTIVE, currency: 'USDC', createdAt: new Date() },
+      { ...listing, status, currency: 'USDC', createdAt: new Date() },
       true,
     )
     product.addDomainEvent(new ProductListedEvent(listing.id, listing.businessId, listing.slug))

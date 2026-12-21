@@ -157,7 +157,9 @@
     "calls30d": "calls · 30d",
     "buyers": "buyers",
     "lastCall": "Last call {when}",
-    "noCallsYet": "No paid calls yet"
+    "noCallsYet": "No paid calls yet",
+    "descriptionApis": "Data APIs that AI agents discover and pay for per call.",
+    "stepPayHintUsdc": "Sign the 402 challenge and pay in USDC on Base."
   },
   "product": {
     "tryInPlayground": "Call it in the playground",
@@ -337,7 +339,23 @@
       "upstream": "The data source failed. No data, no charge: the authorization is still unused.",
       "other": "The gateway rejected the request."
     },
-    "receipt": "Receipt (X-PAYMENT-RESPONSE)"
+    "receipt": "Receipt (X-PAYMENT-RESPONSE)",
+    "value": "Path value",
+    "valueHint": "Appended to the endpoint. Examples: {examples}",
+    "valueRequired": "Appended to the endpoint.",
+    "simulate": "Simulate",
+    "simulation": {
+      "none": "Nothing: normal call",
+      "upstream_error": "Data source failure",
+      "verify_failure": "Signet rejects the payment",
+      "settle_failure": "Signet fails to settle"
+    },
+    "simulationHint": {
+      "none": "The mock Signet verifies and settles the payment.",
+      "upstream_error": "The data source fails: the gateway answers 503 and nothing is settled.",
+      "verify_failure": "Sign again after choosing this: the payment is signed by a payer the mock Signet refuses.",
+      "settle_failure": "Sign again after choosing this: the payment verifies but the mock Signet cannot settle it."
+    }
   },
   "seller": {
     "title": "Seller portal",
@@ -348,7 +366,8 @@
       "products": "Products",
       "orders": "Orders",
       "transactions": "Transactions",
-      "business": "Business"
+      "business": "Business",
+      "settings": "Settings"
     },
     "notice": {
       "pending": "This business is waiting for marketplace approval. You can list products once it is approved.",
@@ -481,6 +500,73 @@
         "importing": "Importing…",
         "import": "Import"
       }
+    },
+    "settings": {
+      "shellDescription": "Connect a Signet business, upload its data APIs and follow its payments.",
+      "connectedTo": "Connected: {name}",
+      "notConnected": "No business connected",
+      "title": "Signet connection",
+      "description": "Paste the API key of one Signet business. Signet tells us the business and the wallets that receive its payments.",
+      "apiKey": "API key",
+      "apiKeyHint": "Stored encrypted and never shown again; only its last four characters are kept visible. One business can be connected at a time.",
+      "connect": "Connect",
+      "connecting": "Connecting…",
+      "connected": "Connected to {name}",
+      "business": "Business",
+      "businessId": "Signet business ID",
+      "merchantId": "Signet merchant ID",
+      "products": "Products",
+      "disconnect": "Disconnect",
+      "disconnectTitle": "Disconnect this business?",
+      "disconnectConfirm": "The API key of {name} is forgotten and its data APIs stop being sold. Products and transactions are kept.",
+      "disconnected": "Business disconnected",
+      "wallets": "Receiving wallets",
+      "walletsHint": "A product can only be paid to one of these wallets.",
+      "noWallets": "Wallets appear here once a business is connected.",
+      "connectFirst": "Connect a Signet business to upload products and see its transactions.",
+      "openSettings": "Open settings"
+    },
+    "sheet": {
+      "hint": "A CSV upload replaces the whole catalog of {name}. Past transactions are kept.",
+      "search": "Search products",
+      "allStatuses": "All statuses",
+      "uploadCsv": "Upload CSV",
+      "empty": "No products yet. Upload a CSV to list data APIs.",
+      "columns": {
+        "product": "Product",
+        "category": "Category and tags",
+        "price": "Price per call",
+        "payTo": "Pay to",
+        "upstream": "Upstream",
+        "status": "Status",
+        "auth": "Auth header: {header}",
+        "dynamic": "Dynamic"
+      },
+      "upload": {
+        "title": "Upload products",
+        "description": "The valid rows become the whole catalog of {name}. Rows with errors are reported and skipped.",
+        "file": "CSV file",
+        "useSample": "Use a sample",
+        "content": "CSV content",
+        "accepted": "{count, plural, one {# product is} other {# products are}} now the catalog.",
+        "untouched": "No row was valid, so the catalog was left untouched.",
+        "rejected": "{count, plural, one {# row was} other {# rows were}} rejected:",
+        "rowIssue": "Row {row}",
+        "close": "Close",
+        "uploading": "Uploading…",
+        "submit": "Upload and replace"
+      }
+    },
+    "revenue": {
+      "business": "Connected business",
+      "total": "Total revenue",
+      "totalHint": "Settled USDC payments on Base",
+      "settled": "Settled payments",
+      "settledHint": "Calls that failed upstream are not charged",
+      "search": "Search payer, tx hash or product",
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "empty": "No transactions yet."
     }
   },
   "productTable": {

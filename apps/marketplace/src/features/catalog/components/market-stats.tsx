@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from 'next-intl'
 import Link from 'next/link'
 
 import { appPaths } from '@/config/app-paths'
+import { features } from '@/config/features'
 import { useTimeAgo } from '@/hooks/use-time-ago'
 import { $api } from '@/lib/api'
 import { formatUsdc, shorten, toNumber } from '@/lib/format'
@@ -11,6 +12,8 @@ import { formatUsdc, shorten, toNumber } from '@/lib/format'
 const REFRESH_MS = 15_000
 
 /** Marketplace-wide figures for the last 30 days plus the latest settled calls */
+const ONLY_DATA_APIS = !features.ecommerce && !features.credits
+
 export function MarketStats() {
   const t = useTranslations('catalog')
   const format = useFormatter()
@@ -35,9 +38,13 @@ export function MarketStats() {
       value: data ? `$${compact(toNumber(data.volume30d))}` : null,
     },
     { label: t('statBuyers'), value: data ? compact(data.buyers30d) : null },
-    { label: t('statSellers'), value: data ? compact(data.sellers) : null },
+    ...(features.multiMerchant
+      ? [{ label: t('statSellers'), value: data ? compact(data.sellers) : null }]
+      : []),
     { label: t('statApis'), value: data ? compact(data.apis) : null },
-    { label: t('statProducts'), value: data ? compact(data.products) : null },
+    ...(ONLY_DATA_APIS
+      ? []
+      : [{ label: t('statProducts'), value: data ? compact(data.products) : null }]),
   ]
 
   return (
