@@ -74,6 +74,11 @@ export class GatewayController {
     response.setHeader('X-PAYMENT-RESPONSE', this.x402.encodeReceipt(result.receipt))
     response.setHeader('X-Cache', result.receipt.cache)
     if (result.receipt.replayed) response.setHeader('Idempotent-Replayed', 'true')
+    // A bare string or null would otherwise leave as text or as an empty body
+    if (typeof result.data !== 'object' || result.data === null) {
+      response.type('application/json')
+      return JSON.stringify(result.data ?? null)
+    }
     return result.data
   }
 
