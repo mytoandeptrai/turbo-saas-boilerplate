@@ -25,6 +25,7 @@ import { FormField, Mono, NativeSelect, QueryState, StatusBadge } from '@/compon
 import { api, errorMessage, invalidate } from '@/lib/api'
 import { formatBps, formatUsdc } from '@/lib/format'
 
+const ADDRESS_PATTERN = '0x[0-9a-fA-F]{40}'
 const AMOUNT_PATTERN = String.raw`\d+(\.\d{1,6})?`
 
 function useFeedback(message: string) {
@@ -37,13 +38,51 @@ function useFeedback(message: string) {
   }
 }
 
+/** Shows the payout address; a provider registered without one can have it set here */
+function PayoutAddress({
+  value,
+  disabled,
+  onSave,
+}: Readonly<{ value: string; disabled: boolean; onSave: (address: string) => void }>) {
+  const t = useTranslations('admin.providers')
+  const [draft, setDraft] = useState('')
+  if (value) return <Mono value={value} />
+  return (
+    <form
+      className="flex items-center gap-2"
+      onSubmit={(event) => {
+        event.preventDefault()
+        onSave(draft)
+      }}
+    >
+      <Input
+        required
+        pattern={ADDRESS_PATTERN}
+        placeholder="0x…"
+        aria-label={t('payoutAddress')}
+        className="h-8 w-44 font-mono text-xs"
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+      />
+      <Button type="submit" size="sm" variant="outline" disabled={disabled}>
+        {t('setAddress')}
+      </Button>
+    </form>
+  )
+}
+
 function Providers() {
   const t = useTranslations('admin.providers')
   const feedback = useFeedback(t('saved'))
   const query = api.useQuery('get', '/api/marketplace/admin/providers')
   const create = api.useMutation('post', '/api/marketplace/admin/providers')
   const update = api.useMutation('patch', '/api/marketplace/admin/providers/{id}')
-  const [form, setForm] = useState({ name: '', contractRef: '', sharePercent: '90', payoutAddress: '' })
+  const [form, setForm] = useState({
+    name: '',
+    contractRef: '',
+    sharePercent: '90',
+    payoutAddress: '',
+  })
 
   return (
     <Card>
@@ -76,7 +115,16 @@ function Providers() {
                       {formatBps(provider.shareBps)}
                     </TableCell>
                     <TableCell>
-                      <Mono value={provider.payoutAddress} />
+                      <PayoutAddress
+                        value={provider.payoutAddress}
+                        disabled={update.isPending}
+                        onSave={(payoutAddress) =>
+                          update.mutate(
+                            { params: { path: { id: provider.id } }, body: { payoutAddress } },
+                            feedback,
+                          )
+                        }
+                      />
                     </TableCell>
                     <TableCell>
                       <StatusBadge status={provider.status} />
@@ -117,7 +165,7 @@ function Providers() {
                   name: form.name,
                   contractRef: form.contractRef || undefined,
                   shareBps: Math.round(Number(form.sharePercent) * 100),
-                  payoutAddress: form.payoutAddress,
+                  payoutAddress: form.payoutAddress || undefined,
                 },
               },
               {
@@ -161,8 +209,7 @@ function Providers() {
           <FormField label={t('payoutAddress')} htmlFor="provider-payout">
             <Input
               id="provider-payout"
-              required
-              pattern="0x[0-9a-fA-F]{40}"
+              pattern={ADDRESS_PATTERN}
               placeholder="0x…"
               className="font-mono"
               value={form.payoutAddress}

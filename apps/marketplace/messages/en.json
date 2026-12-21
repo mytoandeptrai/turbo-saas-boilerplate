@@ -538,7 +538,8 @@
       "suspend": "Suspend",
       "reinstate": "Reinstate",
       "sharePercent": "Share (%)",
-      "add": "Add provider"
+      "add": "Add provider",
+      "setAddress": "Set"
     },
     "datasets": {
       "saved": "Dataset saved",

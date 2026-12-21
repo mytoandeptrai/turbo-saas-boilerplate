@@ -538,7 +538,8 @@
       "suspend": "Tạm khoá",
       "reinstate": "Mở khoá",
       "sharePercent": "Tỷ lệ (%)",
-      "add": "Thêm provider"
+      "add": "Thêm provider",
+      "setAddress": "Lưu"
     },
     "datasets": {
       "saved": "Đã lưu bộ dữ liệu",
