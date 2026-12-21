@@ -45,6 +45,8 @@ export interface ProductRepository {
   /** Inserts a new product, or writes back the changes of a loaded one */
   save(product: Product): Promise<void>
   delete(id: string): Promise<void>
+  /** Makes concurrent catalog replacements of one business wait for each other */
+  lockCatalog(businessId: string): Promise<void>
   /** Swaps the whole catalog of a business in one transaction; its transactions stay */
   replaceAllOfBusiness(businessId: string, products: Product[]): Promise<void>
   /** Atomic; false when the product is gone or its tracked stock is too low */

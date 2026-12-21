@@ -181,6 +181,12 @@ export class ProductRepositoryImpl implements ProductRepository {
     }
   }
 
+  async lockCatalog(businessId: string): Promise<void> {
+    await this.txHost.tx.query(`SELECT id FROM mp_businesses WHERE id = $1 FOR UPDATE`, [
+      businessId,
+    ])
+  }
+
   async replaceAllOfBusiness(businessId: string, products: Product[]): Promise<void> {
     await this.txHost.withTransaction(async () => {
       const current = await this.#products.find({ where: { businessId }, select: { id: true } })

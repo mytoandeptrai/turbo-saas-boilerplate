@@ -91,7 +91,10 @@ export function missingColumns(header: string[]): string[] {
  * Validates CSV records (header → value) against the wallets of the connected business.
  * A row with any problem is rejected as a whole and reported with its line number.
  */
-export function toSheetProducts(records: Record<string, string>[], wallets: string[]): SheetResult {
+export function toSheetProducts(
+  records: (Record<string, string> | null)[],
+  wallets: string[],
+): SheetResult {
   const products: SheetProduct[] = []
   const issues: SheetIssue[] = []
   const seen = new Set<string>()
@@ -99,8 +102,12 @@ export function toSheetProducts(records: Record<string, string>[], wallets: stri
 
   for (const [index, raw] of records.entries()) {
     const row = index + 2 // 1-based, after the header line
-    const get = (column: SheetColumn) => (raw[column] ?? '').trim()
     const reject = (message: string) => issues.push({ row, message })
+    if (!raw) {
+      reject('the row does not have the same number of cells as the header')
+      continue
+    }
+    const get = (column: SheetColumn) => (raw[column] ?? '').trim()
 
     const slug = get('product_id')
     if (!SLUG_PATTERN.test(slug) || slug.length > MAX_SLUG_LENGTH) {

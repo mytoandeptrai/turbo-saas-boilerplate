@@ -193,6 +193,7 @@ export class ProductManagementService implements CatalogPort {
     const errors: SheetIssue[] = [...issues]
 
     const accepted = await this.unitOfWork.run(async () => {
+      await this.products.lockCatalog(business.id)
       const taken = await this.products.findBySlugs(rows.map((row) => row.slug))
       const owner = new Map(taken.map((product) => [product.slug, product]))
       const products: Product[] = []
@@ -203,7 +204,9 @@ export class ProductManagementService implements CatalogPort {
           errors.push({ row: row.row, message: `product_id "${row.slug}" is already taken` })
           continue
         }
-        products.push(this.#fromSheet(business, row, current?.id ?? randomUUID()))
+        // A listing the admin took down stays down when it is uploaded again
+        const hidden = current?.status === ProductStatus.HIDDEN
+        products.push(this.#fromSheet(business, row, current?.id ?? randomUUID(), hidden))
       }
       if (products.length > 0) await this.products.replaceAllOfBusiness(business.id, products)
       return products
@@ -218,19 +221,18 @@ export class ProductManagementService implements CatalogPort {
     }
   }
 
-  #readSheet(csv: string): Record<string, string>[] {
+  /** A row with the wrong number of cells comes back as null and is reported like any bad row */
+  #readSheet(csv: string): (Record<string, string> | null)[] {
     let header: string[] = []
-    let records: Record<string, string>[]
+    let rows: string[][]
     try {
-      records = parse(csv, {
+      ;[header = [], ...rows] = parse(csv, {
         bom: true,
         skip_empty_lines: true,
         trim: true,
-        columns: (columns: string[]) => {
-          header = columns.map((column) => column.trim().toLowerCase())
-          return header
-        },
-      })
+        relax_column_count: true,
+      }) as string[][]
+      header = header.map((column) => column.trim().toLowerCase())
     } catch (error) {
       const reason = error instanceof Error ? error.message : 'unreadable file'
       throw new BadRequestException(`The CSV file could not be read: ${reason}`)
@@ -239,6 +241,11 @@ export class ProductManagementService implements CatalogPort {
     if (missing.length > 0) {
       throw new BadRequestException(`The CSV file is missing the columns: ${missing.join(', ')}`)
     }
+    const records = rows.map((cells) =>
+      cells.length === header.length
+        ? Object.fromEntries(header.map((column, index) => [column, cells[index] ?? '']))
+        : null,
+    )
     if (records.length === 0) throw new BadRequestException('The CSV file has no data rows')
     if (records.length > MAX_CSV_ROWS) {
       throw new BadRequestException(`A CSV file may contain at most ${MAX_CSV_ROWS} rows`)
@@ -246,7 +253,7 @@ export class ProductManagementService implements CatalogPort {
     return records
   }
 
-  #fromSheet(business: MerchantSnapshot, row: SheetProduct, id: string): Product {
+  #fromSheet(business: MerchantSnapshot, row: SheetProduct, id: string, hidden: boolean): Product {
     return Product.list(
       {
         id,
@@ -283,7 +290,7 @@ export class ProductManagementService implements CatalogPort {
           timeoutMs: DEFAULT_TIMEOUT_MS,
         },
       },
-      row.active ? ProductStatus.ACTIVE : ProductStatus.DRAFT,
+      hidden ? ProductStatus.HIDDEN : row.active ? ProductStatus.ACTIVE : ProductStatus.DRAFT,
     )
   }
 
