@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 
 import {
   BadRequestException,
@@ -411,7 +411,9 @@ export class GatewayService {
     const parameters = new URLSearchParams(
       Object.entries(call.query).toSorted(([a], [b]) => a.localeCompare(b)),
     ).toString()
-    const key = `mp:data:${product.slug}:${encodeURIComponent(call.value ?? '')}:${parameters}`
+    // The upstream is part of the key: a re-uploaded product must not serve the old upstream's data
+    const upstream = createHash('sha256').update(source.upstreamUrl).digest('hex').slice(0, 16)
+    const key = `mp:data:${product.slug}:${upstream}:${encodeURIComponent(call.value ?? '')}:${parameters}`
 
     if (source.cacheTtl > 0) {
       const cached = await this.cache.get<CachedData>(key)
