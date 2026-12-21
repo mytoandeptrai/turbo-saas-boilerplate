@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common'
 import { SETTINGS_REPOSITORY } from '@/modules/ledger/application/ports/settings.repository.port'
 import { TRANSACTION_REPOSITORY } from '@/modules/ledger/application/ports/transaction.repository.port'
 import { accountCreditCall, accountSale } from '@/modules/ledger/domain/accounting'
+import { toPageRequest } from '@/shared-kernel/application/pagination'
 import { FACILITATOR_PORT } from '@/shared-kernel/application/ports/facilitator.port'
 import { DuplicateTransactionError } from '@/shared-kernel/application/ports/ledger.port'
 import { MERCHANT_PORT } from '@/shared-kernel/application/ports/merchant.port'
@@ -65,6 +66,27 @@ const toRecorded = (transaction: MpTransaction): RecordedTransaction => ({
  * The marketplace's book of record: every settlement attempt, with the
  * revenue, Signet fee and cost lines recognised for it.
  */
+export interface TransactionListQuery {
+  status?: string
+  kind?: string
+  q?: string
+  /** Inclusive, ISO 8601 */
+  from?: string
+  /** Exclusive, ISO 8601 */
+  to?: string
+  page?: number
+  pageSize?: number
+}
+
+const toFilter = (query: TransactionListQuery): TransactionFilter => ({
+  status: query.status,
+  kind: query.kind,
+  q: query.q?.trim() || undefined,
+  from: query.from ? new Date(query.from) : undefined,
+  to: query.to ? new Date(query.to) : undefined,
+  ...toPageRequest(query),
+})
+
 @Injectable()
 export class LedgerService implements LedgerPort {
   constructor(
@@ -144,29 +166,17 @@ export class LedgerService implements LedgerPort {
 
   // ----- Queries -----
 
-  listPaidBy(user: AuthUser, page = 1, pageSize = 20) {
-    return this.#list({ payer: this.facilitator.walletOf(user.id), page, pageSize })
+  listPaidBy(user: AuthUser, query: TransactionListQuery = {}) {
+    return this.#list({ ...toFilter(query), payer: this.facilitator.walletOf(user.id) })
   }
 
-  async listOfBusiness(user: AuthUser, businessId: string, page = 1, pageSize = 20) {
+  async listOfBusiness(user: AuthUser, businessId: string, query: TransactionListQuery = {}) {
     await this.merchants.requireManagedBy(user, businessId)
-    return this.#list({ businessId, page, pageSize })
+    return this.#list({ ...toFilter(query), businessId })
   }
 
-  listAll(query: {
-    status?: string
-    kind?: string
-    businessId?: string
-    page?: number
-    pageSize?: number
-  }) {
-    return this.#list({
-      status: query.status,
-      kind: query.kind,
-      businessId: query.businessId,
-      page: query.page ?? 1,
-      pageSize: query.pageSize ?? 20,
-    })
+  listAll(query: TransactionListQuery & { businessId?: string } = {}) {
+    return this.#list({ ...toFilter(query), businessId: query.businessId })
   }
 
   getSettings(): Promise<FeeSettings> {

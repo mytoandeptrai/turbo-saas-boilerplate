@@ -15,6 +15,8 @@ import { LedgerService } from '@/modules/ledger/application/services/ledger.serv
 import { PayoutService } from '@/modules/ledger/application/services/payout.service'
 import { ReportService } from '@/modules/ledger/application/services/report.service'
 import {
+  OutstandingShareQueryDto,
+  PayoutQueryDto,
   ReportQueryDto,
   TransactionQueryDto,
   UpdateSettingsDto,
@@ -22,7 +24,7 @@ import {
 import {
   OutstandingShareListDto,
   PayoutDto,
-  PayoutListDto,
+  PayoutPageDto,
   PlatformReportDto,
   SettingsDto,
   TransactionListDto,
@@ -76,16 +78,18 @@ export class AdminLedgerController {
   @UseEnvelope()
   @ApiOperation({ summary: 'Provider shares that are owed and unpaid' })
   @ApiResponse({ status: 200, type: OutstandingShareListDto })
-  async listOutstanding(): Promise<OutstandingShareListDto> {
-    return { object: 'list', data: await this.payouts.listOutstanding() }
+  async listOutstanding(
+    @Query() query: OutstandingShareQueryDto,
+  ): Promise<OutstandingShareListDto> {
+    return { object: 'list', data: await this.payouts.listOutstanding(query.providerId) }
   }
 
   @Get('payouts')
   @UseEnvelope()
   @ApiOperation({ summary: 'List provider payouts' })
-  @ApiResponse({ status: 200, type: PayoutListDto })
-  async listPayouts(): Promise<PayoutListDto> {
-    return { object: 'list', data: await this.payouts.listPayouts() }
+  @ApiResponse({ status: 200, type: PayoutPageDto })
+  listPayouts(@Query() query: PayoutQueryDto): Promise<PayoutPageDto> {
+    return this.payouts.listPayouts(query)
   }
 
   @Post('providers/:id/payouts')

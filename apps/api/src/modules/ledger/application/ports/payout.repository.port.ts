@@ -1,3 +1,4 @@
+import type { Page, PageRequest } from '@/shared-kernel/application/pagination'
 import type { MpPayout } from '@workspace/database'
 
 export const PAYOUT_REPOSITORY = Symbol('PAYOUT_REPOSITORY')
@@ -18,10 +19,11 @@ export interface UnpaidShare {
 }
 
 export interface PayoutRepository {
-  listOutstandingShares(): Promise<OutstandingShare[]>
+  listOutstandingShares(providerId?: string): Promise<OutstandingShare[]>
   /** The provider's unpaid share entries, oldest first */
   findUnpaidShares(providerId: string): Promise<UnpaidShare[]>
   /** Sweeps exactly these entries into one payout; null when any of them was already paid */
   create(providerId: string, txHash: string, shares: UnpaidShare[]): Promise<MpPayout | null>
-  list(): Promise<MpPayout[]>
+  /** Newest first */
+  listPage(filter: { providerId?: string }, request: PageRequest): Promise<Page<MpPayout>>
 }

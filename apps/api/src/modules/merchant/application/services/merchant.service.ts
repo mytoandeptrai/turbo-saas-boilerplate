@@ -13,6 +13,7 @@ import { BUSINESS_REPOSITORY } from '@/modules/merchant/application/ports/busine
 import { Business } from '@/modules/merchant/domain/aggregates/business.aggregate'
 import { BusinessStatus } from '@/modules/merchant/domain/enums/business-status.enum'
 import { OperatorSuspensionError, SmartAccountExistsError } from '@/modules/merchant/domain/errors'
+import { toPageRequest } from '@/shared-kernel/application/pagination'
 import { FACILITATOR_PORT } from '@/shared-kernel/application/ports/facilitator.port'
 import { UNIT_OF_WORK } from '@/shared-kernel/application/ports/unit-of-work.port'
 import { isAdmin } from '@/shared-kernel/infrastructure/types/auth-user'
@@ -21,6 +22,7 @@ import type {
   BusinessListing,
   BusinessRepository,
 } from '@/modules/merchant/application/ports/business.repository.port'
+import type { Page, PageRequest } from '@/shared-kernel/application/pagination'
 import type { FacilitatorPort } from '@/shared-kernel/application/ports/facilitator.port'
 import type {
   MerchantPort,
@@ -82,8 +84,8 @@ export class MerchantService implements MerchantPort {
   }
 
   /** Public directory: active merchants only */
-  listDirectory(q?: string): Promise<BusinessListing[]> {
-    return this.businesses.list({ status: BusinessStatus.ACTIVE, q })
+  listDirectory(query: { q?: string; page?: number; pageSize?: number }) {
+    return this.#listPage({ status: BusinessStatus.ACTIVE, q: query.q }, query)
   }
 
   async getStorefront(slug: string): Promise<BusinessListing> {
@@ -96,8 +98,20 @@ export class MerchantService implements MerchantPort {
     return this.businesses.list({ ownerId: user.id })
   }
 
-  listAll(status?: string): Promise<BusinessListing[]> {
-    return this.businesses.list({ status })
+  listAll(query: { status?: string; q?: string; page?: number; pageSize?: number }) {
+    return this.#listPage({ status: query.status, q: query.q }, query)
+  }
+
+  async #listPage(
+    filter: { status?: string; q?: string },
+    query: { page?: number; pageSize?: number },
+  ): Promise<Page<BusinessListing> & PageRequest> {
+    const request = toPageRequest(query)
+    const page = await this.businesses.listPage(
+      { status: filter.status, q: filter.q?.trim() || undefined },
+      request,
+    )
+    return { ...page, ...request }
   }
 
   /** Registers a business; it stays pending until an admin approves it */

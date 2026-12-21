@@ -8,6 +8,7 @@ import type {
   PayoutRepository,
   UnpaidShare,
 } from '@/modules/ledger/application/ports/payout.repository.port'
+import type { Page, PageRequest } from '@/shared-kernel/application/pagination'
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm'
 
 @Injectable()
@@ -22,8 +23,8 @@ export class PayoutRepositoryImpl implements PayoutRepository {
     return this.txHost.tx.getRepository(MpPayout)
   }
 
-  async listOutstandingShares(): Promise<OutstandingShare[]> {
-    const groups = await this.#entries
+  async listOutstandingShares(providerId?: string): Promise<OutstandingShare[]> {
+    const query = this.#entries
       .createQueryBuilder('entry')
       .select('entry.providerId', 'providerId')
       .addSelect('SUM(entry.amount)::bigint', 'amount')
@@ -34,13 +35,14 @@ export class PayoutRepositoryImpl implements PayoutRepository {
       .andWhere('entry.payoutId IS NULL')
       .andWhere('entry.providerId IS NOT NULL')
       .groupBy('entry.providerId')
-      .getRawMany<{
-        providerId: string
-        amount: string | null
-        entryCount: number
-        periodStart: Date
-        periodEnd: Date
-      }>()
+    if (providerId !== undefined) query.andWhere('entry.providerId = :providerId', { providerId })
+    const groups = await query.getRawMany<{
+      providerId: string
+      amount: string | null
+      entryCount: number
+      periodStart: Date
+      periodEnd: Date
+    }>()
     return groups.map((group) => ({
       providerId: group.providerId,
       amount: BigInt(group.amount ?? 0),
@@ -88,7 +90,14 @@ export class PayoutRepositoryImpl implements PayoutRepository {
     })
   }
 
-  list(): Promise<MpPayout[]> {
-    return this.#payouts.find({ order: { createdAt: 'DESC' } })
+  async listPage(filter: { providerId?: string }, request: PageRequest): Promise<Page<MpPayout>> {
+    const [items, total] = await this.#payouts.findAndCount({
+      where: { providerId: filter.providerId },
+      // The id breaks ties so pages never overlap
+      order: { createdAt: 'DESC', id: 'ASC' },
+      skip: (request.page - 1) * request.pageSize,
+      take: request.pageSize,
+    })
+    return { items, total }
   }
 }

@@ -5,9 +5,13 @@ import { In } from 'typeorm'
 
 import { PurchaseOrder } from '@/modules/commerce/domain/aggregates/purchase-order.aggregate'
 
-import type { PurchaseOrderRepository } from '@/modules/commerce/application/ports/purchase-order.repository.port'
+import type {
+  PurchaseOrderFilter,
+  PurchaseOrderRepository,
+} from '@/modules/commerce/application/ports/purchase-order.repository.port'
 import type { OrderLine } from '@/modules/commerce/domain/aggregates/purchase-order.aggregate'
 import type { PurchaseOrderStatus } from '@/modules/commerce/domain/enums/purchase-order-status.enum'
+import type { Page, PageRequest } from '@/shared-kernel/application/pagination'
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm'
 import type { JsonValue } from '@workspace/database'
 
@@ -18,7 +22,6 @@ export class PurchaseOrderRepositoryImpl implements PurchaseOrderRepository {
   get #orders() {
     return this.txHost.tx.getRepository(MpOrder)
   }
-
 
   async findById(id: string): Promise<PurchaseOrder | null> {
     const row = await this.#orders.findOneBy({ id })
@@ -35,12 +38,15 @@ export class PurchaseOrderRepositoryImpl implements PurchaseOrderRepository {
     })
   }
 
-  async list(filter: { businessId?: string; payer?: string }): Promise<PurchaseOrder[]> {
-    const rows = await this.#orders.find({
-      where: { businessId: filter.businessId, payer: filter.payer },
-      order: { createdAt: 'DESC' },
+  async listPage(filter: PurchaseOrderFilter, request: PageRequest): Promise<Page<PurchaseOrder>> {
+    const [rows, total] = await this.#orders.findAndCount({
+      where: { businessId: filter.businessId, payer: filter.payer, status: filter.status },
+      // The id breaks ties so pages never overlap
+      order: { createdAt: 'DESC', id: 'ASC' },
+      skip: (request.page - 1) * request.pageSize,
+      take: request.pageSize,
     })
-    return rows.map((row) => this.#toDomain(row))
+    return { items: rows.map((row) => this.#toDomain(row)), total }
   }
 
   async createMany(orders: PurchaseOrder[]): Promise<void> {

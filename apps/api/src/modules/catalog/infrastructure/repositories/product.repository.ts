@@ -36,6 +36,9 @@ function applyFilter(
   if (filter.businessId !== undefined) {
     query.andWhere('product.businessId = :businessId', { businessId: filter.businessId })
   }
+  if (filter.status !== undefined) {
+    query.andWhere('product.status = :status', { status: filter.status })
+  }
   if (filter.businessSlug) {
     query.andWhere('business.slug = :businessSlug', { businessSlug: filter.businessSlug })
   }

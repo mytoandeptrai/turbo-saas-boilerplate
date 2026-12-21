@@ -14,11 +14,14 @@ import {
 } from '@/shared-kernel/infrastructure/decorators/validators'
 import { OffsetPaginationDto } from '@/shared-kernel/infrastructure/dtos/offset-pagination.dto'
 
+import type { ProductSort } from '@/modules/catalog/application/ports/product.repository.port'
 import type { CatalogSort } from '@/modules/catalog/application/services/catalog.service'
 
 const USDC = /^\d+(\.\d{1,6})?$/
 const SLUG = /^[a-z0-9][a-z0-9-]{1,62}$/
 const PRODUCT_TYPES = ['ecommerce', 'api', 'prepaid_package']
+const PRODUCT_STATUSES = ['active', 'draft', 'hidden']
+const MANAGED_SORTS = ['newest', 'price_asc', 'price_desc']
 const PRODUCT_SORTS = ['newest', 'popular', 'price_asc', 'price_desc']
 
 export class CatalogQueryDto extends OffsetPaginationDto {
@@ -71,6 +74,16 @@ export class ManagedProductQueryDto extends OffsetPaginationDto {
   @IsOptional()
   @IsInField(PRODUCT_TYPES)
   productType?: string
+
+  @ApiPropertyOptional({ enum: PRODUCT_STATUSES })
+  @IsOptional()
+  @IsInField(PRODUCT_STATUSES)
+  status?: string
+
+  @ApiPropertyOptional({ enum: MANAGED_SORTS, default: 'newest' })
+  @IsOptional()
+  @IsInField(MANAGED_SORTS)
+  sort?: ProductSort
 }
 
 export class CreateProductDto {

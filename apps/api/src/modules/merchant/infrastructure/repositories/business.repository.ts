@@ -12,8 +12,10 @@ import type {
   BusinessRepository,
 } from '@/modules/merchant/application/ports/business.repository.port'
 import type { BusinessStatus } from '@/modules/merchant/domain/enums/business-status.enum'
+import type { Page, PageRequest } from '@/shared-kernel/application/pagination'
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm'
 import type { JsonValue } from '@workspace/database'
+import type { FindManyOptions } from 'typeorm'
 
 @Injectable()
 export class BusinessRepositoryImpl implements BusinessRepository {
@@ -22,7 +24,6 @@ export class BusinessRepositoryImpl implements BusinessRepository {
   get #businesses() {
     return this.txHost.tx.getRepository(MpBusiness)
   }
-
 
   async findById(id: string): Promise<Business | null> {
     const row = await this.#businesses.findOneBy({ id })
@@ -49,15 +50,29 @@ export class BusinessRepositoryImpl implements BusinessRepository {
   }
 
   async list(filter: BusinessFilter): Promise<BusinessListing[]> {
-    const rows = await this.#businesses.find({
+    const rows = await this.#businesses.find(this.#listOptions(filter))
+    return this.#withProductCount(rows)
+  }
+
+  async listPage(filter: BusinessFilter, request: PageRequest): Promise<Page<BusinessListing>> {
+    const [rows, total] = await this.#businesses.findAndCount({
+      ...this.#listOptions(filter),
+      skip: (request.page - 1) * request.pageSize,
+      take: request.pageSize,
+    })
+    return { items: await this.#withProductCount(rows), total }
+  }
+
+  #listOptions(filter: BusinessFilter): FindManyOptions<MpBusiness> {
+    return {
       where: {
         ownerId: filter.ownerId,
         status: filter.status,
         ...(filter.q ? { name: ILike(`%${escapeLike(filter.q)}%`) } : {}),
       },
-      order: { isCompany: 'DESC', name: 'ASC' },
-    })
-    return this.#withProductCount(rows)
+      // The id breaks ties so pages never overlap
+      order: { isCompany: 'DESC', name: 'ASC', id: 'ASC' },
+    }
   }
 
   async findListingBySlug(slug: string): Promise<BusinessListing | null> {
@@ -88,7 +103,10 @@ export class BusinessRepositoryImpl implements BusinessRepository {
         isCompany: business.isCompany,
         createdAt: business.createdAt,
       })
-      .orUpdate(['name', 'description', 'category', 'status', 'smart_accounts', 'updated_at'], ['id'])
+      .orUpdate(
+        ['name', 'description', 'category', 'status', 'smart_accounts', 'updated_at'],
+        ['id'],
+      )
       .execute()
   }
 

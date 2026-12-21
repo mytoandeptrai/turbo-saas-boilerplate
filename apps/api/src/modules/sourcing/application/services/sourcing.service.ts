@@ -8,11 +8,14 @@ import {
 import { isUUID } from 'class-validator'
 
 import { SOURCING_REPOSITORY } from '@/modules/sourcing/application/ports/sourcing.repository.port'
+import { toOffsetList, toPageRequest } from '@/shared-kernel/application/pagination'
 import { MERCHANT_PORT } from '@/shared-kernel/application/ports/merchant.port'
 import { isUsdcAmount, parseUsdc } from '@/shared-kernel/domain/value-objects/usdc'
 
 import type {
+  DatasetFilter,
   DatasetWithProvider,
+  ProviderFilter,
   SourcingRepository,
 } from '@/modules/sourcing/application/ports/sourcing.repository.port'
 import type { MerchantPort } from '@/shared-kernel/application/ports/merchant.port'
@@ -76,8 +79,13 @@ export class SourcingService implements SourcingPort {
     @Inject(MERCHANT_PORT) private readonly merchants: MerchantPort,
   ) {}
 
-  async listProviders() {
-    return (await this.repository.listProviders()).map(toProviderView)
+  async listProviders(query: ProviderFilter & { page?: number; pageSize?: number } = {}) {
+    const request = toPageRequest(query)
+    const page = await this.repository.listProviderPage(
+      { q: query.q?.trim() || undefined, status: query.status },
+      request,
+    )
+    return toOffsetList(page, request, toProviderView)
   }
 
   /** Providers a company merchant can attach to model B / C products */
@@ -111,8 +119,17 @@ export class SourcingService implements SourcingPort {
     return toProviderView(provider)
   }
 
-  async listDatasets() {
-    return (await this.repository.listDatasets()).map(toDatasetView)
+  async listDatasets(query: DatasetFilter & { page?: number; pageSize?: number } = {}) {
+    const request = toPageRequest(query)
+    const page = await this.repository.listDatasetPage(
+      {
+        q: query.q?.trim() || undefined,
+        providerId: query.providerId,
+        rightsStatus: query.rightsStatus,
+      },
+      request,
+    )
+    return toOffsetList(page, request, toDatasetView)
   }
 
   async createDataset(input: DatasetInput) {

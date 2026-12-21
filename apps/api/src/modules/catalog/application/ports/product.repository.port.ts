@@ -11,6 +11,7 @@ export interface ProductFilter {
   source?: string
   businessId?: string
   businessSlug?: string
+  status?: string
   /** Only active products of active businesses */
   publicOnly?: boolean
 }

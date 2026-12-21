@@ -2093,6 +2093,43 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        BusinessPageDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["BusinessDto"][];
+            /**
+             * @description Current page number (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total number of items
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Whether there are more items
+             * @example true
+             */
+            hasMore: boolean;
+        };
+        MeDto: {
+            email: string;
+            /** @description Sandbox wallet used as the payer address */
+            wallet: string;
+            isAdmin: boolean;
+            businesses: components["schemas"]["BusinessDto"][];
+        };
         BusinessListDto: {
             /**
              * @description Object type identifier
@@ -2102,13 +2139,6 @@ export interface components {
             object: "list";
             /** @description Actual data array */
             data: components["schemas"]["BusinessDto"][];
-        };
-        MeDto: {
-            email: string;
-            /** @description Sandbox wallet used as the payer address */
-            wallet: string;
-            isAdmin: boolean;
-            businesses: components["schemas"]["BusinessDto"][];
         };
         RegisterBusinessDto: {
             /** @example Saigon Coffee Roasters */
@@ -2141,7 +2171,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
-        ProviderListDto: {
+        ProviderPageDto: {
             /**
              * @description Object type identifier
              * @example list
@@ -2150,6 +2180,26 @@ export interface components {
             object: "list";
             /** @description Actual data array */
             data: components["schemas"]["ProviderDto"][];
+            /**
+             * @description Current page number (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total number of items
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Whether there are more items
+             * @example true
+             */
+            hasMore: boolean;
         };
         CreateProviderDto: {
             name: string;
@@ -2185,7 +2235,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
-        DatasetListDto: {
+        DatasetPageDto: {
             /**
              * @description Object type identifier
              * @example list
@@ -2194,6 +2244,26 @@ export interface components {
             object: "list";
             /** @description Actual data array */
             data: components["schemas"]["DatasetDto"][];
+            /**
+             * @description Current page number (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total number of items
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Whether there are more items
+             * @example true
+             */
+            hasMore: boolean;
         };
         CreateDatasetDto: {
             providerId: string;
@@ -2206,6 +2276,16 @@ export interface components {
         SetDatasetRightsDto: {
             /** @enum {string} */
             rightsStatus: "approved" | "rejected";
+        };
+        ProviderListDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["ProviderDto"][];
         };
         ProductBusinessDto: {
             id: string;
@@ -2789,7 +2869,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
-        PayoutListDto: {
+        PayoutPageDto: {
             /**
              * @description Object type identifier
              * @example list
@@ -2798,6 +2878,26 @@ export interface components {
             object: "list";
             /** @description Actual data array */
             data: components["schemas"]["PayoutDto"][];
+            /**
+             * @description Current page number (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total number of items
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Whether there are more items
+             * @example true
+             */
+            hasMore: boolean;
         };
         TopUpDto: {
             /** @description Slug of a prepaid_package product */
@@ -2889,6 +2989,36 @@ export interface components {
             object: "list";
             /** @description Actual data array */
             data: components["schemas"]["OrderDto"][];
+        };
+        OrderPageDto: {
+            /**
+             * @description Object type identifier
+             * @example list
+             * @enum {string}
+             */
+            object: "list";
+            /** @description Actual data array */
+            data: components["schemas"]["OrderDto"][];
+            /**
+             * @description Current page number (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total number of items
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Whether there are more items
+             * @example true
+             */
+            hasMore: boolean;
         };
         AdvanceOrderDto: {
             /** @enum {string} */
@@ -4913,6 +5043,8 @@ export interface operations {
     MerchantController_listBusinesses: {
         parameters: {
             query?: {
+                page?: number;
+                pageSize?: number;
                 q?: string;
             };
             header?: never;
@@ -4926,7 +5058,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BusinessListDto"];
+                    "application/json": components["schemas"]["BusinessPageDto"];
                 };
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
@@ -5136,6 +5268,9 @@ export interface operations {
     AdminMerchantController_listBusinesses: {
         parameters: {
             query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
                 status?: "pending" | "active" | "suspended";
             };
             header?: never;
@@ -5149,7 +5284,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BusinessListDto"];
+                    "application/json": components["schemas"]["BusinessPageDto"];
                 };
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
@@ -5199,7 +5334,12 @@ export interface operations {
     };
     AdminSourcingController_listProviders: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                status?: "active" | "suspended";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -5211,7 +5351,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProviderListDto"];
+                    "application/json": components["schemas"]["ProviderPageDto"];
                 };
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
@@ -5293,7 +5433,13 @@ export interface operations {
     };
     AdminSourcingController_listDatasets: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                providerId?: string;
+                rightsStatus?: "pending" | "approved" | "rejected";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -5305,7 +5451,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DatasetListDto"];
+                    "application/json": components["schemas"]["DatasetPageDto"];
                 };
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
@@ -5592,6 +5738,8 @@ export interface operations {
                 pageSize?: number;
                 q?: string;
                 productType?: "ecommerce" | "api" | "prepaid_package";
+                status?: "active" | "draft" | "hidden";
+                sort?: "newest" | "price_asc" | "price_desc";
             };
             header?: never;
             path: {
@@ -5757,6 +5905,8 @@ export interface operations {
                 pageSize?: number;
                 q?: string;
                 productType?: "ecommerce" | "api" | "prepaid_package";
+                status?: "active" | "draft" | "hidden";
+                sort?: "newest" | "price_asc" | "price_desc";
             };
             header?: never;
             path?: never;
@@ -5822,6 +5972,14 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
+                status?: "settled" | "not_charged" | "failed";
+                kind?: "api_call" | "credit_call" | "credit_topup" | "order";
+                /** @description Matches the payer, the transaction hash or the product name */
+                q?: string;
+                /** @description Created at or after */
+                from?: string;
+                /** @description Created before */
+                to?: string;
             };
             header?: never;
             path?: never;
@@ -5853,6 +6011,14 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
+                status?: "settled" | "not_charged" | "failed";
+                kind?: "api_call" | "credit_call" | "credit_topup" | "order";
+                /** @description Matches the payer, the transaction hash or the product name */
+                q?: string;
+                /** @description Created at or after */
+                from?: string;
+                /** @description Created before */
+                to?: string;
             };
             header?: never;
             path: {
@@ -5980,6 +6146,12 @@ export interface operations {
                 pageSize?: number;
                 status?: "settled" | "not_charged" | "failed";
                 kind?: "api_call" | "credit_call" | "credit_topup" | "order";
+                /** @description Matches the payer, the transaction hash or the product name */
+                q?: string;
+                /** @description Created at or after */
+                from?: string;
+                /** @description Created before */
+                to?: string;
             };
             header?: never;
             path?: never;
@@ -6038,7 +6210,9 @@ export interface operations {
     };
     AdminLedgerController_listOutstanding: {
         parameters: {
-            query?: never;
+            query?: {
+                providerId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -6066,7 +6240,11 @@ export interface operations {
     };
     AdminLedgerController_listPayouts: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                pageSize?: number;
+                providerId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -6078,7 +6256,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PayoutListDto"];
+                    "application/json": components["schemas"]["PayoutPageDto"];
                 };
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
@@ -6191,7 +6369,11 @@ export interface operations {
     };
     PurchaseOrderController_listOrders: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                pageSize?: number;
+                status?: "init" | "payment_pending" | "paid_tobeshipped" | "shipped" | "completed" | "cancelled";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -6203,7 +6385,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OrderListDto"];
+                    "application/json": components["schemas"]["OrderPageDto"];
                 };
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */
@@ -6318,7 +6500,11 @@ export interface operations {
     };
     SellerOrderController_listOrders: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                pageSize?: number;
+                status?: "init" | "payment_pending" | "paid_tobeshipped" | "shipped" | "completed" | "cancelled";
+            };
             header?: never;
             path: {
                 businessId: string;
@@ -6332,7 +6518,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OrderListDto"];
+                    "application/json": components["schemas"]["OrderPageDto"];
                 };
             };
             /** @description Error response (includes 400/401/403/404/422/429/500, etc.) */

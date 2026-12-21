@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto'
 import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common'
 
 import { PAYOUT_REPOSITORY } from '@/modules/ledger/application/ports/payout.repository.port'
+import { toOffsetList, toPageRequest } from '@/shared-kernel/application/pagination'
 import { FACILITATOR_PORT } from '@/shared-kernel/application/ports/facilitator.port'
 import { SOURCING_PORT } from '@/shared-kernel/application/ports/sourcing.port'
 
@@ -39,8 +40,8 @@ export class PayoutService {
   ) {}
 
   /** Provider shares accrued from model C sales that are not paid out yet */
-  async listOutstanding() {
-    const shares = await this.#outstanding()
+  async listOutstanding(providerId?: string) {
+    const shares = await this.#outstanding(providerId)
     return shares.map(({ share, provider }) => ({
       providerId: provider.id,
       providerName: provider.name,
@@ -77,17 +78,19 @@ export class PayoutService {
     return toPayoutView(payout, provider)
   }
 
-  async listPayouts() {
-    const payouts = await this.payouts.list()
-    const providers = await this.#providersOf(payouts.map((payout) => payout.providerId))
-    return payouts.flatMap((payout) => {
+  async listPayouts(query: { providerId?: string; page?: number; pageSize?: number } = {}) {
+    const request = toPageRequest(query)
+    const { items, total } = await this.payouts.listPage({ providerId: query.providerId }, request)
+    const providers = await this.#providersOf(items.map((payout) => payout.providerId))
+    const views = items.flatMap((payout) => {
       const provider = providers.get(payout.providerId)
       return provider ? [toPayoutView(payout, provider)] : []
     })
+    return toOffsetList({ items: views, total }, request, (view) => view)
   }
 
-  async #outstanding() {
-    const shares = await this.payouts.listOutstandingShares()
+  async #outstanding(providerId?: string) {
+    const shares = await this.payouts.listOutstandingShares(providerId)
     const providers = await this.#providersOf(shares.map((share) => share.providerId))
     return shares.flatMap((share) => {
       const provider = providers.get(share.providerId)

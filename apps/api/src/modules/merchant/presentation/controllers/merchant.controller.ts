@@ -5,8 +5,9 @@ import { MerchantService } from '@/modules/merchant/application/services/merchan
 import { BusinessQueryDto } from '@/modules/merchant/presentation/dtos/merchant-request.dto'
 import {
   BusinessDto,
-  BusinessListDto,
+  BusinessPageDto,
 } from '@/modules/merchant/presentation/dtos/merchant-response.dto'
+import { toOffsetList } from '@/shared-kernel/application/pagination'
 import { Public } from '@/shared-kernel/infrastructure/decorators/public.decorator'
 import { UseEnvelope } from '@/shared-kernel/infrastructure/decorators/use-envelope.decorator'
 import { RevalidateInterceptor } from '@/shared-kernel/infrastructure/interceptors/revalidate.interceptor'
@@ -21,10 +22,10 @@ export class MerchantController {
   @Public()
   @UseEnvelope()
   @ApiOperation({ summary: 'List active merchants' })
-  @ApiResponse({ status: 200, type: BusinessListDto })
-  async listBusinesses(@Query() query: BusinessQueryDto): Promise<BusinessListDto> {
-    const listings = await this.merchants.listDirectory(query.q)
-    return { object: 'list', data: listings.map((listing) => BusinessDto.fromListing(listing)) }
+  @ApiResponse({ status: 200, type: BusinessPageDto })
+  async listBusinesses(@Query() query: BusinessQueryDto): Promise<BusinessPageDto> {
+    const page = await this.merchants.listDirectory(query)
+    return toOffsetList(page, page, (listing) => BusinessDto.fromListing(listing))
   }
 
   @Get('businesses/:slug')

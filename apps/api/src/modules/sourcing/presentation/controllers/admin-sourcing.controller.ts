@@ -6,6 +6,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   UseInterceptors,
 } from '@nestjs/common'
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
@@ -14,14 +15,16 @@ import { SourcingService } from '@/modules/sourcing/application/services/sourcin
 import {
   CreateDatasetDto,
   CreateProviderDto,
+  DatasetQueryDto,
+  ProviderQueryDto,
   SetDatasetRightsDto,
   UpdateProviderDto,
 } from '@/modules/sourcing/presentation/dtos/sourcing-request.dto'
 import {
   DatasetDto,
-  DatasetListDto,
+  DatasetPageDto,
   ProviderDto,
-  ProviderListDto,
+  ProviderPageDto,
 } from '@/modules/sourcing/presentation/dtos/sourcing-response.dto'
 import { Roles } from '@/shared-kernel/infrastructure/decorators/roles.decorator'
 import { UseEnvelope } from '@/shared-kernel/infrastructure/decorators/use-envelope.decorator'
@@ -38,9 +41,9 @@ export class AdminSourcingController {
   @Get('providers')
   @UseEnvelope()
   @ApiOperation({ summary: 'List data providers' })
-  @ApiResponse({ status: 200, type: ProviderListDto })
-  async listProviders(): Promise<ProviderListDto> {
-    return { object: 'list', data: await this.sourcing.listProviders() }
+  @ApiResponse({ status: 200, type: ProviderPageDto })
+  listProviders(@Query() query: ProviderQueryDto): Promise<ProviderPageDto> {
+    return this.sourcing.listProviders(query)
   }
 
   @Post('providers')
@@ -63,9 +66,9 @@ export class AdminSourcingController {
   @Get('datasets')
   @UseEnvelope()
   @ApiOperation({ summary: 'List purchased datasets' })
-  @ApiResponse({ status: 200, type: DatasetListDto })
-  async listDatasets(): Promise<DatasetListDto> {
-    return { object: 'list', data: await this.sourcing.listDatasets() }
+  @ApiResponse({ status: 200, type: DatasetPageDto })
+  listDatasets(@Query() query: DatasetQueryDto): Promise<DatasetPageDto> {
+    return this.sourcing.listDatasets(query)
   }
 
   @Post('datasets')

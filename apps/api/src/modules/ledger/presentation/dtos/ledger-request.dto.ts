@@ -1,11 +1,14 @@
 import { ApiPropertyOptional } from '@nestjs/swagger'
 import { Type } from 'class-transformer'
-import { IsOptional } from 'class-validator'
+import { IsISO8601, IsOptional } from 'class-validator'
 
 import {
   IsInField,
   IsIntField,
+  IsStringField,
+  IsUUIDField,
   MaxField,
+  MaxLengthField,
   MinField,
 } from '@/shared-kernel/infrastructure/decorators/validators'
 import { OffsetPaginationDto } from '@/shared-kernel/infrastructure/dtos/offset-pagination.dto'
@@ -20,6 +23,32 @@ export class TransactionQueryDto extends OffsetPaginationDto {
   @IsOptional()
   @IsInField(['api_call', 'credit_call', 'credit_topup', 'order'])
   kind?: string
+
+  @ApiPropertyOptional({
+    description: 'Matches the payer, the transaction hash or the product name',
+  })
+  @IsOptional()
+  @IsStringField()
+  @MaxLengthField(100)
+  q?: string
+
+  @ApiPropertyOptional({ format: 'date-time', description: 'Created at or after' })
+  @IsOptional()
+  @IsISO8601()
+  from?: string
+
+  @ApiPropertyOptional({ format: 'date-time', description: 'Created before' })
+  @IsOptional()
+  @IsISO8601()
+  to?: string
+}
+
+export class PayoutQueryDto extends OffsetPaginationDto {
+  @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUIDField() providerId?: string
+}
+
+export class OutstandingShareQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUIDField() providerId?: string
 }
 
 export class ReportQueryDto {

@@ -3,14 +3,16 @@ import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagg
 
 import { LedgerService } from '@/modules/ledger/application/services/ledger.service'
 import { ReportService } from '@/modules/ledger/application/services/report.service'
-import { ReportQueryDto } from '@/modules/ledger/presentation/dtos/ledger-request.dto'
+import {
+  ReportQueryDto,
+  TransactionQueryDto,
+} from '@/modules/ledger/presentation/dtos/ledger-request.dto'
 import {
   SellerSummaryDto,
   TransactionListDto,
 } from '@/modules/ledger/presentation/dtos/ledger-response.dto'
 import { User } from '@/shared-kernel/infrastructure/decorators/current-user.decorator'
 import { UseEnvelope } from '@/shared-kernel/infrastructure/decorators/use-envelope.decorator'
-import { OffsetPaginationDto } from '@/shared-kernel/infrastructure/dtos/offset-pagination.dto'
 import { RevalidateInterceptor } from '@/shared-kernel/infrastructure/interceptors/revalidate.interceptor'
 
 import type { AuthUser } from '@/shared-kernel/infrastructure/types/auth-user'
@@ -32,9 +34,9 @@ export class SellerLedgerController {
   listTransactions(
     @User() user: AuthUser,
     @Param('businessId', ParseUUIDPipe) businessId: string,
-    @Query() query: OffsetPaginationDto,
+    @Query() query: TransactionQueryDto,
   ): Promise<TransactionListDto> {
-    return this.ledger.listOfBusiness(user, businessId, query.page, query.pageSize)
+    return this.ledger.listOfBusiness(user, businessId, query)
   }
 
   @Get('summary')

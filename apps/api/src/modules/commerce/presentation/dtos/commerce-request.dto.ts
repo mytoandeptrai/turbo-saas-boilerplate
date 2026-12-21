@@ -1,7 +1,8 @@
-import { ApiProperty } from '@nestjs/swagger'
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import { Type } from 'class-transformer'
-import { ArrayMaxSize, ArrayMinSize, IsArray, ValidateNested } from 'class-validator'
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsOptional, ValidateNested } from 'class-validator'
 
+import { PurchaseOrderStatus } from '@/modules/commerce/domain/enums/purchase-order-status.enum'
 import {
   IsEmailField,
   IsInField,
@@ -13,8 +14,18 @@ import {
   MaxLengthField,
   MinField,
 } from '@/shared-kernel/infrastructure/decorators/validators'
+import { OffsetPaginationDto } from '@/shared-kernel/infrastructure/dtos/offset-pagination.dto'
 
 const SLUG = /^[a-z0-9][a-z0-9-]{1,62}$/
+
+const ORDER_STATUSES = Object.values(PurchaseOrderStatus)
+
+export class OrderQueryDto extends OffsetPaginationDto {
+  @ApiPropertyOptional({ enum: ORDER_STATUSES })
+  @IsOptional()
+  @IsInField(ORDER_STATUSES)
+  status?: string
+}
 
 export class AdvanceOrderDto {
   @ApiProperty({ enum: ['shipped', 'completed'] })

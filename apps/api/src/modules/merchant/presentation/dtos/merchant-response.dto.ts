@@ -1,6 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger'
 
-import { ListResponseDto } from '@/shared-kernel/infrastructure/dtos/list-response.dto'
+import {
+  ListResponseDto,
+  OffsetListResponseDto,
+} from '@/shared-kernel/infrastructure/dtos/list-response.dto'
 
 import type { BusinessListing } from '@/modules/merchant/application/ports/business.repository.port'
 import type { Business } from '@/modules/merchant/domain/aggregates/business.aggregate'
@@ -43,6 +46,11 @@ export class BusinessDto {
 }
 
 export class BusinessListDto extends ListResponseDto<BusinessDto> {
+  @ApiProperty({ type: () => BusinessDto, isArray: true })
+  declare data: BusinessDto[]
+}
+
+export class BusinessPageDto extends OffsetListResponseDto<BusinessDto> {
   @ApiProperty({ type: () => BusinessDto, isArray: true })
   declare data: BusinessDto[]
 }

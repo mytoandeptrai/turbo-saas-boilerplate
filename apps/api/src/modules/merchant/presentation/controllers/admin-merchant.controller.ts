@@ -17,8 +17,9 @@ import {
 } from '@/modules/merchant/presentation/dtos/merchant-request.dto'
 import {
   BusinessDto,
-  BusinessListDto,
+  BusinessPageDto,
 } from '@/modules/merchant/presentation/dtos/merchant-response.dto'
+import { toOffsetList } from '@/shared-kernel/application/pagination'
 import { Roles } from '@/shared-kernel/infrastructure/decorators/roles.decorator'
 import { UseEnvelope } from '@/shared-kernel/infrastructure/decorators/use-envelope.decorator'
 import { RevalidateInterceptor } from '@/shared-kernel/infrastructure/interceptors/revalidate.interceptor'
@@ -34,10 +35,10 @@ export class AdminMerchantController {
   @Get()
   @UseEnvelope()
   @ApiOperation({ summary: 'List all merchants' })
-  @ApiResponse({ status: 200, type: BusinessListDto })
-  async listBusinesses(@Query() query: AdminBusinessQueryDto): Promise<BusinessListDto> {
-    const listings = await this.merchants.listAll(query.status)
-    return { object: 'list', data: listings.map((listing) => BusinessDto.fromListing(listing)) }
+  @ApiResponse({ status: 200, type: BusinessPageDto })
+  async listBusinesses(@Query() query: AdminBusinessQueryDto): Promise<BusinessPageDto> {
+    const page = await this.merchants.listAll(query)
+    return toOffsetList(page, page, (listing) => BusinessDto.fromListing(listing))
   }
 
   @Patch(':id/status')

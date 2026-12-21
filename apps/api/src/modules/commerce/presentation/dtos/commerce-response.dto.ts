@@ -1,6 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger'
 
-import { ListResponseDto } from '@/shared-kernel/infrastructure/dtos/list-response.dto'
+import {
+  ListResponseDto,
+  OffsetListResponseDto,
+} from '@/shared-kernel/infrastructure/dtos/list-response.dto'
 
 const AMOUNT = { description: 'USDC amount in base units (6 decimals)', example: '50000' }
 
@@ -33,6 +36,11 @@ export class OrderDto {
 }
 
 export class OrderListDto extends ListResponseDto<OrderDto> {
+  @ApiProperty({ type: () => OrderDto, isArray: true })
+  declare data: OrderDto[]
+}
+
+export class OrderPageDto extends OffsetListResponseDto<OrderDto> {
   @ApiProperty({ type: () => OrderDto, isArray: true })
   declare data: OrderDto[]
 }

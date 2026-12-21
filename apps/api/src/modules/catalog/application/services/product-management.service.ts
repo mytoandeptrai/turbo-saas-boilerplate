@@ -20,7 +20,10 @@ import { MERCHANT_PORT } from '@/shared-kernel/application/ports/merchant.port'
 import { SOURCING_PORT } from '@/shared-kernel/application/ports/sourcing.port'
 import { isUsdcAmount, parseUsdc } from '@/shared-kernel/domain/value-objects/usdc'
 
-import type { ProductRepository } from '@/modules/catalog/application/ports/product.repository.port'
+import type {
+  ProductRepository,
+  ProductSort,
+} from '@/modules/catalog/application/ports/product.repository.port'
 import type { ProductListing } from '@/modules/catalog/domain/aggregates/product.aggregate'
 import type { ProductStatus } from '@/modules/catalog/domain/enums/product-status.enum'
 import type { CsvIssue, ProductDraft } from '@/modules/catalog/domain/product-csv'
@@ -54,6 +57,8 @@ export interface ProductUpdate {
 export interface ManagedProductQuery {
   q?: string
   productType?: string
+  status?: string
+  sort?: ProductSort
   page?: number
   pageSize?: number
 }
@@ -229,8 +234,9 @@ export class ProductManagementService implements CatalogPort {
         businessId: query.businessId,
         q: query.q?.trim() || undefined,
         productType: query.productType,
+        status: query.status,
       },
-      'newest',
+      query.sort ?? 'newest',
       page,
       pageSize,
     )

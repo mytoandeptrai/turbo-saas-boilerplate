@@ -15,6 +15,7 @@ import { PURCHASE_ORDER_REPOSITORY } from '@/modules/commerce/application/ports/
 import { OrderViewAssembler } from '@/modules/commerce/application/services/order-view.assembler'
 import { PurchaseOrder } from '@/modules/commerce/domain/aggregates/purchase-order.aggregate'
 import { InvalidOrderTransitionError } from '@/modules/commerce/domain/errors'
+import { toOffsetList, toPageRequest } from '@/shared-kernel/application/pagination'
 import { CATALOG_PORT, OutOfStockError } from '@/shared-kernel/application/ports/catalog.port'
 import { FACILITATOR_PORT } from '@/shared-kernel/application/ports/facilitator.port'
 import {
@@ -24,7 +25,10 @@ import {
 import { MERCHANT_PORT } from '@/shared-kernel/application/ports/merchant.port'
 import { UNIT_OF_WORK } from '@/shared-kernel/application/ports/unit-of-work.port'
 
-import type { PurchaseOrderRepository } from '@/modules/commerce/application/ports/purchase-order.repository.port'
+import type {
+  OrderListQuery,
+  PurchaseOrderRepository,
+} from '@/modules/commerce/application/ports/purchase-order.repository.port'
 import type { CatalogPort } from '@/shared-kernel/application/ports/catalog.port'
 import type { FacilitatorPort } from '@/shared-kernel/application/ports/facilitator.port'
 import type { LedgerPort } from '@/shared-kernel/application/ports/ledger.port'
@@ -186,8 +190,13 @@ export class CheckoutService {
     return (await this.#views([order.id]))[0]!
   }
 
-  async listOrders(user: AuthUser) {
-    return this.views.toViews(await this.orders.list({ payer: this.facilitator.walletOf(user.id) }))
+  async listOrders(user: AuthUser, query: OrderListQuery = {}) {
+    const request = toPageRequest(query)
+    const { items, total } = await this.orders.listPage(
+      { payer: this.facilitator.walletOf(user.id), status: query.status },
+      request,
+    )
+    return toOffsetList({ items: await this.views.toViews(items), total }, request, (view) => view)
   }
 
   async #requireOwn(user: AuthUser, orderId: string): Promise<PurchaseOrder> {

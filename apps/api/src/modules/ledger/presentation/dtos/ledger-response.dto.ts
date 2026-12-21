@@ -51,7 +51,7 @@ export class PayoutDto {
   @ApiProperty() createdAt: Date
 }
 
-export class PayoutListDto extends ListResponseDto<PayoutDto> {
+export class PayoutPageDto extends OffsetListResponseDto<PayoutDto> {
   @ApiProperty({ type: () => PayoutDto, isArray: true })
   declare data: PayoutDto[]
 }

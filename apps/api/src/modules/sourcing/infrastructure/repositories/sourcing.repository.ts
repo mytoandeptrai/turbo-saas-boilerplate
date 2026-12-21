@@ -1,15 +1,20 @@
 import { TransactionHost } from '@nestjs-cls/transactional'
 import { Injectable } from '@nestjs/common'
 import { MpDataset, MpProvider } from '@workspace/database'
-import { In } from 'typeorm'
+import { ILike, In } from 'typeorm'
+
+import { escapeLike } from '@/shared-kernel/infrastructure/utils/escape-like'
 
 import type {
+  DatasetFilter,
   DatasetWithProvider,
   NewDataset,
   NewProvider,
+  ProviderFilter,
   ProviderPatch,
   SourcingRepository,
 } from '@/modules/sourcing/application/ports/sourcing.repository.port'
+import type { Page, PageRequest } from '@/shared-kernel/application/pagination'
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm'
 
 @Injectable()
@@ -26,6 +31,20 @@ export class SourcingRepositoryImpl implements SourcingRepository {
 
   listProviders(): Promise<MpProvider[]> {
     return this.#providers.find({ order: { name: 'ASC' } })
+  }
+
+  async listProviderPage(filter: ProviderFilter, request: PageRequest): Promise<Page<MpProvider>> {
+    const [items, total] = await this.#providers.findAndCount({
+      where: {
+        status: filter.status,
+        ...(filter.q ? { name: ILike(`%${escapeLike(filter.q)}%`) } : {}),
+      },
+      // The id breaks ties so pages never overlap
+      order: { name: 'ASC', id: 'ASC' },
+      skip: (request.page - 1) * request.pageSize,
+      take: request.pageSize,
+    })
+    return { items, total }
   }
 
   async findProvidersByIds(ids: string[]): Promise<MpProvider[]> {
@@ -49,11 +68,23 @@ export class SourcingRepositoryImpl implements SourcingRepository {
     return this.#providers.findOneBy({ id })
   }
 
-  listDatasets(): Promise<DatasetWithProvider[]> {
-    return this.#datasets.find({
+  async listDatasetPage(
+    filter: DatasetFilter,
+    request: PageRequest,
+  ): Promise<Page<DatasetWithProvider>> {
+    const [items, total] = await this.#datasets.findAndCount({
+      where: {
+        providerId: filter.providerId,
+        rightsStatus: filter.rightsStatus,
+        ...(filter.q ? { name: ILike(`%${escapeLike(filter.q)}%`) } : {}),
+      },
       relations: { provider: true },
-      order: { createdAt: 'DESC' },
+      // The id breaks ties so pages never overlap
+      order: { createdAt: 'DESC', id: 'ASC' },
+      skip: (request.page - 1) * request.pageSize,
+      take: request.pageSize,
     })
+    return { items, total }
   }
 
   findApprovedDataset(providerId: string): Promise<MpDataset | null> {

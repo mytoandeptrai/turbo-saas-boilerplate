@@ -1,9 +1,21 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, UseInterceptors } from '@nestjs/common'
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Query,
+  UseInterceptors,
+} from '@nestjs/common'
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
 
 import { FulfilmentService } from '@/modules/commerce/application/services/fulfilment.service'
-import { AdvanceOrderDto } from '@/modules/commerce/presentation/dtos/commerce-request.dto'
-import { OrderDto, OrderListDto } from '@/modules/commerce/presentation/dtos/commerce-response.dto'
+import {
+  AdvanceOrderDto,
+  OrderQueryDto,
+} from '@/modules/commerce/presentation/dtos/commerce-request.dto'
+import { OrderDto, OrderPageDto } from '@/modules/commerce/presentation/dtos/commerce-response.dto'
 import { User } from '@/shared-kernel/infrastructure/decorators/current-user.decorator'
 import { UseEnvelope } from '@/shared-kernel/infrastructure/decorators/use-envelope.decorator'
 import { RevalidateInterceptor } from '@/shared-kernel/infrastructure/interceptors/revalidate.interceptor'
@@ -20,12 +32,13 @@ export class SellerOrderController {
   @Get('businesses/:businessId/orders')
   @UseEnvelope()
   @ApiOperation({ summary: 'List orders of a business' })
-  @ApiResponse({ status: 200, type: OrderListDto })
-  async listOrders(
+  @ApiResponse({ status: 200, type: OrderPageDto })
+  listOrders(
     @User() user: AuthUser,
     @Param('businessId', ParseUUIDPipe) businessId: string,
-  ): Promise<OrderListDto> {
-    return { object: 'list', data: await this.fulfilment.listOrders(user, businessId) }
+    @Query() query: OrderQueryDto,
+  ): Promise<OrderPageDto> {
+    return this.fulfilment.listOrders(user, businessId, query)
   }
 
   @Patch('orders/:orderId/status')

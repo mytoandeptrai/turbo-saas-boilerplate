@@ -44,6 +44,12 @@ export interface TransactionFilter {
   payer?: string
   status?: string
   kind?: string
+  /** Case-insensitive match on the payer, the transaction hash or the product name */
+  q?: string
+  /** Inclusive lower bound on the creation time */
+  from?: Date
+  /** Exclusive upper bound on the creation time */
+  to?: Date
   page: number
   pageSize: number
 }

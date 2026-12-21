@@ -3,9 +3,13 @@ import { ConflictException, Inject, Injectable, NotFoundException } from '@nestj
 import { PURCHASE_ORDER_REPOSITORY } from '@/modules/commerce/application/ports/purchase-order.repository.port'
 import { OrderViewAssembler } from '@/modules/commerce/application/services/order-view.assembler'
 import { InvalidOrderTransitionError } from '@/modules/commerce/domain/errors'
+import { toOffsetList, toPageRequest } from '@/shared-kernel/application/pagination'
 import { MERCHANT_PORT } from '@/shared-kernel/application/ports/merchant.port'
 
-import type { PurchaseOrderRepository } from '@/modules/commerce/application/ports/purchase-order.repository.port'
+import type {
+  OrderListQuery,
+  PurchaseOrderRepository,
+} from '@/modules/commerce/application/ports/purchase-order.repository.port'
 import type { PurchaseOrderStatus } from '@/modules/commerce/domain/enums/purchase-order-status.enum'
 import type { MerchantPort } from '@/shared-kernel/application/ports/merchant.port'
 import type { AuthUser } from '@/shared-kernel/infrastructure/types/auth-user'
@@ -19,9 +23,14 @@ export class FulfilmentService {
     private readonly views: OrderViewAssembler,
   ) {}
 
-  async listOrders(user: AuthUser, businessId: string) {
+  async listOrders(user: AuthUser, businessId: string, query: OrderListQuery = {}) {
     await this.merchants.requireManagedBy(user, businessId)
-    return this.views.toViews(await this.orders.list({ businessId }))
+    const request = toPageRequest(query)
+    const { items, total } = await this.orders.listPage(
+      { businessId, status: query.status },
+      request,
+    )
+    return toOffsetList({ items: await this.views.toViews(items), total }, request, (view) => view)
   }
 
   /** Fulfilment steps a merchant may take: paid → shipped → completed */

@@ -1,9 +1,10 @@
 import { TransactionHost } from '@nestjs-cls/transactional'
 import { Injectable } from '@nestjs/common'
 import { MpCostEntry, MpTransaction } from '@workspace/database'
-import { In, MoreThanOrEqual, QueryFailedError } from 'typeorm'
+import { And, ILike, In, LessThan, MoreThanOrEqual, QueryFailedError } from 'typeorm'
 
 import { DuplicateTransactionError } from '@/shared-kernel/application/ports/ledger.port'
+import { escapeLike } from '@/shared-kernel/infrastructure/utils/escape-like'
 
 import type {
   NewTransaction,
@@ -14,8 +15,16 @@ import type {
   TransactionWithRelations,
 } from '@/modules/ledger/application/ports/transaction.repository.port'
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm'
+import type { FindOptionsWhere } from 'typeorm'
 
 const TRANSACTION_RELATIONS = { business: true, product: true, costEntries: true } as const
+
+const createdBetween = (from?: Date, to?: Date): FindOptionsWhere<MpTransaction> | undefined => {
+  if (from && to) return { createdAt: And(MoreThanOrEqual(from), LessThan(to)) }
+  if (from) return { createdAt: MoreThanOrEqual(from) }
+  if (to) return { createdAt: LessThan(to) }
+  return undefined
+}
 
 const UNIQUE_VIOLATION = '23505'
 
@@ -53,15 +62,26 @@ export class TransactionRepositoryImpl implements TransactionRepository {
   }
 
   async list(filter: TransactionFilter): Promise<Page<TransactionWithRelations>> {
+    const base: FindOptionsWhere<MpTransaction> = {
+      businessId: filter.businessId,
+      payer: filter.payer,
+      status: filter.status,
+      kind: filter.kind,
+      ...createdBetween(filter.from, filter.to),
+    }
+    const like = filter.q ? ILike(`%${escapeLike(filter.q)}%`) : undefined
     const [items, total] = await this.#transactions.findAndCount({
-      where: {
-        businessId: filter.businessId,
-        payer: filter.payer,
-        status: filter.status,
-        kind: filter.kind,
-      },
+      where: like
+        ? [
+            // A payer-scoped list keeps its payer; the search then covers the other columns
+            ...(filter.payer === undefined ? [{ ...base, payer: like }] : []),
+            { ...base, txHash: like },
+            { ...base, product: { name: like } },
+          ]
+        : base,
       relations: TRANSACTION_RELATIONS,
-      order: { createdAt: 'DESC' },
+      // The id breaks ties so pages never overlap
+      order: { createdAt: 'DESC', id: 'ASC' },
       skip: (filter.page - 1) * filter.pageSize,
       take: filter.pageSize,
     })
@@ -99,14 +119,16 @@ export class TransactionRepositoryImpl implements TransactionRepository {
 
   async productActivity(productIds: string[], from: Date): Promise<ProductActivityRow[]> {
     if (productIds.length === 0) return []
-    const rows = await this.txHost.tx.query<{
+    const rows = await this.txHost.tx.query<
+      {
         product_id: string
         calls: string
         volume: string | null
         buyers: string
         attempts: string
         last_call_at: Date | null
-      }[]>(
+      }[]
+    >(
       `
       SELECT product_id,
              COUNT(*) FILTER (WHERE status = 'settled') AS calls,

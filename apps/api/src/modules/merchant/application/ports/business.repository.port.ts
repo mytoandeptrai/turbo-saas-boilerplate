@@ -1,4 +1,5 @@
 import type { Business } from '@/modules/merchant/domain/aggregates/business.aggregate'
+import type { Page, PageRequest } from '@/shared-kernel/application/pagination'
 
 export const BUSINESS_REPOSITORY = Symbol('BUSINESS_REPOSITORY')
 
@@ -23,6 +24,8 @@ export interface BusinessRepository {
   findBySlug(slug: string): Promise<Business | null>
   /** Operator first, then by name */
   list(filter: BusinessFilter): Promise<BusinessListing[]>
+  /** Same order as `list` */
+  listPage(filter: BusinessFilter, request: PageRequest): Promise<Page<BusinessListing>>
   findListingBySlug(slug: string): Promise<BusinessListing | null>
   save(business: Business): Promise<void>
 }

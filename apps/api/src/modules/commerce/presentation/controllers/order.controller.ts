@@ -6,13 +6,21 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   UseInterceptors,
 } from '@nestjs/common'
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger'
 
 import { CheckoutService } from '@/modules/commerce/application/services/checkout.service'
-import { CheckoutDto } from '@/modules/commerce/presentation/dtos/commerce-request.dto'
-import { OrderDto, OrderListDto } from '@/modules/commerce/presentation/dtos/commerce-response.dto'
+import {
+  CheckoutDto,
+  OrderQueryDto,
+} from '@/modules/commerce/presentation/dtos/commerce-request.dto'
+import {
+  OrderDto,
+  OrderListDto,
+  OrderPageDto,
+} from '@/modules/commerce/presentation/dtos/commerce-response.dto'
 import { User } from '@/shared-kernel/infrastructure/decorators/current-user.decorator'
 import { UseEnvelope } from '@/shared-kernel/infrastructure/decorators/use-envelope.decorator'
 import { RevalidateInterceptor } from '@/shared-kernel/infrastructure/interceptors/revalidate.interceptor'
@@ -37,9 +45,9 @@ export class PurchaseOrderController {
   @Get()
   @UseEnvelope()
   @ApiOperation({ summary: 'List my orders' })
-  @ApiResponse({ status: 200, type: OrderListDto })
-  async listOrders(@User() user: AuthUser): Promise<OrderListDto> {
-    return { object: 'list', data: await this.checkoutService.listOrders(user) }
+  @ApiResponse({ status: 200, type: OrderPageDto })
+  listOrders(@User() user: AuthUser, @Query() query: OrderQueryDto): Promise<OrderPageDto> {
+    return this.checkoutService.listOrders(user, query)
   }
 
   @Post(':id/pay')
