@@ -28,7 +28,8 @@ export const apiClient = createClient<paths>({
   baseUrl: env.NEXT_PUBLIC_API_URL,
   // Delegate to globalThis.fetch at call time so MSW can intercept in tests
   // Always revalidate: marketplace data changes with every purchase
-  fetch: (request) => globalThis.fetch(new Request(request, { cache: 'no-cache' })),
+  // Send a clone so the 401 retry can still read the original body
+  fetch: (request) => globalThis.fetch(new Request(request.clone(), { cache: 'no-cache' })),
 })
 
 /** Automatically attaches Bearer Token from localStorage */
